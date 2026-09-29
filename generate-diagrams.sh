@@ -1,0 +1,1 @@
+java -jar ./lib/plantuml.jar -tsvg "./doc/**/*.puml"

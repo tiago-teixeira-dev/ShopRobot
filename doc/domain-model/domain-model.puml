@@ -1,0 +1,55 @@
+@startuml
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+' --- ENUMS ---
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+' --- ENTITIES ---
+class Customer {
+  - customerId: String
+  - name: String
+  - email: String
+  + placeOrder(): Order
+}
+
+class Order {
+  - orderId: String
+  - createdAt: DateTime
+  - status: OrderStatus
+  + calculateTotal(): Money
+}
+
+class OrderLine {
+  - quantity: Integer
+  - unitPrice: Money
+  + getSubtotal(): Money
+}
+
+class Product {
+  - productId: String
+  - name: String
+  - price: Money
+  - stockQuantity: Integer
+}
+
+class Payment {
+  - paymentId: String
+  - amount: Money
+  - paidAt: DateTime
+}
+
+' --- RELATIONS ---
+Customer "1" -- "0..*" Order : places >
+Order "1" *-- "1..*" OrderLine : contains >
+OrderLine "0..*" -- "1" Product : references >
+Order "1" -- "0..1" Payment : settled by >
+Order --> OrderStatus
+
+@enduml

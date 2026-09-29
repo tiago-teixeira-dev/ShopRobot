@@ -1,0 +1,69 @@
+
+name: Nightly Build
+
+on:
+  schedule:
+    # Runs every day at 02:00 UTC
+    - cron: '0 2 * * *'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+          cache-dependency-path: JavaApp/**/pom.xml
+
+      - name: Build with Maven
+        run: mvn -B clean verify
+        working-directory: JavaApp
+        # Keep going so the report publishing step can capture test failures
+        continue-on-error: true
+
+      - name: Publish Test Report
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always() # Run even if the tests fail
+        with:
+          files: |
+            **/target/surefire-reports/*.xml
+            **/target/failsafe-reports/*.xml
+
+        # Publish JaCoCo coverage report to Job Summary and Checks
+      - name: Publish Coverage Report
+        uses: PavanMudigonda/jacoco-reporter@v5.0
+        if: always()
+        with:
+          coverage_results_path: JavaApp/shared-library/target/site/jacoco/jacoco.xml
+          coverage_report_title: "Code Coverage Summary"
+          coverage_report_name: "Shared Library JaCoCo Coverage"
+
+      - name: Publish App One Coverage Report
+        uses: PavanMudigonda/jacoco-reporter@v5.0
+        if: always()
+        with:
+          coverage_results_path: JavaApp/app-one/target/site/jacoco/jacoco.xml
+          coverage_report_title: "App One Coverage Summary"
+          coverage_report_name: "App One JaCoCo Coverage"
+
+      - name: Publish App Two Coverage Report
+        uses: PavanMudigonda/jacoco-reporter@v5.0
+        if: always()
+        with:
+          coverage_results_path: JavaApp/app-two/target/site/jacoco/jacoco.xml
+          coverage_report_title: "App Two Coverage Summary"
+          coverage_report_name: "App Two JaCoCo Coverage"
+
+      - name: Publish App Three Coverage Report
+        uses: PavanMudigonda/jacoco-reporter@v5.0
+        if: always()
+        with:
+          coverage_results_path: JavaApp/app-three/target/site/jacoco/jacoco.xml
+          coverage_report_title: "App Three Coverage Summary"
+          coverage_report_name: "App Three JaCoCo Coverage"
