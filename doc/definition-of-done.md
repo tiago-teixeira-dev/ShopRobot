@@ -22,8 +22,11 @@ The DoD is the **exit gate** of a US: it is *Done* only when **all** the items b
 * [ ] **No failing (Red) tests** in `main`. Unfinished code is behind a **feature flag**.
 
 ### Integration
-* [ ] **Integrated in `main`** (trunk-based), through a short-lived branch and a reviewed Pull Request, and **linked to its issue**.
+* [ ] **Integrated in `main`** (Trunk-Based Development), in small changes with frequent commits and pushes.
+* [ ] **No remote branches, Pull Requests or force-push** used.
+* [ ] **Commits linked** to the US issue.
 * [ ] **Pre-commit passed:** full build and unit tests before every commit.
+* [ ] **`main` kept functional:** no failing tests, unfinished code behind a feature flag.
 * [ ] **Nightly build stays green.** If it breaks because of this US, the US goes back to *Doing*.
 
 ### Documentation
