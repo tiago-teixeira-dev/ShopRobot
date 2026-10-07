@@ -1,55 +1,237 @@
 @startuml
-skinparam style strictuml
-skinparam classAttributeIconSize 0
-hide empty members
+title ShopRobot - Domain Model
 
-' --- ENUMS ---
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 50
+
+' RetailerCompany is the company that owns the shopping
+class RetailerCompany {
+  retailerId {unique}
+  name
+  taxNumber {unique}
+  email {unique}
+  phone [0..1]
+}
+
+' RetailerAdministrator is the person that manages the shopping and their active stores
+class RetailerAdministrator {
+  administratorId {unique}
+  name
+  email {unique}
+  phone [0..1]
+}
+
+' MaintenanceOperator is the person that manages the maintenance of the robots throw their station terminal
+class MaintenanceOperator {
+  operatorId {unique}
+  name
+  email {unique}
+  phone [0..1]
+}
+
+' Merchant is the person that manages the products of is store
+class Merchant {
+  merchantId {unique}
+  name
+  taxNumber {unique}
+  email {unique}
+  phone [0..1]
+}
+
+' Customer is the person that uses the shopping app to order products from the stores
+class Customer {
+  customerId {unique}
+  name
+  email {unique}
+  phone [0..1]
+  address [0..1]
+}
+
+' ShoppingLocation is the active shopping
+class ShoppingLocation {
+  shoppingLocationId {unique}
+  name
+  address
+  city
+  postalCode [0..1]
+  active
+}
+
+' Level is the floor of the shopping
+class Level {
+  number
+  name [0..1]
+}
+
+' AreaCategory is a group of area types, amenity, indoor, shop
+class AreaCategory {
+  categoryId {unique}
+  name {unique}
+}
+
+'AreaType is the kind of space, like toilet, parking, corridor
+class AreaType {
+  areaTypeId {unique}
+  name
+}
+
+' Area is the area of the shopping
+class Area {
+  areaId {unique}
+  name [0..1]
+}
+
+' Vertex is the location of every corner of the area
+class Vertex {
+  sequenceNumber
+  latitude
+  longitude
+}
+
+class Elevator {
+  elevatorId {unique}
+  name [0..1]
+}
+
+class Shop {
+  shopId {unique}
+  name
+  description [0..1]
+  active
+}
+
+
+class Product {
+  productId {unique}
+  name
+  description [0..1]
+  price
+  weight
+  volume
+  refrigerated
+  available
+}
+
+' ShoppingCart is the cart that the customer uses to add products to order online
+class ShoppingCart {
+  cartId {unique}
+  createdAt
+  updatedAt
+}
+
+class CartItem {
+  quantity
+}
+
+
+class Order {
+  orderId {unique}
+  createdAt
+  deliveryTime
+  deliveredAt [0..1]
+  status
+}
+
+class OrderItem {
+  quantity
+  unitPrice
+}
+
+' SubOrder is the sub-order that is assigned to a robot for delivery, because it can be divided by many robots
+class SubOrder {
+  subOrderId {unique}
+  refrigerated
+}
+
+' Stop is the planing of stops during the delivery process
+class Stop {
+  sequenceNumber
+  estimatedArrival [0..1]
+}
+
 enum OrderStatus {
   PENDING
-  PAID
-  SHIPPED
+  ASSIGNED
+  IN_DELIVERY
+  DELIVERED
   CANCELLED
 }
 
-' --- ENTITIES ---
-class Customer {
-  - customerId: String
-  - name: String
-  - email: String
-  + placeOrder(): Order
+class Robot {
+  robotId {unique}
+  maxVolume
+  maxWeight
+  refrigerated
+  batteryLevel
+  state
 }
 
-class Order {
-  - orderId: String
-  - createdAt: DateTime
-  - status: OrderStatus
-  + calculateTotal(): Money
+class RobotStation {
+  stationId {unique}
+  name [0..1]
+  capacity
 }
 
-class OrderLine {
-  - quantity: Integer
-  - unitPrice: Money
-  + getSubtotal(): Money
+'StationMovement is the Entry and EXIT of Robots the Operator can see that schedule
+class StationMovement {
+  movementId {unique}
+  type
+  scheduledTime
+  actualTime [0..1]
 }
 
-class Product {
-  - productId: String
-  - name: String
-  - price: Money
-  - stockQuantity: Integer
+enum RobotState {
+  READY
+  BUSY
+  CHARGING
+  MAINTENANCE
 }
 
-class Payment {
-  - paymentId: String
-  - amount: Money
-  - paidAt: DateTime
+enum MovementType {
+  ENTRY
+  EXIT
 }
 
-' --- RELATIONS ---
-Customer "1" -- "0..*" Order : places >
-Order "1" *-- "1..*" OrderLine : contains >
-OrderLine "0..*" -- "1" Product : references >
-Order "1" -- "0..1" Payment : settled by >
-Order --> OrderStatus
+
+RetailerCompany "1" -- "0..*" ShoppingLocation
+RetailerCompany "1" -- "1..*" RetailerAdministrator
+ShoppingLocation "1" -- "0..*" MaintenanceOperator
+
+ShoppingLocation "1" *-- "1..*" Level
+Level "1" *-- "0..*" Area
+AreaCategory "1" -- "0..*" AreaType
+AreaType "1" -- "0..*" Area
+Area "1" *-- "3..*" Vertex
+ShoppingLocation "1" *-- "0..*" Elevator
+Elevator "0..1" -- "2..*" Area
+Area "1..*" -- "0..1" Shop
+Merchant "1" -- "1..*" Shop
+Shop "1" -- "0..*" Product
+
+Customer "1" -- "0..1" ShoppingCart
+ShoppingCart "1" *-- "0..*" CartItem
+CartItem "0..*" -- "1" Product
+
+Customer "1" -- "0..*" Order
+Order "1" *-- "1..*" OrderItem
+OrderItem "0..*" -- "1" Product
+Order "0..*" -- "1" Area
+Order "1" *-- "1..*" SubOrder
+SubOrder "0..1" -- "1..*" OrderItem
+SubOrder "1" *-- "1..*" Stop
+Stop "0..*" -- "1" Area
+Order ..> OrderStatus
+
+ShoppingLocation "1" -- "0..*" Robot
+Level "1" -- "0..*" RobotStation
+Robot "0..*" -- "0..1" RobotStation
+SubOrder "0..*" -- "0..1" Robot
+Robot "1" -- "0..*" StationMovement
+RobotStation "1" -- "0..*" StationMovement
+Robot ..> RobotState
+StationMovement ..> MovementType
 
 @enduml
