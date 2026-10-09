@@ -1,0 +1,1 @@
+ALTER TABLE AREA ADD CONSTRAINT ck_area_elev_or_shop CHECK (elevator_id IS NULL OR shop_id IS NULL);
