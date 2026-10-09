@@ -1,7 +1,7 @@
 # 🧪 QA & Test Documentation: [USLP03] Shopping Front-Office Skeleton (Console UI)
 
 * **User Story Reference:** [US-USLP03: Shopping Front-Office Skeleton](./readme.md)
-* **QA Lead / Owner:** (Developer / QA Team)
+* **QA Lead / Owner:** (João Teixeira)
 * **Target Environment:** `Local / Dev`
 * **QA Status:** 🟢 Passed
 
