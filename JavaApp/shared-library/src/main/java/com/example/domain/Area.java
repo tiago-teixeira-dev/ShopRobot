@@ -1,3 +1,5 @@
+package com.example.domain;
+
 /**
  * Represents an area that belongs to a specific level.
  */

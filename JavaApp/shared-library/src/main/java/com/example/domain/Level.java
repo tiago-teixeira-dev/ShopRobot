@@ -1,3 +1,5 @@
+package com.example.domain;
+
 /**
  * Represents a level with a number and an optional name.
  */

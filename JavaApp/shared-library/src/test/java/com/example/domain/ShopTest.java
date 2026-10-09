@@ -1,3 +1,5 @@
+package com.example.domain;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,7 +38,7 @@ class ShopTest {
 
     /**
      * Tests that a null or blank shop name is rejected.
-     */git remote set-url origin https://Tiago1260607@github.com/Departamento-de-Engenharia-Informatica/SEM3PI-26-27-2DH04.git
+     */
     @Test
     void blankOrNullNameIsRejected() {
         assertThrows(

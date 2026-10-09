@@ -1,3 +1,5 @@
+package com.example.domain;
+
 /**
  * A shop that joined the ShopRobot solution, located in an {@link Area}.
  */
