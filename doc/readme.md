@@ -37,6 +37,7 @@ Please keep this table updated at all times!
 | **Alex Rivera** | US-103 | — | — | — | US-501, US-502 |
 | **Maria Garcia** | — | US-203 | US-302, US-303 | — | — |
 | **David Chen** | — | — | — | US-402, US-403 | US-503 |
+| **João Teixeira** | [USLP02](./USLP02/readme.md) | — | — | — | — |
 
 **QA**
 
@@ -47,6 +48,7 @@ Please keep this table updated at all times!
 | **Alex Rivera** | US-103 | — | — | — | US-501, US-502 |
 | **Maria Garcia** | — | US-203 | US-302, US-303 | — | — |
 | **David Chen** | — | — | — | US-402, US-403 | US-503 |
+| **Gonçalo Leite** | [USLP02](./USLP02/qa-readme.md) | — | — | — | — |
 
 ### 🏃 Sprint 2 Work Summary
 
