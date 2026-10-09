@@ -1,20 +1,21 @@
 package com.example.appone;
 
-import javafx.application.Application;
+import com.example.appone.ui.ShoppingConsoleUI;
 
 /**
- * Entry point of the ShopRobot Shopping App (front-office).
+ * Entry point of the Application.
  *
- * <p>Launches the login screen directly.</p>
+ * <p>Launches the text-based console UI directly.</p>
  */
 public class Main {
 
     /**
-     * Starts the JavaFX login screen.
+     * Starts the Console UI.
      *
      * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
-        Application.launch(LoginApp.class, args);
+        ShoppingConsoleUI ui = new ShoppingConsoleUI();
+        ui.start();
     }
 }
