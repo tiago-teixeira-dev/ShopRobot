@@ -1,0 +1,49 @@
+@startuml
+title USLP04 - List the stores of a level
+
+actor Customer
+participant ShoppingConsoleUI
+participant SampleDataLoader
+participant ListShopsUI
+participant JdbcLevelDao
+participant JdbcShopDao
+database "H2" as DB
+
+Customer -> ShoppingConsoleUI : chooses 1 (View Stores)
+
+alt feature listShops enabled
+    ShoppingConsoleUI -> SampleDataLoader : load(dataSource)
+    SampleDataLoader -> DB : run sample data script
+    ShoppingConsoleUI -> ListShopsUI : run(scanner)
+    ListShopsUI -> JdbcLevelDao : findAll()
+    JdbcLevelDao -> DB : SELECT levels
+    DB --> JdbcLevelDao : rows
+    JdbcLevelDao --> ListShopsUI : List<Level>
+
+    alt no levels
+        ListShopsUI -> Customer : "No levels available."
+    else there are levels
+        loop until a valid option is entered
+            ListShopsUI -> Customer : list levels (0 = Back)
+            Customer -> ListShopsUI : option
+        end
+
+        alt option is a level
+            ListShopsUI -> JdbcShopDao : findByLevel(levelNumber)
+            JdbcShopDao -> DB : SELECT active shops of the level
+            DB --> JdbcShopDao : rows
+            JdbcShopDao --> ListShopsUI : List<Shop>
+
+            alt level has shops
+                ListShopsUI -> Customer : shop names
+            else level without shops
+                ListShopsUI -> Customer : "No shops on this level."
+            end
+        else option is 0 (Back)
+            ListShopsUI --> ShoppingConsoleUI : return
+        end
+    end
+else feature disabled
+    ShoppingConsoleUI -> Customer : "This feature is not available yet."
+end
+@enduml

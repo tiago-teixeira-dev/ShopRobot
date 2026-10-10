@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
+     data-diagram-type="SEQUENCE" style="width:1092px;height:1149px;background:#FFFFFF;" width="1092px" height="1149px"
+     viewBox="0 0 1092 1149" zoomAndPan="magnify" preserveAspectRatio="none"
+     contentStyleType="text/css"><?plantuml 1.2026.8?>
+    <defs/>
+    <g font-family="sans-serif" lengthAdjust="spacing">
+        <g class="title" data-source-line="1">
+            <text x="432.606" y="30.107" fill="#000" font-size="14" textLength="224.848" font-weight="700">USLP04 - List
+                the stores of a level
+            </text>
+        </g>
+        <rect x="13" y="171.533" width="1059.06" height="864.217" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <rect x="32" y="423.861" width="1015.06" height="545.967" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <rect x="70" y="509.074" width="516.688" height="91.873" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <rect x="51" y="618.947" width="971.06" height="336.881" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <rect x="70" y="777.402" width="516.688" height="112.504" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <g>
+            <title>Customer</title>
+            <rect x="82.5" y="128.242" width="8" height="931.508" fill="#000" fill-opacity="0"/>
+            <line x1="86" y1="128.242" x2="86" y2="1059.75"
+                  style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+        </g>
+        <g>
+            <title>ShoppingConsoleUI</title>
+            <rect x="298.548" y="128.242" width="8" height="931.508" fill="#000" fill-opacity="0"/>
+            <line x1="302.048" y1="128.242" x2="302.048" y2="1059.75"
+                  style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+        </g>
+        <g>
+            <title>SampleDataLoader</title>
+            <rect x="445.13" y="128.242" width="8" height="931.508" fill="#000" fill-opacity="0"/>
+            <line x1="448.63" y1="128.242" x2="448.63" y2="1059.75"
+                  style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+        </g>
+        <g>
+            <title>ListShopsUI</title>
+            <rect x="567.188" y="128.242" width="8" height="931.508" fill="#000" fill-opacity="0"/>
+            <line x1="570.688" y1="128.242" x2="570.688" y2="1059.75"
+                  style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+        </g>
+        <g>
+            <title>JdbcLevelDao</title>
+            <rect x="673.292" y="128.242" width="8" height="931.508" fill="#000" fill-opacity="0"/>
+            <line x1="676.792" y1="128.242" x2="676.792" y2="1059.75"
+                  style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+        </g>
+        <g>
+            <title>JdbcShopDao</title>
+            <rect x="785.629" y="128.242" width="8" height="931.508" fill="#000" fill-opacity="0"/>
+            <line x1="789.129" y1="128.242" x2="789.129" y2="1059.75"
+                  style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+        </g>
+        <g>
+            <title>H2</title>
+            <rect x="1002.56" y="128.242" width="8" height="931.508" fill="#000" fill-opacity="0"/>
+            <line x1="1006.06" y1="128.242" x2="1006.06" y2="1059.75"
+                  style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;"/>
+        </g>
+        <text x="52.659" y="124.729" fill="#000" font-size="14" textLength="60.683">Customer</text>
+        <ellipse cx="86" cy="58.121" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+        <path d="M86,66.121 L86,93.121 M73,74.121 L99,74.121 M86,93.121 L73,108.121 M86,93.121 L99,108.121"
+              style="stroke:#181818;stroke-width:0.5;" fill="none"/>
+        <rect x="232.783" y="94.621" width="138.53" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="239.783" y="116.729" fill="#000" font-size="14" textLength="124.53">ShoppingConsoleUI</text>
+        <rect x="381.313" y="94.621" width="134.634" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="388.313" y="116.729" fill="#000" font-size="14" textLength="120.634">SampleDataLoader</text>
+        <rect x="525.947" y="94.621" width="89.482" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="532.947" y="116.729" fill="#000" font-size="14" textLength="75.482">ListShopsUI</text>
+        <rect x="625.43" y="94.621" width="102.724" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="632.43" y="116.729" fill="#000" font-size="14" textLength="88.724">JdbcLevelDao</text>
+        <rect x="738.153" y="94.621" width="101.951" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="745.153" y="116.729" fill="#000" font-size="14" textLength="87.951">JdbcShopDao</text>
+        <text x="994.111" y="124.729" fill="#000" font-size="14" textLength="17.896">H2</text>
+        <path d="M988.06,73.621 C988.06,63.621 1006.06,63.621 1006.06,63.621 C1006.06,63.621 1024.06,63.621 1024.06,73.621 L1024.06,99.621 C1024.06,109.621 1006.06,109.621 1006.06,109.621 C1006.06,109.621 988.06,109.621 988.06,99.621 L988.06,73.621"
+              style="stroke:#181818;stroke-width:0.5;" fill="#E2E2F0"/>
+        <path d="M988.06,73.621 C988.06,83.621 1006.06,83.621 1006.06,83.621 C1006.06,83.621 1024.06,83.621 1024.06,73.621"
+              style="stroke:#181818;stroke-width:0.5;" fill="none"/>
+        <text x="52.659" y="1074.857" fill="#000" font-size="14" textLength="60.683">Customer</text>
+        <ellipse cx="86" cy="1086.871" rx="8" ry="8" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"/>
+        <path d="M86,1094.871 L86,1121.871 M73,1102.871 L99,1102.871 M86,1121.871 L73,1136.871 M86,1121.871 L99,1136.871"
+              style="stroke:#181818;stroke-width:0.5;" fill="none"/>
+        <rect x="232.783" y="1059.75" width="138.53" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="239.783" y="1081.857" fill="#000" font-size="14" textLength="124.53">ShoppingConsoleUI</text>
+        <rect x="381.313" y="1059.75" width="134.634" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="388.313" y="1081.857" fill="#000" font-size="14" textLength="120.634">SampleDataLoader</text>
+        <rect x="525.947" y="1059.75" width="89.482" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="532.947" y="1081.857" fill="#000" font-size="14" textLength="75.482">ListShopsUI</text>
+        <rect x="625.43" y="1059.75" width="102.724" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="632.43" y="1081.857" fill="#000" font-size="14" textLength="88.724">JdbcLevelDao</text>
+        <rect x="738.153" y="1059.75" width="101.951" height="32.621" fill="#E2E2F0"
+              style="stroke:#181818;stroke-width:0.5;" rx="2.5" ry="2.5"/>
+        <text x="745.153" y="1081.857" fill="#000" font-size="14" textLength="87.951">JdbcShopDao</text>
+        <text x="994.111" y="1074.857" fill="#000" font-size="14" textLength="17.896">H2</text>
+        <path d="M988.06,1088.371 C988.06,1078.371 1006.06,1078.371 1006.06,1078.371 C1006.06,1078.371 1024.06,1078.371 1024.06,1088.371 L1024.06,1114.371 C1024.06,1124.371 1006.06,1124.371 1006.06,1124.371 C1006.06,1124.371 988.06,1124.371 988.06,1114.371 L988.06,1088.371"
+              style="stroke:#181818;stroke-width:0.5;" fill="#E2E2F0"/>
+        <path d="M988.06,1088.371 C988.06,1098.371 1006.06,1098.371 1006.06,1098.371 C1006.06,1098.371 1024.06,1098.371 1024.06,1088.371"
+              style="stroke:#181818;stroke-width:0.5;" fill="none"/>
+        <polygon points="290.048,155.533,300.048,159.533,290.048,163.533,294.048,159.533" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="86" y1="159.533" x2="296.048" y2="159.533" style="stroke:#181818;stroke-width:1;"/>
+        <text x="93" y="154.271" fill="#000" font-size="13" textLength="140.893">chooses 1 (View Stores)</text>
+        <path d="M13,171.533 L73.171,171.533 L73.171,180.824 L63.171,190.824 L13,190.824 L13,171.533"
+              style="stroke:#000;stroke-width:1.5;" fill="#EEE"/>
+        <rect x="13" y="171.533" width="1059.06" height="864.217" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <text x="28" y="186.562" fill="#000" font-size="13" textLength="15.171" font-weight="700">alt</text>
+        <text x="88.171" y="185.403" fill="#000" font-size="11" textLength="141.19" font-weight="700">[feature listShops
+            enabled]
+        </text>
+        <polygon points="436.63,220.115,446.63,224.115,436.63,228.115,440.63,224.115" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="302.048" y1="224.115" x2="442.63" y2="224.115" style="stroke:#181818;stroke-width:1;"/>
+        <text x="309.048" y="218.853" fill="#000" font-size="13" textLength="99.728">load(dataSource)</text>
+        <polygon points="994.06,251.406,1004.06,255.406,994.06,259.406,998.06,255.406" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="448.63" y1="255.406" x2="1000.06" y2="255.406" style="stroke:#181818;stroke-width:1;"/>
+        <text x="455.63" y="250.144" fill="#000" font-size="13" textLength="127.893">run sample data script</text>
+        <polygon points="558.688,282.697,568.688,286.697,558.688,290.697,562.688,286.697" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="302.048" y1="286.697" x2="564.688" y2="286.697" style="stroke:#181818;stroke-width:1;"/>
+        <text x="309.048" y="281.435" fill="#000" font-size="13" textLength="73.696">run(scanner)</text>
+        <polygon points="664.792,313.988,674.792,317.988,664.792,321.988,668.792,317.988" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="570.688" y1="317.988" x2="670.792" y2="317.988" style="stroke:#181818;stroke-width:1;"/>
+        <text x="577.688" y="312.726" fill="#000" font-size="13" textLength="44.065">findAll()</text>
+        <polygon points="994.06,345.279,1004.06,349.279,994.06,353.279,998.06,349.279" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="676.792" y1="349.279" x2="1000.06" y2="349.279" style="stroke:#181818;stroke-width:1;"/>
+        <text x="683.792" y="344.017" fill="#000" font-size="13" textLength="87.42">SELECT levels</text>
+        <polygon points="687.792,376.57,677.792,380.57,687.792,384.57,683.792,380.57" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="681.792" y1="380.57" x2="1005.06" y2="380.57"
+              style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
+        <text x="693.792" y="375.308" fill="#000" font-size="13" textLength="27.447">rows</text>
+        <polygon points="581.688,407.861,571.688,411.861,581.688,415.861,577.688,411.861" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="575.688" y1="411.861" x2="675.792" y2="411.861"
+              style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
+        <text x="587.688" y="406.599" fill="#000" font-size="13" textLength="66.492">List&lt;Level></text>
+        <path d="M32,423.861 L92.171,423.861 L92.171,433.152 L82.171,443.152 L32,443.152 L32,423.861"
+              style="stroke:#000;stroke-width:1.5;" fill="#EEE"/>
+        <rect x="32" y="423.861" width="1015.06" height="545.967" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <text x="47" y="438.89" fill="#000" font-size="13" textLength="15.171" font-weight="700">alt</text>
+        <text x="107.171" y="437.731" fill="#000" font-size="11" textLength="54.404" font-weight="700">[no levels]
+        </text>
+        <polygon points="97,472.443,87,476.443,97,480.443,93,476.443" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="91" y1="476.443" x2="569.688" y2="476.443" style="stroke:#181818;stroke-width:1;"/>
+        <text x="103" y="471.181" fill="#000" font-size="13" textLength="121.234">"No levels available."</text>
+        <line x1="32" y1="485.443" x2="1047.06" y2="485.443" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
+        <text x="37" y="499.313" fill="#000" font-size="11" textLength="87.436" font-weight="700">[there are levels]
+        </text>
+        <path d="M70,509.074 L142.435,509.074 L142.435,518.365 L132.435,528.365 L70,528.365 L70,509.074"
+              style="stroke:#000;stroke-width:1.5;" fill="#EEE"/>
+        <rect x="70" y="509.074" width="516.688" height="91.873" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <text x="85" y="524.103" fill="#000" font-size="13" textLength="27.435" font-weight="700">loop</text>
+        <text x="157.435" y="522.944" fill="#000" font-size="11" textLength="159.511" font-weight="700">[until a valid
+            option is entered]
+        </text>
+        <polygon points="97,557.656,87,561.656,97,565.656,93,561.656" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="91" y1="561.656" x2="569.688" y2="561.656" style="stroke:#181818;stroke-width:1;"/>
+        <text x="103" y="556.394" fill="#000" font-size="13" textLength="115.953">list levels (0 = Back)</text>
+        <polygon points="558.688,588.947,568.688,592.947,558.688,596.947,562.688,592.947" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="86" y1="592.947" x2="564.688" y2="592.947" style="stroke:#181818;stroke-width:1;"/>
+        <text x="93" y="587.685" fill="#000" font-size="13" textLength="35.42">option</text>
+        <path d="M51,618.947 L111.171,618.947 L111.171,628.238 L101.171,638.238 L51,638.238 L51,618.947"
+              style="stroke:#000;stroke-width:1.5;" fill="#EEE"/>
+        <rect x="51" y="618.947" width="971.06" height="336.881" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <text x="66" y="633.976" fill="#000" font-size="13" textLength="15.171" font-weight="700">alt</text>
+        <text x="126.171" y="632.817" fill="#000" font-size="11" textLength="89.848" font-weight="700">[option is a
+            level]
+        </text>
+        <polygon points="777.129,667.529,787.129,671.529,777.129,675.529,781.129,671.529" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="570.688" y1="671.529" x2="783.129" y2="671.529" style="stroke:#181818;stroke-width:1;"/>
+        <text x="577.688" y="666.267" fill="#000" font-size="13" textLength="148.84">findByLevel(levelNumber)</text>
+        <polygon points="994.06,698.82,1004.06,702.82,994.06,706.82,998.06,702.82" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="789.129" y1="702.82" x2="1000.06" y2="702.82" style="stroke:#181818;stroke-width:1;"/>
+        <text x="796.129" y="697.558" fill="#000" font-size="13" textLength="192.931">SELECT active shops of the level
+        </text>
+        <polygon points="800.129,730.111,790.129,734.111,800.129,738.111,796.129,734.111" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="794.129" y1="734.111" x2="1005.06" y2="734.111"
+              style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
+        <text x="806.129" y="728.849" fill="#000" font-size="13" textLength="27.447">rows</text>
+        <polygon points="581.688,761.402,571.688,765.402,581.688,769.402,577.688,765.402" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="575.688" y1="765.402" x2="788.129" y2="765.402"
+              style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
+        <text x="587.688" y="760.14" fill="#000" font-size="13" textLength="65.774">List&lt;Shop></text>
+        <path d="M70,777.402 L130.171,777.402 L130.171,786.693 L120.171,796.693 L70,796.693 L70,777.402"
+              style="stroke:#000;stroke-width:1.5;" fill="#EEE"/>
+        <rect x="70" y="777.402" width="516.688" height="112.504" fill="none" style="stroke:#000;stroke-width:1.5;"/>
+        <text x="85" y="792.431" fill="#000" font-size="13" textLength="15.171" font-weight="700">alt</text>
+        <text x="145.171" y="791.272" fill="#000" font-size="11" textLength="89.251" font-weight="700">[level has
+            shops]
+        </text>
+        <polygon points="97,825.984,87,829.984,97,833.984,93,829.984" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="91" y1="829.984" x2="569.688" y2="829.984" style="stroke:#181818;stroke-width:1;"/>
+        <text x="103" y="824.722" fill="#000" font-size="13" textLength="70.821">shop names</text>
+        <line x1="70" y1="838.984" x2="586.688" y2="838.984" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
+        <text x="75" y="852.854" fill="#000" font-size="11" textLength="109.393" font-weight="700">[level without
+            shops]
+        </text>
+        <polygon points="97,877.906,87,881.906,97,885.906,93,881.906" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="91" y1="881.906" x2="569.688" y2="881.906" style="stroke:#181818;stroke-width:1;"/>
+        <text x="103" y="876.644" fill="#000" font-size="13" textLength="140.023">"No shops on this level."</text>
+        <line x1="51" y1="904.906" x2="1022.06" y2="904.906" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
+        <text x="56" y="918.776" fill="#000" font-size="11" textLength="99.005" font-weight="700">[option is 0 (Back)]
+        </text>
+        <polygon points="313.048,943.828,303.048,947.828,313.048,951.828,309.048,947.828" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="307.048" y1="947.828" x2="569.688" y2="947.828"
+              style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;"/>
+        <text x="319.048" y="942.565" fill="#000" font-size="13" textLength="33.96">return</text>
+        <line x1="13" y1="984.828" x2="1072.06" y2="984.828" style="stroke:#000;stroke-width:1;stroke-dasharray:2,2;"/>
+        <text x="18" y="998.698" fill="#000" font-size="11" textLength="91.685" font-weight="700">[feature disabled]
+        </text>
+        <polygon points="97,1023.75,87,1027.75,97,1031.75,93,1027.75" fill="#181818"
+                 style="stroke:#181818;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:10;"/>
+        <line x1="91" y1="1027.75" x2="301.048" y2="1027.75" style="stroke:#181818;stroke-width:1;"/>
+        <text x="103" y="1022.487" fill="#000" font-size="13" textLength="192.048">"This feature is not available
+            yet."
+        </text>
+        <?plantuml-src bLHDZzem4BtdLumuXGCLhNfQjKWBhDHMqQeIkxsRP6Yi6Zko7T3--yuuECG9IzLSadZcpPkFD_RIAuJNNV5p-HaMK4ZdmTS8pXkB3im112WyeSeoKT8PR5eo7T5cZR1Ubh8HsiEkDaqZzU-DqSueVFsUMiMnKRWLNXH6L2CeCpBSZK0_gdrPCF5Mc8c10NnUKSozS0YpRvzc81nirraMCuJ5QfeOF41P6-Eeje-G_v9uXbqeTKu5AWy75Bwr22gc1QZ5Nc6L0JtJSCmnAeye57tadDpEjBR4UGSU-n5skoPlssfmmGYC0LTQsVZt2GSjwz2vAuNMQ3kUePcyXuqazuFKrQDIUUUR66C-kwVYQVFIZTq5DpfUJ4DPStOteamovBylmRxAWZytMfiXmOsy-p4-mEmvEeCu2Qbu81zc0KXdo8AbaGaUMnfI6TD0gxrK9EEJKB82qtXfD4WUh2TOrJlVpu454PF8b_0LrgByCq_0G-6b7UX8UsVKLTR_S3EkISLjkvFKO04kyro_XUxc0VhS7lTH2l4PGaPJfgsM9zhte7LQTrx-QGe30Lof-_dVfBaj0_vTPGcA6n0OeQOD3eaazljpON_GueWfAEYYYtgMlZQj_-_8hBfBMpIrXOOJubs4DvnbGdgTvHBogKWIldTkA8jq1wLoYUz04I-fIhf_t4t3SbwuX0YbJstyTPtW3JrLHXH_0G00?>
+    </g>
+</svg>
