@@ -13,10 +13,19 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+/**
+ * Tests {@link JdbcLevelDao} against the H2 sample data.
+ */
 class JdbcLevelDaoTest {
 
     private JdbcLevelDao dao;
 
+    /**
+     * Recreates the tables and sample data from {@code uslp04-sample-data.sql}
+     * before each test, so every test starts from the same state.
+     *
+     * @throws Exception if the script cannot be read or executed
+     */
     @BeforeEach
     void setUp() throws Exception {
         DataSource dataSource = DatabaseConfig.getDataSource();
@@ -28,6 +37,10 @@ class JdbcLevelDaoTest {
         dao = new JdbcLevelDao(dataSource);
     }
 
+    /**
+     * Tests that all levels are returned ordered by level number, and that a
+     * level without a name keeps a null name.
+     */
     @Test
     void findAllReturnsLevelsOrderedByNumber() {
         List<Level> levels = dao.findAll();
