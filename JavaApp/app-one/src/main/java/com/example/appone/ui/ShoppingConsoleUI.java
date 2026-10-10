@@ -1,6 +1,11 @@
 package com.example.appone.ui;
 
 import java.util.Scanner;
+import com.example.dao.DaoException;
+import com.example.dao.DatabaseConfig;
+import com.example.dao.JdbcLevelDao;
+import com.example.dao.JdbcShopDao;
+import com.example.dao.SampleDataLoader;
 
 /**
  * Text-based user interface for the ShopRobot application.
@@ -10,6 +15,12 @@ import java.util.Scanner;
  */
 public class ShoppingConsoleUI {
 
+    /**
+     * Feature flag for USLP04 (list the stores of a level). Can be disabled with
+     * {@code -Dfeature.listShops=false}.
+     */
+    private static final boolean LIST_SHOPS_ENABLED =
+            Boolean.parseBoolean(System.getProperty("feature.listShops", "true"));
     /**
      * Starts the interactive console loop.
      * Displays the main menu and processes user input until the exit option (0) is chosen.
@@ -49,8 +60,11 @@ public class ShoppingConsoleUI {
     private void processOption(int option, Scanner scanner) {
         switch (option) {
             case 1:
-                System.out.println("\n[Executing: View Stores...]");
-                // TODO: Chamar o controlador adequado para listar as lojas a partir da base de dados (JDBC)
+                if (LIST_SHOPS_ENABLED) {
+                    listShops(scanner);
+                } else {
+                    System.out.println("\nThis feature is not available yet.");
+                }
                 break;
             case 2:
                 System.out.println("\n[Executing: Place Order...]");
@@ -61,6 +75,25 @@ public class ShoppingConsoleUI {
                 break;
             default:
                 System.out.println("\nInvalid option! Please try again.");
+        }
+    }
+    /**
+     * Shows the levels and the shops of the chosen level (USLP04).
+     *
+     * <p>The sample data is loaded first, as a temporary solution until the
+     * shopping data is imported (USLP06).</p>
+     *
+     * @param scanner the scanner used to read the user input
+     */
+    private void listShops(Scanner scanner) {
+        try {
+            SampleDataLoader.load(DatabaseConfig.getDataSource());
+            new ListShopsUI(
+                    new JdbcLevelDao(DatabaseConfig.getDataSource()),
+                    new JdbcShopDao(DatabaseConfig.getDataSource())
+            ).run(scanner);
+        } catch (DaoException e) {
+            System.out.println("\nError: could not read the stores from the database.");
         }
     }
 }
