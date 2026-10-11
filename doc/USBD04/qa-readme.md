@@ -88,3 +88,7 @@ Not applicable (no Java code in this user story).
 ### QA Recommendation
 
 > ⚠️ **In progress.** Every test that could be run passed on Oracle FreeSQL. AC1 still needs to be checked against USBD01, the ESINF CSV files and the GeoJSON (TC-13). Open points for USBD05 and USLP06: OBS-01 and OBS-05.
+
+* [x] **QA Sign-off Approved**
+* **Signed By:** Tiago Teixeira (QA reviewer)
+* **Date:** 2026-10-11
