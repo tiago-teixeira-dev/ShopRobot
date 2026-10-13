@@ -1,0 +1,274 @@
+# [USBD04] Relational Model (logical level)
+
+* **Priority:** P0
+* **Story Points:** 5 (size L)
+* **Module / Component:** Database / Relational model (`doc/USBD04`)
+* **Status:** Testing
+
+---
+
+## 👤 User Story Description
+
+**As a** Retailer Administrator  
+**I want** the structure of the ShopRobot database to be designed  
+**So that** the information of the service is stored in an organised and consistent way
+
+Create the relational model (logical level) of the database: the tables, how they relate to each other and the rules the data must follow. It is based on the domain model (USLP01) and covers the requirements of the project (USBD01).
+
+The model must be complete enough for the script that creates the database in Oracle to be generated automatically from it. Creating the database is delivered in USBD05.
+
+**Source:** Project statement, USBD04.
+
+---
+
+## 🚦 Definition of Ready (DoR)
+
+* [ ] **Clear User Story**
+* [ ] **Acceptance Criteria Defined**
+* [ ] **Understood by the Team**
+* [ ] **Dependencies Identified**
+* [ ] **Estimated and Prioritised**
+* [ ] **Broken Down**
+* [ ] **QA Planned**
+* [ ] **Small Enough**
+* [ ] **Aligned with the Sprint Goal**
+* [ ] **Ready on the Board**
+
+---
+
+## 💬 Customer Specifications & Clarifications
+
+* No clarifications registered yet. Add here each answer from the teachers, with its date.
+
+### Assumptions (to be confirmed)
+
+* The cart and the order are different tables. The cart is temporary and the order is created when the purchase is confirmed.
+* A shop can occupy several areas, and an area has at most one shop.
+* Enumerations are `CHECK` constraints and not lookup tables, because their values are short and closed.
+* Area categories and area types are tables, because the statement says the list of area types is not complete.
+* Contact data, `active`, `available`, `delivered_at`, `unit_price` and `actual_time` come from the domain model and are not in the statement.
+* The units (weight, volume, price, battery) are not defined yet. They must be fixed in the glossary.
+
+### Open points
+
+* `SHOP.merchant_id` is `NOT NULL`, but the GeoJSON import (USLP06) creates shops without knowing the merchant. Decide with the USLP06 team whether the column should be optional or the import should create a default merchant.
+* AC1 still has to be cross-checked against USBD01, the ESINF CSV files and the GeoJSON file (TC-13 of the QA report).
+
+---
+
+## ✅ Acceptance Criteria
+
+* [ ] **AC1 - Covers the requirements:** Given the requirements of the project statement, the user stories and the clarifications from the client, when the relational model is reviewed, then it covers all of them.
+* [ ] **AC2 - Complete model:** Given the relational model, when it is reviewed, then it includes an ER diagram (a diagram of the tables and their relations) and all the constraints (the rules the data must follow, such as keys and mandatory values).
+* [ ] **AC3 - Ready for the database script:** Given the complete relational model, when a tool or an AI assistant is used on it, then the script that creates the database in Oracle can be generated automatically.
+
+---
+
+## 🔒 Non-Functional Requirements
+
+* **NFR01 (Business rules):** the rules that the database can check are `CHECK`, `UNIQUE`, `NOT NULL` and foreign keys. The others are listed below and will be done in PL/SQL.
+* **NFR02 (Database):** the database must reflect the necessary data integrity, and all operations will use a PL/SQL API with the DAO pattern.
+* **NFR05 (Documentation):** the ER diagram is in SVG.
+
+---
+
+## 🔗 Found Out Dependencies
+
+### Upstream (required before starting)
+* **USLP01** Domain model (this model comes from it).
+* **USBD01** Requirements document.
+
+### Downstream (impacted by this story)
+* **USBD05** Instantiate the model in Oracle.
+* USLP06 and USLP04 also need these tables to store and read the shops.
+
+---
+
+## 📥 Input & Output Data
+
+### Inputs
+| Source | Used for |
+|---|---|
+| Domain model (USLP01) | Tables, columns and relations |
+| ESINF CSV files (robots, stations, orders) | Check that every field has a column |
+| GeoJSON file | Check the columns of levels, areas and vertices |
+
+### Outputs
+| File | Description |
+|---|---|
+| `ShopRobot ERD.svg` | ER diagram (Visual Paradigm) |
+| `ddl.sql` | Oracle DDL generated from the diagram |
+| `constraints.sql` | Constraints the diagram does not express (run after `ddl.sql`) |
+| `tests.sql` | Seed data and constraint tests (run after both scripts above) |
+| `drop_all.sql` | Removes all tables so the tests can be run again from zero |
+
+![ER diagram](<ShopRobot ERD.svg>)
+
+---
+
+## Conversion rules (domain model to relational model)
+
+| Domain model | Relational model |
+|---|---|
+| Class | Table |
+| Attribute | Column, `NOT NULL` unless marked `[0..1]` |
+| Attribute `{unique}` | `UNIQUE` |
+| Identity attribute | Primary key |
+| Association `1` to `0..*` | Foreign key on the "many" side |
+| Optional association `0..1` | Foreign key that accepts null |
+| Enumeration | `VARCHAR2` with a `CHECK` on the values |
+| Boolean | `NUMBER(1)` with `CHECK (... IN (0,1))` |
+
+* **Names:** upper case with underscores for tables, lower case for columns. Oracle reserved words were avoided: `Order` is `CUSTOMER_ORDER`, `Level` is `SHOPPING_LEVEL`, `number` is `level_number`. The attributes `type`, `state` and `status` are `movement_type`, `robot_state` and `order_status`.
+### Identity that comes from the parent
+
+`Level`, `Vertex`, `CartItem`, `OrderItem` and `Stop` have no identity attribute of their own in the domain model. Their identity comes from the parent object (they are drawn with a composition). In the database each one has a technical primary key, to make the foreign keys simple, and a composite `UNIQUE` made of the foreign key to the parent plus the value that tells them apart. This keeps the identity from the parent, and prevents duplicates inside the same parent.
+
+| Class | Parent (composition in the model) | Identity that comes from the parent | In the database |
+|---|---|---|---|
+| Level | ShoppingLocation | shopping location + level number | `SHOPPING_LEVEL`: `level_id` + `UNIQUE (location_id, level_number)` |
+| Vertex | Area | area + sequence number | `VERTEX`: `vertex_id` + `UNIQUE (area_id, sequence_number)` |
+| CartItem | ShoppingCart | cart + product | `CART_ITEM`: `cart_item_id` + `UNIQUE (cart_id, product_id)` |
+| OrderItem | Order | order + product | `ORDER_ITEM`: `order_item_id` + `UNIQUE (order_id, product_id)` |
+| Stop | SubOrder | sub-order + sequence number | `STOP`: `stop_id` + `UNIQUE (sub_order_id, sequence_number)` |
+
+All five foreign keys to the parent are `NOT NULL`, so none of these rows can exist without its parent.
+
+Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, `CART_ITEM`, `ORDER_ITEM` and `STOP` would delete these rows when their parent is deleted (same life cycle as the composition). It is not applied to `SHOPPING_LEVEL`, because deleting a shopping location should be blocked while it has data. Without it, Oracle does not allow deleting a parent that still has these rows.
+
+---
+
+## Tables
+
+| Table | Primary key | Foreign keys | Unique |
+|---|---|---|---|
+| RETAILER_COMPANY | retailer_id | | tax_number, email |
+| RETAILER_ADMINISTRATOR | administrator_id | retailer_id | email |
+| SHOPPING_LOCATION | shopping_location_id | retailer_id | |
+| MAINTENANCE_OPERATOR | operator_id | shopping_location_id | email |
+| SHOPPING_LEVEL | level_id | location_id | (location_id, level_number) |
+| ELEVATOR | elevator_id | shopping_location_id | |
+| AREA_CATEGORY | category_id | | name |
+| AREA_TYPE | area_type_id | category_id | (name, category_id) |
+| AREA | area_id | level_id, area_type_id, elevator_id (optional), shop_id (optional) | |
+| VERTEX | vertex_id | area_id | (area_id, sequence_number) |
+| MERCHANT | merchant_id | | tax_number, email |
+| SHOP | shop_id | merchant_id | |
+| PRODUCT | product_id | shop_id | |
+| CUSTOMER | customer_id | | email |
+| SHOPPING_CART | cart_id | customer_id | customer_id |
+| CART_ITEM | cart_item_id | cart_id, product_id | (cart_id, product_id) |
+| CUSTOMER_ORDER | order_id | customer_id, area_id | |
+| SUB_ORDER | sub_order_id | order_id, robot_id (optional) | |
+| ORDER_ITEM | order_item_id | order_id, product_id, sub_order_id (optional) | (order_id, product_id) |
+| STOP | stop_id | sub_order_id, area_id | (sub_order_id, sequence_number) |
+| ROBOT_STATION | station_id | level_id | |
+| ROBOT | robot_id | shopping_location_id, station_id (optional) | |
+| STATION_MOVEMENT | movement_id | robot_id, station_id | |
+
+---
+
+## Constraints
+
+### CHECK
+
+| Table | Rule |
+|---|---|
+| SHOPPING_LOCATION, SHOP | `active` in (0, 1) |
+| PRODUCT | `price`, `weight`, `volume` >= 0; `refrigerated` and `available` in (0, 1) |
+| ROBOT | `max_volume` > 0, `max_weight` > 0, `battery_level` between 0 and 100, `refrigerated` in (0, 1), `robot_state` in (READY, BUSY, CHARGING, MAINTENANCE) |
+| ROBOT_STATION | `capacity` > 0 |
+| STATION_MOVEMENT | `movement_type` in (ENTRY, EXIT) |
+| CUSTOMER_ORDER | `order_status` in (PENDING, ASSIGNED, IN_DELIVERY, DELIVERED, CANCELLED); `delivered_at` >= `created_at` |
+| SUB_ORDER | `refrigerated` in (0, 1) |
+| CART_ITEM, ORDER_ITEM | `quantity` > 0; `unit_price` >= 0 (ORDER_ITEM) |
+| VERTEX | `sequence_number` > 0, `latitude` between -90 and 90, `longitude` between -180 and 180 |
+| STOP | `sequence_number` > 0 |
+| AREA | not both `elevator_id` and `shop_id` (in `constraints.sql`) |
+
+### Other
+* **Composite UNIQUE** to keep the natural identity (see the table above).
+* **One cart per customer:** `UNIQUE` on `SHOPPING_CART.customer_id`.
+* **Optional links accept null:** `AREA.elevator_id`, `AREA.shop_id`, `SUB_ORDER.robot_id`, `ORDER_ITEM.sub_order_id` and `ROBOT.station_id` (a robot in use is not in a station).
+
+### Rules the database does not check by itself
+To be done in PL/SQL (NFR02) or with triggers:
+* The robots parked in a station do not exceed its `capacity`.
+* Customer parking levels have no robot station.
+* The areas of an elevator are on different levels, and an elevator has at least 2 areas.
+* Only an area of the category `shop` can have a shop, and each shop has at least one area.
+* Each area has at least 3 vertices.
+* Each order has at least one item and one sub-order.
+* The sub-orders of one order use different robots.
+
+---
+
+## Edge Cases
+
+* **Ids loaded from files:** every key uses `GENERATED AS IDENTITY`, and Oracle does not accept a manual id in that case. For the ESINF files and the test data, the keys of `ROBOT`, `CUSTOMER` and the tables loaded from files should be `GENERATED BY DEFAULT AS IDENTITY`. To be decided in USBD05.
+* **Robot in use:** `ROBOT.station_id` is null while the robot is out of the station.
+* **Order not yet divided:** `SUB_ORDER.robot_id` and `ORDER_ITEM.sub_order_id` are null until the order is divided and assigned.
+
+---
+
+## 🧪 Functional Tests / Validation
+
+| Scenario ID | Test Case / Steps | Expected Result |
+|---|---|---|
+| VAL-01 | Run `ddl.sql` and then `constraints.sql` on an empty Oracle schema | No errors, 23 tables |
+| VAL-02 | Insert a robot with `battery_level` = 150 | Rejected by the `CHECK` |
+| VAL-03 | Insert two levels with the same number in the same shopping location | The second one is rejected (unique) |
+| VAL-04 | Insert a second cart for the same customer | Rejected (unique) |
+| VAL-05 | Insert a second vertex, cart item, order item or stop with the same parent and distinguishing value | Rejected (unique) |
+
+### How to run
+
+On Oracle FreeSQL, sign in and open the Worksheet. Run `ddl.sql`, then `constraints.sql`; check that `SELECT COUNT(*) FROM user_tables;` returns 23 and `SELECT COUNT(*) FROM user_constraints WHERE constraint_type = 'R';` returns 30. Run `tests.sql` and check the Script Output tab: the errors marked as expected (`ORA-02290`, `ORA-00001` and `ORA-02292`) indicate the constraints are working. Run `drop_all.sql` before starting again.
+
+### Result
+
+The author ran the scripts on Oracle FreeSQL on 2026-10-10. They ran without errors, the counts were 23 tables and 30 foreign keys, and every test in `tests.sql` produced the expected result. The QA reviewer must repeat and confirm the run (see `qa-readme.md`).
+
+---
+
+## 🧪 QA & Test Documentation
+
+See Report at [QA & Test Documentation: USBD04](./qa-readme.md)
+
+---
+
+## 🧩 Related Modules & Classes
+
+* `doc/USBD04/ShopRobot ERD.svg`, `ddl.sql`, `constraints.sql`
+* `doc/domain-model/` (origin of this model)
+* `JavaApp` (future DAO classes will use these tables)
+
+---
+
+## 🔄 Sequence Diagram
+
+Not applicable (database user story).
+
+---
+
+## 🤖 Generative AI Use
+
+* **Tool:** GitHub Copilot.
+* **Purpose:** update this README to match the user-provided USBD04 story description and relational model details.
+* **Parts of the work:** Copilot edited the documentation based on the supplied content; the ER diagram, DDL, constraints and Oracle execution results were produced and reported by the author.
+
+---
+
+## 🏁 Definition of Done (DoD)
+
+* [ ] **Acceptance Criteria verified** by someone other than the author, and the result registered in `qa-readme.md`.
+* [ ] **Non-Functional Requirements** respected.
+* [ ] **Related features checked** (USBD05, USLP04 and USLP06 are not blocked by this model).
+* [ ] Coding rules, Javadoc, unit tests and nightly build: not applicable (no Java code in this story).
+* [ ] **Integrated in `main`** and **linked to its issue**.
+* [ ] **Diagrams** in SVG and the scripts in the repository.
+* [ ] **Domain model and glossary** kept in sync with this model.
+* [ ] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
+* [ ] **Generative AI use declared**, if used.
+* [ ] **Working hours registered** and sub-issues closed.
+* [ ] **Status updated** to *Done* and the issue closed.
