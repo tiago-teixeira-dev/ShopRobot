@@ -1,0 +1,40 @@
+@startuml
+title USLP05 - Back-office application startup
+
+actor "Retailer Administrator" as RA
+participant "Main" as M
+participant "DatabaseConfig" as DB
+participant "BackOfficeConsoleUI" as UI
+
+RA -> M : start the application
+activate M
+
+M -> DB : checkConnection()
+activate DB
+DB -> DB : open connection\nrun "SELECT 1"
+alt database not available
+  DB --> M : DaoException
+  M --> RA : "Error: Could not connect to the database"
+else database available
+  DB --> M : ok
+  deactivate DB
+
+  M -> UI : new BackOfficeConsoleUI()
+  M -> UI : start()
+  activate UI
+  loop until the user chooses 0
+    UI --> RA : show menu
+    RA -> UI : type an option
+    alt option 1
+      UI --> RA : "This feature is not available yet."\n(feature flag feature.importStores, USLP06)
+    else option 0
+      UI --> RA : "Goodbye!"
+    else any other input
+      UI --> RA : "Invalid option! Please try again."
+    end
+  end
+  deactivate UI
+end
+deactivate M
+
+@enduml
