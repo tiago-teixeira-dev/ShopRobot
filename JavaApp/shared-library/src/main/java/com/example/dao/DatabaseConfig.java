@@ -42,4 +42,17 @@ public final class DatabaseConfig {
             throw new DaoException("Failed to initialize database schema", e);
         }
     }
+    /**
+     * Checks that the database can be reached by running a simple query.
+     *
+     * @throws DaoException if the connection or the query fails
+     */
+    public static void checkConnection() {
+        try (Connection connection = DATA_SOURCE.getConnection();
+             Statement statement = connection.createStatement()) {
+            statement.execute("SELECT 1");
+        } catch (SQLException e) {
+            throw new DaoException("Could not connect to the database", e);
+        }
+    }
 }

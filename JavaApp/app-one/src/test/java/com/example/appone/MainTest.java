@@ -2,27 +2,35 @@ package com.example.appone;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Tests for {@link Main} (USLP03).
+ */
 class MainTest {
+
     @Test
-    void runsUserManagementWorkflow() {
+    void startsShoppingMenuAndExits() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        PrintStream originalOutput = System.out;
+        PrintStream originalOut = System.out;
+        InputStream originalIn = System.in;
 
         try {
-            System.setOut(new PrintStream(output));
+            // Types "0" so the menu exits by itself instead of waiting for the keyboard.
+            System.setIn(new ByteArrayInputStream("0\n".getBytes(StandardCharsets.UTF_8)));
+            System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
             Main.main(new String[0]);
         } finally {
-            System.setOut(originalOutput);
+            System.setIn(originalIn);
+            System.setOut(originalOut);
         }
 
-        String result = output.toString();
-        assertTrue(result.contains("Saved users:"));
-        assertTrue(result.contains("Updated user:"));
-        assertTrue(result.contains("Remaining users:"));
+        assertTrue(output.toString(StandardCharsets.UTF_8).contains("View Stores"));
     }
 }

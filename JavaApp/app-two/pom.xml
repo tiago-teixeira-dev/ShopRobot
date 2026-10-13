@@ -19,6 +19,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <configuration>
                     <skip>false</skip>
+                    <mainClass>com.example.apptwo.Main</mainClass>
                 </configuration>
             </plugin>
         </plugins>
@@ -29,6 +30,12 @@
             <groupId>com.example</groupId>
             <artifactId>shared-library</artifactId>
             <version>${project.version}</version>
+        </dependency>
+        <!-- USLP05 AC3: JSON support, used by the GeoJSON import in USLP06 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.17.2</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
