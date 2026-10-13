@@ -4,7 +4,7 @@
 * **Size:** M
 * **Area / Sprint:** LAPR3 (also covers USBD02) / Sprint 1
 * **Module / Component:** Documentation / `doc/glossary`
-* **Status:** In Progress
+* **Status:** Testing
 
 ---
 
@@ -39,9 +39,18 @@ Create the first version of the project glossary in `doc/glossary/readme.md`, re
 
 ## ✅ Acceptance Criteria
 
-* [ ] **AC1 - Consistent with the domain model:** *Given* the domain model diagram (USLP01), *when* the glossary is compared with it, *then* every concept in the glossary exists in the diagram and every concept in the diagram is defined in the glossary.
-* [ ] **AC2 - Business focus:** *Given* the glossary, *when* its entries are reviewed, *then* they describe business concepts of ShopRobot, not technical ones.
-* [ ] **AC3 - Relevant definitions:** *Given* an entry of the glossary, *when* it is read, *then* it explains the concept in the context of ShopRobot, not with a generic dictionary definition.
+* [ ] **AC1 - Consistent with the domain model**\
+  **Given** the domain model diagram (USLP01),\
+  **When** the glossary is compared with it,\
+  **Then** every concept in the glossary exists in the diagram and every concept in the diagram is defined in the glossary.
+* [ ] **AC2 - Business focus**\
+  **Given** the glossary,\
+  **When** its entries are reviewed,\
+  **Then** they describe business concepts of ShopRobot, not technical ones.
+* [ ] **AC3 - Relevant definitions**\
+  **Given** an entry of the glossary,\
+  **When** it is read,\
+  **Then** it explains the concept in the context of ShopRobot, not with a generic dictionary definition.
 
 ---
 
@@ -128,9 +137,9 @@ Not applicable (documentation only).
 Common items: see [`doc/definition-of-done.md`](../definition-of-done.md). Items of this US:
 
 * [ ] Acceptance Criteria verified by someone other than the author ([qa-readme.md](./qa-readme.md)).
-* [ ] Glossary written in `doc/glossary/readme.md` and integrated in `main` (see the Git rules of the team).
+* [x] Glossary written in `doc/glossary/readme.md` and integrated in `main` (see the Git rules of the team).
 * [ ] Consistent with the domain model (USLP01) after the review.
 * [ ] `doc/USLP02/readme.md` and `qa-readme.md` complete.
-* [ ] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
+* [x] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
 * [ ] Generative AI use declared, if used (§3.6), at the project defence.
 * [ ] Hours registered, sub-issues closed, Status set to Done.

@@ -95,7 +95,7 @@ It is kept in sync with the [domain model](../domain-model/domain-model.svg): ev
   * **Definition:** One stop planned in the route of a sub-order, in an area (for example, a shop to collect products or the delivery spot), with its place in the sequence and an estimated arrival time.
 
 * **Sub-Order**
-  * **Definition:** The part of an order that one robot delivers. Once the delivery is planned, each sub-order is assigned to one robot. An order is divided into sub-orders when a single robot cannot carry it, for example because of volume, weight, or because refrigerated and non-refrigerated items must travel apart. A sub-order groups order items, is refrigerated or not, and has the stops the robot makes. Every order has at least one sub-order.
+  * **Definition:** A part of an order intended for delivery by a robot. It can be assigned to a robot as part of delivery planning. An order is divided into sub-orders when a single robot cannot carry it, for example because of volume, weight, or because refrigerated and non-refrigerated items must travel apart. A sub-order groups order items, is refrigerated or not, and has the stops the robot makes. Every order has at least one sub-order.
 
 * **Vertex**
   * **Definition:** One corner of the polygon that draws an area, given by its latitude and longitude and its position in the sequence of the polygon.
