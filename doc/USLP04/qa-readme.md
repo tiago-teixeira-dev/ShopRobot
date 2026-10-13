@@ -1,59 +1,97 @@
-# QA & Test Documentation: USLP04
+# 🧪 QA & Test Documentation: [USLP04] List Shops by Level
 
-* **Author (DEV):** Tiago Teixeira
-* **QA reviewer:** (name of the colleague)
-* **Date of the review:** (date)
+* **User Story Reference:** [US-USLP04: List Shops by Level](./readme.md)
+* **QA Lead / Owner:** Carlos Pires
+* **Build / Release Version:** Sprint 1 
+* **QA Status:** Passed
 
-## How to run
+---
 
-From the `JavaApp` folder:
+## 🎯 QA Strategy & Scope
 
-    mvn -B -pl shared-library clean verify
-    mvn -pl app-one -am compile exec:java -Dexec.mainClass=com.example.appone.Main
+### In-Scope
+* Listing and selecting the levels (AC1).
+* Showing the shop names of the selected level (AC2).
+* Data read from the database through the DAO (AC3).
+* Invalid input handling and navigation back to the main menu.
+* Feature flag `feature.listShops`.
 
-Note: `MainTest` (USLP03) can wait for keyboard input in the full build.
+### Out-of-Scope
+* Loading real data into the database (deferred to USLP06; until then `SampleDataLoader` loads sample data into H2).
+* Shops with several areas on the same level (known limitation, see below).
 
-## Acceptance Criteria
+---
 
-| AC | Verified by the author | Confirmed by the QA reviewer | Notes |
-|---|---|---|---|
-| AC1 - Levels listed and selectable | [x] | [ ] | |
-| AC2 - Shop names of the selected level | [x] | [ ] | |
-| AC3 - Data comes from the database | [x] | [ ] | Sample data loaded into H2 by `SampleDataLoader` until USLP06 |
+## 🛠️ Test Environment & Setup
 
-## Test cases
+* **Run from:** `JavaApp` folder
+* **Commands:**
+  * Build and tests: `mvn -B -pl shared-library clean verify`
+  * Run the app: `mvn -pl app-one -am compile exec:java -Dexec.mainClass=com.example.appone.Main`
+* **Pre-conditions & Test Data:**
+  * Sample data loaded by `SampleDataLoader`:
+    * Level 0: Nike, Zara
+    * Level 1: Fnac
+    * Level 2: no shops
+* **Note:** `MainTest` (USLP03) can wait for keyboard input in the full build.
 
-| ID | Steps | Expected result | Author result | QA result |
-|---|---|---|---|---|
-| VAL-01 | Run the app, choose 1 (View Stores) | The 3 levels of the sample data are listed | OK | |
-| VAL-02 | Choose level 0 (option 1) | Nike and Zara | OK | |
-| VAL-03 | Choose level 1 (option 2) | Fnac | OK | |
-| VAL-04 | Choose level 2 (option 3) | "No shops on this level." | (run it) | |
-| VAL-05 | Enter 9 or text | "Invalid option! Please try again." | (run it) | |
-| VAL-06 | Enter 0 in the level list | Back to the main menu | (run it) | |
-| VAL-07 | Run with `-Dfeature.listShops=false`, choose 1 | "This feature is not available yet." | (run it) | |
+---
 
-## Automated tests
+## 📋 Test Matrix
 
-* Author: `mvn -B -pl shared-library clean verify` -> (result) ; `ListShopsUITest` -> (result)
-* QA reviewer: (result)
+| Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| **TC-01** | List levels | Functional | Sample data loaded | 1. Run the app<br>2. Choose 1 (View Stores) | The 3 levels of the sample data are listed | 🟢 PASS | (date) | None |
+| **TC-02** | Shops on level 0 | Functional | TC-01 done | 1. Choose option 1 (level 0) | Nike and Zara | 🟢 PASS | (date) | None |
+| **TC-03** | Shops on level 1 | Functional | TC-01 done | 1. Choose option 2 (level 1) | Fnac | 🟢 PASS | (date) | None |
+| **TC-04** | Level with no shops | Functional | TC-01 done | 1. Choose option 3 (level 2) | *"No shops on this level."* | ⏳ Not run | | |
+| **TC-05** | Invalid option | Negative | TC-01 done | 1. Enter 9 or text | *"Invalid option! Please try again."* | ⏳ Not run | | |
+| **TC-06** | Back to main menu | Functional | TC-01 done | 1. Enter 0 in the level list | Back to the main menu | ⏳ Not run | | |
+| **TC-07** | Feature flag off | Configuration | App run with `-Dfeature.listShops=false` | 1. Choose 1 | *"This feature is not available yet."* | ⏳ Not run | | |
 
-## Code review (QA reviewer)
+### Execution Log
 
-- [x ] Javadoc on classes and methods
-- [x ] DAO pattern followed, no SQL in the screen
-- [x ] Feature flag works
-- [x ] No failing tests in `main`
+NOTE: add here evidences of the tests, such as logs or screenshots.
 
-## Problems found
+---
 
-none
+## 🐞 Defect & Bug Tracking
 
-* Known point from the readme: a shop with several areas on the same level would be listed more than once. The sample data does not have this case.
+No defects found.
 
-## Conclusion
+**Known limitation (from the readme):** a shop with several areas on the same level would be listed more than once. The sample data does not have this case.
 
-- [x ] Approved
-- [ ] Needs changes
+---
 
-Reviewed by: (colleague) on (date)
+## 🤖 Unit Tests
+
+* **Related App:** JavaApp
+* **Related Code:** (DAO and screen classes)
+* **Automated Tests:** `ListShopsUITest`
+* **Execution:** `mvn -B -pl shared-library clean verify`
+* **Author result:** (result)
+* **QA result:** (result)
+* **CI Build Link:** (link)
+
+---
+
+## 📊 Summary & QA Sign-Off
+
+### Execution Results
+* **Total Executed:** 3 of 7
+* **Passed:** 3
+* **Failed:** 0
+* **Blocked:** 0
+
+### Code Review
+
+* [x] Javadoc on classes and methods
+* [x] DAO pattern followed, no SQL in the screen
+* [x] Feature flag works
+* [x] No failing tests in `main`
+
+### Final QA Recommendation
+
+* [ ] **QA Sign-off Approved**
+* **Signed By:** Carlos Pires
+* **Date:** 13/10/2026

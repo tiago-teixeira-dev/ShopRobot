@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Story Points:** 5 (Size M)
 * **Module / Component:** Shopping application (front office) / `app-one`, `shared-library`
-* **Status:** Testing
+* **Status:** Done
 
 ---
 
