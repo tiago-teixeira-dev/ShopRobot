@@ -30,7 +30,7 @@
 
 ## 💬 Customer Specifications & Clarifications
 
-* **Description:** Create the base of the Shopping application used by customers. It is built in Java and has a simple text menu and a connection to the database. It contains no business features yet. Listing the stores is delivered in USLP04.
+* **Description:** Create the base of the Shopping application used by customers. It is built in Java and has a simple text menu. It contains no business features yet. Listing the stores is delivered in USLP04.
 * **Clarification:** The application was previously developed in JavaFX, but must be completely refactored to a Text-Based UI (Console/Terminal).
 * **Clarification:** The new presentation layer (`ui` package) strictly limits itself to capturing terminal input and printing responses.
 
@@ -38,15 +38,10 @@
 
 ## ✅ Acceptance Criteria
 
-* [x] **AC1 - Text menu**  
+* [ ] **AC1 - Text menu**  
   *Given* the Shopping application is installed,  
   *When* the customer starts it,  
   *Then* a menu is shown in text and the user chooses an option by typing it.
-
-* [x] **AC2 - Database ready**  
-  *Given* the database is available,  
-  *When* the application starts,  
-  *Then* it connects to the database without errors and is ready to read and save data.
 
 ---
 
@@ -93,12 +88,13 @@
 | Scenario ID | Test Case / Steps | Expected Result |
 | :--- | :--- | :--- |
 | **TC-01** | Start application and enter `0` | Application prints exit message and gracefully terminates |
+| **TC-02** | Start application, enter `abc`, then `0` | Application shows an error message, shows the menu again and then exits |
 
 ---
 
 # 🧪 QA & Test Documentation
 
-See Report at [QA & Test Documentation: USLP03 Feature Title](./qa-readme.md)
+See Report at [QA & Test Documentation: USLP03](./qa-readme.md)
 
 ---
 
@@ -109,14 +105,12 @@ See Report at [QA & Test Documentation: USLP03 Feature Title](./qa-readme.md)
 * **Configuration:**
   * `Main.java`
   * `pom.xml` (app-one)
-* **Infrastructure (Shared Library):**
-  * `DatabaseConfig.java`
 
 ---
 
 ## 🔄 Sequence Diagram
 
-*(A definir / No business logic to diagram yet)*
+Not applicable yet: there is no business logic to diagram.
 
 ---
 
@@ -131,13 +125,13 @@ See Report at [QA & Test Documentation: USLP03 Feature Title](./qa-readme.md)
 
 ## 🏁 Definition of Done (DoD)
 
-* [x] Acceptance Criteria verified by someone other than the author (`doc/USLP03/qa-readme.md`)
-* [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
-* [x] Unfinished code behind a feature flag, no failing tests in `main`
+* [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP03/qa-readme.md`)
+* [ ] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
+* [ ] Unfinished code behind a feature flag, no failing tests in `main`
 * [ ] Merged into main through a reviewed PR linked to this issue
-* [x] `doc/USLP03/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG) if any
+* [ ] `doc/USLP03/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG) if any
 * [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 * [ ] Generative AI use declared, if used (§3.6)
 * [ ] Hours registered, sub-issues closed, Status set to Done
 
-*(Full list: [Definition of Done](https://github.com/orgs/Departamento-de-Engenharia-Informatica/projects/2424/blob/main/doc/definition-of-done.md))*
+*(Full list: [Definition of Done](../definition-of-done.md))*
