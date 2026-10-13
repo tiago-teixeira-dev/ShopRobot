@@ -11,10 +11,9 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
- * Loads the sample levels, areas and shops into the database.
+ * Runs SQL scripts from the resources on the database.
  *
- * <p>Temporary solution for USLP04, until the shopping data is imported from a
- * GeoJSON file (USLP06).</p>
+ * <p>Used to load the USLP04 sample data and the USLP06 schema.</p>
  */
 public final class SampleDataLoader {
 
@@ -24,23 +23,34 @@ public final class SampleDataLoader {
     }
 
     /**
-     * Creates the tables and inserts the sample data. Any existing data in those
-     * tables is replaced.
+     * Creates the tables and inserts the USLP04 sample data. Any existing data
+     * in those tables is replaced.
      *
      * @param dataSource the database to load the data into
      * @throws DaoException if the script cannot be found, read or executed
      */
     public static void load(DataSource dataSource) {
-        try (InputStream stream = SampleDataLoader.class.getResourceAsStream(SCRIPT)) {
+        load(dataSource, SCRIPT);
+    }
+
+    /**
+     * Runs the given SQL script from the resources on the database.
+     *
+     * @param dataSource the database to run the script on
+     * @param script     path of the script in the resources, for example "/uslp06-schema.sql"
+     * @throws DaoException if the script cannot be found, read or executed
+     */
+    public static void load(DataSource dataSource, String script) {
+        try (InputStream stream = SampleDataLoader.class.getResourceAsStream(script)) {
             if (stream == null) {
-                throw new DaoException("Sample data script not found: " + SCRIPT, null);
+                throw new DaoException("SQL script not found: " + script, null);
             }
             try (Connection connection = dataSource.getConnection();
                  InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
                 RunScript.execute(connection, reader);
             }
         } catch (SQLException | IOException e) {
-            throw new DaoException("Failed to load sample data", e);
+            throw new DaoException("Failed to run SQL script " + script, e);
         }
     }
 }

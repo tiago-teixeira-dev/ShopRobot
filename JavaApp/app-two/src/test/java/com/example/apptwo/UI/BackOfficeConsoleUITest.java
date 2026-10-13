@@ -43,7 +43,12 @@ class BackOfficeConsoleUITest {
 
     @Test
     void importIsHiddenWhenFlagIsOff() {
-        assertTrue(run("1\n0\n").contains("This feature is not available yet."));
+        System.setProperty(BackOfficeConsoleUI.IMPORT_FLAG, "false");
+        try {
+            assertTrue(run("1\n0\n").contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty(BackOfficeConsoleUI.IMPORT_FLAG);
+        }
     }
 
     @Test
