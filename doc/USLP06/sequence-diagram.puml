@@ -1,0 +1,49 @@
+@startuml
+title USLP06 - Import stores and levels from a GeoJSON file
+
+actor "Retailer Administrator" as RA
+participant "BackOfficeConsoleUI" as UI
+participant "ShoppingImporter" as SI
+participant "JsonFileReader" as JR
+participant "GeoJsonParser" as GP
+participant "JdbcShoppingImportDao" as DAO
+database "H2" as DB
+
+RA -> UI : option 1
+UI --> RA : ask for the GeoJSON file
+RA -> UI : file path (Enter = default)
+UI -> SI : importFile(file, locationId)
+activate SI
+
+SI -> JR : read(file)
+alt file missing, empty or invalid JSON
+  JR --> SI : JsonReadException
+  SI --> UI : JsonReadException
+  UI --> RA : "Error: ..."
+else file read
+  JR --> SI : JsonNode
+  SI -> GP : parse(root)
+  GP --> SI : ImportResult (levels, shops, errors)
+
+  loop for each shop
+    SI -> DAO : saveShop(locationId, name, type, level, polygon)
+    activate DAO
+    DAO -> DB : find or create level, area type, shop
+    DAO -> DB : insert area and vertices
+    alt saved
+      DAO -> DB : commit
+    else SQL error
+      DAO -> DB : rollback
+      DAO --> SI : DaoException
+      SI -> SI : add error message
+    end
+    deactivate DAO
+  end
+
+  SI --> UI : ImportResult (saved levels and shops, errors)
+  UI --> RA : imported stores grouped by level
+  UI --> RA : list of problems found
+end
+deactivate SI
+
+@enduml
