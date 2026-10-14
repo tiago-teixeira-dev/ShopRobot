@@ -3,7 +3,7 @@
 * **Priority:** P0
 * **Story Points:** 5 (size L)
 * **Module / Component:** Documentation / Domain model (`doc/domain-model`)
-* **Status:** Testing
+* **Status:** Done
 
 ## 👤 User Story Description
 
@@ -113,7 +113,7 @@ None.
 
 ## 🧪 QA & Test Documentation
 
-See Report at [QA & Test Documentation: USLP01](../USLP01/qa-readme.md).
+See Report at [QA & Test Documentation: USLP01](qa-readme.md).
 
 ## 🧩 Related Modules & Classes
 

@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Story Points:** (to fill)
 * **Module / Component:** Back-office application / `app-two`, `shared-library`
-* **Status:** In Review (waiting for QA)
+* **Status:** Done
 
 ---
 

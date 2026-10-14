@@ -97,7 +97,7 @@
 
 # 🧪 QA & Test Documentation
 
-See Report at [QA & Test Documentation: USLP01 Feature Title](./qa-readme.md)
+See Report at [QA & Test Documentation: USLP01 Feature Title](../domain-model/qa-readme.md)
 
 ---
 

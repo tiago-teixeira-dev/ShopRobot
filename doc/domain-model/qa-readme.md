@@ -1,6 +1,6 @@
 # 🧪 QA & Test Documentation: [USLP01] Domain Model
 
-* **User Story Reference:** [USLP01: Domain Model](../domain-model/readme.md)
+* **User Story Reference:** [USLP01: Domain Model](readme.md)
 * **Author (DEV):** Francisco Pires
 * **QA Lead / Owner:** João Teixeira
 * **Pre-review:** prepared by the author on 2026-10-09, executed and completed by the QA on 2026-10-13 (see Execution Log)
