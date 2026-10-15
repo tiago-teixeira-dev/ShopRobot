@@ -208,7 +208,7 @@ Area "1" *-- "3..*" Vertex
 ShoppingLocation "1" *-- "0..*" Elevator
 Elevator "0..1" -- "2..*" Area
 Area "1..*" -- "0..1" Shop
-Merchant "1" -- "1..*" Shop
+Merchant "0..1" -- "1..*" Shop
 Shop "1" -- "0..*" Product
 
 Customer "1" -- "0..1" ShoppingCart
