@@ -10,8 +10,8 @@
 ## 👤 User Story Description
 
 **As a** System Operator,  
-**I want to** check if an order can be delivered by a single robot and, if it can, assign it to the best available robot,  
-**So that** each order goes to a robot that is ready, can carry it and has the most battery.
+**I want to** check if a purchase order can be fulfilled by a single available robot and assign it the most suitable one, considering weight, volume and battery level,  
+**So that** each order is delivered by a robot that can carry it.
 
 ---
 
