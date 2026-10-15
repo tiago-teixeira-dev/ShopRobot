@@ -1,4 +1,4 @@
--- USBD04 - Removes all tables so the tests can be run again from zero (Oracle).
+-- USBD04 - Removes all tables so the tests can be run again from zero.
 DROP TABLE STATION_MOVEMENT CASCADE CONSTRAINTS PURGE;
 DROP TABLE STOP CASCADE CONSTRAINTS PURGE;
 DROP TABLE ORDER_ITEM CASCADE CONSTRAINTS PURGE;

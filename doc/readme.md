@@ -44,7 +44,7 @@ Please keep this table updated at all times!
 | Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **John Doe** | US-101, US-102 | — | US-301 | — | — |
-| **Jane Smith** | [USLP01](domain-model/qa-readme.md) | US-201, US-202 | — | US-401 | — |
+| **Jane Smith** | [USLP01](USLP01/qa-readme.md) | US-201, US-202 | — | US-401 | — |
 | **Alex Rivera** | US-103 | — | — | — | US-501, US-502 |
 | **Maria Garcia** | — | US-203 | US-302, US-303 | — | — |
 | **David Chen** | — | — | — | US-402, US-403 | US-503 |

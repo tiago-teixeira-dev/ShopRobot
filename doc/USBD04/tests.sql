@@ -1,10 +1,5 @@
 -- USBD04 - Tests for the relational model (Oracle)
--- Run on an EMPTY schema, after ddl.sql and constraints.sql.
--- Use "Run Script" (not "Run Statement") and read the "Script Output" tab.
--- Each test prints a label. An ORA- error after a label that says "expect error" is the CORRECT result.
-
--- Keep running after an error (the tests below produce errors on purpose)
-WHENEVER SQLERROR CONTINUE;
+-- Gerados pelo Claude para verificar as constraints do modelo relacional. Alguns testes esperam erros, outros não.
 
 -- ===== SEED DATA (no errors expected) =====
 INSERT INTO RETAILER_COMPANY (name, tax_number, email) VALUES ('Retailer Test', '500000001', 'retailer@test.pt');
@@ -65,6 +60,19 @@ DELETE FROM AREA WHERE name = 'Area Shop';
 -- ===== delivered_at must not be before created_at =====
 SELECT 'TC-extra delivered before created: expect error ORA-02290' AS test FROM dual;
 UPDATE CUSTOMER_ORDER SET delivered_at = created_at - INTERVAL '1' DAY;
+
+-- ===== TC-16 merchant of a shop is optional, but if given it must exist =====
+SELECT 'TC-16a shop without merchant: expect NO error' AS test FROM dual;
+INSERT INTO SHOP (name, active) VALUES ('Shop Without Merchant', 1);
+SELECT 'TC-16b shop with a merchant that does not exist: expect error ORA-02291' AS test FROM dual;
+INSERT INTO SHOP (name, active, merchant_id) VALUES ('Shop Bad Merchant', 1, 999999);
+
+-- ===== TC-17 keys are generated automatically, and an id can also be given =====
+SELECT 'TC-17a customer with an id given by hand (1000): expect NO error' AS test FROM dual;
+INSERT INTO CUSTOMER (customer_id, name, email) VALUES (1000, 'Customer Explicit Id', 'explicit@test.pt');
+SELECT 'TC-17b customer without id: expect NO error (the id is generated)' AS test FROM dual;
+INSERT INTO CUSTOMER (name, email) VALUES ('Customer Generated Id', 'generated@test.pt');
+SELECT 'TC-17c expect explicit_id 1000 and a different, smaller generated_id' AS test, (SELECT customer_id FROM CUSTOMER WHERE email = 'explicit@test.pt') AS explicit_id, (SELECT customer_id FROM CUSTOMER WHERE email = 'generated@test.pt') AS generated_id FROM dual;
 
 -- ===== COUNTS (TC-04 and TC-05) =====
 SELECT 'TC-04 tables (expect 23)' AS test, COUNT(*) AS result FROM user_tables;
