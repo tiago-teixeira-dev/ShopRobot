@@ -1,7 +1,7 @@
 # [USLP05] Back-office application skeleton
 
 * **Priority:** P1
-* **Story Points:** (to fill)
+* **Story Points:** 3
 * **Module / Component:** Back-office application / `app-two`, `shared-library`
 * **Status:** Done
 
@@ -186,11 +186,11 @@ See Report at [QA & Test Documentation: USLP05](./qa-readme.md)
 ### 🏁 Definition of Done (DoD)
 
 * [ ] **Acceptance Criteria verified** by someone other than the author, and the result registered in `qa-readme.md`.
-* [x] **Javadoc and unit tests (TDD)** written and passing (`mvn clean verify`).
-* [x] **Unfinished code behind a feature flag**, no failing tests in `main`.
-* [x] **Integrated in `main`** with trunk-based development: commits made directly to `main`, with the build and the tests passing before each push, and commits linked to this issue.
-* [x] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG).
+* [ ] **Javadoc and unit tests (TDD)** written and passing (`mvn clean verify`).
+* [ ] **Unfinished code behind a feature flag**, no failing tests in `main`.
+* [ ] **Integrated in `main`** with trunk-based development: commits made directly to `main`, with the build and the tests passing before each push, and commits linked to this issue.
+* [ ] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG).
 * [ ] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
-* [x] **Generative AI use declared** (§3.6).
+* [ ] **Generative AI use declared** (§3.6).
 * [ ] **Working hours registered** and sub-issues closed.
 * [ ] **Status updated** to *Done* and the issue closed.
