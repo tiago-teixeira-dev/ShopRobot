@@ -1,10 +1,23 @@
 package com.example.domain;
 
+import java.util.Set;
+
 /**
  * Represents a service robot in the ShopRobot system.
  * This class holds the robot's capabilities, battery status, and current location.
  */
 public class Robot {
+    /** Status of a robot that is parked and can take a new order. */
+    public static final String READY = "READY";
+    /** Status of a robot that is out doing a delivery. */
+    public static final String BUSY = "BUSY";
+    /** Status of a robot that is charging its battery. */
+    public static final String CHARGING = "CHARGING";
+    /** Status of a robot that is under maintenance. */
+    public static final String MAINTENANCE = "MAINTENANCE";
+
+    private static final Set<String> VALID_STATUSES = Set.of(READY, BUSY, CHARGING, MAINTENANCE);
+
     private String id;
     private double maxWeight;
     private double maxVolume;
@@ -51,6 +64,20 @@ public class Robot {
 
     /** @return The current status of the robot. */
     public String getStatus() { return status; }
+
+    /**
+     * Changes the operational status of the robot.
+     *
+     * @param status the new status: READY, BUSY, CHARGING or MAINTENANCE
+     * @throws IllegalArgumentException if the status is null or not one of the valid values
+     */
+    public void setStatus(String status) {
+        if (status == null || !VALID_STATUSES.contains(status)) {
+            throw new IllegalArgumentException("Invalid robot status '" + status
+                    + "' for robot " + id + ". Valid values: READY, BUSY, CHARGING, MAINTENANCE.");
+        }
+        this.status = status;
+    }
 
     /** @return The ID of the station where the robot is currently located. */
     public String getStationId() { return stationId; }

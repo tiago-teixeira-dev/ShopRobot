@@ -33,4 +33,47 @@ public class SystemData {
 
     /** @return A map containing all imported orders, indexed by their ID. */
     public Map<String, Order> getOrders() { return orders; }
+
+    /**
+     * Counts the robots parked in a station.
+     * <p>
+     * The occupancy is derived, not stored: a robot is parked in a station when its station id
+     * matches and it is not BUSY. A robot that becomes BUSY leaves the station and frees its spot.
+     * Time complexity: O(R), one pass over the robots.
+     * </p>
+     *
+     * @param stationId the station id
+     * @return the number of robots parked in the station
+     * @throws IllegalArgumentException if the station does not exist
+     */
+    public int countParkedRobots(String stationId) {
+        requireStation(stationId);
+        int parked = 0;
+        for (Robot robot : robots.values()) {
+            if (stationId.equals(robot.getStationId()) && !Robot.BUSY.equals(robot.getStatus())) {
+                parked++;
+            }
+        }
+        return parked;
+    }
+
+    /**
+     * Returns how many free spots a station has.
+     * <p>Time complexity: O(R), because the parked robots are counted.</p>
+     *
+     * @param stationId the station id
+     * @return the station capacity minus the robots parked in it
+     * @throws IllegalArgumentException if the station does not exist
+     */
+    public int freeSpots(String stationId) {
+        return requireStation(stationId).getMaxCapacity() - countParkedRobots(stationId);
+    }
+
+    private Station requireStation(String stationId) {
+        Station station = stations.get(stationId);
+        if (station == null) {
+            throw new IllegalArgumentException("Station not found: " + stationId);
+        }
+        return station;
+    }
 }
