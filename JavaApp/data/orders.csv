@@ -1,0 +1,740 @@
+order_id,customer_id,item_name,store_name,weight_kg,volume_l,needs_cooling,delivery_time
+O00001,C0050,Medicamento refrigerado,Casa Peixoto,0.2,0.3,true,2026-10-06 18:30
+O00001,C0050,Livros,Worten,3.2,5.0,false,2026-10-06 18:30
+O00001,C0050,Cafeteira,H&M,3.5,16.0,false,2026-10-06 18:30
+O00002,C0139,Conjunto de panelas,Continente,12.0,28.0,false,2026-10-09 15:30
+O00002,C0139,Mala de viagem,FNAC,5.0,75.0,false,2026-10-09 15:30
+O00002,C0139,Aspirador,Loja Gourmet,7.5,38.0,false,2026-10-09 15:30
+O00002,C0139,Casaco,Sport Zone,1.0,12.0,false,2026-10-09 15:30
+O00003,C0018,Cafeteira,Casa Peixoto,3.5,16.0,false,2026-10-05 18:45
+O00003,C0018,Cosmeticos,Auchan,0.6,2.0,false,2026-10-05 18:45
+O00004,C0063,Televisor 55,Pingo Doce,36.0,280.0,false,2026-10-05 17:15
+O00004,C0063,Micro-ondas,Zara,26.0,110.0,false,2026-10-05 17:15
+O00004,C0063,Mala de viagem,Celeiro,10.0,150.0,false,2026-10-05 17:15
+O00004,C0063,Pack de agua,FNAC,18.0,20.0,false,2026-10-05 17:15
+O00004,C0063,Cosmeticos,Farmacia Central,1.2,4.0,false,2026-10-05 17:15
+O00004,C0063,Computador portatil,Zara,4.4,10.0,false,2026-10-05 17:15
+O00004,C0063,Gelado,Farmacia Central,1.6,3.2,true,2026-10-05 17:15
+O00004,C0063,Iogurtes,Zara,1.5,2.4,true,2026-10-05 17:15
+O00005,C0177,Iogurtes,Sephora,1.5,2.4,true,2026-10-07 17:15
+O00005,C0177,Televisor 55,Pingo Doce,36.0,280.0,false,2026-10-07 17:15
+O00005,C0177,Micro-ondas,Zara,26.0,110.0,false,2026-10-07 17:15
+O00005,C0177,Candeeiro,Sport Zone,9.0,64.0,false,2026-10-07 17:15
+O00005,C0177,Cadeira dobravel,Auchan,12.0,96.0,false,2026-10-07 17:15
+O00005,C0177,Medicamento refrigerado,Zara,0.4,0.6,true,2026-10-07 17:15
+O00006,C0180,Micro-ondas,Zara,13.0,55.0,false,2026-10-07 16:45
+O00006,C0180,Saco de racao,Loja Gourmet,15.0,24.0,false,2026-10-07 16:45
+O00006,C0180,Iogurtes,Sephora,0.75,1.2,true,2026-10-07 16:45
+O00006,C0180,Cosmeticos,FNAC,0.6,2.0,false,2026-10-07 16:45
+O00007,C0071,Iogurtes,Loja Gourmet,1.5,2.4,true,2026-10-17 14:00
+O00007,C0071,Televisor 55,Casa Peixoto,36.0,280.0,false,2026-10-17 14:00
+O00007,C0071,Micro-ondas,Garrafeira Nacional,26.0,110.0,false,2026-10-17 14:00
+O00007,C0071,Iogurtes,Casa Peixoto,1.5,2.4,true,2026-10-17 14:00
+O00007,C0071,Saco de racao,Continente,30.0,48.0,false,2026-10-17 14:00
+O00008,C0024,Sapatilhas,Garrafeira Nacional,1.1,7.0,false,2026-10-15 14:45
+O00009,C0009,Mala de viagem,Garrafeira Nacional,5.0,75.0,false,2026-10-09 17:00
+O00009,C0009,Candeeiro,Sport Zone,4.5,32.0,false,2026-10-09 17:00
+O00009,C0009,Carne fresca,FNAC,1.4,2.2,true,2026-10-09 17:00
+O00010,C0028,Sapatilhas,Auchan,1.1,7.0,false,2026-10-06 13:15
+O00010,C0028,Queijo,Sephora,0.45,0.7,true,2026-10-06 13:15
+O00010,C0028,Mala de viagem,Farmacia Central,5.0,75.0,false,2026-10-06 13:15
+O00011,C0062,Carne fresca,Casa Peixoto,1.4,2.2,true,2026-10-08 14:30
+O00011,C0062,Cosmeticos,FNAC,0.6,2.0,false,2026-10-08 14:30
+O00012,C0116,Carne fresca,Auchan,1.4,2.2,true,2026-10-09 18:00
+O00013,C0145,Iogurtes,Loja Gourmet,0.75,1.2,true,2026-10-12 12:45
+O00013,C0145,Conjunto de panelas,Sephora,12.0,28.0,false,2026-10-12 12:45
+O00014,C0089,Televisor 55,H&M,36.0,280.0,false,2026-10-16 13:30
+O00014,C0089,Micro-ondas,Pet Shop,26.0,110.0,false,2026-10-16 13:30
+O00014,C0089,Mala de viagem,Celeiro,10.0,150.0,false,2026-10-16 13:30
+O00014,C0089,Micro-ondas,Sport Zone,26.0,110.0,false,2026-10-16 13:30
+O00014,C0089,Candeeiro,Sport Zone,9.0,64.0,false,2026-10-16 13:30
+O00014,C0089,Conjunto de panelas,Auchan,24.0,56.0,false,2026-10-16 13:30
+O00014,C0089,Televisor 55,Garrafeira Nacional,36.0,280.0,false,2026-10-16 13:30
+O00014,C0089,Conjunto de panelas,Sport Zone,24.0,56.0,false,2026-10-16 13:30
+O00014,C0089,Computador portatil,Sephora,4.4,10.0,false,2026-10-16 13:30
+O00015,C0063,Medicamento refrigerado,FNAC,0.2,0.3,true,2026-10-10 10:30
+O00015,C0063,Aspirador,Garrafeira Nacional,7.5,38.0,false,2026-10-10 10:30
+O00015,C0063,Leite fresco,H&M,1.05,1.0,true,2026-10-10 10:30
+O00016,C0176,Medicamento refrigerado,Sephora,0.2,0.3,true,2026-10-07 12:00
+O00016,C0176,Televisor 55,Zara,18.0,145.0,false,2026-10-07 12:00
+O00016,C0176,Gelado,Lego Store,0.8,1.6,true,2026-10-07 12:00
+O00016,C0176,Cadeira dobravel,Pet Shop,6.0,48.0,false,2026-10-07 12:00
+O00017,C0048,Televisor 55,Farmacia Central,54.0,280.0,false,2026-10-10 11:00
+O00017,C0048,Micro-ondas,Loja Gourmet,39.0,165.0,false,2026-10-10 11:00
+O00017,C0048,Mala de viagem,Celeiro,15.0,225.0,false,2026-10-10 11:00
+O00017,C0048,Cafeteira,Zara,10.5,48.0,false,2026-10-10 11:00
+O00017,C0048,Gelado,Celeiro,2.4,4.8,true,2026-10-10 11:00
+O00017,C0048,Pack de agua,Sport Zone,27.0,30.0,false,2026-10-10 11:00
+O00017,C0048,Cosmeticos,Zara,1.8,6.0,false,2026-10-10 11:00
+O00017,C0048,Peixe fresco,Pingo Doce,5.4,8.4,true,2026-10-10 11:00
+O00018,C0093,Cosmeticos,Casa Peixoto,0.6,2.0,false,2026-10-06 10:15
+O00018,C0093,Peixe fresco,FNAC,1.8,2.8,true,2026-10-06 10:15
+O00019,C0108,Brinquedo,Pet Shop,1.8,9.0,false,2026-10-07 13:30
+O00019,C0108,Computador portatil,Casa Peixoto,2.2,5.0,false,2026-10-07 13:30
+O00020,C0092,Peixe fresco,Garrafeira Nacional,1.8,2.8,true,2026-10-06 11:15
+O00021,C0164,Gelado,Garrafeira Nacional,0.8,1.6,true,2026-10-06 12:45
+O00021,C0164,Conjunto de panelas,Celeiro,12.0,28.0,false,2026-10-06 12:45
+O00021,C0164,Iogurtes,Pet Shop,0.75,1.2,true,2026-10-06 12:45
+O00021,C0164,Candeeiro,Zara,4.5,32.0,false,2026-10-06 12:45
+O00022,C0149,Casaco,Sport Zone,1.0,12.0,false,2026-10-11 14:00
+O00022,C0149,Cafeteira,Pingo Doce,3.5,16.0,false,2026-10-11 14:00
+O00022,C0149,Cafeteira,FNAC,3.5,16.0,false,2026-10-11 14:00
+O00022,C0149,Casaco,Sport Zone,1.0,12.0,false,2026-10-11 14:00
+O00023,C0160,Casaco,Sephora,1.0,12.0,false,2026-10-08 10:30
+O00023,C0160,Mala de viagem,Casa Peixoto,5.0,75.0,false,2026-10-08 10:30
+O00024,C0131,Queijo,Casa Peixoto,0.45,0.7,true,2026-10-13 12:15
+O00024,C0131,Queijo,Sephora,0.45,0.7,true,2026-10-13 12:15
+O00024,C0131,Computador portatil,Continente,2.2,5.0,false,2026-10-13 12:15
+O00025,C0051,Candeeiro,Zara,4.5,32.0,false,2026-10-12 14:30
+O00025,C0051,Medicamento refrigerado,H&M,0.2,0.3,true,2026-10-12 14:30
+O00026,C0143,Artigo sobredimensionado,Lego Store,55.0,360.0,false,2026-10-12 14:45
+O00026,C0143,Cafeteira,Pet Shop,3.5,16.0,false,2026-10-12 14:45
+O00026,C0143,Gelado,Pet Shop,0.8,1.6,true,2026-10-12 14:45
+O00027,C0090,Televisor 55,Celeiro,36.0,280.0,false,2026-10-06 16:45
+O00027,C0090,Micro-ondas,Casa Peixoto,26.0,110.0,false,2026-10-06 16:45
+O00027,C0090,Mala de viagem,H&M,10.0,150.0,false,2026-10-06 16:45
+O00027,C0090,Queijo,Celeiro,0.9,1.4,true,2026-10-06 16:45
+O00027,C0090,Cafeteira,Celeiro,7.0,32.0,false,2026-10-06 16:45
+O00027,C0090,Medicamento refrigerado,Garrafeira Nacional,0.4,0.6,true,2026-10-06 16:45
+O00027,C0090,Aspirador,Sport Zone,15.0,76.0,false,2026-10-06 16:45
+O00027,C0090,Queijo,FNAC,0.9,1.4,true,2026-10-06 16:45
+O00027,C0090,Saco de racao,Pingo Doce,30.0,48.0,false,2026-10-06 16:45
+O00028,C0063,Conjunto de panelas,Auchan,12.0,28.0,false,2026-10-12 18:00
+O00028,C0063,Livros,Auchan,3.2,5.0,false,2026-10-12 18:00
+O00028,C0063,Saco de racao,Sephora,15.0,24.0,false,2026-10-12 18:00
+O00028,C0063,Iogurtes,Worten,0.75,1.2,true,2026-10-12 18:00
+O00029,C0134,Gelado,FNAC,0.8,1.6,true,2026-10-11 17:00
+O00029,C0134,Aspirador,Zara,7.5,38.0,false,2026-10-11 17:00
+O00029,C0134,Carne fresca,Casa Peixoto,1.4,2.2,true,2026-10-11 17:00
+O00029,C0134,Candeeiro,Casa Peixoto,4.5,32.0,false,2026-10-11 17:00
+O00030,C0080,Televisor 55,Celeiro,36.0,280.0,false,2026-10-16 14:30
+O00030,C0080,Micro-ondas,Loja Gourmet,26.0,110.0,false,2026-10-16 14:30
+O00030,C0080,Mala de viagem,Farmacia Central,10.0,150.0,false,2026-10-16 14:30
+O00030,C0080,Livros,FNAC,6.4,10.0,false,2026-10-16 14:30
+O00030,C0080,Livros,FNAC,6.4,10.0,false,2026-10-16 14:30
+O00030,C0080,Conjunto de panelas,Sport Zone,24.0,56.0,false,2026-10-16 14:30
+O00030,C0080,Conjunto de panelas,Zara,24.0,56.0,false,2026-10-16 14:30
+O00030,C0080,Gelado,Sephora,1.6,3.2,true,2026-10-16 14:30
+O00030,C0080,Candeeiro,Sephora,9.0,64.0,false,2026-10-16 14:30
+O00031,C0090,Cadeira dobravel,Continente,6.0,48.0,false,2026-10-11 17:45
+O00031,C0090,Queijo,Pingo Doce,0.45,0.7,true,2026-10-11 17:45
+O00031,C0090,Cafeteira,H&M,3.5,16.0,false,2026-10-11 17:45
+O00031,C0090,Micro-ondas,Zara,13.0,55.0,false,2026-10-11 17:45
+O00032,C0166,Televisor 55,Continente,54.0,280.0,false,2026-10-09 15:00
+O00032,C0166,Micro-ondas,Lego Store,39.0,165.0,false,2026-10-09 15:00
+O00032,C0166,Mala de viagem,Sport Zone,15.0,225.0,false,2026-10-09 15:00
+O00032,C0166,Sapatilhas,Loja Gourmet,3.3,21.0,false,2026-10-09 15:00
+O00032,C0166,Iogurtes,Farmacia Central,2.25,3.6,true,2026-10-09 15:00
+O00032,C0166,Mala de viagem,Pet Shop,15.0,225.0,false,2026-10-09 15:00
+O00032,C0166,Conjunto de panelas,Pet Shop,36.0,84.0,false,2026-10-09 15:00
+O00033,C0037,Gelado,Loja Gourmet,0.8,1.6,true,2026-10-13 12:15
+O00033,C0037,Aspirador,Garrafeira Nacional,7.5,38.0,false,2026-10-13 12:15
+O00033,C0037,Cosmeticos,Sport Zone,0.6,2.0,false,2026-10-13 12:15
+O00033,C0037,Cafeteira,Zara,3.5,16.0,false,2026-10-13 12:15
+O00034,C0111,Computador portatil,Pet Shop,2.2,5.0,false,2026-10-06 10:15
+O00035,C0157,Televisor 55,Continente,36.0,280.0,false,2026-10-17 10:00
+O00035,C0157,Micro-ondas,Zara,26.0,110.0,false,2026-10-17 10:00
+O00035,C0157,Mala de viagem,Garrafeira Nacional,10.0,150.0,false,2026-10-17 10:00
+O00035,C0157,Candeeiro,Pet Shop,9.0,64.0,false,2026-10-17 10:00
+O00035,C0157,Aspirador,Casa Peixoto,15.0,76.0,false,2026-10-17 10:00
+O00035,C0157,Medicamento refrigerado,H&M,0.4,0.6,true,2026-10-17 10:00
+O00035,C0157,Sapatilhas,H&M,2.2,14.0,false,2026-10-17 10:00
+O00036,C0052,Televisor 55,Zara,54.0,280.0,false,2026-10-18 18:45
+O00036,C0052,Micro-ondas,Pet Shop,39.0,165.0,false,2026-10-18 18:45
+O00036,C0052,Mala de viagem,Sephora,15.0,225.0,false,2026-10-18 18:45
+O00036,C0052,Carne fresca,Zara,4.2,6.6,true,2026-10-18 18:45
+O00036,C0052,Peixe fresco,Worten,5.4,8.4,true,2026-10-18 18:45
+O00036,C0052,Sapatilhas,H&M,3.3,21.0,false,2026-10-18 18:45
+O00036,C0052,Aspirador,Lego Store,22.5,114.0,false,2026-10-18 18:45
+O00036,C0052,Micro-ondas,Continente,39.0,165.0,false,2026-10-18 18:45
+O00037,C0109,Leite fresco,Pingo Doce,1.05,1.0,true,2026-10-15 16:15
+O00037,C0109,Sapatilhas,Worten,1.1,7.0,false,2026-10-15 16:15
+O00037,C0109,Gelado,Continente,0.8,1.6,true,2026-10-15 16:15
+O00038,C0018,Artigo sobredimensionado,FNAC,110.0,390.0,false,2026-10-10 12:00
+O00038,C0018,Queijo,Zara,0.45,0.7,true,2026-10-10 12:00
+O00038,C0018,Medicamento refrigerado,Loja Gourmet,0.2,0.3,true,2026-10-10 12:00
+O00039,C0096,Cafeteira,FNAC,3.5,16.0,false,2026-10-05 17:45
+O00040,C0059,Peixe fresco,Farmacia Central,1.8,2.8,true,2026-10-12 15:15
+O00040,C0059,Cadeira dobravel,Pet Shop,6.0,48.0,false,2026-10-12 15:15
+O00041,C0096,Peixe fresco,Loja Gourmet,3.6,5.6,true,2026-10-11 15:00
+O00041,C0096,Televisor 55,Celeiro,36.0,280.0,false,2026-10-11 15:00
+O00041,C0096,Micro-ondas,Sport Zone,26.0,110.0,false,2026-10-11 15:00
+O00041,C0096,Gelado,Loja Gourmet,1.6,3.2,true,2026-10-11 15:00
+O00041,C0096,Livros,Casa Peixoto,6.4,10.0,false,2026-10-11 15:00
+O00041,C0096,Casaco,FNAC,2.0,24.0,false,2026-10-11 15:00
+O00041,C0096,Saco de racao,Loja Gourmet,30.0,48.0,false,2026-10-11 15:00
+O00041,C0096,Livros,Auchan,6.4,10.0,false,2026-10-11 15:00
+O00042,C0169,Pack de agua,Zara,9.0,10.0,false,2026-10-07 10:15
+O00042,C0169,Mala de viagem,Lego Store,5.0,75.0,false,2026-10-07 10:15
+O00042,C0169,Iogurtes,Zara,0.75,1.2,true,2026-10-07 10:15
+O00042,C0169,Cadeira dobravel,Casa Peixoto,6.0,48.0,false,2026-10-07 10:15
+O00043,C0028,Saco de racao,Garrafeira Nacional,15.0,24.0,false,2026-10-18 11:00
+O00043,C0028,Candeeiro,Celeiro,4.5,32.0,false,2026-10-18 11:00
+O00043,C0028,Computador portatil,Lego Store,2.2,5.0,false,2026-10-18 11:00
+O00043,C0028,Televisor 55,Sephora,18.0,145.0,false,2026-10-18 11:00
+O00044,C0128,Televisor 55,Sport Zone,54.0,280.0,false,2026-10-08 15:45
+O00044,C0128,Micro-ondas,Lego Store,39.0,165.0,false,2026-10-08 15:45
+O00044,C0128,Mala de viagem,Pingo Doce,15.0,225.0,false,2026-10-08 15:45
+O00044,C0128,Mala de viagem,Garrafeira Nacional,15.0,225.0,false,2026-10-08 15:45
+O00044,C0128,Televisor 55,Pet Shop,54.0,280.0,false,2026-10-08 15:45
+O00044,C0128,Saco de racao,Sport Zone,45.0,72.0,false,2026-10-08 15:45
+O00045,C0130,Brinquedo,Pet Shop,1.8,9.0,false,2026-10-10 19:15
+O00045,C0130,Gelado,Sport Zone,0.8,1.6,true,2026-10-10 19:15
+O00045,C0130,Cafeteira,Garrafeira Nacional,3.5,16.0,false,2026-10-10 19:15
+O00045,C0130,Cosmeticos,Continente,0.6,2.0,false,2026-10-10 19:15
+O00046,C0031,Casaco,Pet Shop,1.0,12.0,false,2026-10-12 19:30
+O00046,C0031,Brinquedo,Garrafeira Nacional,1.8,9.0,false,2026-10-12 19:30
+O00046,C0031,Cadeira dobravel,Farmacia Central,6.0,48.0,false,2026-10-12 19:30
+O00047,C0014,Leite fresco,Loja Gourmet,1.05,1.0,true,2026-10-05 11:45
+O00047,C0014,Cosmeticos,Sport Zone,0.6,2.0,false,2026-10-05 11:45
+O00047,C0014,Conjunto de panelas,Worten,12.0,28.0,false,2026-10-05 11:45
+O00048,C0062,Cafeteira,Loja Gourmet,3.5,16.0,false,2026-10-17 17:30
+O00049,C0161,Micro-ondas,Loja Gourmet,13.0,55.0,false,2026-10-07 12:45
+O00049,C0161,Saco de racao,Zara,15.0,24.0,false,2026-10-07 12:45
+O00050,C0049,Aspirador,Pingo Doce,7.5,38.0,false,2026-10-10 17:00
+O00050,C0049,Medicamento refrigerado,Worten,0.2,0.3,true,2026-10-10 17:00
+O00050,C0049,Pack de agua,Loja Gourmet,9.0,10.0,false,2026-10-10 17:00
+O00050,C0049,Televisor 55,Garrafeira Nacional,18.0,145.0,false,2026-10-10 17:00
+O00051,C0166,Televisor 55,Loja Gourmet,36.0,280.0,false,2026-10-14 12:00
+O00051,C0166,Micro-ondas,Garrafeira Nacional,26.0,110.0,false,2026-10-14 12:00
+O00051,C0166,Mala de viagem,Lego Store,10.0,150.0,false,2026-10-14 12:00
+O00051,C0166,Cadeira dobravel,Celeiro,12.0,96.0,false,2026-10-14 12:00
+O00051,C0166,Conjunto de panelas,Farmacia Central,24.0,56.0,false,2026-10-14 12:00
+O00051,C0166,Peixe fresco,H&M,3.6,5.6,true,2026-10-14 12:00
+O00051,C0166,Gelado,Farmacia Central,1.6,3.2,true,2026-10-14 12:00
+O00051,C0166,Mala de viagem,Loja Gourmet,10.0,150.0,false,2026-10-14 12:00
+O00052,C0051,Queijo,Worten,0.45,0.7,true,2026-10-16 14:45
+O00052,C0051,Computador portatil,Auchan,2.2,5.0,false,2026-10-16 14:45
+O00053,C0099,Candeeiro,Auchan,4.5,32.0,false,2026-10-16 19:15
+O00054,C0053,Medicamento refrigerado,Sephora,0.2,0.3,true,2026-10-09 15:30
+O00054,C0053,Carne fresca,Celeiro,1.4,2.2,true,2026-10-09 15:30
+O00055,C0159,Sapatilhas,Celeiro,1.1,7.0,false,2026-10-05 18:15
+O00055,C0159,Micro-ondas,FNAC,13.0,55.0,false,2026-10-05 18:15
+O00056,C0130,Peixe fresco,Sport Zone,1.8,2.8,true,2026-10-14 12:30
+O00056,C0130,Candeeiro,Loja Gourmet,4.5,32.0,false,2026-10-14 12:30
+O00057,C0087,Carne fresca,Zara,1.4,2.2,true,2026-10-17 11:15
+O00058,C0026,Mala de viagem,Farmacia Central,5.0,75.0,false,2026-10-10 16:00
+O00058,C0026,Peixe fresco,Celeiro,1.8,2.8,true,2026-10-10 16:00
+O00058,C0026,Casaco,H&M,1.0,12.0,false,2026-10-10 16:00
+O00058,C0026,Pack de agua,H&M,9.0,10.0,false,2026-10-10 16:00
+O00059,C0148,Televisor 55,Auchan,54.0,280.0,false,2026-10-16 19:30
+O00059,C0148,Micro-ondas,Farmacia Central,39.0,165.0,false,2026-10-16 19:30
+O00059,C0148,Mala de viagem,Sport Zone,15.0,225.0,false,2026-10-16 19:30
+O00059,C0148,Medicamento refrigerado,Zara,0.6,0.9,true,2026-10-16 19:30
+O00059,C0148,Carne fresca,Pingo Doce,4.2,6.6,true,2026-10-16 19:30
+O00059,C0148,Sapatilhas,Sport Zone,3.3,21.0,false,2026-10-16 19:30
+O00059,C0148,Gelado,Pingo Doce,2.4,4.8,true,2026-10-16 19:30
+O00060,C0051,Gelado,Loja Gourmet,1.6,3.2,true,2026-10-13 14:45
+O00060,C0051,Televisor 55,Garrafeira Nacional,36.0,280.0,false,2026-10-13 14:45
+O00060,C0051,Micro-ondas,Garrafeira Nacional,26.0,110.0,false,2026-10-13 14:45
+O00060,C0051,Candeeiro,Casa Peixoto,9.0,64.0,false,2026-10-13 14:45
+O00060,C0051,Aspirador,Continente,15.0,76.0,false,2026-10-13 14:45
+O00061,C0013,Televisor 55,H&M,36.0,280.0,false,2026-10-11 16:45
+O00061,C0013,Micro-ondas,Zara,26.0,110.0,false,2026-10-11 16:45
+O00061,C0013,Mala de viagem,Pingo Doce,10.0,150.0,false,2026-10-11 16:45
+O00061,C0013,Pack de agua,Sport Zone,18.0,20.0,false,2026-10-11 16:45
+O00061,C0013,Mala de viagem,Pingo Doce,10.0,150.0,false,2026-10-11 16:45
+O00061,C0013,Pack de agua,Loja Gourmet,18.0,20.0,false,2026-10-11 16:45
+O00061,C0013,Casaco,Casa Peixoto,2.0,24.0,false,2026-10-11 16:45
+O00061,C0013,Cafeteira,Farmacia Central,7.0,32.0,false,2026-10-11 16:45
+O00061,C0013,Conjunto de panelas,Pet Shop,24.0,56.0,false,2026-10-11 16:45
+O00062,C0131,Televisor 55,Lego Store,36.0,280.0,false,2026-10-09 12:15
+O00062,C0131,Micro-ondas,FNAC,26.0,110.0,false,2026-10-09 12:15
+O00062,C0131,Mala de viagem,Farmacia Central,10.0,150.0,false,2026-10-09 12:15
+O00062,C0131,Conjunto de panelas,Lego Store,24.0,56.0,false,2026-10-09 12:15
+O00062,C0131,Queijo,H&M,0.9,1.4,true,2026-10-09 12:15
+O00063,C0034,Candeeiro,Casa Peixoto,4.5,32.0,false,2026-10-11 18:00
+O00063,C0034,Leite fresco,Farmacia Central,1.05,1.0,true,2026-10-11 18:00
+O00063,C0034,Carne fresca,Pingo Doce,1.4,2.2,true,2026-10-11 18:00
+O00064,C0179,Televisor 55,Worten,36.0,280.0,false,2026-10-12 10:15
+O00064,C0179,Micro-ondas,Continente,26.0,110.0,false,2026-10-12 10:15
+O00064,C0179,Mala de viagem,Casa Peixoto,10.0,150.0,false,2026-10-12 10:15
+O00064,C0179,Saco de racao,Zara,30.0,48.0,false,2026-10-12 10:15
+O00064,C0179,Gelado,FNAC,1.6,3.2,true,2026-10-12 10:15
+O00064,C0179,Cafeteira,Sephora,7.0,32.0,false,2026-10-12 10:15
+O00064,C0179,Saco de racao,Sephora,30.0,48.0,false,2026-10-12 10:15
+O00065,C0011,Artigo sobredimensionado,Auchan,55.0,360.0,true,2026-10-13 14:15
+O00065,C0011,Livros,Farmacia Central,3.2,5.0,false,2026-10-13 14:15
+O00065,C0011,Queijo,Garrafeira Nacional,0.45,0.7,true,2026-10-13 14:15
+O00066,C0098,Cosmeticos,FNAC,0.6,2.0,false,2026-10-15 18:00
+O00066,C0098,Leite fresco,Zara,1.05,1.0,true,2026-10-15 18:00
+O00066,C0098,Leite fresco,H&M,1.05,1.0,true,2026-10-15 18:00
+O00066,C0098,Livros,Pet Shop,3.2,5.0,false,2026-10-15 18:00
+O00067,C0067,Peixe fresco,Continente,1.8,2.8,true,2026-10-15 17:30
+O00067,C0067,Livros,Auchan,3.2,5.0,false,2026-10-15 17:30
+O00068,C0169,Queijo,Pingo Doce,0.45,0.7,true,2026-10-08 12:15
+O00069,C0102,Televisor 55,Worten,18.0,145.0,false,2026-10-12 10:15
+O00070,C0155,Peixe fresco,Sephora,3.6,5.6,true,2026-10-07 12:15
+O00070,C0155,Televisor 55,Lego Store,36.0,280.0,false,2026-10-07 12:15
+O00070,C0155,Micro-ondas,Lego Store,26.0,110.0,false,2026-10-07 12:15
+O00070,C0155,Computador portatil,Loja Gourmet,4.4,10.0,false,2026-10-07 12:15
+O00070,C0155,Pack de agua,Garrafeira Nacional,18.0,20.0,false,2026-10-07 12:15
+O00070,C0155,Medicamento refrigerado,FNAC,0.4,0.6,true,2026-10-07 12:15
+O00070,C0155,Brinquedo,Sephora,3.6,18.0,false,2026-10-07 12:15
+O00070,C0155,Peixe fresco,Sport Zone,3.6,5.6,true,2026-10-07 12:15
+O00071,C0092,Artigo sobredimensionado,Celeiro,110.0,390.0,false,2026-10-11 19:15
+O00071,C0092,Brinquedo,Sport Zone,1.8,9.0,false,2026-10-11 19:15
+O00071,C0092,Brinquedo,Loja Gourmet,1.8,9.0,false,2026-10-11 19:15
+O00072,C0175,Cosmeticos,Pingo Doce,0.6,2.0,false,2026-10-13 17:30
+O00073,C0124,Iogurtes,Farmacia Central,0.75,1.2,true,2026-10-13 14:00
+O00073,C0124,Medicamento refrigerado,Farmacia Central,0.2,0.3,true,2026-10-13 14:00
+O00073,C0124,Pack de agua,Worten,9.0,10.0,false,2026-10-13 14:00
+O00074,C0071,Televisor 55,Lego Store,54.0,280.0,false,2026-10-16 13:30
+O00074,C0071,Micro-ondas,Worten,39.0,165.0,false,2026-10-16 13:30
+O00074,C0071,Mala de viagem,Continente,15.0,225.0,false,2026-10-16 13:30
+O00074,C0071,Cafeteira,Pet Shop,10.5,48.0,false,2026-10-16 13:30
+O00074,C0071,Leite fresco,Auchan,3.15,3.0,true,2026-10-16 13:30
+O00075,C0017,Brinquedo,FNAC,1.8,9.0,false,2026-10-14 14:30
+O00076,C0164,Brinquedo,Pingo Doce,1.8,9.0,false,2026-10-17 19:00
+O00076,C0164,Conjunto de panelas,FNAC,12.0,28.0,false,2026-10-17 19:00
+O00076,C0164,Peixe fresco,Celeiro,1.8,2.8,true,2026-10-17 19:00
+O00076,C0164,Aspirador,Casa Peixoto,7.5,38.0,false,2026-10-17 19:00
+O00077,C0031,Queijo,Zara,0.45,0.7,true,2026-10-06 15:45
+O00077,C0031,Medicamento refrigerado,Sephora,0.2,0.3,true,2026-10-06 15:45
+O00077,C0031,Sapatilhas,Continente,1.1,7.0,false,2026-10-06 15:45
+O00078,C0013,Peixe fresco,Auchan,3.6,5.6,true,2026-10-08 19:45
+O00078,C0013,Televisor 55,Celeiro,36.0,280.0,false,2026-10-08 19:45
+O00078,C0013,Micro-ondas,H&M,26.0,110.0,false,2026-10-08 19:45
+O00078,C0013,Queijo,Worten,0.9,1.4,true,2026-10-08 19:45
+O00078,C0013,Medicamento refrigerado,H&M,0.4,0.6,true,2026-10-08 19:45
+O00079,C0105,Brinquedo,H&M,1.8,9.0,false,2026-10-14 11:30
+O00079,C0105,Cadeira dobravel,Loja Gourmet,6.0,48.0,false,2026-10-14 11:30
+O00079,C0105,Sapatilhas,Pingo Doce,1.1,7.0,false,2026-10-14 11:30
+O00080,C0175,Pack de agua,Continente,9.0,10.0,false,2026-10-07 11:00
+O00081,C0045,Iogurtes,Continente,1.5,2.4,true,2026-10-10 18:45
+O00081,C0045,Televisor 55,Casa Peixoto,36.0,280.0,false,2026-10-10 18:45
+O00081,C0045,Micro-ondas,Continente,26.0,110.0,false,2026-10-10 18:45
+O00081,C0045,Leite fresco,Sport Zone,2.1,2.0,true,2026-10-10 18:45
+O00081,C0045,Peixe fresco,Garrafeira Nacional,3.6,5.6,true,2026-10-10 18:45
+O00082,C0130,Cafeteira,Sport Zone,3.5,16.0,false,2026-10-09 11:30
+O00082,C0130,Iogurtes,Farmacia Central,0.75,1.2,true,2026-10-09 11:30
+O00083,C0091,Pack de agua,Sephora,9.0,10.0,false,2026-10-17 19:00
+O00083,C0091,Saco de racao,FNAC,15.0,24.0,false,2026-10-17 19:00
+O00083,C0091,Medicamento refrigerado,Garrafeira Nacional,0.2,0.3,true,2026-10-17 19:00
+O00084,C0107,Carne fresca,Zara,1.4,2.2,true,2026-10-11 17:15
+O00084,C0107,Casaco,Garrafeira Nacional,1.0,12.0,false,2026-10-11 17:15
+O00084,C0107,Aspirador,Pet Shop,7.5,38.0,false,2026-10-11 17:15
+O00085,C0066,Queijo,Lego Store,0.45,0.7,true,2026-10-13 12:15
+O00085,C0066,Sapatilhas,Loja Gourmet,1.1,7.0,false,2026-10-13 12:15
+O00086,C0076,Carne fresca,Casa Peixoto,1.4,2.2,true,2026-10-06 11:45
+O00086,C0076,Peixe fresco,Garrafeira Nacional,1.8,2.8,true,2026-10-06 11:45
+O00087,C0118,Gelado,Loja Gourmet,0.8,1.6,true,2026-10-07 14:45
+O00087,C0118,Pack de agua,Garrafeira Nacional,9.0,10.0,false,2026-10-07 14:45
+O00087,C0118,Carne fresca,Worten,1.4,2.2,true,2026-10-07 14:45
+O00087,C0118,Livros,Celeiro,3.2,5.0,false,2026-10-07 14:45
+O00088,C0012,Medicamento refrigerado,Farmacia Central,0.2,0.3,true,2026-10-12 16:00
+O00088,C0012,Cafeteira,Loja Gourmet,3.5,16.0,false,2026-10-12 16:00
+O00089,C0108,Casaco,Pingo Doce,1.0,12.0,false,2026-10-06 17:45
+O00090,C0068,Gelado,Auchan,1.6,3.2,true,2026-10-08 16:30
+O00090,C0068,Televisor 55,FNAC,36.0,280.0,false,2026-10-08 16:30
+O00090,C0068,Micro-ondas,Continente,26.0,110.0,false,2026-10-08 16:30
+O00090,C0068,Queijo,Garrafeira Nacional,0.9,1.4,true,2026-10-08 16:30
+O00090,C0068,Carne fresca,Pingo Doce,2.8,4.4,true,2026-10-08 16:30
+O00090,C0068,Aspirador,Farmacia Central,15.0,76.0,false,2026-10-08 16:30
+O00091,C0146,Medicamento refrigerado,Worten,0.2,0.3,true,2026-10-05 16:45
+O00092,C0067,Iogurtes,Pingo Doce,0.75,1.2,true,2026-10-07 13:30
+O00092,C0067,Conjunto de panelas,Zara,12.0,28.0,false,2026-10-07 13:30
+O00093,C0098,Leite fresco,Continente,1.05,1.0,true,2026-10-17 15:30
+O00093,C0098,Saco de racao,Sephora,15.0,24.0,false,2026-10-17 15:30
+O00093,C0098,Computador portatil,FNAC,2.2,5.0,false,2026-10-17 15:30
+O00093,C0098,Peixe fresco,Zara,1.8,2.8,true,2026-10-17 15:30
+O00094,C0016,Televisor 55,Sephora,36.0,280.0,false,2026-10-15 18:15
+O00094,C0016,Micro-ondas,Garrafeira Nacional,26.0,110.0,false,2026-10-15 18:15
+O00094,C0016,Mala de viagem,Casa Peixoto,10.0,150.0,false,2026-10-15 18:15
+O00094,C0016,Cadeira dobravel,Farmacia Central,12.0,96.0,false,2026-10-15 18:15
+O00094,C0016,Medicamento refrigerado,FNAC,0.4,0.6,true,2026-10-15 18:15
+O00094,C0016,Mala de viagem,Farmacia Central,10.0,150.0,false,2026-10-15 18:15
+O00094,C0016,Saco de racao,Sephora,30.0,48.0,false,2026-10-15 18:15
+O00095,C0041,Conjunto de panelas,Garrafeira Nacional,12.0,28.0,false,2026-10-09 14:30
+O00096,C0144,Conjunto de panelas,Auchan,12.0,28.0,false,2026-10-12 10:15
+O00096,C0144,Carne fresca,Zara,1.4,2.2,true,2026-10-12 10:15
+O00097,C0100,Peixe fresco,Celeiro,1.8,2.8,true,2026-10-13 14:30
+O00097,C0100,Cosmeticos,Loja Gourmet,0.6,2.0,false,2026-10-13 14:30
+O00097,C0100,Computador portatil,Celeiro,2.2,5.0,false,2026-10-13 14:30
+O00097,C0100,Aspirador,Sephora,7.5,38.0,false,2026-10-13 14:30
+O00098,C0025,Candeeiro,Pingo Doce,4.5,32.0,false,2026-10-18 18:00
+O00099,C0157,Carne fresca,Auchan,1.4,2.2,true,2026-10-12 14:45
+O00100,C0063,Carne fresca,Sephora,1.4,2.2,true,2026-10-08 13:30
+O00100,C0063,Casaco,Zara,1.0,12.0,false,2026-10-08 13:30
+O00100,C0063,Televisor 55,Garrafeira Nacional,18.0,145.0,false,2026-10-08 13:30
+O00101,C0152,Carne fresca,Zara,1.4,2.2,true,2026-10-17 13:45
+O00101,C0152,Micro-ondas,Pet Shop,13.0,55.0,false,2026-10-17 13:45
+O00101,C0152,Cadeira dobravel,Auchan,6.0,48.0,false,2026-10-17 13:45
+O00101,C0152,Livros,FNAC,3.2,5.0,false,2026-10-17 13:45
+O00102,C0070,Televisor 55,H&M,36.0,280.0,false,2026-10-09 14:15
+O00102,C0070,Micro-ondas,Garrafeira Nacional,26.0,110.0,false,2026-10-09 14:15
+O00102,C0070,Mala de viagem,H&M,10.0,150.0,false,2026-10-09 14:15
+O00102,C0070,Cosmeticos,Loja Gourmet,1.2,4.0,false,2026-10-09 14:15
+O00102,C0070,Candeeiro,Casa Peixoto,9.0,64.0,false,2026-10-09 14:15
+O00102,C0070,Conjunto de panelas,Garrafeira Nacional,24.0,56.0,false,2026-10-09 14:15
+O00102,C0070,Televisor 55,Continente,36.0,280.0,false,2026-10-09 14:15
+O00102,C0070,Micro-ondas,Sport Zone,26.0,110.0,false,2026-10-09 14:15
+O00102,C0070,Medicamento refrigerado,Zara,0.4,0.6,true,2026-10-09 14:15
+O00103,C0075,Gelado,Worten,0.8,1.6,true,2026-10-18 17:45
+O00104,C0164,Televisor 55,Loja Gourmet,36.0,280.0,false,2026-10-10 13:30
+O00104,C0164,Micro-ondas,Celeiro,26.0,110.0,false,2026-10-10 13:30
+O00104,C0164,Mala de viagem,Celeiro,10.0,150.0,false,2026-10-10 13:30
+O00104,C0164,Computador portatil,Casa Peixoto,4.4,10.0,false,2026-10-10 13:30
+O00104,C0164,Cosmeticos,Farmacia Central,1.2,4.0,false,2026-10-10 13:30
+O00104,C0164,Leite fresco,Worten,2.1,2.0,true,2026-10-10 13:30
+O00104,C0164,Saco de racao,Pet Shop,30.0,48.0,false,2026-10-10 13:30
+O00105,C0056,Peixe fresco,Sport Zone,1.8,2.8,true,2026-10-11 13:15
+O00105,C0056,Peixe fresco,Lego Store,1.8,2.8,true,2026-10-11 13:15
+O00106,C0085,Candeeiro,Garrafeira Nacional,4.5,32.0,false,2026-10-17 15:45
+O00106,C0085,Sapatilhas,Auchan,1.1,7.0,false,2026-10-17 15:45
+O00107,C0011,Artigo sobredimensionado,Pet Shop,110.0,390.0,true,2026-10-10 12:45
+O00108,C0154,Cafeteira,Worten,3.5,16.0,false,2026-10-07 19:00
+O00109,C0054,Carne fresca,Loja Gourmet,1.4,2.2,true,2026-10-16 19:15
+O00110,C0050,Iogurtes,Lego Store,0.75,1.2,true,2026-10-07 13:45
+O00110,C0050,Casaco,Lego Store,1.0,12.0,false,2026-10-07 13:45
+O00110,C0050,Aspirador,Pingo Doce,7.5,38.0,false,2026-10-07 13:45
+O00110,C0050,Cadeira dobravel,Lego Store,6.0,48.0,false,2026-10-07 13:45
+O00111,C0130,Leite fresco,Lego Store,2.1,2.0,true,2026-10-05 15:15
+O00111,C0130,Televisor 55,Worten,36.0,280.0,false,2026-10-05 15:15
+O00111,C0130,Micro-ondas,FNAC,26.0,110.0,false,2026-10-05 15:15
+O00111,C0130,Carne fresca,Worten,2.8,4.4,true,2026-10-05 15:15
+O00111,C0130,Peixe fresco,H&M,3.6,5.6,true,2026-10-05 15:15
+O00111,C0130,Cosmeticos,Farmacia Central,1.2,4.0,false,2026-10-05 15:15
+O00112,C0121,Livros,Pet Shop,3.2,5.0,false,2026-10-08 12:00
+O00112,C0121,Candeeiro,Garrafeira Nacional,4.5,32.0,false,2026-10-08 12:00
+O00113,C0131,Gelado,FNAC,0.8,1.6,true,2026-10-09 16:15
+O00113,C0131,Conjunto de panelas,Lego Store,12.0,28.0,false,2026-10-09 16:15
+O00113,C0131,Leite fresco,Auchan,1.05,1.0,true,2026-10-09 16:15
+O00113,C0131,Brinquedo,Garrafeira Nacional,1.8,9.0,false,2026-10-09 16:15
+O00114,C0108,Candeeiro,Garrafeira Nacional,4.5,32.0,false,2026-10-16 11:45
+O00114,C0108,Cosmeticos,H&M,0.6,2.0,false,2026-10-16 11:45
+O00114,C0108,Micro-ondas,Celeiro,13.0,55.0,false,2026-10-16 11:45
+O00115,C0014,Iogurtes,Zara,0.75,1.2,true,2026-10-14 18:00
+O00116,C0134,Cosmeticos,Zara,0.6,2.0,false,2026-10-06 11:00
+O00117,C0135,Televisor 55,Celeiro,36.0,280.0,false,2026-10-17 10:15
+O00117,C0135,Micro-ondas,Farmacia Central,26.0,110.0,false,2026-10-17 10:15
+O00117,C0135,Mala de viagem,Loja Gourmet,10.0,150.0,false,2026-10-17 10:15
+O00117,C0135,Mala de viagem,Lego Store,10.0,150.0,false,2026-10-17 10:15
+O00117,C0135,Leite fresco,Farmacia Central,2.1,2.0,true,2026-10-17 10:15
+O00117,C0135,Sapatilhas,Pingo Doce,2.2,14.0,false,2026-10-17 10:15
+O00118,C0082,Carne fresca,Auchan,2.8,4.4,true,2026-10-09 13:45
+O00118,C0082,Televisor 55,Loja Gourmet,36.0,280.0,false,2026-10-09 13:45
+O00118,C0082,Micro-ondas,Loja Gourmet,26.0,110.0,false,2026-10-09 13:45
+O00118,C0082,Cadeira dobravel,Garrafeira Nacional,12.0,96.0,false,2026-10-09 13:45
+O00118,C0082,Conjunto de panelas,Loja Gourmet,24.0,56.0,false,2026-10-09 13:45
+O00118,C0082,Cafeteira,Zara,7.0,32.0,false,2026-10-09 13:45
+O00118,C0082,Computador portatil,Sephora,4.4,10.0,false,2026-10-09 13:45
+O00118,C0082,Conjunto de panelas,H&M,24.0,56.0,false,2026-10-09 13:45
+O00119,C0071,Conjunto de panelas,Auchan,12.0,28.0,false,2026-10-18 12:15
+O00119,C0071,Brinquedo,Garrafeira Nacional,1.8,9.0,false,2026-10-18 12:15
+O00119,C0071,Queijo,Garrafeira Nacional,0.45,0.7,true,2026-10-18 12:15
+O00119,C0071,Mala de viagem,Sephora,5.0,75.0,false,2026-10-18 12:15
+O00120,C0058,Aspirador,Lego Store,7.5,38.0,false,2026-10-17 13:15
+O00120,C0058,Cafeteira,Farmacia Central,3.5,16.0,false,2026-10-17 13:15
+O00120,C0058,Gelado,Pingo Doce,0.8,1.6,true,2026-10-17 13:15
+O00121,C0126,Televisor 55,Celeiro,36.0,280.0,false,2026-10-12 19:30
+O00121,C0126,Micro-ondas,Celeiro,26.0,110.0,false,2026-10-12 19:30
+O00121,C0126,Mala de viagem,Worten,10.0,150.0,false,2026-10-12 19:30
+O00121,C0126,Sapatilhas,Worten,2.2,14.0,false,2026-10-12 19:30
+O00121,C0126,Brinquedo,Continente,3.6,18.0,false,2026-10-12 19:30
+O00121,C0126,Cosmeticos,Farmacia Central,1.2,4.0,false,2026-10-12 19:30
+O00121,C0126,Mala de viagem,Celeiro,10.0,150.0,false,2026-10-12 19:30
+O00121,C0126,Casaco,Zara,2.0,24.0,false,2026-10-12 19:30
+O00121,C0126,Livros,Worten,6.4,10.0,false,2026-10-12 19:30
+O00122,C0065,Micro-ondas,Worten,13.0,55.0,false,2026-10-09 13:00
+O00122,C0065,Carne fresca,Sephora,1.4,2.2,true,2026-10-09 13:00
+O00123,C0152,Televisor 55,H&M,36.0,280.0,false,2026-10-13 10:45
+O00123,C0152,Micro-ondas,Continente,26.0,110.0,false,2026-10-13 10:45
+O00123,C0152,Mala de viagem,Pet Shop,10.0,150.0,false,2026-10-13 10:45
+O00123,C0152,Medicamento refrigerado,Pet Shop,0.4,0.6,true,2026-10-13 10:45
+O00123,C0152,Medicamento refrigerado,Pingo Doce,0.4,0.6,true,2026-10-13 10:45
+O00123,C0152,Televisor 55,Casa Peixoto,36.0,280.0,false,2026-10-13 10:45
+O00123,C0152,Iogurtes,Sport Zone,1.5,2.4,true,2026-10-13 10:45
+O00123,C0152,Cafeteira,Loja Gourmet,7.0,32.0,false,2026-10-13 10:45
+O00123,C0152,Medicamento refrigerado,FNAC,0.4,0.6,true,2026-10-13 10:45
+O00124,C0102,Mala de viagem,Continente,5.0,75.0,false,2026-10-17 17:30
+O00125,C0069,Artigo sobredimensionado,FNAC,95.0,180.0,false,2026-10-06 15:45
+O00125,C0069,Cosmeticos,Garrafeira Nacional,0.6,2.0,false,2026-10-06 15:45
+O00125,C0069,Iogurtes,Auchan,0.75,1.2,true,2026-10-06 15:45
+O00126,C0176,Cafeteira,Casa Peixoto,3.5,16.0,false,2026-10-09 17:00
+O00127,C0156,Leite fresco,Pet Shop,1.05,1.0,true,2026-10-06 15:00
+O00127,C0156,Televisor 55,FNAC,18.0,145.0,false,2026-10-06 15:00
+O00128,C0059,Televisor 55,Pingo Doce,36.0,280.0,false,2026-10-13 11:00
+O00128,C0059,Micro-ondas,Sephora,26.0,110.0,false,2026-10-13 11:00
+O00128,C0059,Mala de viagem,Sport Zone,10.0,150.0,false,2026-10-13 11:00
+O00128,C0059,Sapatilhas,Celeiro,2.2,14.0,false,2026-10-13 11:00
+O00128,C0059,Televisor 55,Celeiro,36.0,280.0,false,2026-10-13 11:00
+O00128,C0059,Mala de viagem,Worten,10.0,150.0,false,2026-10-13 11:00
+O00128,C0059,Conjunto de panelas,Loja Gourmet,24.0,56.0,false,2026-10-13 11:00
+O00128,C0059,Pack de agua,Continente,18.0,20.0,false,2026-10-13 11:00
+O00129,C0006,Queijo,Worten,0.9,1.4,true,2026-10-13 16:00
+O00129,C0006,Televisor 55,Worten,36.0,280.0,false,2026-10-13 16:00
+O00129,C0006,Micro-ondas,Pet Shop,26.0,110.0,false,2026-10-13 16:00
+O00129,C0006,Leite fresco,FNAC,2.1,2.0,true,2026-10-13 16:00
+O00129,C0006,Aspirador,Lego Store,15.0,76.0,false,2026-10-13 16:00
+O00129,C0006,Gelado,FNAC,1.6,3.2,true,2026-10-13 16:00
+O00130,C0075,Iogurtes,FNAC,1.5,2.4,true,2026-10-11 10:00
+O00130,C0075,Televisor 55,Garrafeira Nacional,36.0,280.0,false,2026-10-11 10:00
+O00130,C0075,Micro-ondas,Pingo Doce,26.0,110.0,false,2026-10-11 10:00
+O00130,C0075,Gelado,Continente,1.6,3.2,true,2026-10-11 10:00
+O00130,C0075,Brinquedo,Pet Shop,3.6,18.0,false,2026-10-11 10:00
+O00130,C0075,Saco de racao,Loja Gourmet,30.0,48.0,false,2026-10-11 10:00
+O00130,C0075,Conjunto de panelas,Farmacia Central,24.0,56.0,false,2026-10-11 10:00
+O00131,C0161,Conjunto de panelas,Pet Shop,12.0,28.0,false,2026-10-06 14:45
+O00131,C0161,Pack de agua,Zara,9.0,10.0,false,2026-10-06 14:45
+O00131,C0161,Gelado,H&M,0.8,1.6,true,2026-10-06 14:45
+O00132,C0069,Televisor 55,Garrafeira Nacional,18.0,145.0,false,2026-10-07 14:45
+O00132,C0069,Candeeiro,Sport Zone,4.5,32.0,false,2026-10-07 14:45
+O00132,C0069,Casaco,Pet Shop,1.0,12.0,false,2026-10-07 14:45
+O00133,C0129,Televisor 55,Casa Peixoto,36.0,280.0,false,2026-10-17 15:00
+O00133,C0129,Micro-ondas,Farmacia Central,26.0,110.0,false,2026-10-17 15:00
+O00133,C0129,Mala de viagem,Garrafeira Nacional,10.0,150.0,false,2026-10-17 15:00
+O00133,C0129,Televisor 55,Celeiro,36.0,280.0,false,2026-10-17 15:00
+O00133,C0129,Aspirador,Casa Peixoto,15.0,76.0,false,2026-10-17 15:00
+O00133,C0129,Medicamento refrigerado,Sport Zone,0.4,0.6,true,2026-10-17 15:00
+O00134,C0168,Televisor 55,Auchan,54.0,280.0,false,2026-10-14 13:15
+O00134,C0168,Micro-ondas,Casa Peixoto,39.0,165.0,false,2026-10-14 13:15
+O00134,C0168,Mala de viagem,Auchan,15.0,225.0,false,2026-10-14 13:15
+O00134,C0168,Brinquedo,Worten,5.4,27.0,false,2026-10-14 13:15
+O00134,C0168,Cosmeticos,Continente,1.8,6.0,false,2026-10-14 13:15
+O00134,C0168,Medicamento refrigerado,Zara,0.6,0.9,true,2026-10-14 13:15
+O00134,C0168,Cadeira dobravel,Casa Peixoto,18.0,144.0,false,2026-10-14 13:15
+O00135,C0060,Conjunto de panelas,Sport Zone,12.0,28.0,false,2026-10-15 15:15
+O00136,C0128,Carne fresca,Sport Zone,1.4,2.2,true,2026-10-11 16:45
+O00136,C0128,Iogurtes,Sephora,0.75,1.2,true,2026-10-11 16:45
+O00137,C0113,Queijo,Sephora,0.45,0.7,true,2026-10-15 10:45
+O00137,C0113,Sapatilhas,Farmacia Central,1.1,7.0,false,2026-10-15 10:45
+O00137,C0113,Cadeira dobravel,H&M,6.0,48.0,false,2026-10-15 10:45
+O00138,C0120,Sapatilhas,Pet Shop,1.1,7.0,false,2026-10-14 10:45
+O00138,C0120,Livros,Farmacia Central,3.2,5.0,false,2026-10-14 10:45
+O00138,C0120,Cadeira dobravel,Celeiro,6.0,48.0,false,2026-10-14 10:45
+O00138,C0120,Medicamento refrigerado,FNAC,0.2,0.3,true,2026-10-14 10:45
+O00139,C0045,Leite fresco,Pet Shop,2.1,2.0,true,2026-10-14 17:45
+O00139,C0045,Televisor 55,Auchan,36.0,280.0,false,2026-10-14 17:45
+O00139,C0045,Micro-ondas,Worten,26.0,110.0,false,2026-10-14 17:45
+O00139,C0045,Cadeira dobravel,Lego Store,12.0,96.0,false,2026-10-14 17:45
+O00140,C0058,Carne fresca,Casa Peixoto,1.4,2.2,true,2026-10-14 16:45
+O00140,C0058,Leite fresco,H&M,1.05,1.0,true,2026-10-14 16:45
+O00140,C0058,Queijo,Sport Zone,0.45,0.7,true,2026-10-14 16:45
+O00141,C0106,Gelado,FNAC,0.8,1.6,true,2026-10-12 17:15
+O00142,C0050,Brinquedo,Casa Peixoto,1.8,9.0,false,2026-10-09 12:00
+O00142,C0050,Cosmeticos,Auchan,0.6,2.0,false,2026-10-09 12:00
+O00143,C0180,Cafeteira,Zara,3.5,16.0,false,2026-10-16 17:15
+O00143,C0180,Queijo,Celeiro,0.45,0.7,true,2026-10-16 17:15
+O00143,C0180,Sapatilhas,Pet Shop,1.1,7.0,false,2026-10-16 17:15
+O00144,C0130,Carne fresca,Farmacia Central,1.4,2.2,true,2026-10-13 10:45
+O00144,C0130,Livros,H&M,3.2,5.0,false,2026-10-13 10:45
+O00144,C0130,Computador portatil,Zara,2.2,5.0,false,2026-10-13 10:45
+O00145,C0027,Televisor 55,Farmacia Central,54.0,280.0,false,2026-10-18 14:00
+O00145,C0027,Micro-ondas,H&M,39.0,165.0,false,2026-10-18 14:00
+O00145,C0027,Mala de viagem,Garrafeira Nacional,15.0,225.0,false,2026-10-18 14:00
+O00145,C0027,Leite fresco,Casa Peixoto,3.15,3.0,true,2026-10-18 14:00
+O00145,C0027,Micro-ondas,Worten,39.0,165.0,false,2026-10-18 14:00
+O00146,C0054,Televisor 55,Zara,54.0,280.0,false,2026-10-18 17:45
+O00146,C0054,Micro-ondas,FNAC,39.0,165.0,false,2026-10-18 17:45
+O00146,C0054,Mala de viagem,Lego Store,15.0,225.0,false,2026-10-18 17:45
+O00146,C0054,Iogurtes,Casa Peixoto,2.25,3.6,true,2026-10-18 17:45
+O00146,C0054,Iogurtes,Farmacia Central,2.25,3.6,true,2026-10-18 17:45
+O00146,C0054,Queijo,Farmacia Central,1.35,2.1,true,2026-10-18 17:45
+O00147,C0017,Micro-ondas,Casa Peixoto,13.0,55.0,false,2026-10-12 19:30
+O00147,C0017,Cadeira dobravel,Zara,6.0,48.0,false,2026-10-12 19:30
+O00147,C0017,Conjunto de panelas,Loja Gourmet,12.0,28.0,false,2026-10-12 19:30
+O00147,C0017,Aspirador,Garrafeira Nacional,7.5,38.0,false,2026-10-12 19:30
+O00148,C0031,Cafeteira,Garrafeira Nacional,3.5,16.0,false,2026-10-12 17:00
+O00148,C0031,Iogurtes,FNAC,0.75,1.2,true,2026-10-12 17:00
+O00148,C0031,Computador portatil,Farmacia Central,2.2,5.0,false,2026-10-12 17:00
+O00149,C0089,Leite fresco,Pet Shop,1.05,1.0,true,2026-10-10 17:30
+O00149,C0089,Televisor 55,Worten,18.0,145.0,false,2026-10-10 17:30
+O00150,C0168,Computador portatil,Pet Shop,2.2,5.0,false,2026-10-17 14:15
+O00150,C0168,Sapatilhas,Farmacia Central,1.1,7.0,false,2026-10-17 14:15
+O00151,C0022,Leite fresco,Worten,1.05,1.0,true,2026-10-14 14:15
+O00151,C0022,Mala de viagem,Worten,5.0,75.0,false,2026-10-14 14:15
+O00151,C0022,Cosmeticos,Pet Shop,0.6,2.0,false,2026-10-14 14:15
+O00151,C0022,Cosmeticos,Sport Zone,0.6,2.0,false,2026-10-14 14:15
+O00152,C0096,Pack de agua,Continente,9.0,10.0,false,2026-10-06 18:30
+O00152,C0096,Queijo,Lego Store,0.45,0.7,true,2026-10-06 18:30
+O00152,C0096,Sapatilhas,Loja Gourmet,1.1,7.0,false,2026-10-06 18:30
+O00152,C0096,Candeeiro,Worten,4.5,32.0,false,2026-10-06 18:30
+O00153,C0039,Medicamento refrigerado,Pingo Doce,0.2,0.3,true,2026-10-15 15:45
+O00153,C0039,Conjunto de panelas,H&M,12.0,28.0,false,2026-10-15 15:45
+O00154,C0073,Brinquedo,H&M,1.8,9.0,false,2026-10-05 19:00
+O00154,C0073,Computador portatil,Garrafeira Nacional,2.2,5.0,false,2026-10-05 19:00
+O00155,C0106,Televisor 55,Sephora,54.0,280.0,false,2026-10-12 11:15
+O00155,C0106,Micro-ondas,Worten,39.0,165.0,false,2026-10-12 11:15
+O00155,C0106,Mala de viagem,Casa Peixoto,15.0,225.0,false,2026-10-12 11:15
+O00155,C0106,Candeeiro,Farmacia Central,13.5,96.0,false,2026-10-12 11:15
+O00155,C0106,Iogurtes,Farmacia Central,2.25,3.6,true,2026-10-12 11:15
+O00155,C0106,Leite fresco,Garrafeira Nacional,3.15,3.0,true,2026-10-12 11:15
+O00156,C0026,Conjunto de panelas,Worten,12.0,28.0,false,2026-10-05 12:00
+O00156,C0026,Cadeira dobravel,Loja Gourmet,6.0,48.0,false,2026-10-05 12:00
+O00157,C0008,Cosmeticos,Worten,0.6,2.0,false,2026-10-05 13:30
+O00157,C0008,Queijo,Garrafeira Nacional,0.45,0.7,true,2026-10-05 13:30
+O00158,C0047,Cadeira dobravel,FNAC,6.0,48.0,false,2026-10-07 18:00
+O00158,C0047,Brinquedo,Celeiro,1.8,9.0,false,2026-10-07 18:00
+O00158,C0047,Casaco,Loja Gourmet,1.0,12.0,false,2026-10-07 18:00
+O00159,C0059,Mala de viagem,FNAC,5.0,75.0,false,2026-10-12 11:45
+O00159,C0059,Iogurtes,Celeiro,0.75,1.2,true,2026-10-12 11:45
+O00160,C0126,Televisor 55,FNAC,36.0,280.0,false,2026-10-10 11:45
+O00160,C0126,Micro-ondas,Celeiro,26.0,110.0,false,2026-10-10 11:45
+O00160,C0126,Mala de viagem,Zara,10.0,150.0,false,2026-10-10 11:45
+O00160,C0126,Pack de agua,Casa Peixoto,18.0,20.0,false,2026-10-10 11:45
+O00160,C0126,Cafeteira,Zara,7.0,32.0,false,2026-10-10 11:45
+O00160,C0126,Carne fresca,Pet Shop,2.8,4.4,true,2026-10-10 11:45
+O00160,C0126,Conjunto de panelas,Lego Store,24.0,56.0,false,2026-10-10 11:45
+O00161,C0149,Aspirador,Garrafeira Nacional,7.5,38.0,false,2026-10-18 13:30
+O00161,C0149,Carne fresca,Celeiro,1.4,2.2,true,2026-10-18 13:30
+O00162,C0079,Carne fresca,Garrafeira Nacional,1.4,2.2,true,2026-10-06 11:15
+O00162,C0079,Casaco,Continente,1.0,12.0,false,2026-10-06 11:15
+O00162,C0079,Saco de racao,Sephora,15.0,24.0,false,2026-10-06 11:15
+O00163,C0036,Carne fresca,Casa Peixoto,1.4,2.2,true,2026-10-18 12:15
+O00163,C0036,Conjunto de panelas,Loja Gourmet,12.0,28.0,false,2026-10-18 12:15
+O00164,C0127,Gelado,Celeiro,1.6,3.2,true,2026-10-16 12:30
+O00164,C0127,Televisor 55,Pingo Doce,36.0,280.0,false,2026-10-16 12:30
+O00164,C0127,Micro-ondas,Pet Shop,26.0,110.0,false,2026-10-16 12:30
+O00164,C0127,Computador portatil,Casa Peixoto,4.4,10.0,false,2026-10-16 12:30
+O00164,C0127,Peixe fresco,Loja Gourmet,3.6,5.6,true,2026-10-16 12:30
+O00164,C0127,Pack de agua,H&M,18.0,20.0,false,2026-10-16 12:30
+O00164,C0127,Saco de racao,Auchan,30.0,48.0,false,2026-10-16 12:30
+O00165,C0163,Televisor 55,Continente,18.0,145.0,false,2026-10-12 15:00
+O00165,C0163,Peixe fresco,H&M,1.8,2.8,true,2026-10-12 15:00
+O00166,C0122,Conjunto de panelas,Lego Store,12.0,28.0,false,2026-10-11 14:45
+O00166,C0122,Gelado,Zara,0.8,1.6,true,2026-10-11 14:45
+O00166,C0122,Computador portatil,Garrafeira Nacional,2.2,5.0,false,2026-10-11 14:45
+O00167,C0146,Candeeiro,Sport Zone,4.5,32.0,false,2026-10-05 13:00
+O00167,C0146,Sapatilhas,Loja Gourmet,1.1,7.0,false,2026-10-05 13:00
+O00168,C0170,Televisor 55,Celeiro,54.0,280.0,false,2026-10-18 15:30
+O00168,C0170,Micro-ondas,Auchan,39.0,165.0,false,2026-10-18 15:30
+O00168,C0170,Mala de viagem,Continente,15.0,225.0,false,2026-10-18 15:30
+O00168,C0170,Casaco,Loja Gourmet,3.0,36.0,false,2026-10-18 15:30
+O00168,C0170,Carne fresca,Worten,4.2,6.6,true,2026-10-18 15:30
+O00168,C0170,Cosmeticos,Farmacia Central,1.8,6.0,false,2026-10-18 15:30
+O00169,C0146,Televisor 55,Pingo Doce,54.0,280.0,false,2026-10-08 15:15
+O00169,C0146,Micro-ondas,Loja Gourmet,39.0,165.0,false,2026-10-08 15:15
+O00169,C0146,Mala de viagem,Sephora,15.0,225.0,false,2026-10-08 15:15
+O00169,C0146,Computador portatil,Worten,6.6,15.0,false,2026-10-08 15:15
+O00169,C0146,Sapatilhas,Continente,3.3,21.0,false,2026-10-08 15:15
+O00169,C0146,Conjunto de panelas,FNAC,36.0,84.0,false,2026-10-08 15:15
+O00169,C0146,Conjunto de panelas,Auchan,36.0,84.0,false,2026-10-08 15:15
+O00169,C0146,Computador portatil,Worten,6.6,15.0,false,2026-10-08 15:15
+O00169,C0146,Livros,Celeiro,9.6,15.0,false,2026-10-08 15:15
+O00170,C0124,Brinquedo,FNAC,1.8,9.0,false,2026-10-09 18:00
+O00170,C0124,Candeeiro,Garrafeira Nacional,4.5,32.0,false,2026-10-09 18:00
+O00170,C0124,Carne fresca,Sephora,1.4,2.2,true,2026-10-09 18:00
+O00170,C0124,Queijo,FNAC,0.45,0.7,true,2026-10-09 18:00
+O00171,C0038,Televisor 55,Casa Peixoto,54.0,280.0,false,2026-10-11 12:00
+O00171,C0038,Micro-ondas,Sport Zone,39.0,165.0,false,2026-10-11 12:00
+O00171,C0038,Mala de viagem,Celeiro,15.0,225.0,false,2026-10-11 12:00
+O00171,C0038,Livros,Sport Zone,9.6,15.0,false,2026-10-11 12:00
+O00171,C0038,Livros,Pingo Doce,9.6,15.0,false,2026-10-11 12:00
+O00171,C0038,Medicamento refrigerado,Lego Store,0.6,0.9,true,2026-10-11 12:00
+O00171,C0038,Iogurtes,Pingo Doce,2.25,3.6,true,2026-10-11 12:00
+O00171,C0038,Brinquedo,Continente,5.4,27.0,false,2026-10-11 12:00
+O00172,C0156,Televisor 55,Lego Store,54.0,280.0,false,2026-10-16 16:15
+O00172,C0156,Micro-ondas,Sport Zone,39.0,165.0,false,2026-10-16 16:15
+O00172,C0156,Mala de viagem,Pingo Doce,15.0,225.0,false,2026-10-16 16:15
+O00172,C0156,Brinquedo,Auchan,5.4,27.0,false,2026-10-16 16:15
+O00172,C0156,Conjunto de panelas,Sport Zone,36.0,84.0,false,2026-10-16 16:15
+O00172,C0156,Gelado,Celeiro,2.4,4.8,true,2026-10-16 16:15
+O00173,C0173,Televisor 55,Loja Gourmet,18.0,145.0,false,2026-10-08 12:00
+O00173,C0173,Peixe fresco,Sephora,1.8,2.8,true,2026-10-08 12:00
+O00173,C0173,Gelado,FNAC,0.8,1.6,true,2026-10-08 12:00
+O00173,C0173,Computador portatil,H&M,2.2,5.0,false,2026-10-08 12:00
+O00174,C0102,Livros,Farmacia Central,3.2,5.0,false,2026-10-17 10:30
+O00175,C0082,Artigo sobredimensionado,Zara,110.0,390.0,true,2026-10-09 12:00
+O00175,C0082,Conjunto de panelas,Casa Peixoto,12.0,28.0,false,2026-10-09 12:00
+O00176,C0174,Mala de viagem,Casa Peixoto,5.0,75.0,false,2026-10-10 13:45
+O00176,C0174,Carne fresca,Pingo Doce,1.4,2.2,true,2026-10-10 13:45
+O00176,C0174,Leite fresco,FNAC,1.05,1.0,true,2026-10-10 13:45
+O00176,C0174,Casaco,Celeiro,1.0,12.0,false,2026-10-10 13:45
+O00177,C0011,Carne fresca,Lego Store,1.4,2.2,true,2026-10-18 16:00
+O00177,C0011,Cadeira dobravel,Farmacia Central,6.0,48.0,false,2026-10-18 16:00
+O00178,C0062,Carne fresca,H&M,1.4,2.2,true,2026-10-08 12:00
+O00179,C0166,Artigo sobredimensionado,Celeiro,110.0,390.0,true,2026-10-17 10:45
+O00179,C0166,Conjunto de panelas,Farmacia Central,12.0,28.0,false,2026-10-17 10:45
+O00180,C0005,Televisor 55,Garrafeira Nacional,54.0,280.0,false,2026-10-17 14:15
+O00180,C0005,Micro-ondas,Continente,39.0,165.0,false,2026-10-17 14:15
+O00180,C0005,Mala de viagem,Casa Peixoto,15.0,225.0,false,2026-10-17 14:15
+O00180,C0005,Saco de racao,Worten,45.0,72.0,false,2026-10-17 14:15
+O00180,C0005,Brinquedo,H&M,5.4,27.0,false,2026-10-17 14:15
+O00180,C0005,Cosmeticos,Sport Zone,1.8,6.0,false,2026-10-17 14:15
+O00180,C0005,Candeeiro,FNAC,13.5,96.0,false,2026-10-17 14:15
+O00181,C0171,Televisor 55,H&M,54.0,280.0,false,2026-10-11 17:30
+O00181,C0171,Micro-ondas,H&M,39.0,165.0,false,2026-10-11 17:30
+O00181,C0171,Mala de viagem,Farmacia Central,15.0,225.0,false,2026-10-11 17:30
+O00181,C0171,Pack de agua,Sport Zone,27.0,30.0,false,2026-10-11 17:30
+O00181,C0171,Mala de viagem,Sport Zone,15.0,225.0,false,2026-10-11 17:30
+O00181,C0171,Computador portatil,Continente,6.6,15.0,false,2026-10-11 17:30
+O00181,C0171,Medicamento refrigerado,Pingo Doce,0.6,0.9,true,2026-10-11 17:30
+O00182,C0095,Carne fresca,Pingo Doce,1.4,2.2,true,2026-10-07 11:45
+O00183,C0142,Televisor 55,Auchan,36.0,280.0,false,2026-10-11 17:15
+O00183,C0142,Micro-ondas,Zara,26.0,110.0,false,2026-10-11 17:15
+O00183,C0142,Mala de viagem,Pingo Doce,10.0,150.0,false,2026-10-11 17:15
+O00183,C0142,Gelado,Auchan,1.6,3.2,true,2026-10-11 17:15
+O00183,C0142,Sapatilhas,FNAC,2.2,14.0,false,2026-10-11 17:15
+O00184,C0168,Queijo,FNAC,0.9,1.4,true,2026-10-17 14:30
+O00184,C0168,Televisor 55,Lego Store,36.0,280.0,false,2026-10-17 14:30
+O00184,C0168,Micro-ondas,FNAC,26.0,110.0,false,2026-10-17 14:30
+O00184,C0168,Peixe fresco,Sephora,3.6,5.6,true,2026-10-17 14:30
+O00184,C0168,Cafeteira,Casa Peixoto,7.0,32.0,false,2026-10-17 14:30
+O00185,C0136,Micro-ondas,Auchan,13.0,55.0,false,2026-10-06 17:00
+O00186,C0041,Peixe fresco,Loja Gourmet,1.8,2.8,true,2026-10-08 18:30
+O00187,C0095,Artigo sobredimensionado,Continente,95.0,180.0,true,2026-10-05 14:15
+O00187,C0095,Medicamento refrigerado,Zara,0.2,0.3,true,2026-10-05 14:15
+O00187,C0095,Cafeteira,Zara,3.5,16.0,false,2026-10-05 14:15
+O00188,C0074,Televisor 55,Continente,36.0,280.0,false,2026-10-11 13:15
+O00188,C0074,Micro-ondas,Pet Shop,26.0,110.0,false,2026-10-11 13:15
+O00188,C0074,Mala de viagem,H&M,10.0,150.0,false,2026-10-11 13:15
+O00188,C0074,Gelado,FNAC,1.6,3.2,true,2026-10-11 13:15
+O00188,C0074,Pack de agua,Continente,18.0,20.0,false,2026-10-11 13:15
+O00189,C0139,Gelado,Celeiro,1.6,3.2,true,2026-10-11 18:45
+O00189,C0139,Televisor 55,Casa Peixoto,36.0,280.0,false,2026-10-11 18:45
+O00189,C0139,Micro-ondas,Sephora,26.0,110.0,false,2026-10-11 18:45
+O00189,C0139,Queijo,Lego Store,0.9,1.4,true,2026-10-11 18:45
+O00189,C0139,Gelado,Celeiro,1.6,3.2,true,2026-10-11 18:45
+O00189,C0139,Aspirador,Zara,15.0,76.0,false,2026-10-11 18:45
+O00189,C0139,Computador portatil,Auchan,4.4,10.0,false,2026-10-11 18:45
+O00190,C0084,Saco de racao,Farmacia Central,15.0,24.0,false,2026-10-08 17:45
+O00190,C0084,Casaco,Casa Peixoto,1.0,12.0,false,2026-10-08 17:45
+O00190,C0084,Gelado,Pingo Doce,0.8,1.6,true,2026-10-08 17:45
+O00191,C0016,Queijo,Sport Zone,0.9,1.4,true,2026-10-15 19:15
+O00191,C0016,Televisor 55,Celeiro,36.0,280.0,false,2026-10-15 19:15
+O00191,C0016,Micro-ondas,H&M,26.0,110.0,false,2026-10-15 19:15
+O00191,C0016,Conjunto de panelas,Celeiro,24.0,56.0,false,2026-10-15 19:15
+O00192,C0107,Televisor 55,Continente,18.0,145.0,false,2026-10-14 11:00
+O00192,C0107,Medicamento refrigerado,Sport Zone,0.2,0.3,true,2026-10-14 11:00
+O00192,C0107,Sapatilhas,Casa Peixoto,1.1,7.0,false,2026-10-14 11:00
+O00192,C0107,Sapatilhas,Continente,1.1,7.0,false,2026-10-14 11:00
+O00193,C0108,Iogurtes,Loja Gourmet,0.75,1.2,true,2026-10-14 16:00
+O00193,C0108,Mala de viagem,H&M,5.0,75.0,false,2026-10-14 16:00
+O00193,C0108,Mala de viagem,Pet Shop,5.0,75.0,false,2026-10-14 16:00
+O00193,C0108,Livros,Pingo Doce,3.2,5.0,false,2026-10-14 16:00
+O00194,C0180,Televisor 55,Lego Store,54.0,280.0,false,2026-10-13 13:30
+O00194,C0180,Micro-ondas,H&M,39.0,165.0,false,2026-10-13 13:30
+O00194,C0180,Mala de viagem,Continente,15.0,225.0,false,2026-10-13 13:30
+O00194,C0180,Brinquedo,Casa Peixoto,5.4,27.0,false,2026-10-13 13:30
+O00194,C0180,Saco de racao,Pet Shop,45.0,72.0,false,2026-10-13 13:30
+O00194,C0180,Leite fresco,Casa Peixoto,3.15,3.0,true,2026-10-13 13:30
+O00194,C0180,Computador portatil,Sport Zone,6.6,15.0,false,2026-10-13 13:30
+O00195,C0123,Saco de racao,Zara,15.0,24.0,false,2026-10-18 13:30
+O00195,C0123,Mala de viagem,Garrafeira Nacional,5.0,75.0,false,2026-10-18 13:30
+O00195,C0123,Iogurtes,Worten,0.75,1.2,true,2026-10-18 13:30
+O00196,C0069,Cosmeticos,Sport Zone,0.6,2.0,false,2026-10-17 11:00
+O00196,C0069,Cafeteira,Worten,3.5,16.0,false,2026-10-17 11:00
+O00197,C0009,Televisor 55,Celeiro,36.0,280.0,false,2026-10-07 13:15
+O00197,C0009,Micro-ondas,FNAC,26.0,110.0,false,2026-10-07 13:15
+O00197,C0009,Mala de viagem,Garrafeira Nacional,10.0,150.0,false,2026-10-07 13:15
+O00197,C0009,Computador portatil,H&M,4.4,10.0,false,2026-10-07 13:15
+O00197,C0009,Pack de agua,Lego Store,18.0,20.0,false,2026-10-07 13:15
+O00197,C0009,Conjunto de panelas,Sephora,24.0,56.0,false,2026-10-07 13:15
+O00198,C0071,Leite fresco,Auchan,2.1,2.0,true,2026-10-12 13:45
+O00198,C0071,Televisor 55,Garrafeira Nacional,36.0,280.0,false,2026-10-12 13:45
+O00198,C0071,Micro-ondas,Sport Zone,26.0,110.0,false,2026-10-12 13:45
+O00198,C0071,Peixe fresco,Pingo Doce,3.6,5.6,true,2026-10-12 13:45
+O00198,C0071,Sapatilhas,Casa Peixoto,2.2,14.0,false,2026-10-12 13:45
+O00198,C0071,Mala de viagem,Lego Store,10.0,150.0,false,2026-10-12 13:45
+O00198,C0071,Conjunto de panelas,Sephora,24.0,56.0,false,2026-10-12 13:45
+O00199,C0180,Queijo,Casa Peixoto,0.9,1.4,true,2026-10-18 13:00
+O00199,C0180,Televisor 55,H&M,36.0,280.0,false,2026-10-18 13:00
+O00199,C0180,Micro-ondas,Casa Peixoto,26.0,110.0,false,2026-10-18 13:00
+O00199,C0180,Cadeira dobravel,H&M,12.0,96.0,false,2026-10-18 13:00
+O00199,C0180,Medicamento refrigerado,Casa Peixoto,0.4,0.6,true,2026-10-18 13:00
+O00199,C0180,Leite fresco,Pingo Doce,2.1,2.0,true,2026-10-18 13:00
+O00199,C0180,Queijo,Celeiro,0.9,1.4,true,2026-10-18 13:00
+O00199,C0180,Leite fresco,Loja Gourmet,2.1,2.0,true,2026-10-18 13:00
+O00200,C0053,Carne fresca,Auchan,1.4,2.2,true,2026-10-15 10:15
+O00200,C0053,Saco de racao,Garrafeira Nacional,15.0,24.0,false,2026-10-15 10:15

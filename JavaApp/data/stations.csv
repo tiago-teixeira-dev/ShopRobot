@@ -1,0 +1,7 @@
+station_id,name,max_capacity,pos_x,pos_y
+S001,Entrada Norte,10,142.62,614.63
+S002,Entrada Sul,12,352.77,651.99
+S003,Praca Central,10,40.3,497.02
+S004,Zona Restauracao,12,865.07,558.99
+S005,Cinema,12,139.44,143.83
+S006,Hipermercado,12,826.57,269.72
