@@ -1,7 +1,7 @@
 # [USEI04] Feasibility Check and Single-Robot Assignment
 
-- **Priority:** TBD
-- **Story Points:** TBD
+- **Priority:** P1
+- **Story Points:** M (size on the board)
 - **Module / Component:** `ESINF` (`shared-library`, package `com.example.planning`)
 - **Status:** Testing
 
@@ -22,7 +22,7 @@
 - [x] **Upstream dependency done:** USEI01 loads the robots, stations and orders into `SystemData`.
 - [x] **Gaps in the statement decided:** minimum battery value, cooling rule, ties and station occupancy are recorded as team decisions D1 to D8 (see below).
 - [x] **Inputs and outputs mapped:** order and minimum battery in; boolean or `AssignmentResult`, robot status and station free spots out.
-- [ ] **Estimated:** story points to fill in the issue.
+- [x] **Estimated:** size M on the board.
 - [x] **Small and actionable:** fits in Sprint 1. Splitting orders (USEI05) and a console menu option are out of scope.
 
 ---
