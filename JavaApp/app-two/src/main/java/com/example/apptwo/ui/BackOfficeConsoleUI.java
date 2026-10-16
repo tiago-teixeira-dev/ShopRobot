@@ -6,10 +6,16 @@ import com.example.apptwo.importer.JsonReadException;
 import com.example.apptwo.importer.ShoppingImporter;
 import com.example.dao.DatabaseConfig;
 import com.example.dao.JdbcShoppingImportDao;
+import com.example.domain.Robot;
+import com.example.domain.StationService;
+import com.example.domain.StationStatus;
+import com.example.domain.SystemData;
 
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.SortedSet;
@@ -40,35 +46,54 @@ public class BackOfficeConsoleUI {
     private final Scanner in;
     private final PrintStream out;
     private final ShoppingImporter importer;
+    private final StationService stationService;
 
     /**
-     * Creates the UI using the keyboard, the console and the application database.
+     * Creates the UI using the keyboard, the console, the application database
+     * and the loaded stations and robots.
+     *
+     * @param systemData the stations and robots loaded in USEI01
+     */
+    public BackOfficeConsoleUI(SystemData systemData) {
+        this(System.in, System.out,
+                new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
+                new StationService(systemData));
+    }
+
+    /**
+     * Creates the UI using the keyboard and the console, with no stations loaded.
      */
     public BackOfficeConsoleUI() {
         this(System.in, System.out);
     }
 
     /**
-     * Creates the UI with the given input and output, using the application database.
+     * Creates the UI with the given input and output, using the application database
+     * and no stations loaded.
      *
      * @param in  where the user's choices are read from
      * @param out where the menu and messages are written to
      */
     public BackOfficeConsoleUI(InputStream in, PrintStream out) {
-        this(in, out, new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())));
+        this(in, out,
+                new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
+                new StationService(new SystemData()));
     }
 
     /**
-     * Creates the UI with the given input, output and importer.
+     * Creates the UI with the given input, output, importer and station service.
      *
-     * @param in       where the user's choices are read from
-     * @param out      where the menu and messages are written to
-     * @param importer the importer used by option 1
+     * @param in             where the user's choices are read from
+     * @param out            where the menu and messages are written to
+     * @param importer       the importer used by option 1
+     * @param stationService the service used by option 2
      */
-    public BackOfficeConsoleUI(InputStream in, PrintStream out, ShoppingImporter importer) {
+    public BackOfficeConsoleUI(InputStream in, PrintStream out,
+                               ShoppingImporter importer, StationService stationService) {
         this.in = new Scanner(in);
         this.out = out;
         this.importer = importer;
+        this.stationService = stationService;
     }
 
     /**
@@ -84,6 +109,7 @@ public class BackOfficeConsoleUI {
             }
             switch (in.nextLine().trim()) {
                 case "1" -> importStores();
+                case "2" -> showStations();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -98,6 +124,7 @@ public class BackOfficeConsoleUI {
         out.println();
         out.println("=== ShopRobot Back-Office ===");
         out.println("1 - Import stores and levels (GeoJSON)");
+        out.println("2 - Parking stations status");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -123,6 +150,49 @@ public class BackOfficeConsoleUI {
             return;
         }
         printResult(result);
+    }
+
+    /**
+     * Shows the status of every parking station (USEI02 - AC1) and, for the
+     * station chosen by the user, its parked robots sorted by battery (AC2, AC3).
+     */
+    private void showStations() {
+        List<StationStatus> statuses = stationService.getStationsStatus();
+        if (statuses.isEmpty()) {
+            out.println("No parking stations loaded.");
+            return;
+        }
+        statuses.sort(Comparator.comparing(s -> s.getStation().getId()));
+
+        out.println();
+        out.println("Parking stations:");
+        for (StationStatus s : statuses) {
+            out.println("  " + s.getStation().getId() + " - " + s.getStation().getName()
+                    + " | capacity " + s.getStation().getMaxCapacity()
+                    + " | occupied " + s.getOccupied()
+                    + " | free " + s.getFree());
+        }
+
+        out.print("Station id to see its robots (Enter to go back): ");
+        String stationId = in.hasNextLine() ? in.nextLine().trim() : "";
+        if (stationId.isEmpty()) {
+            return;
+        }
+        boolean exists = statuses.stream().anyMatch(s -> s.getStation().getId().equals(stationId));
+        if (!exists) {
+            out.println("Station not found: " + stationId);
+            return;
+        }
+
+        List<Robot> robots = stationService.getParkedRobots(stationId);
+        if (robots.isEmpty()) {
+            out.println("No robots parked in " + stationId + ".");
+            return;
+        }
+        out.println("Robots parked in " + stationId + " (highest battery first):");
+        for (Robot robot : robots) {
+            out.println("  " + robot.getId() + " | " + robot.getStatus() + " | " + robot.getBatteryPct() + "%");
+        }
     }
 
     /** Shows the imported stores grouped by level, then the errors. */

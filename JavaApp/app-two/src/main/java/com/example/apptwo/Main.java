@@ -73,7 +73,7 @@ public class Main {
         System.out.println("----------------------------\n");
         // -------------------------------------
 
-        BackOfficeConsoleUI ui = new BackOfficeConsoleUI();
+        BackOfficeConsoleUI ui = new BackOfficeConsoleUI(systemData);
         ui.start();
     }
 }
