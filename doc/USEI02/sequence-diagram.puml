@@ -1,0 +1,51 @@
+@startuml
+title USEI02 - Parking stations status and parked robots
+
+actor "Maintenance Operator" as MO
+participant "BackOfficeConsoleUI" as UI
+participant "StationService" as SS
+participant "SystemData" as SD
+
+MO -> UI : option 2
+activate UI
+
+UI -> SS : getStationsStatus()
+activate SS
+SS -> SD : getRobots()
+SD --> SS : robots
+SS -> SS : count parked robots per station\n(not BUSY)
+SS -> SD : getStations()
+SD --> SS : stations
+SS -> SS : for each station:\noccupied = count, free = capacity - occupied
+SS --> UI : List<StationStatus>
+deactivate SS
+
+alt no stations loaded
+  UI --> MO : "No parking stations loaded."
+else stations loaded
+  UI --> MO : capacity, occupied and free spots of each station
+  UI --> MO : ask for a station id
+  MO -> UI : station id (Enter = back)
+
+  alt station not found
+    UI --> MO : "Station not found: <id>"
+  else station found
+    UI -> SS : getParkedRobots(stationId)
+    activate SS
+    SS -> SD : getRobots()
+    SD --> SS : robots
+    SS -> SS : keep robots of the station that are not BUSY
+    SS -> SS : sort by battery (highest first), then by id
+    SS --> UI : List<Robot>
+    deactivate SS
+
+    alt no robots parked
+      UI --> MO : "No robots parked in <id>."
+    else robots parked
+      UI --> MO : id, status and battery of each robot
+    end
+  end
+end
+deactivate UI
+
+@enduml
