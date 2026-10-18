@@ -1,130 +1,89 @@
--- USBD05 - Test data for the ShopRobot database (Oracle)
--- INSERT information of the objects done by AI and tested by me
+-- USBD05 - Small test data (Oracle)
 
--- ===== RETAILER COMPANY AND PEOPLE =====
-INSERT INTO RETAILER_COMPANY (retailer_id, name, tax_number, email, phone) VALUES (1, 'ShopRobot Retail SA', '501234567', 'geral@shoprobot-retail.pt', '220000000');
-INSERT INTO RETAILER_ADMINISTRATOR (administrator_id, name, email, phone, retailer_id) VALUES (1, 'Ana Costa', 'ana.costa@shoprobot-retail.pt', '910000001', (SELECT retailer_id FROM RETAILER_COMPANY WHERE tax_number = '501234567'));
+-- ===== RETAILER COMPANY =====
+INSERT INTO RETAILER_COMPANY
+(retailer_id, name, tax_number, email, phone)
+VALUES
+    (1, 'SONAE', '501234567', 'retailer@example.pt', NULL);
 
--- ===== SHOPPING LOCATIONS, LEVELS, ELEVATOR, OPERATOR =====
-INSERT INTO SHOPPING_LOCATION (shopping_location_id, name, address, city, postal_code, active, retailer_id) VALUES (1, 'Porto Central Mall', 'Avenida da Boavista 100', 'Porto', '4100-112', 1, (SELECT retailer_id FROM RETAILER_COMPANY WHERE tax_number = '501234567'));
-INSERT INTO SHOPPING_LOCATION (shopping_location_id, name, address, city, postal_code, active, retailer_id) VALUES (2, 'Gaia Outlet', 'Rua do Outlet 5', 'Vila Nova de Gaia', NULL, 0, (SELECT retailer_id FROM RETAILER_COMPANY WHERE tax_number = '501234567'));
-INSERT INTO MAINTENANCE_OPERATOR (operator_id, name, email, phone, shopping_location_id) VALUES (1, 'Rui Almeida', 'rui.almeida@shoprobot-retail.pt', NULL, (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'));
-INSERT INTO SHOPPING_LEVEL (level_id, level_number, name, location_id) VALUES (1, -1, 'Parking', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'));
-INSERT INTO SHOPPING_LEVEL (level_id, level_number, name, location_id) VALUES (2, 0, 'Ground floor', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'));
-INSERT INTO SHOPPING_LEVEL (level_id, level_number, name, location_id) VALUES (3, 1, 'First floor', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'));
-INSERT INTO SHOPPING_LEVEL (level_id, level_number, name, location_id) VALUES (4, 0, NULL, (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Gaia Outlet'));
-INSERT INTO ELEVATOR (elevator_id, name, shopping_location_id) VALUES (1, 'Elevator A', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'));
+-- ===== SHOPPING LOCATION AND LEVELS =====
+INSERT INTO SHOPPING_LOCATION
+(shopping_location_id, name, address, city, postal_code, active, retailer_id)
+VALUES
+    (1, 'Centro Comercial Norteshopping',
+     'Rua Sara Afonso', 'Senhora da Hora', '4464-001', 1, 1);
 
--- ===== AREA CATEGORIES AND TYPES (labels of the GeoJSON file) =====
-INSERT INTO AREA_CATEGORY (category_id, name) VALUES (1, 'amenity');
-INSERT INTO AREA_CATEGORY (category_id, name) VALUES (2, 'indoor');
-INSERT INTO AREA_CATEGORY (category_id, name) VALUES (3, 'shop');
-INSERT INTO AREA_CATEGORY (category_id, name) VALUES (4, 'highway');
-INSERT INTO AREA_TYPE (area_type_id, name, category_id) VALUES (1, 'toilets', (SELECT category_id FROM AREA_CATEGORY WHERE name = 'amenity'));
-INSERT INTO AREA_TYPE (area_type_id, name, category_id) VALUES (2, 'parking', (SELECT category_id FROM AREA_CATEGORY WHERE name = 'amenity'));
-INSERT INTO AREA_TYPE (area_type_id, name, category_id) VALUES (3, 'bank', (SELECT category_id FROM AREA_CATEGORY WHERE name = 'amenity'));
-INSERT INTO AREA_TYPE (area_type_id, name, category_id) VALUES (4, 'corridor', (SELECT category_id FROM AREA_CATEGORY WHERE name = 'indoor'));
-INSERT INTO AREA_TYPE (area_type_id, name, category_id) VALUES (5, 'clothes', (SELECT category_id FROM AREA_CATEGORY WHERE name = 'shop'));
-INSERT INTO AREA_TYPE (area_type_id, name, category_id) VALUES (6, 'sports', (SELECT category_id FROM AREA_CATEGORY WHERE name = 'shop'));
-INSERT INTO AREA_TYPE (area_type_id, name, category_id) VALUES (7, 'supermarket', (SELECT category_id FROM AREA_CATEGORY WHERE name = 'shop'));
-INSERT INTO AREA_TYPE (area_type_id, name, category_id) VALUES (8, 'elevator', (SELECT category_id FROM AREA_CATEGORY WHERE name = 'highway'));
+INSERT INTO SHOPPING_LEVEL
+(level_id, level_number, name, location_id)
+VALUES
+    (1, 0, 'Ground floor', 1);
+
+INSERT INTO SHOPPING_LEVEL
+(level_id, level_number, name, location_id)
+VALUES
+    (2, 1, 'First floor', 1);
+
+-- ===== ELEVATOR =====
+INSERT INTO ELEVATOR
+(elevator_id, name, shopping_location_id)
+VALUES
+    (1, 'Elevator', 1);
+
+-- ===== AREA CATEGORIES AND TYPES =====
+INSERT INTO AREA_CATEGORY (category_id, name)
+VALUES (1, 'amenity');
+
+INSERT INTO AREA_CATEGORY (category_id, name)
+VALUES (2, 'shop');
+
+INSERT INTO AREA_TYPE (area_type_id, name, category_id)
+VALUES (1, 'restaurant', 1);
+
+INSERT INTO AREA_TYPE (area_type_id, name, category_id)
+VALUES (2, 'cosmetics', 2);
 
 -- ===== MERCHANTS AND SHOPS =====
-INSERT INTO MERCHANT (merchant_id, name, tax_number, email, phone) VALUES (1, 'Fashion Group Lda', '502000001', 'contact@fashiongroup.pt', NULL);
-INSERT INTO MERCHANT (merchant_id, name, tax_number, email, phone) VALUES (2, 'Sports Retail Lda', '502000002', 'contact@sportsretail.pt', NULL);
-INSERT INTO MERCHANT (merchant_id, name, tax_number, email, phone) VALUES (3, 'Fresh Foods Lda', '502000003', 'contact@freshfoods.pt', NULL);
-INSERT INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (1, 'Moda Porto', 'Clothes for men and women', 1, (SELECT merchant_id FROM MERCHANT WHERE tax_number = '502000001'));
-INSERT INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (2, 'Desporto Central', 'Sports equipment', 1, (SELECT merchant_id FROM MERCHANT WHERE tax_number = '502000002'));
-INSERT INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (3, 'Mini Market', NULL, 1, (SELECT merchant_id FROM MERCHANT WHERE tax_number = '502000003'));
-INSERT INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (4, 'Urban Style', 'Imported from the GeoJSON, no merchant yet', 0, NULL);
+INSERT INTO MERCHANT
+(merchant_id, name, tax_number, email, phone)
+VALUES
+    (1, 'McDonald''s', '502000001', 'merchant@example.pt', NULL);
+
+INSERT INTO SHOP
+(shop_id, name, description, active, merchant_id)
+VALUES
+    (1, 'McDonald''s', NULL, 1, 1);
+
+INSERT INTO SHOP
+(shop_id, name, description, active, merchant_id)
+VALUES
+    (2, 'Sephora', NULL, 1, NULL);
 
 -- ===== AREAS =====
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (1, 'Customers Parking', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = -1), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'amenity' AND t.name = 'parking'), NULL, NULL);
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (2, 'Elevator A -1', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = -1), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'highway' AND t.name = 'elevator'), (SELECT elevator_id FROM ELEVATOR WHERE name = 'Elevator A'), NULL);
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (3, 'Corridor 0', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 0), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'indoor' AND t.name = 'corridor'), NULL, NULL);
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (4, 'Toilets 0', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 0), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'amenity' AND t.name = 'toilets'), NULL, NULL);
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (5, 'Elevator A 0', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 0), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'highway' AND t.name = 'elevator'), (SELECT elevator_id FROM ELEVATOR WHERE name = 'Elevator A'), NULL);
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (6, 'Moda Porto', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 0), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'shop' AND t.name = 'clothes'), NULL, (SELECT shop_id FROM SHOP WHERE name = 'Moda Porto'));
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (7, 'Desporto Central', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 0), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'shop' AND t.name = 'sports'), NULL, (SELECT shop_id FROM SHOP WHERE name = 'Desporto Central'));
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (8, 'Mini Market', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 0), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'shop' AND t.name = 'supermarket'), NULL, (SELECT shop_id FROM SHOP WHERE name = 'Mini Market'));
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (9, 'Corridor 1', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 1), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'indoor' AND t.name = 'corridor'), NULL, NULL);
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (10, 'Bank 1', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 1), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'amenity' AND t.name = 'bank'), NULL, NULL);
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (11, 'Elevator A 1', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 1), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'highway' AND t.name = 'elevator'), (SELECT elevator_id FROM ELEVATOR WHERE name = 'Elevator A'), NULL);
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (12, 'Urban Style', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 1), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'shop' AND t.name = 'clothes'), NULL, (SELECT shop_id FROM SHOP WHERE name = 'Urban Style'));
-INSERT INTO AREA (area_id, name, level_id, area_type_id, elevator_id, shop_id) VALUES (13, 'Corridor Gaia', (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Gaia Outlet' AND lv.level_number = 0), (SELECT t.area_type_id FROM AREA_TYPE t JOIN AREA_CATEGORY c ON c.category_id = t.category_id WHERE c.name = 'indoor' AND t.name = 'corridor'), NULL, NULL);
+INSERT INTO AREA
+(area_id, name, level_id, area_type_id, elevator_id, shop_id)
+VALUES
+    (1, 'McDonald''s', 1, 1, NULL, 1);
 
--- ===== VERTICES (4 corners per area, illustrative coordinates) =====
-INSERT INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude)
-SELECT ROW_NUMBER() OVER (ORDER BY a.area_id, c.seq), a.area_id, c.seq, 41.1500000 + a.area_id * 0.0001 + c.dlat, -8.6100000 + a.area_id * 0.0001 + c.dlon
-FROM AREA a CROSS JOIN (SELECT 1 AS seq, 0 AS dlat, 0 AS dlon FROM dual UNION ALL SELECT 2, 0, 0.00005 FROM dual UNION ALL SELECT 3, 0.00005, 0.00005 FROM dual UNION ALL SELECT 4, 0.00005, 0 FROM dual) c;
+INSERT INTO AREA
+(area_id, name, level_id, area_type_id, elevator_id, shop_id)
+VALUES
+    (2, 'Sephora', 2, 2, NULL, 2);
 
--- ===== PRODUCTS =====
-INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id) VALUES (1, 'T-shirt', 'Cotton T-shirt', 19.9, 0.3, 1.2, 0, 1, (SELECT shop_id FROM SHOP WHERE name = 'Moda Porto'));
-INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id) VALUES (2, 'Jeans', NULL, 49.9, 0.8, 2.5, 0, 1, (SELECT shop_id FROM SHOP WHERE name = 'Moda Porto'));
-INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id) VALUES (3, 'Running Shoes', NULL, 79.9, 1.0, 5.0, 0, 1, (SELECT shop_id FROM SHOP WHERE name = 'Desporto Central'));
-INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id) VALUES (4, 'Football', NULL, 24.9, 0.4, 8.0, 0, 1, (SELECT shop_id FROM SHOP WHERE name = 'Desporto Central'));
-INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id) VALUES (5, 'Gym Bag', 'Out of stock', 34.9, 0.6, 6.0, 0, 0, (SELECT shop_id FROM SHOP WHERE name = 'Desporto Central'));
-INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id) VALUES (6, 'Yogurt Pack', 'Pack of 4', 2.5, 0.5, 0.8, 1, 1, (SELECT shop_id FROM SHOP WHERE name = 'Mini Market'));
-INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id) VALUES (7, 'Orange Juice', '1 litre', 1.99, 1.0, 1.0, 1, 1, (SELECT shop_id FROM SHOP WHERE name = 'Mini Market'));
-INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id) VALUES (8, 'Cereal Box', NULL, 3.5, 0.4, 3.0, 0, 1, (SELECT shop_id FROM SHOP WHERE name = 'Mini Market'));
-INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id) VALUES (9, 'Jacket', NULL, 89.9, 1.2, 6.0, 0, 1, (SELECT shop_id FROM SHOP WHERE name = 'Urban Style'));
+-- ===== ROBOT STATION =====
+INSERT INTO ROBOT_STATION
+(station_id, name, capacity, level_id)
+VALUES
+    (1, 'Entrada Norte', 10, 1);
 
--- ===== CUSTOMERS, CARTS =====
-INSERT INTO CUSTOMER (customer_id, name, email, phone, address) VALUES (1, 'Maria Silva', 'maria.silva@example.pt', '930000001', 'Rua das Flores 10, Porto');
-INSERT INTO CUSTOMER (customer_id, name, email, phone, address) VALUES (2, 'Joao Pereira', 'joao.pereira@example.pt', '930000002', NULL);
-INSERT INTO CUSTOMER (customer_id, name, email, phone, address) VALUES (3, 'Ines Santos', 'ines.santos@example.pt', NULL, NULL);
-INSERT INTO SHOPPING_CART (cart_id, created_at, updated_at, customer_id) VALUES (1, TIMESTAMP '2026-10-12 08:00:00', TIMESTAMP '2026-10-12 08:30:00', (SELECT customer_id FROM CUSTOMER WHERE email = 'maria.silva@example.pt'));
-INSERT INTO SHOPPING_CART (cart_id, created_at, updated_at, customer_id) VALUES (2, TIMESTAMP '2026-10-12 08:00:00', TIMESTAMP '2026-10-12 08:30:00', (SELECT customer_id FROM CUSTOMER WHERE email = 'joao.pereira@example.pt'));
-INSERT INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (1, 1, (SELECT cart_id FROM SHOPPING_CART WHERE customer_id = (SELECT customer_id FROM CUSTOMER WHERE email = 'maria.silva@example.pt')), (SELECT product_id FROM PRODUCT WHERE name = 'T-shirt'));
-INSERT INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (2, 2, (SELECT cart_id FROM SHOPPING_CART WHERE customer_id = (SELECT customer_id FROM CUSTOMER WHERE email = 'maria.silva@example.pt')), (SELECT product_id FROM PRODUCT WHERE name = 'Football'));
-INSERT INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (3, 1, (SELECT cart_id FROM SHOPPING_CART WHERE customer_id = (SELECT customer_id FROM CUSTOMER WHERE email = 'joao.pereira@example.pt')), (SELECT product_id FROM PRODUCT WHERE name = 'Cereal Box'));
+-- ===== ROBOTS =====
+INSERT INTO ROBOT
+(robot_id, max_volume, max_weight, refrigerated,
+ battery_level, robot_state, shopping_location_id, station_id)
+VALUES
+    (1, 220, 60, 0, 95, 'READY', 1, 1);
 
--- ===== ROBOT STATIONS AND ROBOTS (no station on the customer parking level) =====
-INSERT INTO ROBOT_STATION (station_id, name, capacity, level_id) VALUES (1, 'Station Ground', 3, (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 0));
-INSERT INTO ROBOT_STATION (station_id, name, capacity, level_id) VALUES (2, 'Station First', 2, (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Porto Central Mall' AND lv.level_number = 1));
-INSERT INTO ROBOT_STATION (station_id, name, capacity, level_id) VALUES (3, 'Station Gaia', 2, (SELECT lv.level_id FROM SHOPPING_LEVEL lv JOIN SHOPPING_LOCATION sl ON sl.shopping_location_id = lv.location_id WHERE sl.name = 'Gaia Outlet' AND lv.level_number = 0));
-INSERT INTO ROBOT (robot_id, max_volume, max_weight, refrigerated, battery_level, robot_state, shopping_location_id, station_id) VALUES (1, 40, 20, 0, 95, 'READY', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'), (SELECT station_id FROM ROBOT_STATION WHERE name = 'Station Ground'));
-INSERT INTO ROBOT (robot_id, max_volume, max_weight, refrigerated, battery_level, robot_state, shopping_location_id, station_id) VALUES (2, 40, 20, 0, 30, 'CHARGING', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'), (SELECT station_id FROM ROBOT_STATION WHERE name = 'Station Ground'));
-INSERT INTO ROBOT (robot_id, max_volume, max_weight, refrigerated, battery_level, robot_state, shopping_location_id, station_id) VALUES (3, 30, 15, 1, 80, 'READY', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'), (SELECT station_id FROM ROBOT_STATION WHERE name = 'Station First'));
-INSERT INTO ROBOT (robot_id, max_volume, max_weight, refrigerated, battery_level, robot_state, shopping_location_id, station_id) VALUES (4, 30, 15, 1, 55, 'BUSY', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'), NULL);
-INSERT INTO ROBOT (robot_id, max_volume, max_weight, refrigerated, battery_level, robot_state, shopping_location_id, station_id) VALUES (5, 40, 20, 0, 10, 'MAINTENANCE', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Porto Central Mall'), (SELECT station_id FROM ROBOT_STATION WHERE name = 'Station First'));
-INSERT INTO ROBOT (robot_id, max_volume, max_weight, refrigerated, battery_level, robot_state, shopping_location_id, station_id) VALUES (6, 25, 12, 0, 100, 'READY', (SELECT shopping_location_id FROM SHOPPING_LOCATION WHERE name = 'Gaia Outlet'), (SELECT station_id FROM ROBOT_STATION WHERE name = 'Station Gaia'));
-
--- ===== STATION MOVEMENTS (schedule of robots entering and leaving) =====
-INSERT INTO STATION_MOVEMENT (movement_id, movement_type, scheduled_time, actual_time, robot_id, station_id) VALUES (1, 'ENTRY', TIMESTAMP '2026-10-12 08:00:00', TIMESTAMP '2026-10-12 08:02:00', (SELECT robot_id FROM ROBOT WHERE battery_level = 95), (SELECT station_id FROM ROBOT_STATION WHERE name = 'Station Ground'));
-INSERT INTO STATION_MOVEMENT (movement_id, movement_type, scheduled_time, actual_time, robot_id, station_id) VALUES (2, 'EXIT', TIMESTAMP '2026-10-12 09:30:00', TIMESTAMP '2026-10-12 09:31:00', (SELECT robot_id FROM ROBOT WHERE battery_level = 55), (SELECT station_id FROM ROBOT_STATION WHERE name = 'Station Ground'));
-INSERT INTO STATION_MOVEMENT (movement_id, movement_type, scheduled_time, actual_time, robot_id, station_id) VALUES (3, 'EXIT', TIMESTAMP '2026-10-12 17:00:00', NULL, (SELECT robot_id FROM ROBOT WHERE battery_level = 30), (SELECT station_id FROM ROBOT_STATION WHERE name = 'Station Ground'));
-INSERT INTO STATION_MOVEMENT (movement_id, movement_type, scheduled_time, actual_time, robot_id, station_id) VALUES (4, 'ENTRY', TIMESTAMP '2026-10-12 18:00:00', NULL, (SELECT robot_id FROM ROBOT WHERE battery_level = 55), (SELECT station_id FROM ROBOT_STATION WHERE name = 'Station Ground'));
-
--- ===== ORDERS (one per status), SUB-ORDERS, ITEMS AND STOPS =====
-INSERT INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id) VALUES (1, TIMESTAMP '2026-10-10 10:00:00', TIMESTAMP '2026-10-10 11:00:00', TIMESTAMP '2026-10-10 10:55:00', 'DELIVERED', (SELECT area_id FROM AREA WHERE name = 'Customers Parking'), (SELECT customer_id FROM CUSTOMER WHERE email = 'maria.silva@example.pt'));
-INSERT INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id) VALUES (2, TIMESTAMP '2026-10-12 09:00:00', TIMESTAMP '2026-10-12 12:00:00', NULL, 'ASSIGNED', (SELECT area_id FROM AREA WHERE name = 'Corridor 1'), (SELECT customer_id FROM CUSTOMER WHERE email = 'maria.silva@example.pt'));
-INSERT INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id) VALUES (3, TIMESTAMP '2026-10-12 09:30:00', TIMESTAMP '2026-10-12 15:00:00', NULL, 'PENDING', (SELECT area_id FROM AREA WHERE name = 'Bank 1'), (SELECT customer_id FROM CUSTOMER WHERE email = 'joao.pereira@example.pt'));
-INSERT INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id) VALUES (4, TIMESTAMP '2026-10-12 10:00:00', TIMESTAMP '2026-10-12 13:30:00', NULL, 'IN_DELIVERY', (SELECT area_id FROM AREA WHERE name = 'Corridor 0'), (SELECT customer_id FROM CUSTOMER WHERE email = 'ines.santos@example.pt'));
-INSERT INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id) VALUES (5, TIMESTAMP '2026-10-12 11:00:00', TIMESTAMP '2026-10-13 10:00:00', NULL, 'CANCELLED', (SELECT area_id FROM AREA WHERE name = 'Corridor 0'), (SELECT customer_id FROM CUSTOMER WHERE email = 'joao.pereira@example.pt'));
-INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (1, 0, (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-10 11:00:00'), (SELECT robot_id FROM ROBOT WHERE battery_level = 95));
-INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (2, 0, (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00'), (SELECT robot_id FROM ROBOT WHERE battery_level = 95));
-INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (3, 1, (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00'), (SELECT robot_id FROM ROBOT WHERE battery_level = 80));
-INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (4, 0, (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 15:00:00'), NULL);
-INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (5, 1, (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 13:30:00'), (SELECT robot_id FROM ROBOT WHERE battery_level = 55));
-INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (6, 0, (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-13 10:00:00'), NULL);
-INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (1, 1, 49.9, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-10 11:00:00')), (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-10 11:00:00'), (SELECT product_id FROM PRODUCT WHERE name = 'Jeans'));
-INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (2, 2, 19.9, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00')), (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00'), (SELECT product_id FROM PRODUCT WHERE name = 'T-shirt'));
-INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (3, 3, 2.5, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 1 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00')), (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00'), (SELECT product_id FROM PRODUCT WHERE name = 'Yogurt Pack'));
-INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (4, 1, 79.9, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 15:00:00')), (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 15:00:00'), (SELECT product_id FROM PRODUCT WHERE name = 'Running Shoes'));
-INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (5, 1, 24.9, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 15:00:00')), (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 15:00:00'), (SELECT product_id FROM PRODUCT WHERE name = 'Football'));
-INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (6, 2, 1.99, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 1 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 13:30:00')), (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 13:30:00'), (SELECT product_id FROM PRODUCT WHERE name = 'Orange Juice'));
-INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (7, 1, 2.5, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 1 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 13:30:00')), (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 13:30:00'), (SELECT product_id FROM PRODUCT WHERE name = 'Yogurt Pack'));
-INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (8, 1, 3.5, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-13 10:00:00')), (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-13 10:00:00'), (SELECT product_id FROM PRODUCT WHERE name = 'Cereal Box'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (1, 1, TIMESTAMP '2026-10-10 10:30:00', (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-10 11:00:00')), (SELECT area_id FROM AREA WHERE name = 'Moda Porto'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (2, 2, TIMESTAMP '2026-10-10 10:50:00', (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-10 11:00:00')), (SELECT area_id FROM AREA WHERE name = 'Customers Parking'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (3, 1, TIMESTAMP '2026-10-12 11:00:00', (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00')), (SELECT area_id FROM AREA WHERE name = 'Moda Porto'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (4, 2, TIMESTAMP '2026-10-12 11:40:00', (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00')), (SELECT area_id FROM AREA WHERE name = 'Corridor 1'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (5, 1, TIMESTAMP '2026-10-12 11:10:00', (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 1 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00')), (SELECT area_id FROM AREA WHERE name = 'Mini Market'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (6, 2, TIMESTAMP '2026-10-12 11:45:00', (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 1 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 12:00:00')), (SELECT area_id FROM AREA WHERE name = 'Corridor 1'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (7, 1, NULL, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 15:00:00')), (SELECT area_id FROM AREA WHERE name = 'Desporto Central'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (8, 2, NULL, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 15:00:00')), (SELECT area_id FROM AREA WHERE name = 'Bank 1'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (9, 1, TIMESTAMP '2026-10-12 12:50:00', (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 1 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 13:30:00')), (SELECT area_id FROM AREA WHERE name = 'Mini Market'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (10, 2, TIMESTAMP '2026-10-12 13:20:00', (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 1 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-12 13:30:00')), (SELECT area_id FROM AREA WHERE name = 'Corridor 0'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (11, 1, NULL, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-13 10:00:00')), (SELECT area_id FROM AREA WHERE name = 'Mini Market'));
-INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (12, 2, NULL, (SELECT sub_order_id FROM SUB_ORDER WHERE refrigerated = 0 AND order_id = (SELECT order_id FROM CUSTOMER_ORDER WHERE delivery_time = TIMESTAMP '2026-10-13 10:00:00')), (SELECT area_id FROM AREA WHERE name = 'Corridor 0'));
+INSERT INTO ROBOT
+(robot_id, max_volume, max_weight, refrigerated,
+ battery_level, robot_state, shopping_location_id, station_id)
+VALUES
+    (2, 80, 25, 0, 72, 'READY', 1, 1);
