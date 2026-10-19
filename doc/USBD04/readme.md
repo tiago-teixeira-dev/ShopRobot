@@ -3,7 +3,7 @@
 * **Priority:** P0
 * **Story Points:** 5 (size L)
 * **Module / Component:** Database / Relational model (`doc/USBD04`)
-* **Status:** Testing
+* **Status:** Done
 
 ---
 
