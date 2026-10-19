@@ -64,21 +64,21 @@ FROM ELEVATOR
          JOIN SHOPPING_LEVEL ON SHOPPING_LEVEL.level_id = AREA.level_id
 ORDER BY SHOPPING_LEVEL.level_number;
 
--- Q6. Order 2 divided in two sub-orders (refrigerated and not refrigerated), each with its robot
+-- Q6. CSV order O00001 divided into refrigerated and non-refrigerated sub-orders
 SELECT SUB_ORDER.sub_order_id, SUB_ORDER.refrigerated, ROBOT.robot_id, ROBOT.battery_level, PRODUCT.name AS product, ORDER_ITEM.quantity
 FROM SUB_ORDER
          JOIN ROBOT ON ROBOT.robot_id = SUB_ORDER.robot_id
          JOIN ORDER_ITEM ON ORDER_ITEM.sub_order_id = SUB_ORDER.sub_order_id
          JOIN PRODUCT ON PRODUCT.product_id = ORDER_ITEM.product_id
-WHERE SUB_ORDER.order_id = 2
+WHERE SUB_ORDER.order_id = 'O00001'
 ORDER BY SUB_ORDER.refrigerated, PRODUCT.name;
 
--- Q7. Stops of order 2, in sequence
+-- Q7. Stops of CSV order O00001, in sequence
 SELECT SUB_ORDER.sub_order_id, SUB_ORDER.refrigerated, STOP.sequence_number, AREA.name AS stop_area
 FROM SUB_ORDER
          JOIN STOP ON STOP.sub_order_id = SUB_ORDER.sub_order_id
          JOIN AREA ON AREA.area_id = STOP.area_id
-WHERE SUB_ORDER.order_id = 2
+WHERE SUB_ORDER.order_id = 'O00001'
 ORDER BY SUB_ORDER.refrigerated, STOP.sequence_number;
 
 -- Q8. Orders by status
@@ -101,12 +101,12 @@ GROUP BY ROBOT.robot_state
 ORDER BY ROBOT.robot_state;
 
 -- Q11. Robot stations: capacity, parked robots and free places
-SELECT ROBOT_STATION.name AS station, ROBOT_STATION.capacity,
+SELECT ROBOT_STATION.name AS station, ROBOT_STATION.max_capacity,
        COUNT(ROBOT.robot_id) AS parked,
-       ROBOT_STATION.capacity - COUNT(ROBOT.robot_id) AS free_places
+       ROBOT_STATION.max_capacity - COUNT(ROBOT.robot_id) AS free_places
 FROM ROBOT_STATION
          LEFT JOIN ROBOT ON ROBOT.station_id = ROBOT_STATION.station_id
-GROUP BY ROBOT_STATION.station_id, ROBOT_STATION.name, ROBOT_STATION.capacity
+GROUP BY ROBOT_STATION.station_id, ROBOT_STATION.name, ROBOT_STATION.max_capacity
 ORDER BY ROBOT_STATION.name;
 
 -- Q12. Schedule of the robots entering and leaving the stations
@@ -126,18 +126,22 @@ FROM CUSTOMER
          LEFT JOIN SHOPPING_CART ON SHOPPING_CART.customer_id = CUSTOMER.customer_id
 WHERE SHOPPING_CART.cart_id IS NULL;
 
--- Q15. Shop that exists but has no merchant yet (for example imported from the GeoJSON file)
+-- Q15. Shops not yet placed in an area
 SELECT SHOP.name, SHOP.active, SHOP.merchant_id
 FROM SHOP
-WHERE SHOP.merchant_id IS NULL;
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM AREA
+    WHERE AREA.shop_id = SHOP.shop_id
+);
 
 
 -- R1. Stations with more robots than their capacity
 SELECT ROBOT_STATION.name
 FROM ROBOT_STATION
          LEFT JOIN ROBOT ON ROBOT.station_id = ROBOT_STATION.station_id
-GROUP BY ROBOT_STATION.station_id, ROBOT_STATION.name, ROBOT_STATION.capacity
-HAVING COUNT(ROBOT.robot_id) > ROBOT_STATION.capacity;
+GROUP BY ROBOT_STATION.station_id, ROBOT_STATION.name, ROBOT_STATION.max_capacity
+HAVING COUNT(ROBOT.robot_id) > ROBOT_STATION.max_capacity;
 
 -- R2. Areas with fewer than 3 vertices
 SELECT AREA.name

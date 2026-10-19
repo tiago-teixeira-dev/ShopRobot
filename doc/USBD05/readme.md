@@ -80,19 +80,18 @@ Instantiate the relational model of ShopRobot (USBD04) in Oracle, using the SQL 
 
 1. Sign in and open the Worksheet.
 2. For each file, in this order: paste it, click **Run Script** and read the **Script Output** tab.
-   1. `create.sql`. At the end the two counts must be 23 and 30. On the first run the `DROP TABLE` lines give `ORA-00942`, which is normal.
+   1. `create.sql`. At the end the counts must be 23 tables and 29 foreign keys. There are 30 constraints in total when the additional `CHECK` constraint is included. On the first run the `DROP TABLE` lines give `ORA-00942`, which is normal.
    2. `insert.sql`. No `ORA-` error is expected.
    3. `queries.sql`. Review the table counts and the results of Q1 to Q15 against the example data described below.
 3. The business-rule checks R1 to R8 at the end must return no rows.
 
 ## Example data
 
-* **Shopping locations:** Porto Central Mall (3 levels, one of them with no shops) and Gaia Outlet.
-* **Areas:** corridors, toilets, a bank, a parking, shops and the stops of one elevator on three levels. Each area has 4 vertices (illustrative coordinates).
-* **Shops:** 4 shops from 3 merchants. One shop (Urban Style) is not active and has no merchant yet, as a shop imported from the GeoJSON file. 9 products, one of them not available.
-* **Customers:** 3, one without a cart.
-* **Orders:** 5, one for each status. Order 2 is divided into two sub-orders (refrigerated and not refrigerated), each with its own robot and stops.
-* **Robots:** 6, in the 4 states. 3 stations with their capacity. 4 station movements (ENTRY and EXIT, two of them still without actual time).
+* **CSV-derived data:** all 6 stations and all 30 robots from `JavaApp/data/stations.csv` and `JavaApp/data/robots.csv`; 23 item rows from orders `O00001` to `O00005` in `JavaApp/data/orders.csv`.
+* **CSV identifiers and fields:** station (`S001`...), robot (`R0001`...), customer (`C0050`...) and order (`O00001`...) identifiers are stored directly. Station coordinates and capacity, robot properties and station assignments, and order customer IDs and delivery times populate their matching schema columns.
+* **Order data limitations:** the CSV does not provide customer names/contact details, prices, order status, or creation time. The seed uses the CSV customer IDs, zero placeholder prices, and clearly identified test-fixture values for missing fields. The five orders cover all database statuses, and `O00001` is divided using its actual refrigerated/non-refrigerated items.
+* **Supporting test fixtures:** Porto Central Mall (three levels) and Gaia Outlet; illustrative areas with four vertices each; store names from the selected CSV orders plus Urban Style; synthetic merchants, carts, routes and station movements. All shops have a merchant as required by `create.sql`; Urban Style has no area assignment and is shown by Q15. Availability is not in the CSV, so Gelado is marked unavailable to exercise Q13.
+* **Test coverage:** one customer has no cart; the robots from the source files cover all four states; the station capacities and assignments match the CSV; the five orders cover all five database statuses.
 
 ## Edge Cases
 
@@ -123,7 +122,7 @@ Not applicable (database user story).
 
 ## 🤖 Generative AI Use
 
-* Claude (Anthropic) was used to draft the insert, queries and the documentation. The author ran the scripts on Oracle FreeSQL, reviewed the results, corrected the queries and remade some of them.
+* Claude (Anthropic) was used to draft the insert, queries and the documentation. The author ran the scripts on Oracle FreeSQL, reviewed the results, corrected the queries and remade them.
 
 ---
 
