@@ -1,7 +1,7 @@
 # [USLP06] Import stores and levels from a GeoJSON file
 
 * **Priority:** P1
-* **Story Points:** 8
+* **Story Points:** Size L
 * **Module / Component:** Back-office application / `app-two`, `shared-library`
 * **Status:** Done
 

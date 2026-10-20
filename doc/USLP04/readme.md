@@ -1,7 +1,7 @@
 # [USLP04] List the available stores
 
 * **Priority:** P1
-* **Story Points:** 5 (Size M)
+* **Story Points:** Size M
 * **Module / Component:** Shopping application (front office) / `app-one`, `shared-library`
 * **Status:** Done
 
