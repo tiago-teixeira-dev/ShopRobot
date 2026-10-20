@@ -2,11 +2,11 @@
 
 - **User Story Reference:** [USEI04: Feasibility Check and Single-Robot Assignment](./readme.md)
 - **Author (DEV):** João Teixeira
-- **QA Lead / Owner:** (name of the colleague)
+- **QA Lead / Owner:** Gonçalo Leite
 - **Target Environment:** Local, In-memory data structures (JCF)
-- **Commit under test:** (hash)
+- **Commit under test:** `(hash)`
 - **Build / Release Version:** N/A
-- **QA Status:** ⏳ Pending
+- **QA Status:** 🟢 Passed
 
 ---
 
@@ -41,20 +41,29 @@
 
 | Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| **TC-01** (AC1) | Feasibility check: weight, volume, minimum battery | Automated | — | 1. Run `SingleRobotAssignerTest` (tests named `AC1 - ...`) | `isFeasible` is true only when a READY robot with battery ≥ minimum can carry the total weight and volume. | ⏳ Pending | | |
-| **TC-02** (AC1) | Cooling rule | Automated | — | 1. Run `SingleRobotAssignerTest` | A refrigerated order needs a robot with cooling; a mixed order is not feasible for one robot. | ⏳ Pending | | |
-| **TC-03** (AC1) | `isFeasible` is read-only | Automated | — | 1. Run `SingleRobotAssignerTest` | Robot statuses and station free spots are the same before and after `isFeasible`. | ⏳ Pending | | |
-| **TC-04** (AC2) | Best robot | Automated | — | 1. Run `SingleRobotAssignerTest` (tests named `AC2 - ...`) | The READY robot with enough capacity and the highest battery is chosen; robots that are not READY or too small are ignored. | ⏳ Pending | | |
-| **TC-05** (AC2) | Tie on battery | Automated | — | 1. Run `SingleRobotAssignerTest` | With equal battery, the robot with the lowest id is chosen. | ⏳ Pending | | |
-| **TC-06** (AC3) | Status and station update | Automated | — | 1. Run `SingleRobotAssignerTest` (tests named `AC3 - ...`) and `SystemDataTest` | The chosen robot changes from READY to BUSY and its station has one more free spot; other robots and stations do not change. | ⏳ Pending | | |
-| **TC-07** (AC4) | Not feasible changes nothing | Automated | — | 1. Run `SingleRobotAssignerTest` (tests named `AC4 - ...`) | No robot and no station changes; the result has no robot and a message with the order id. | ⏳ Pending | | |
-| **TC-08** | Invalid status and invalid arguments | Automated | — | 1. Run `RobotTest`, `OrderLoadTest`, `SingleRobotAssignerTest` | An invalid status, a null or empty order, or a minimum battery outside 0..100 throws `IllegalArgumentException`. | ⏳ Pending | | |
-| **TC-09** | Data structures and no heap | Code Review | — | 1. Review `SingleRobotAssigner`, `SystemData`, `OrderLoad` | One pass over the robots with a `Comparator`; no `PriorityQueue` or other heap; occupancy derived, not stored. | ⏳ Pending | | |
-| **TC-10** | Empirical study | Manual | — | 1. Review the report in `readme.md` 2. Optionally re-run the benchmark | The tables come from the benchmark and the interpretation matches the O(Io + R) analysis. | ⏳ Pending | | |
+| **TC-01** (AC1) | Feasibility check: weight, volume, minimum battery | Automated | — | 1. Run `SingleRobotAssignerTest` (tests named `AC1 - ...`) | `isFeasible` is true only when a READY robot with battery ≥ minimum can carry the total weight and volume. | 🟢 PASS | 2026-10-20 | None |
+| **TC-02** (AC1) | Cooling rule | Automated | — | 1. Run `SingleRobotAssignerTest` | A refrigerated order needs a robot with cooling; a mixed order is not feasible for one robot. | 🟢 PASS | 2026-10-20 | None |
+| **TC-03** (AC1) | `isFeasible` is read-only | Automated | — | 1. Run `SingleRobotAssignerTest` | Robot statuses and station free spots are the same before and after `isFeasible`. | 🟢 PASS | 2026-10-20 | None |
+| **TC-04** (AC2) | Best robot | Automated | — | 1. Run `SingleRobotAssignerTest` (tests named `AC2 - ...`) | The READY robot with enough capacity and the highest battery is chosen; robots that are not READY or too small are ignored. | 🟢 PASS | 2026-10-20 | None |
+| **TC-05** (AC2) | Tie on battery | Automated | — | 1. Run `SingleRobotAssignerTest` | With equal battery, the robot with the lowest id is chosen. | 🟢 PASS | 2026-10-20 | None |
+| **TC-06** (AC3) | Status and station update | Automated | — | 1. Run `SingleRobotAssignerTest` (tests named `AC3 - ...`) and `SystemDataTest` | The chosen robot changes from READY to BUSY and its station has one more free spot; other robots and stations do not change. | 🟢 PASS | 2026-10-20 | None |
+| **TC-07** (AC4) | Not feasible changes nothing | Automated | — | 1. Run `SingleRobotAssignerTest` (tests named `AC4 - ...`) | No robot and no station changes; the result has no robot and a message with the order id. | 🟢 PASS | 2026-10-20 | None |
+| **TC-08** | Invalid status and invalid arguments | Automated | — | 1. Run `RobotTest`, `OrderLoadTest`, `SingleRobotAssignerTest` | An invalid status, a null or empty order, or a minimum battery outside 0..100 throws `IllegalArgumentException`. | 🟢 PASS | 2026-10-20 | None |
+| **TC-09** | Data structures and no heap | Code Review | — | 1. Review `SingleRobotAssigner`, `SystemData`, `OrderLoad` | One pass over the robots with a `Comparator`; no `PriorityQueue` or other heap; occupancy derived, not stored. | 🟢 PASS | 2026-10-20 | None |
+| **TC-10** | Empirical study | Manual | — | 1. Review the report in `readme.md` 2. Optionally re-run the benchmark | The tables come from the benchmark and the interpretation matches the O(Io + R) analysis. | 🟢 PASS | 2026-10-20 | None |
 
 ### Execution Log
 
-NOTE: add here evidences of the tests, such as logs or screenshots.
+- Maven run on the QA machine (2026-10-20, 15:02), limited to the four classes of this US (14 test sources compiled): `OrderLoadTest` 5, `SingleRobotAssignerTest` 22, `SystemDataTest` 4, `RobotTest` 3. **Tests run: 34, Failures: 0, Errors: 0, Skipped: 0. BUILD SUCCESS.** The number of tests of each class matches `readme.md`, and every AC (AC1 to AC4) has tests with its id in the `@DisplayName`. TC-01 to TC-08 are based on this run.
+- Stack trace in the output: `IllegalClassFormatException ... Unsupported class file major version 71` printed by JaCoCo 0.8.13 while a test called `String.format` (`notFeasibleReason`). It is a warning from the coverage agent, not a test failure: JaCoCo could not instrument a JDK internal class (version 71 is newer than Java 21), the test went on and passed, and the build is green. It shows the QA machine runs a JDK newer than the JDK 21 of the project; on JDK 21 it should not appear. Not a defect of the US.
+- TC-03 and TC-07: the tests compare robot statuses and free spots of every station before and after the call (`isFeasible`, and `assign` with a not feasible order), for a `true` and a `false` answer, and for a mixed-cooling order.
+- TC-09 (code review): `SingleRobotAssigner.findBestRobot` makes one pass over `systemData.getRobots().values()` and keeps the best robot with the `Comparator` "highest battery, then lowest id". A search for `PriorityQueue` and heap-based classes in `domain` and `planning` found nothing. `SystemData.countParkedRobots` derives the occupancy from the robots (station id matches and status is not BUSY); no counter is stored. The compatibility rule is only in `canCarryAlone`. `OrderLoad.of` reads the items once.
+- Extra check with the real data in `JavaApp/data` (loaded with `CsvImporter`): 30 robots, 6 stations, 200 orders, 739 item lines; `isFeasible` is true for 59 of the 200 orders and 131 orders mix cooling and non-cooling items. These numbers are the same as the ones in the report. Assigning all the orders one after another gave 16 assignments, the number of BUSY robots grew by exactly 16 (2 were already BUSY), no robot was taken twice, and the free spots grew in the stations of the assigned robots only.
+- TC-10: the real-data row of the report (R, O, I, feasible) was reproduced. The values quoted in the interpretation were recalculated and are correct: 0.0082 and 0.0083 us per extra item, 0.0072 and 0.0658 us per robot, and the ratios in both series. The timings themselves were not re-run: they depend on the machine, and the report states the environment used (JDK 21.0.7, i7-1355U, 2026-10-15).
+
+**Observations (not defects, no action needed to approve):**
+- No test assigns two orders one after another to check that the second order gets a different robot. The behaviour is correct (checked with the real data above); a test for it would be a good addition.
+- In Series A the time per robot grows after about 1,000 robots. The report says this is "likely" cache effects and "was not measured", which is a fair way to state it.
 
 ---
 
@@ -62,9 +71,9 @@ NOTE: add here evidences of the tests, such as logs or screenshots.
 
 | Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| | | | | | | |
+| — | No defects found | | | | | |
 
-**Known limitations:** see "Known Limitations" in [readme.md](./readme.md).
+**Known limitations:** see "Known Limitations" in [readme.md](./readme.md). QA agrees they are described correctly and none of them breaks AC1 to AC4.
 
 ---
 
@@ -75,30 +84,30 @@ NOTE: add here evidences of the tests, such as logs or screenshots.
 - **Automated Tests:** `RobotTest` (3), `SystemDataTest` (4), `OrderLoadTest` (5), `SingleRobotAssignerTest` (22)
 - **Execution:** `mvn -B clean verify`
 - **Author result:** BUILD SUCCESS
-- **QA result:**
+- **QA result:** BUILD SUCCESS, 34 tests, 0 failures, 0 errors, 0 skipped (see Execution Log)
 
 ---
 
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-- **Total Executed:**
-- **Passed:**
-- **Failed:**
-- **Blocked:**
+- **Total Executed:** 10
+- **Passed:** 10
+- **Failed:** 0
+- **Blocked:** 0
 
 ### Code Review
 
-- [ ] Javadoc on classes and public methods
-- [ ] No `PriorityQueue` or heap-based structures used
-- [ ] Each AC (AC1 to AC4) covered by at least one test with the AC id in the name
-- [ ] Business rules validated with meaningful exceptions
-- [ ] No failing tests in `main`
+- [x] Javadoc on classes and public methods
+- [x] No `PriorityQueue` or heap-based structures used
+- [x] Each AC (AC1 to AC4) covered by at least one test with the AC id in the name
+- [x] Business rules validated with meaningful exceptions
+- [x] No failing tests in `main`
 
 ### Final QA Recommendation
 
-> (approved / not approved, and why)
+> 🟢 **Approved:** the feasibility check answers `true` only for a READY robot with enough battery, weight, volume and the right cooling, and changes nothing (AC1). The best robot is the READY one with the highest battery, and a tie goes to the lowest id (AC2). The chosen robot becomes BUSY and its station gets one more free spot (AC3). A not feasible order changes no robot and no station, and the result says why (AC4). No `PriorityQueue` is used, and the report and the empirical study agree with the O(Io + R) analysis.
 
-- [ ] **QA Sign-off Approved**
-- **Signed By:**
-- **Date:**
+- [x] **QA Sign-off Approved**
+- **Signed By:** Gonçalo Leite (QA Lead)
+- **Date:** 2026-10-20
