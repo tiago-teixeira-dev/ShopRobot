@@ -1,7 +1,7 @@
 # [USLP05] Back-office application skeleton
 
 * **Priority:** P1
-* **Story Points:** 3
+* **Story Points:** Size S
 * **Module / Component:** Back-office application / `app-two`, `shared-library`
 * **Status:** Done
 
