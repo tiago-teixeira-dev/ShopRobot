@@ -28,8 +28,11 @@ public class SingleRobotAssigner {
      */
     public static final int DEFAULT_MIN_BATTERY_PCT = 20;
 
-    /** Best robot first: highest battery, then lowest id (so the result never depends on map order). */
-    private static final Comparator<Robot> BEST_ROBOT_FIRST =
+    /**
+     * Best robot first: highest battery, then lowest id (so the result never depends on map order).
+     * Package-private so that USEI05 ({@code MultiRobotAssigner}) uses the same rule.
+     */
+    static final Comparator<Robot> BEST_ROBOT_FIRST =
             Comparator.comparingInt(Robot::getBatteryPct).reversed().thenComparing(Robot::getId);
 
     private final SystemData systemData;
@@ -149,12 +152,19 @@ public class SingleRobotAssigner {
     }
 
     private static boolean isCandidate(Robot robot, OrderLoad load, int minBatteryPct) {
-        return Robot.READY.equals(robot.getStatus())
-                && robot.getBatteryPct() >= minBatteryPct
-                && canCarryAlone(robot, load);
+        return isAvailable(robot, minBatteryPct) && canCarryAlone(robot, load);
     }
 
-    private static void validateMinBattery(int minBatteryPct) {
+    /**
+     * Available robot: READY and battery at least the minimum. Package-private so that USEI05 uses
+     * the same rule. O(1).
+     */
+    static boolean isAvailable(Robot robot, int minBatteryPct) {
+        return Robot.READY.equals(robot.getStatus()) && robot.getBatteryPct() >= minBatteryPct;
+    }
+
+    /** Package-private so that USEI05 validates the minimum battery in the same way. */
+    static void validateMinBattery(int minBatteryPct) {
         if (minBatteryPct < 0 || minBatteryPct > 100) {
             throw new IllegalArgumentException(
                     "Minimum battery must be between 0 and 100 (was " + minBatteryPct + ").");

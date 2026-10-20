@@ -2,6 +2,8 @@ package com.example.planning;
 
 import com.example.domain.Order;
 import com.example.domain.OrderItem;
+import com.example.domain.SubOrder;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -82,5 +84,38 @@ class OrderLoadTest {
     void nullOrEmptyOrderIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> OrderLoad.of(null));
         assertThrows(IllegalArgumentException.class, () -> OrderLoad.of(order()));
+    }
+
+    /**
+     * Tests that the load of a sub-order uses its totals and its cooling flag (USEI05).
+     */
+    @Test
+    @DisplayName("AC2 - the load of a sub-order has its totals and its cooling flag")
+    void ac2LoadOfSubOrder() {
+        SubOrder refrigerated = new SubOrder("O00001-1", "O00001", true);
+        refrigerated.addItem(item(1.5, 2.0, true));
+        refrigerated.addItem(item(0.5, 1.0, true));
+        SubOrder nonRefrigerated = new SubOrder("O00001-2", "O00001", false);
+        nonRefrigerated.addItem(item(4.0, 9.0, false));
+
+        OrderLoad coolingLoad = OrderLoad.ofSubOrder(refrigerated);
+        OrderLoad otherLoad = OrderLoad.ofSubOrder(nonRefrigerated);
+
+        assertEquals(2.0, coolingLoad.getTotalWeight(), 1e-9);
+        assertEquals(3.0, coolingLoad.getTotalVolume(), 1e-9);
+        assertEquals(2, coolingLoad.getItemCount());
+        assertTrue(coolingLoad.isAllCooling());
+        assertEquals("NONE", otherLoad.getCoolingDescription());
+    }
+
+    /**
+     * Tests that a null sub-order or a sub-order without items is rejected (USEI05).
+     */
+    @Test
+    @DisplayName("AC2 - a null or empty sub-order is rejected")
+    void ac2NullOrEmptySubOrderIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> OrderLoad.ofSubOrder(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> OrderLoad.ofSubOrder(new SubOrder("O00001-1", "O00001", false)));
     }
 }

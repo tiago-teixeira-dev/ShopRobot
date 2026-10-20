@@ -2,6 +2,7 @@ package com.example.planning;
 
 import com.example.domain.Order;
 import com.example.domain.OrderItem;
+import com.example.domain.SubOrder;
 
 /**
  * Summary of what an order needs from a robot (USEI04): total weight, total volume and how many
@@ -51,6 +52,28 @@ public final class OrderLoad {
             }
         }
         return new OrderLoad(weight, volume, order.getItems().size(), cooling);
+    }
+
+    /**
+     * Builds the load of a sub-order from the totals it already keeps (USEI05), so that
+     * {@link SingleRobotAssigner#canCarryAlone} can be reused for sub-orders.
+     * A sub-order never mixes cooling, so either every item needs cooling or none does.
+     * <p>Time complexity: O(1).</p>
+     *
+     * @param subOrder the sub-order
+     * @return the load of the sub-order
+     * @throws IllegalArgumentException if the sub-order is null or has no items
+     */
+    public static OrderLoad ofSubOrder(SubOrder subOrder) {
+        if (subOrder == null) {
+            throw new IllegalArgumentException("Sub-order must not be null.");
+        }
+        if (subOrder.getItemCount() == 0) {
+            throw new IllegalArgumentException("Sub-order " + subOrder.getId() + " has no items.");
+        }
+        int itemCount = subOrder.getItemCount();
+        return new OrderLoad(subOrder.getTotalWeight(), subOrder.getTotalVolume(), itemCount,
+                subOrder.isRefrigerated() ? itemCount : 0);
     }
 
     /** @return the total weight of the order in kg */
