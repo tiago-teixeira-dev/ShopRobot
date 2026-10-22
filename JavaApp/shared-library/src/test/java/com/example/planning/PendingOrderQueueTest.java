@@ -17,10 +17,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests the ordered queue, the filters and the safe removal of {@link PendingOrderQueue} and the
- * tie-break of {@link OrderDeadlineComparator} (USEI03).
- */
+/** Unit tests for the ordered queue, filters and safe removal (USEI03). */
 class PendingOrderQueueTest {
 
     private static final LocalDateTime BASE = LocalDateTime.of(2026, 10, 6, 10, 0);

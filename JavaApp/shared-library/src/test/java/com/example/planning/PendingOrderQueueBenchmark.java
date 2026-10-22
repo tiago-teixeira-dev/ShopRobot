@@ -15,19 +15,7 @@ import java.util.Locale;
 import java.util.Random;
 
 /**
- * Empirical study for USEI03: measures how the operations of {@link PendingOrderQueue} grow with the
- * number of pending orders (O).
- * <p>
- * It never runs in a normal build: the class name does not match the Surefire test pattern
- * ({@code *Test}) and the test only runs with {@code -Dbenchmark=true}. Run it from {@code JavaApp}:
- * {@code mvn -pl shared-library -am -Dtest=PendingOrderQueueBenchmark -Dsurefire.failIfNoSpecifiedTests=false -Dbenchmark=true test}
- * </p>
- * <p>
- * Method: synthetic orders made with a fixed seed (42), {@value #WARMUP_RUNS} warm-up runs (so the
- * JIT compiles the code first), then {@value #MEASURED_RUNS} measured runs; the median of each
- * operation is reported. Only the measured operations are inside the timed sections; data
- * generation, shuffling, {@code System.gc()} before each run and printing are outside.
- * </p>
+ * Empirical study for USEI03 (runs only with -Dbenchmark=true; see doc/USEI03/readme.md).
  */
 class PendingOrderQueueBenchmark {
 
@@ -53,9 +41,7 @@ class PendingOrderQueueBenchmark {
     /** Sum of the results, printed at the end so the JIT cannot skip the calls. */
     private static long sink;
 
-    /**
-     * Runs the synthetic series and the real data in {@code JavaApp/data}, and prints Markdown tables.
-     */
+    /** Runs the synthetic series and the real data, and prints Markdown tables. */
     @Test
     @EnabledIfSystemProperty(named = "benchmark", matches = "true")
     void runEmpiricalStudy() {
@@ -91,6 +77,7 @@ class PendingOrderQueueBenchmark {
                           double scanNs, double customerNs, double removeNs) {
     }
 
+    /** Measures every operation and returns the medians. */
     private static Result measure(List<Order> orders, Random random, int repetitions) {
         int size = orders.size();
         LocalDateTime[] windowStarts = new LocalDateTime[WINDOW_QUERIES];
@@ -121,7 +108,7 @@ class PendingOrderQueueBenchmark {
             boolean measured = run >= WARMUP_RUNS;
             int slot = run - WARMUP_RUNS;
             PendingOrderQueue pending = null;
-            System.gc(); // outside the timed sections: garbage of the previous run is not collected while timing
+            System.gc(); // outside the timed sections
 
             long start = System.nanoTime();
             for (int r = 0; r < repetitions; r++) {
@@ -166,7 +153,7 @@ class PendingOrderQueueBenchmark {
             }
             long customerTime = System.nanoTime() - start;
 
-            // Removal empties the queue, so each repetition removes from a new copy (built outside the timer).
+            // each repetition removes from a new copy
             long removeTime = 0;
             for (int r = 0; r < repetitions; r++) {
                 PendingOrderQueue copy = r == 0 ? pending : new PendingOrderQueue();
@@ -197,16 +184,14 @@ class PendingOrderQueueBenchmark {
                 median(customer), median(remove));
     }
 
+    /** Prints one table row. */
     private static void printRow(int size, Result result) {
         System.out.println(String.format(Locale.ROOT, "| %d | %.3f | %.1f | %.1f | %.3f | %.3f | %.1f | %.3f |",
                 size, result.addNs() / 1_000, result.peekNs(), result.averageK(), result.windowNs() / 1_000,
                 result.scanNs() / 1_000, result.customerNs(), result.removeNs() / 1_000));
     }
 
-    /**
-     * Synthetic orders: ids {@code O0000001...}, customers {@code C...} (O / 2 customers), deadlines
-     * in random 15-minute slots over 14 days, so many orders share a deadline (tie-break used).
-     */
+    /** Creates random orders (seed 42): O / 2 customers, deadlines in 15-minute slots over 14 days. */
     private static List<Order> syntheticOrders(Random random, int size) {
         int customers = Math.max(1, size / 2);
         List<Order> orders = new ArrayList<>(size);
@@ -220,12 +205,14 @@ class PendingOrderQueueBenchmark {
         return orders;
     }
 
+    /** Median of the measured runs. */
     private static double median(double[] values) {
         double[] sorted = values.clone();
         Arrays.sort(sorted);
         return sorted[sorted.length / 2];
     }
 
+    /** Prints the Java version, OS, CPUs and heap. */
     private static void printEnvironment() {
         Runtime runtime = Runtime.getRuntime();
         System.out.println(String.format(Locale.ROOT, "Java %s (%s), %s %s, %d logical CPUs, max heap %d MiB",
