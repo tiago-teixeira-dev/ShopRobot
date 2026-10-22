@@ -3,7 +3,7 @@
 - **Priority:** P2
 - **Story Points:** 5
 - **Module / Component:** `ESINF`
-- **Status:** In Review (waiting for QA)
+- **Status:** Done
 
 ---
 
