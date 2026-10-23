@@ -1,6 +1,9 @@
 package com.example.planning;
 
 import com.example.domain.Order;
+import com.example.domain.OrderItem;
+import com.example.domain.Robot;
+import com.example.domain.Station;
 import com.example.domain.SystemData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -481,5 +484,153 @@ class PendingOrderQueueTest {
         LocalDateTime to = BASE.plusHours(5);
         assertEquals(expected.stream().filter(o -> !o.getDeliveryTime().isBefore(from) && !o.getDeliveryTime().isAfter(to)).toList(),
                 pending.dueBetween(from, to));
+    }
+
+    // ---------------------------------------------------------------- AC2: overdue orders
+
+    /** Tests that overdue orders stay in the queue, at the front, and can be listed apart. */
+    @Test
+    @DisplayName("AC2 - overdue(now) returns the late orders without removing them; they stay first in the queue")
+    void ac2OverdueStayInTheQueue() {
+        addSample();
+
+        assertEquals(List.of("O00004"), ids(pending.overdue(BASE)));
+        assertEquals(5, pending.size());
+        assertEquals("O00004", pending.peekNext().orElseThrow().getOrderId());
+        assertEquals(List.of(), pending.overdue(BASE.minusHours(1)));
+        assertEquals(List.of("O00004", "O00001", "O00002", "O00003", "O00005"), ids(pending.overdue(BASE.plusDays(1))));
+    }
+
+    /** Tests that an order due exactly now is not overdue yet. */
+    @Test
+    @DisplayName("AC2 - an order due exactly now is not overdue; one minute later it is")
+    void ac2DueExactlyNowIsNotOverdue() {
+        addSample();
+        Order dueAt1030 = pending.find("O00001").orElseThrow();
+
+        assertFalse(PendingOrderQueue.isOverdue(dueAt1030, BASE.plusMinutes(30)));
+        assertTrue(PendingOrderQueue.isOverdue(dueAt1030, BASE.plusMinutes(31)));
+        assertEquals(List.of("O00004"), ids(pending.overdue(BASE.plusMinutes(30))));
+        assertEquals(List.of("O00004", "O00001"), ids(pending.overdue(BASE.plusMinutes(31))));
+    }
+
+    /** Tests that the listing marks the overdue orders. */
+    @Test
+    @DisplayName("AC2 - listing(now) shows every pending order in queue order and marks the late ones as OVERDUE")
+    void ac2ListingMarksOverdueOrders() {
+        addSample();
+
+        List<String> lines = pending.listing(BASE);
+
+        assertEquals(5, lines.size());
+        assertEquals("O00004 | C0002 | 2026-10-06 09:45 | OVERDUE", lines.get(0));
+        assertEquals("O00001 | C0001 | 2026-10-06 10:30 | ON TIME", lines.get(1));
+        assertEquals(1, lines.stream().filter(line -> line.endsWith("OVERDUE")).count());
+        assertThrows(IllegalArgumentException.class, () -> pending.overdue(null));
+        assertThrows(IllegalArgumentException.class, () -> pending.listing(null));
+        assertThrows(IllegalArgumentException.class, () -> PendingOrderQueue.isOverdue(null, BASE));
+    }
+
+    /** Tests overdue on the real data against a direct count. */
+    @Test
+    @DisplayName("AC2 - real data: overdue(2026-10-10 00:00) returns exactly the orders due before that instant")
+    void ac2RealDataOverdue() {
+        PendingOrderQueue real = PendingOrderQueue.from(RealDataFixture.load());
+        LocalDateTime now = LocalDateTime.of(2026, 10, 10, 0, 0);
+
+        List<Order> late = real.overdue(now);
+
+        assertEquals(real.filter(o -> o.getDeliveryTime().isBefore(now)), late);
+        assertFalse(late.isEmpty());
+        assertEquals(200, real.size());
+    }
+
+    // ---------------------------------------------------------------- AC3: pending until assigned
+
+    /** Creates system data with one station and the given robots, and a queue with the given orders. */
+    private static SystemData dataWith(Robot... robots) {
+        SystemData data = new SystemData();
+        data.getStations().put("S001", new Station("S001", "North", 10, 0.0, 0.0));
+        for (Robot robot : robots) {
+            data.getRobots().put(robot.getId(), robot);
+        }
+        return data;
+    }
+
+    private static Order orderWith(String id, OrderItem... items) {
+        Order order = order(id, "C0001", 0);
+        for (OrderItem item : items) {
+            order.addItem(item);
+        }
+        return order;
+    }
+
+    /** Tests the USEI04 flow: a successful single-robot assignment takes the order out of the queue. */
+    @Test
+    @DisplayName("AC3 - after a successful single-robot assignment (USEI04) confirmAssigned removes the order")
+    void ac3SingleRobotAssignmentRemovesOrder() {
+        SystemData data = dataWith(new Robot("R0001", 50, 100, false, 90, Robot.READY, "S001"));
+        Order order = orderWith("O00001", new OrderItem("Livros", "Worten", 3.2, 5.0, false));
+        pending.add(order);
+        pending.add(order("O00002", "C0002", 60));
+
+        AssignmentResult result = new SingleRobotAssigner(data).assign(pending.peekNext().orElseThrow());
+
+        assertTrue(result.isFeasible());
+        assertTrue(pending.confirmAssigned(result));
+        assertFalse(pending.contains("O00001"));
+        assertEquals("O00002", pending.peekNext().orElseThrow().getOrderId());
+    }
+
+    /** Tests that a failed single-robot assignment keeps the order pending. */
+    @Test
+    @DisplayName("AC3 - a failed single-robot assignment keeps the order pending, at the front of the queue")
+    void ac3FailedSingleRobotAssignmentKeepsOrder() {
+        SystemData data = dataWith(new Robot("R0001", 5, 10, false, 90, Robot.READY, "S001"));
+        pending.add(orderWith("O00001", new OrderItem("Televisor 55", "Worten", 18.0, 145.0, false)));
+
+        AssignmentResult result = new SingleRobotAssigner(data).assign(pending.peekNext().orElseThrow());
+
+        assertFalse(result.isFeasible());
+        assertFalse(pending.confirmAssigned(result));
+        assertTrue(pending.contains("O00001"));
+        assertEquals("O00001", pending.peekNext().orElseThrow().getOrderId());
+    }
+
+    /** Tests the USEI05 flow: the order leaves the queue only when every sub-order has a robot. */
+    @Test
+    @DisplayName("AC3 - a split order (USEI05) leaves the queue only when all its sub-orders get a robot")
+    void ac3MultiRobotAssignment() {
+        Order mixed = orderWith("O00001", new OrderItem("Iogurtes", "Continente", 1.5, 2.4, true),
+                new OrderItem("Livros", "Worten", 3.2, 5.0, false));
+        pending.add(mixed);
+
+        SystemData noCooling = dataWith(new Robot("R0001", 50, 100, false, 90, Robot.READY, "S001"));
+        MultiRobotPlan failed = new MultiRobotAssigner(noCooling).assign(mixed);
+        assertFalse(failed.isAssigned());
+        assertFalse(pending.confirmAssigned(failed));
+        assertTrue(pending.contains("O00001"));
+
+        SystemData enough = dataWith(new Robot("R0001", 50, 100, false, 90, Robot.READY, "S001"),
+                new Robot("R0002", 50, 100, true, 80, Robot.READY, "S001"));
+        MultiRobotPlan plan = new MultiRobotAssigner(enough).assign(mixed);
+        assertTrue(plan.isAssigned());
+        assertTrue(pending.confirmAssigned(plan));
+        assertTrue(pending.isEmpty());
+    }
+
+    /** Tests that confirming twice or with null is safe. */
+    @Test
+    @DisplayName("AC3 - confirming an assignment twice returns false the second time; null throws IllegalArgumentException")
+    void ac3ConfirmTwiceAndNull() {
+        SystemData data = dataWith(new Robot("R0001", 50, 100, false, 90, Robot.READY, "S001"));
+        Order order = orderWith("O00001", new OrderItem("Livros", "Worten", 3.2, 5.0, false));
+        pending.add(order);
+        AssignmentResult result = new SingleRobotAssigner(data).assign(order);
+
+        assertTrue(pending.confirmAssigned(result));
+        assertFalse(pending.confirmAssigned(result));
+        assertThrows(IllegalArgumentException.class, () -> pending.confirmAssigned((AssignmentResult) null));
+        assertThrows(IllegalArgumentException.class, () -> pending.confirmAssigned((MultiRobotPlan) null));
     }
 }

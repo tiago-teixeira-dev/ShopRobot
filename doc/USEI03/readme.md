@@ -3,7 +3,7 @@
 - **Priority:** P1
 - **Story Points:** M
 - **Module / Component:** `ESINF` (`shared-library`, package `com.example.planning`)
-- **Status:** Done
+- **Status:** Testing
 
 ---
 
@@ -20,7 +20,7 @@
 - [ ] **Clear User Story:** written as *As a / I want to / So that*.
 - [ ] **Acceptance Criteria:** AC1 to AC3 written in Given / When / Then, each one testable.
 - [ ] **Upstream dependency done:** USEI01 loads the orders into `SystemData`.
-- [ ] **Gaps in the statement decided:** tie-break, window limits, reference time, meaning of "processed" and data structures are recorded as team decisions D1 to D10 (see below).
+- [ ] **Gaps in the statement decided:** tie-break, window limits, reference time, meaning of "processed", overdue orders and the pending life cycle are recorded as team decisions D1 to D12 (see below).
 - [ ] **Inputs and outputs mapped:** orders, time window, customer id and order ids in; ordered lists, `Optional<Order>` and removal results out.
 - [ ] **Estimated:** size on the board.
 - [ ] **Small and actionable:** fits in Sprint 1. Processing the orders (USEI04, USEI05), a console menu option and database persistence are out of scope.
@@ -40,8 +40,8 @@
 ## ✅ Acceptance Criteria
 
 - [ ] **AC1 - Ordered queue:** Given pending orders added in any order, When the operator consults the queue, Then the orders come out sorted by the earliest delivery deadline, orders with the same deadline are ordered by the lowest id (D2), and the order stays correct after every insertion and removal.
-- [ ] **AC2 - Filters:** Given the pending queue, When the operator asks for the orders due in a time window (e.g. within the next hour) or the orders of a customer id, Then the system returns only the matching orders, sorted by deadline, as a read-only list, and the queue does not change.
-- [ ] **AC3 - Query and safe removal:** Given the pending queue, When the operator looks up an order by id or removes processed orders (one, several, or by a criterion, also while going through a filtered list), Then the removed orders disappear from the queue and from every filter, the other orders keep their order, removing an order that is not pending changes nothing, and no `ConcurrentModificationException` is thrown.
+- [ ] **AC2 - Filters:** Given the pending queue, When the operator asks for the orders due in a time window (e.g. within the next hour) or the orders of a customer id, Then the system returns only the matching orders, sorted by deadline, as a read-only list, and the queue does not change. Overdue orders (deadline before now) stay in the queue, can be listed apart, and are marked OVERDUE when the queue is listed.
+- [ ] **AC3 - Query and safe removal:** Given the pending queue, When the operator looks up an order by id or removes processed orders (one, several, or by a criterion, also while going through a filtered list), Then the removed orders disappear from the queue and from every filter, the other orders keep their order, removing an order that is not pending changes nothing, and no `ConcurrentModificationException` is thrown. An order stays pending from its import until it is successfully assigned to its robot(s) (USEI04 / USEI05); then it leaves the queue, and a failed assignment keeps it pending.
 
 ---
 
@@ -59,6 +59,8 @@
 | **D8** | An order must have an id, a customer id and a deadline; a duplicate id is rejected. `addAll` checks every order first and adds nothing if one is invalid. | NFR01 (business rules validated on registration). |
 | **D9** | Two indexes beside the tree: `HashMap<String, Order>` by id and `HashMap<String, TreeSet<Order>>` by customer. All changes go through `add` and one private `unlink` method. | O(1) lookup and duplicate check; customer filter in O(1 + Oc) instead of O(O). One place keeps the three structures in sync. |
 | **D10** | `peekNext`, `pollNext` and `find` return `Optional<Order>`. | An empty queue or an unknown id is a normal case, not an error. |
+| **D11** | An order is **overdue** when its deadline is before `now` (`isOverdue`); an order due exactly at `now` is not late yet. Overdue orders stay in the main queue (they have the oldest deadlines, so they are naturally first); `overdue(now)` lists them apart without removing them, and `listing(now)` marks them `OVERDUE`. | No separate queue to keep in sync. `dueBefore(now)` is not used for this because it includes the limit. |
+| **D12** | **Pending life cycle:** an order is pending from its import (`from(systemData)`) until it is successfully assigned. The flow is `peekNext()` → USEI04 `SingleRobotAssigner.assign` or USEI05 `MultiRobotAssigner.assign` → `confirmAssigned(result)`. `confirmAssigned` removes the order only if `AssignmentResult.isFeasible()` / `MultiRobotPlan.isAssigned()` is true; otherwise the order stays pending. | Makes the link with USEI04 / USEI05 explicit without changing their code. |
 
 ---
 
@@ -78,7 +80,7 @@
 - **USEI01** (done): orders loaded into `SystemData`.
 
 ### Downstream Dependencies (Impacted by this story)
-- **USEI04 / USEI05** (related): they can take the next order with `peekNext()` and, after a successful assignment, call `removeProcessed(orderId)`. No code of those user stories was changed.
+- **USEI04 / USEI05** (related): they take the next order with `peekNext()`, and their result is passed to `confirmAssigned(...)`, which removes the order only if the assignment succeeded (D12). This flow is covered by tests that use the real USEI04 and USEI05 assigners. No code of those user stories was changed.
 
 ---
 
@@ -89,7 +91,8 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `orders` | `Order` / `Collection<Order>` | Yes | `SystemData.getOrders()` (USEI01) | id, customer id and deadline not null; unique id |
 | `from`, `to` | `LocalDateTime` | Yes (window) | Operator | `from` ≤ `to`; both included |
-| `now`, `window` | `LocalDateTime`, `Duration` | Yes (`dueWithin`) | Operator | window ≥ 0, e.g. `Duration.ofHours(1)` |
+| `now`, `window` | `LocalDateTime`, `Duration` | Yes (`dueWithin`, `overdue`, `listing`) | Operator | window ≥ 0, e.g. `Duration.ofHours(1)` |
+| `result` / `plan` | `AssignmentResult` / `MultiRobotPlan` | Yes (`confirmAssigned`) | USEI04 / USEI05 | not null |
 | `customerId` | `String` | Yes (customer filter) | Operator | not blank, e.g. `C0130` |
 | `orderId` / `orderIds` | `String` / `Collection<String>` | Yes (query, removal) | Operator / USEI04-05 | not blank |
 
@@ -98,9 +101,10 @@
 | :--- | :--- | :--- | :--- |
 | ordered queue | `List<Order>` (unmodifiable) | Caller | `toList()`, earliest deadline first |
 | next order | `Optional<Order>` | Caller | `peekNext()` (keeps it), `pollNext()` (removes it) |
-| filtered lists | `List<Order>` (unmodifiable) | Caller | `dueBetween`, `dueWithin`, `dueBefore`, `byCustomer`, `byCustomerDueBetween`, `filter` |
+| filtered lists | `List<Order>` (unmodifiable) | Caller | `dueBetween`, `dueWithin`, `dueBefore`, `overdue`, `byCustomer`, `byCustomerDueBetween`, `filter` |
+| listing | `List<String>` (unmodifiable) | Operator | `listing(now)`: `O00047 \| C0014 \| 2026-10-05 11:45 \| OVERDUE` |
 | order by id | `Optional<Order>` / `boolean` | Caller | `find`, `contains` |
-| removal result | `boolean` / `int` | Caller | `removeProcessed(id)`, `removeProcessed(ids)`, `removeIf(criterion)` |
+| removal result | `boolean` / `int` | Caller | `removeProcessed(id)`, `removeProcessed(ids)`, `removeIf(criterion)`, `confirmAssigned(result)` |
 
 ---
 
@@ -116,6 +120,9 @@
 - **Removing while going through a filtered list:** allowed, because the list is a copy.
 - **Last order of a customer removed:** the customer entry leaves the index.
 - **Removed order added again:** it goes back to its place.
+- **Order due exactly now:** not overdue; one minute later it is (D11).
+- **Failed assignment:** `confirmAssigned` returns `false` and the order stays pending, still first if it has the earliest deadline (D12).
+- **Assignment confirmed twice:** the second call returns `false`.
 - **Invalid input:** see NFR01 above → `IllegalArgumentException`.
 
 ---
@@ -135,6 +142,8 @@
 | **TC-09** (AC3) | `PendingOrderQueueTest`, tests `AC3 - ...` (query and removal) | `find` / `contains`; a removed order disappears from the queue and every filter; unknown or repeated removal → `false`. |
 | **TC-10** (AC3) | `PendingOrderQueueTest`, safe removal | Removing while going through a filtered list: no `ConcurrentModificationException`; bulk and `removeIf` keep the customer index consistent; re-adding works. |
 | **TC-11** (AC3) | `PendingOrderQueueTest`, random operations (seed 42) | After 2,000 random additions, removals and polls, the queue, a customer filter and a window filter equal a sorted-list model. |
+| **TC-14** (AC2) | `PendingOrderQueueTest`, overdue orders | `overdue(now)` returns the late orders and they stay first in the queue; an order due exactly now is not overdue; `listing(now)` marks the late orders `OVERDUE`; real data equals a direct count. |
+| **TC-15** (AC3) | `PendingOrderQueueTest`, pending until assigned (USEI04 / USEI05) | A successful single-robot or multi-robot assignment + `confirmAssigned` removes the order; a failed one keeps it pending at the front; confirming twice returns `false`. |
 
 ---
 
@@ -148,7 +157,7 @@ See Report at [QA & Test Documentation: USEI03 Order Queue Management and Time-W
 
 - **Domain (not changed):** `Order.java`, `SystemData.java`
 - **Planning (new):** `OrderDeadlineComparator.java`, `PendingOrderQueue.java`
-- **Tests:** `PendingOrderQueueTest` (26)
+- **Tests:** `PendingOrderQueueTest` (34), using `SingleRobotAssigner` (USEI04) and `MultiRobotAssigner` (USEI05) unchanged
 - **Benchmark:** `PendingOrderQueueBenchmark` (in `shared-library/src/test/java`, not run by the normal build)
 
 ---
@@ -164,8 +173,10 @@ See Report at [QA & Test Documentation: USEI03 Order Queue Management and Time-W
 * `find(orderId)` / `contains(orderId)`: query a pending order by id.
 * `dueBetween(from, to)`, `dueWithin(now, window)`, `dueBefore(limit)`: time-window filters.
 * `byCustomer(customerId)`, `byCustomerDueBetween(customerId, from, to)`: customer filters.
+* `isOverdue(order, now)`, `overdue(now)`, `listing(now)`: identify and list the overdue orders, which stay in the queue (D11).
 * `filter(criterion)`: any other criterion (linear scan, kept for flexibility).
 * `removeProcessed(orderId)`, `removeProcessed(orderIds)`, `removeIf(criterion)`: safe removal of processed orders.
+* `confirmAssigned(result)` / `confirmAssigned(plan)`: ends the pending state after a successful USEI04 / USEI05 assignment (D12).
 
 **Data structures**
 * **Queue: `TreeSet<Order>` with `OrderDeadlineComparator` (D1, D2).** A red-black tree keeps the orders sorted after every insertion and removal in O(log O), with no extra sorting step. Because it is a *navigable* set, `tailSet` / `headSet` return the orders of a deadline range in O(log O) to find the range plus O(k) to read it. The comparator includes the id, so it is consistent with equals and two orders with the same deadline are both kept.
@@ -203,9 +214,13 @@ O = pending orders, Oc = pending orders of one customer, k = orders returned by 
 | `dueBetween(from, to)` / `dueWithin(now, w)` / `dueBefore(limit)` | **O(log O + k)** | O(k) | `tailSet` / `headSet` + copy |
 | `byCustomer(customerId)` | **O(1 + Oc)** | O(Oc) | `HashMap` + copy of the customer tree |
 | `byCustomerDueBetween(c, from, to)` | O(log Oc + k) | O(k) | Range on the customer tree |
+| `isOverdue(order, now)` | O(1) | O(1) | One comparison |
+| `overdue(now)` | **O(log O + k)** | O(k) | `headSet` before `now` + copy (a `filter` would be O(O)) |
+| `listing(now)` | O(O) | O(O) | One line per order |
 | `filter(criterion)` | O(O) | O(k) | Linear scan |
 | `removeProcessed(id)` | **O(log O)** | O(1) | Map O(1) + tree O(log O) + customer tree O(log Oc) |
 | `removeProcessed(ids)` | O(n log O) | O(1) | n removals |
+| `confirmAssigned(result / plan)` | O(log O) | O(1) | One check + `removeProcessed` |
 | `removeIf(criterion)` | O(O + m log O) | O(1) | One pass with `Iterator.remove()` |
 | Memory of the queue | — | O(O) | Each order is referenced by 3 structures |
 
@@ -268,6 +283,7 @@ mvn -pl shared-library -am -Dtest=PendingOrderQueueBenchmark -Dsurefire.failIfNo
 - **Deadline must not change while the order is in the queue:** `Order` has no setter today. If one is added in the future, the order must be removed and added again, otherwise the tree would be out of order.
 - **Removed orders stay in `SystemData`:** the queue holds the pending orders; `SystemData.getOrders()` still holds every imported order (D6).
 - **`dueWithin` near `LocalDateTime.MAX`:** `now + window` beyond the maximum date throws `DateTimeException` (not a realistic case).
+- **Assignment must be confirmed by the caller:** USEI04 / USEI05 were not changed, so the code that assigns an order has to call `confirmAssigned(result)` (there is no console option yet that does both).
 - **Not thread-safe:** one operator console at a time (no concurrency in Sprint 1).
 - **No console menu option yet:** the feature is only reachable from code and tests.
 
@@ -281,7 +297,7 @@ mvn -pl shared-library -am -Dtest=PendingOrderQueueBenchmark -Dsurefire.failIfNo
 
 ## 🏁 Definition of Done (DoD)
 
-- [x] Acceptance Criteria verified by someone other than the author (doc/USEI03/qa-readme.md)
+- [ ] Acceptance Criteria verified by someone other than the author (doc/USEI03/qa-readme.md)
 - [x] Report written and included in `doc/USEI03/` (operations, data structures, complexity, empirical study)
 - [x] No heap-based structure (such as `PriorityQueue`) used, as required in Sprint 1
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
@@ -290,4 +306,4 @@ mvn -pl shared-library -am -Dtest=PendingOrderQueueBenchmark -Dsurefire.failIfNo
 - [x] `doc/USEI03/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG) if any
 - [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Generative AI use declared, if used (§3.6)
-- [x] Hours registered, sub-issues closed, Status set to Done
+- [ ] Hours registered, sub-issues closed, Status set to Done

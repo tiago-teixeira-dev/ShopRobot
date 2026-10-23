@@ -5,6 +5,7 @@ import com.example.domain.SystemData;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -139,6 +140,37 @@ public class PendingOrderQueue {
         return snapshot(headUpTo(queue, limit));
     }
 
+    /** Tells if an order is overdue: deadline before now (an order due exactly now is not late yet). O(1). */
+    public static boolean isOverdue(Order order, LocalDateTime now) {
+        if (order == null || now == null) {
+            throw new IllegalArgumentException("The order and the reference instant cannot be null.");
+        }
+        return order.getDeliveryTime().isBefore(now);
+    }
+
+    /** Returns the overdue orders (deadline before now), earliest first; they stay in the queue. O(log O + k). */
+    public List<Order> overdue(LocalDateTime now) {
+        if (now == null) {
+            throw new IllegalArgumentException("The reference instant cannot be null.");
+        }
+        return snapshot(queue.headSet(probe(now), false));
+    }
+
+    /** Lists all pending orders, earliest first, one line each; overdue orders are marked OVERDUE. O(O). */
+    public List<String> listing(LocalDateTime now) {
+        if (now == null) {
+            throw new IllegalArgumentException("The reference instant cannot be null.");
+        }
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        List<String> lines = new ArrayList<>();
+        for (Order order : queue) {
+            lines.add(order.getOrderId() + " | " + order.getCustomerId() + " | "
+                    + order.getDeliveryTime().format(format) + " | "
+                    + (isOverdue(order, now) ? "OVERDUE" : "ON TIME"));
+        }
+        return Collections.unmodifiableList(lines);
+    }
+
     /** Returns the pending orders of one customer, earliest first. O(1 + Oc). */
     public List<Order> byCustomer(String customerId) {
         requireText(customerId, "customer id");
@@ -179,6 +211,22 @@ public class PendingOrderQueue {
         }
         unlink(order);
         return true;
+    }
+
+    /** Removes the order after a successful single-robot assignment (USEI04); a failed one keeps it pending. O(log O). */
+    public boolean confirmAssigned(AssignmentResult result) {
+        if (result == null) {
+            throw new IllegalArgumentException("The assignment result cannot be null.");
+        }
+        return result.isFeasible() && removeProcessed(result.getOrder().getOrderId());
+    }
+
+    /** Removes the order after all its sub-orders got a robot (USEI05); otherwise it stays pending. O(log O). */
+    public boolean confirmAssigned(MultiRobotPlan plan) {
+        if (plan == null) {
+            throw new IllegalArgumentException("The assignment plan cannot be null.");
+        }
+        return plan.isAssigned() && removeProcessed(plan.getOrder().getOrderId());
     }
 
     /** Removes several processed orders and returns how many were removed. */
