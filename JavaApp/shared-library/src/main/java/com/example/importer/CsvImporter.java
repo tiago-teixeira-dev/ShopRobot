@@ -7,13 +7,27 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Utility class responsible for importing system data from CSV files.
  * Each import method validates the file extension and aborts the entire
  * operation if any data line is malformed, leaving no partial state.
+ *
+ * <p><strong>Import order requirement:</strong> {@link #loadStations} must be called
+ * before {@link #loadRobots} so that station capacity can be validated during robot import.</p>
  */
 public class CsvImporter {
+
+    /**
+     * Robot statuses that physically occupy a parking slot in a station.
+     * BUSY robots are out on delivery and do not consume a slot.
+     */
+    private static final Set<String> PARKED_STATUSES = Set.of(
+            Robot.READY, Robot.CHARGING, Robot.MAINTENANCE
+    );
 
     /**
      * Validates that the given file path ends with the ".csv" extension.
@@ -29,11 +43,19 @@ public class CsvImporter {
 
     /**
      * Loads robot data from a specified CSV file and stores it in the system memory.
-     * If the file does not have a .csv extension, or if any data line is malformed,
-     * the operation is fully cancelled and no robots are added to the system.
+     *
+     * <p>Capacity rule: only robots with status READY, CHARGING or MAINTENANCE
+     * (i.e. physically parked) count towards the station's {@code maxCapacity}.
+     * BUSY robots are out on delivery and do not occupy a slot.
+     * If adding a parked robot would exceed the station's capacity, that robot's line
+     * is rejected and the <strong>entire import is cancelled</strong> (no robots are loaded).</p>
+     *
+     * <p>Stations must be loaded before calling this method so that capacity
+     * can be validated. If a robot references an unknown station the import is also aborted.</p>
      *
      * @param filePath   The path to the robots CSV file.
      * @param systemData The in-memory data repository to store the parsed robots.
+     *                   Must already contain the stations (call {@link #loadStations} first).
      */
     public static void loadRobots(String filePath, SystemData systemData) {
         try {
@@ -46,7 +68,9 @@ public class CsvImporter {
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
             String line;
             int lineNumber = 0;
-            java.util.Map<String, Robot> temp = new java.util.HashMap<>();
+            Map<String, Robot> temp = new HashMap<>();
+            // Track how many parked robots have been accepted per station so far
+            Map<String, Integer> parkedCountPerStation = new HashMap<>();
 
             while ((line = br.readLine()) != null) {
                 lineNumber++;
@@ -61,6 +85,28 @@ public class CsvImporter {
                     int battery = Integer.parseInt(data[4].trim());
                     String status = data[5].trim();
                     String stationId = data[6].trim();
+
+                    // --- Station capacity validation ---
+                    if (PARKED_STATUSES.contains(status)) {
+                        Station station = systemData.getStations().get(stationId);
+                        if (station == null) {
+                            System.err.println("[ERROR] Robot '" + id + "' at line " + lineNumber
+                                    + " references unknown station '" + stationId + "'.");
+                            System.err.println("[ERROR] Import aborted. No robots were loaded.");
+                            return;
+                        }
+                        int currentParked = parkedCountPerStation.getOrDefault(stationId, 0);
+                        if (currentParked >= station.getMaxCapacity()) {
+                            System.err.println("[ERROR] Robot '" + id + "' at line " + lineNumber
+                                    + " exceeds capacity of station '" + stationId
+                                    + "' (max=" + station.getMaxCapacity()
+                                    + ", parked=" + currentParked + ").");
+                            System.err.println("[ERROR] Import aborted. No robots were loaded.");
+                            return;
+                        }
+                        parkedCountPerStation.put(stationId, currentParked + 1);
+                    }
+                    // -----------------------------------
 
                     temp.put(id, new Robot(id, maxWeight, maxVolume, hasCooling, battery, status, stationId));
                 } catch (Exception e) {

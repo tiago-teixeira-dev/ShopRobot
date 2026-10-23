@@ -36,8 +36,8 @@ public class Main {
         // Define the folder where the CSV files are located
         String dataFolder = "data/";
 
-        CsvImporter.loadRobots(dataFolder + "robots.csv", systemData);
         CsvImporter.loadStations(dataFolder + "stations.csv", systemData);
+        CsvImporter.loadRobots(dataFolder + "robots.csv", systemData);
         CsvImporter.loadOrders(dataFolder + "orders.csv", systemData);
 
         System.out.println("System Data Initialization Complete.");
