@@ -1,41 +1,28 @@
--- USBD05 - Oracle seed data for testing the relational model.
-
--- ===== RETAILER AND LOCATIONS =====
+-- Test values: the source files have no retailer, administrator or operator.
 INSERT INTO RETAILER_COMPANY (retailer_id, name, tax_number, email, phone)
 VALUES (1, 'ShopRobot Test Retailer', '990000001', 'retailer@test.invalid', NULL);
 
-INSERT ALL
-  INTO SHOPPING_LOCATION (shopping_location_id, name, address, city, postal_code, active, retailer_id)
-    VALUES (1, 'Porto Central Mall', 'Rua de Santa Catarina', 'Porto', '4000-000', 1, 1)
-  INTO SHOPPING_LOCATION (shopping_location_id, name, address, city, postal_code, active, retailer_id)
-    VALUES (2, 'Gaia Outlet', 'Avenida da Republica', 'Vila Nova de Gaia', '4400-000', 1, 1)
-SELECT 1 FROM dual;
+-- NorteShopping: the shopping location of export-norteshopping.geojson (address from its addr:* tags).
+INSERT INTO SHOPPING_LOCATION (shopping_location_id, name, address, city, postal_code, active, retailer_id)
+VALUES (1, 'NorteShopping', 'Rua Sara Afonso 105-117', 'Senhora da Hora', '4460-841', 1, 1);
 
-INSERT INTO RETAILER_ADMINISTRATOR
-(administrator_id, name, email, phone, retailer_id)
+INSERT INTO RETAILER_ADMINISTRATOR (administrator_id, name, email, phone, retailer_id)
 VALUES (1, 'Test Administrator', 'admin@test.invalid', NULL, 1);
 
-INSERT ALL
-  INTO MAINTENANCE_OPERATOR (operator_id, name, email, phone, shopping_location_id)
-    VALUES (1, 'Porto Maintenance', 'maintenance.porto@test.invalid', NULL, 1)
-  INTO MAINTENANCE_OPERATOR (operator_id, name, email, phone, shopping_location_id)
-    VALUES (2, 'Gaia Maintenance', 'maintenance.gaia@test.invalid', NULL, 2)
-SELECT 1 FROM dual;
+INSERT INTO MAINTENANCE_OPERATOR (operator_id, name, email, phone, shopping_location_id)
+VALUES (1, 'NorteShopping Maintenance', 'maintenance.norteshopping@test.invalid', NULL, 1);
 
--- Porto Central Mall levels are -1, 0 and 1. Gaia Outlet has level 0.
+-- The three levels with stores in the GeoJSON (the back-office import shows -2, 0 and 1).
 INSERT ALL
-  INTO SHOPPING_LEVEL (level_id, level_number, name, location_id) VALUES (1, -1, 'Basement', 1)
+  INTO SHOPPING_LEVEL (level_id, level_number, name, location_id) VALUES (1, -2, 'Level -2', 1)
   INTO SHOPPING_LEVEL (level_id, level_number, name, location_id) VALUES (2, 0, 'Ground floor', 1)
   INTO SHOPPING_LEVEL (level_id, level_number, name, location_id) VALUES (3, 1, 'First floor', 1)
-  INTO SHOPPING_LEVEL (level_id, level_number, name, location_id) VALUES (4, 0, 'Ground floor', 2)
 SELECT 1 FROM dual;
 
-INSERT ALL
-  INTO ELEVATOR (elevator_id, name, shopping_location_id) VALUES (1, 'Porto Central Lift', 1)
-  INTO ELEVATOR (elevator_id, name, shopping_location_id) VALUES (2, 'Gaia Lift', 2)
-SELECT 1 FROM dual;
+-- Elevator way/1368207251 of the GeoJSON (serves levels -2 to 1).
+INSERT INTO ELEVATOR (elevator_id, name, shopping_location_id) VALUES (1, 'NorteShopping Lift', 1);
 
--- ===== AREA TYPES AND MERCHANTS =====
+-- ===== AREA TYPES, MERCHANTS AND SHOPS =====
 INSERT ALL
   INTO AREA_CATEGORY (category_id, name) VALUES (1, 'shop')
   INTO AREA_CATEGORY (category_id, name) VALUES (2, 'amenity')
@@ -48,6 +35,7 @@ INSERT ALL
   INTO AREA_TYPE (area_type_id, name, category_id) VALUES (4, 'elevator-lobby', 2)
 SELECT 1 FROM dual;
 
+-- Test values: the source files have no merchants (every shop needs one in create.sql).
 INSERT ALL
   INTO MERCHANT (merchant_id, name, tax_number, email, phone)
     VALUES (1, 'Test Merchant One', '990000101', 'merchant1@test.invalid', NULL)
@@ -57,149 +45,90 @@ INSERT ALL
     VALUES (3, 'Test Merchant Three', '990000103', 'merchant3@test.invalid', NULL)
 SELECT 1 FROM dual;
 
--- Store names are taken from the selected order rows in orders.csv.
+-- Shops of the valid orders; all exist in the GeoJSON (FNAC is 'Fnac' in the GeoJSON).
 INSERT ALL
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (1, 'Casa Peixoto', NULL, 1, 1)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (2, 'Worten', NULL, 1, 1)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (3, 'H'||CHR(38)||'M', NULL, 1, 1)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (4, 'Continente', NULL, 1, 2)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (5, 'FNAC', NULL, 1, 2)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (6, 'Loja Gourmet', NULL, 1, 2)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (7, 'Sport Zone', NULL, 1, 2)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (8, 'Auchan', NULL, 1, 3)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (9, 'Pingo Doce', NULL, 1, 3)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (10, 'Zara', NULL, 1, 3)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (11, 'Celeiro', NULL, 1, 3)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (12, 'Farmacia Central', NULL, 1, 1)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (13, 'Sephora', NULL, 1, 2)
-  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (14, 'Urban Style', NULL, 0, 1)
+  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (1, 'Worten', NULL, 1, 1)
+  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (2, 'Continente', NULL, 1, 2)
+  INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (3, 'FNAC', NULL, 1, 3)
 SELECT 1 FROM dual;
 
--- Areas/levels are illustrative test fixtures, not fields from the CSV files.
--- Shop areas give Porto Central Mall 0, 3 and 1 shops on levels -1, 0 and 1.
+-- Areas from the GeoJSON: the elevator on the three levels and the shops with their real level
 INSERT ALL
-  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id) VALUES (1, 'Porto lift -1', 1, 1, 4, NULL)
-  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id) VALUES (2, 'Porto lift 0', 2, 1, 4, NULL)
-  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id) VALUES (3, 'Porto lift 1', 3, 1, 4, NULL)
-  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id) VALUES (4, 'Gaia parking', 4, 2, 3, NULL)
-  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id) VALUES (5, 'Casa Peixoto', 2, NULL, 1, 1)
-  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id) VALUES (6, 'Worten', 2, NULL, 1, 2)
-  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id) VALUES (7, 'H'||CHR(38)||'M', 2, NULL, 1, 3)
-  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id) VALUES (8, 'Continente', 3, NULL, 1, 4)
+  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id, source_id, geometry_type) VALUES (1, 'NorteShopping lift -2', 1, 1, 4, NULL, NULL, 'Polygon')
+  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id, source_id, geometry_type) VALUES (2, 'NorteShopping lift 0', 2, 1, 4, NULL, NULL, 'Polygon')
+  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id, source_id, geometry_type) VALUES (3, 'NorteShopping lift 1', 3, 1, 4, NULL, NULL, 'Polygon')
+  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id, source_id, geometry_type) VALUES (4, 'Worten', 2, NULL, 1, 1, 'way/1368168053', 'Polygon')
+  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id, source_id, geometry_type) VALUES (5, 'Continente', 2, NULL, 1, 2, 'way/1368388221', 'Polygon')
+  INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id, source_id, geometry_type) VALUES (6, 'FNAC', 2, NULL, 1, 3, 'way/1368109332', 'Polygon')
 SELECT 1 FROM dual;
 
--- Four illustrative coordinates per area; the CSVs do not contain area geometry.
+-- First four points of each real GeoJSON outline (elevator way/1368207251 for the lift areas).
 INSERT ALL
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (1, 1, 1, 41.1800000, -8.6000000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (2, 1, 2, 41.1801000, -8.6000000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (3, 1, 3, 41.1801000, -8.6001000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (4, 1, 4, 41.1800000, -8.6001000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (5, 2, 1, 41.1810000, -8.6010000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (6, 2, 2, 41.1811000, -8.6010000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (7, 2, 3, 41.1811000, -8.6011000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (8, 2, 4, 41.1810000, -8.6011000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (9, 3, 1, 41.1820000, -8.6020000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (10, 3, 2, 41.1821000, -8.6020000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (11, 3, 3, 41.1821000, -8.6021000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (12, 3, 4, 41.1820000, -8.6021000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (13, 4, 1, 41.1830000, -8.6030000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (14, 4, 2, 41.1831000, -8.6030000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (15, 4, 3, 41.1831000, -8.6031000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (16, 4, 4, 41.1830000, -8.6031000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (17, 5, 1, 41.1840000, -8.6040000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (18, 5, 2, 41.1841000, -8.6040000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (19, 5, 3, 41.1841000, -8.6041000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (20, 5, 4, 41.1840000, -8.6041000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (21, 6, 1, 41.1850000, -8.6050000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (22, 6, 2, 41.1851000, -8.6050000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (23, 6, 3, 41.1851000, -8.6051000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (24, 6, 4, 41.1850000, -8.6051000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (25, 7, 1, 41.1860000, -8.6060000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (26, 7, 2, 41.1861000, -8.6060000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (27, 7, 3, 41.1861000, -8.6061000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (28, 7, 4, 41.1860000, -8.6061000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (29, 8, 1, 41.1870000, -8.6070000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (30, 8, 2, 41.1871000, -8.6070000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (31, 8, 3, 41.1871000, -8.6071000)
-  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (32, 8, 4, 41.1870000, -8.6071000)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (1, 1, 1, 41.1810833, -8.6557724)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (2, 1, 2, 41.1810707, -8.6557695)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (3, 1, 3, 41.1810590, -8.6557668)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (4, 1, 4, 41.1810630, -8.6557360)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (5, 2, 1, 41.1810833, -8.6557724)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (6, 2, 2, 41.1810707, -8.6557695)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (7, 2, 3, 41.1810590, -8.6557668)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (8, 2, 4, 41.1810630, -8.6557360)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (9, 3, 1, 41.1810833, -8.6557724)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (10, 3, 2, 41.1810707, -8.6557695)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (11, 3, 3, 41.1810590, -8.6557668)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (12, 3, 4, 41.1810630, -8.6557360)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (13, 4, 1, 41.1799314, -8.6543577)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (14, 4, 2, 41.1798402, -8.6543369)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (15, 4, 3, 41.1798530, -8.6542376)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (16, 4, 4, 41.1802406, -8.6543266)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (17, 5, 1, 41.1831706, -8.6583804)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (18, 5, 2, 41.1830647, -8.6585320)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (19, 5, 3, 41.1827909, -8.6589241)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (20, 5, 4, 41.1818317, -8.6577414)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (21, 6, 1, 41.1814427, -8.6552033)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (22, 6, 2, 41.1813669, -8.6551858)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (23, 6, 3, 41.1813741, -8.6551296)
+  INTO VERTEX (vertex_id, area_id, sequence_number, latitude, longitude) VALUES (24, 6, 4, 41.1812984, -8.6551126)
 SELECT 1 FROM dual;
 
--- Products and physical attributes are taken from orders.csv.
--- The same item from different stores is a separate shop product.
+-- Name, shop, weight, volume and cooling from orders.csv (price and availability are not in the CSV):
 INSERT ALL
   INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (1, 'Medicamento refrigerado', NULL, 0, 0.2, 0.3, 1, 1, 1)
+    VALUES (1, 'Televisor 55', NULL, 0, 18.0, 145.0, 0, 1, 1)
   INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (2, 'Livros', NULL, 0, 3.2, 5.0, 0, 1, 2)
+    VALUES (2, 'Pack de agua', NULL, 0, 9.0, 10.0, 0, 1, 2)
   INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (3, 'Cafeteira', NULL, 0, 3.5, 16.0, 0, 1, 3)
+    VALUES (3, 'Cafeteira', NULL, 0, 3.5, 16.0, 0, 1, 1)
   INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (4, 'Conjunto de panelas', NULL, 0, 12.0, 28.0, 0, 1, 4)
+    VALUES (4, 'Cafeteira', NULL, 0, 3.5, 16.0, 0, 1, 3)
   INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (5, 'Mala de viagem', NULL, 0, 5.0, 75.0, 0, 1, 5)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (6, 'Aspirador', NULL, 0, 7.5, 38.0, 0, 1, 6)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (7, 'Casaco', NULL, 0, 1.0, 12.0, 0, 1, 7)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (8, 'Cafeteira', NULL, 0, 3.5, 16.0, 0, 1, 1)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (9, 'Cosmeticos', NULL, 0, 0.6, 2.0, 0, 1, 8)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (10, 'Televisor 55', NULL, 0, 36.0, 280.0, 0, 1, 9)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (11, 'Micro-ondas', NULL, 0, 26.0, 110.0, 0, 1, 10)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (12, 'Mala de viagem', NULL, 0, 10.0, 150.0, 0, 1, 11)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (13, 'Pack de agua', NULL, 0, 18.0, 20.0, 0, 1, 5)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (14, 'Cosmeticos', NULL, 0, 1.2, 4.0, 0, 1, 12)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (15, 'Computador portatil', NULL, 0, 4.4, 10.0, 0, 1, 10)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (16, 'Gelado', NULL, 0, 1.6, 3.2, 1, 0, 12)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (17, 'Iogurtes', NULL, 0, 1.5, 2.4, 1, 1, 10)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (18, 'Iogurtes', NULL, 0, 1.5, 2.4, 1, 1, 13)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (19, 'Candeeiro', NULL, 0, 9.0, 64.0, 0, 1, 7)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (20, 'Cadeira dobravel', NULL, 0, 12.0, 96.0, 0, 1, 8)
-  INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, shop_id)
-    VALUES (21, 'Medicamento refrigerado', NULL, 0, 0.4, 0.6, 1, 1, 10)
+    VALUES (5, 'Mala de viagem', NULL, 0, 5.0, 75.0, 0, 0, 2)
 SELECT 1 FROM dual;
 
--- Customer identifiers and display names are taken from orders.csv.
+-- Customer ids from orders.csv (the CSV has no names or contacts: test values).
 INSERT ALL
-  INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C0050', 'C0050', 'c0050@test.invalid', NULL, NULL)
-  INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C0139', 'C0139', 'c0139@test.invalid', NULL, NULL)
-  INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C0018', 'C0018', 'c0018@test.invalid', NULL, NULL)
-  INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C0063', 'C0063', 'c0063@test.invalid', NULL, NULL)
-  INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C0177', 'C0177', 'c0177@test.invalid', NULL, NULL)
+  INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C0102', 'C0102', 'c0102@test.invalid', NULL, NULL)
+  INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C0175', 'C0175', 'c0175@test.invalid', NULL, NULL)
+  INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C0154', 'C0154', 'c0154@test.invalid', NULL, NULL)
+  INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C0096', 'C0096', 'c0096@test.invalid', NULL, NULL)
 SELECT 1 FROM dual;
 
+-- Test values: carts are not in the source files. Each cart holds products of the customer's order;
 INSERT ALL
   INTO SHOPPING_CART (cart_id, created_at, updated_at, customer_id)
-    VALUES (1, TIMESTAMP '2026-10-01 09:00:00', TIMESTAMP '2026-10-01 09:00:00', 'C0050')
+    VALUES (1, TIMESTAMP '2026-10-01 09:00:00', TIMESTAMP '2026-10-01 09:00:00', 'C0102')
   INTO SHOPPING_CART (cart_id, created_at, updated_at, customer_id)
-    VALUES (2, TIMESTAMP '2026-10-01 09:05:00', TIMESTAMP '2026-10-01 09:05:00', 'C0139')
+    VALUES (2, TIMESTAMP '2026-10-01 09:05:00', TIMESTAMP '2026-10-01 09:05:00', 'C0175')
   INTO SHOPPING_CART (cart_id, created_at, updated_at, customer_id)
-    VALUES (3, TIMESTAMP '2026-10-01 09:10:00', TIMESTAMP '2026-10-01 09:10:00', 'C0018')
-  INTO SHOPPING_CART (cart_id, created_at, updated_at, customer_id)
-    VALUES (4, TIMESTAMP '2026-10-01 09:15:00', TIMESTAMP '2026-10-01 09:15:00', 'C0063')
+    VALUES (3, TIMESTAMP '2026-10-01 09:10:00', TIMESTAMP '2026-10-01 09:10:00', 'C0154')
 SELECT 1 FROM dual;
 
 INSERT ALL
   INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (1, 1, 1, 1)
-  INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (2, 1, 1, 2)
-  INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (3, 1, 2, 4)
-  INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (4, 1, 3, 8)
-  INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (5, 1, 4, 10)
+  INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (2, 1, 2, 2)
+  INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (3, 1, 3, 3)
 SELECT 1 FROM dual;
 
--- Station coordinates and capacities are loaded into the matching schema columns.
+-- level_id is not in the CSV: S001-S003 on the ground floor, S004-S006 on the first floor.
 INSERT ALL
   INTO ROBOT_STATION (station_id, name, max_capacity, level_id, pos_x, pos_y) VALUES ('S001', 'Entrada Norte', 10, 2, 142.62, 614.63)
   INTO ROBOT_STATION (station_id, name, max_capacity, level_id, pos_x, pos_y) VALUES ('S002', 'Entrada Sul', 12, 2, 352.77, 651.99)
@@ -254,75 +183,43 @@ INSERT ALL
     VALUES (4, 'EXIT', TIMESTAMP '2026-10-20 09:00:00', NULL, 'R0004', 'S002')
 SELECT 1 FROM dual;
 
--- ===== ORDERS: selected real rows from orders.csv =====
--- Order IDs, customer IDs and delivery times are taken directly from orders.csv.
--- The CSV has no order status or creation time; these values exercise the model.
+
+-- Order id, customer id and delivery time from orders.csv. Status, creation time
 INSERT ALL
   INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id)
-    VALUES ('O00002', TIMESTAMP '2026-10-09 14:30:00', TIMESTAMP '2026-10-09 15:30:00', NULL, 'PENDING', 2, 'C0139')
+    VALUES ('O00069', TIMESTAMP '2026-10-12 09:15:00', TIMESTAMP '2026-10-12 10:15:00', NULL, 'PENDING', 2, 'C0102')
   INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id)
-    VALUES ('O00001', TIMESTAMP '2026-10-06 17:30:00', TIMESTAMP '2026-10-06 18:30:00', NULL, 'ASSIGNED', 2, 'C0050')
+    VALUES ('O00080', TIMESTAMP '2026-10-07 10:00:00', TIMESTAMP '2026-10-07 11:00:00', NULL, 'ASSIGNED', 2, 'C0175')
   INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id)
-    VALUES ('O00003', TIMESTAMP '2026-10-05 17:45:00', TIMESTAMP '2026-10-05 18:45:00', NULL, 'IN_DELIVERY', 2, 'C0018')
+    VALUES ('O00108', TIMESTAMP '2026-10-07 18:00:00', TIMESTAMP '2026-10-07 19:00:00', NULL, 'IN_DELIVERY', 2, 'C0154')
   INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id)
-    VALUES ('O00004', TIMESTAMP '2026-10-05 16:15:00', TIMESTAMP '2026-10-05 17:15:00', TIMESTAMP '2026-10-05 17:30:00', 'DELIVERED', 2, 'C0063')
+    VALUES ('O00039', TIMESTAMP '2026-10-05 16:45:00', TIMESTAMP '2026-10-05 17:45:00', TIMESTAMP '2026-10-05 17:35:00', 'DELIVERED', 2, 'C0096')
   INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id)
-    VALUES ('O00005', TIMESTAMP '2026-10-07 16:15:00', TIMESTAMP '2026-10-07 17:15:00', NULL, 'CANCELLED', 2, 'C0177')
+    VALUES ('O00124', TIMESTAMP '2026-10-17 16:30:00', TIMESTAMP '2026-10-17 17:30:00', NULL, 'CANCELLED', 2, 'C0102')
 SELECT 1 FROM dual;
 
--- Order O00001 is split using its actual needs_cooling values.
--- The other sub-orders also group items by the CSV cooling flag and remain
--- within their assigned CSV robot capacities.
+-- One sub-order per order (no valid order has refrigerated items). Each sub-order fits its robot;
+-- the order in delivery uses a BUSY robot of robots.csv; the pending and the cancelled orders have no robot.
 INSERT ALL
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (1, 0, 'O00002', 'R0003')
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (2, 1, 'O00001', 'R0008')
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (3, 0, 'O00001', 'R0001')
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (4, 0, 'O00003', 'R0003')
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (5, 1, 'O00004', 'R0009')
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (6, 0, 'O00004', 'R0003')
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (7, 0, 'O00004', 'R0023')
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (8, 1, 'O00005', 'R0020')
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (9, 0, 'O00005', 'R0003')
-  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (10, 0, 'O00005', 'R0023')
+  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (1, 0, 'O00069', NULL)
+  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (2, 0, 'O00080', 'R0001')
+  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (3, 0, 'O00108', 'R0016')
+  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (4, 0, 'O00039', 'R0003')
+  INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (5, 0, 'O00124', NULL)
 SELECT 1 FROM dual;
 
--- unit_price is 0.00 as orders.csv has no price field. Each CSV line is one item.
+-- One row per CSV line (quantity 1; unit_price 0 because orders.csv has no price).
 INSERT ALL
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (1, 1, 0, 1, 'O00002', 4)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (2, 1, 0, 1, 'O00002', 5)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (3, 1, 0, 1, 'O00002', 6)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (4, 1, 0, 1, 'O00002', 7)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (5, 1, 0, 2, 'O00001', 1)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (6, 1, 0, 3, 'O00001', 2)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (7, 1, 0, 3, 'O00001', 3)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (8, 1, 0, 4, 'O00003', 8)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (9, 1, 0, 4, 'O00003', 9)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (10, 1, 0, 6, 'O00004', 10)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (11, 1, 0, 7, 'O00004', 11)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (12, 1, 0, 7, 'O00004', 12)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (13, 1, 0, 6, 'O00004', 13)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (14, 1, 0, 6, 'O00004', 14)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (15, 1, 0, 7, 'O00004', 15)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (16, 1, 0, 5, 'O00004', 16)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (17, 1, 0, 5, 'O00004', 17)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (18, 1, 0, 8, 'O00005', 18)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (19, 1, 0, 9, 'O00005', 10)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (20, 1, 0, 10, 'O00005', 11)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (21, 1, 0, 10, 'O00005', 19)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (22, 1, 0, 10, 'O00005', 20)
-  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (23, 1, 0, 8, 'O00005', 21)
+  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (1, 1, 0, 1, 'O00069', 1)
+  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (2, 1, 0, 2, 'O00080', 2)
+  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (3, 1, 0, 3, 'O00108', 3)
+  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (4, 1, 0, 4, 'O00039', 4)
+  INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id) VALUES (5, 1, 0, 5, 'O00124', 5)
 SELECT 1 FROM dual;
 
--- One representative route stop per sub-order; route data is test-only.
+-- Route stops (test values): the area of the shop of each sub-order with a robot.
 INSERT ALL
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (1, 1, TIMESTAMP '2026-10-09 15:20:00', 1, 8)
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (2, 1, TIMESTAMP '2026-10-06 18:10:00', 2, 5)
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (3, 1, TIMESTAMP '2026-10-06 18:15:00', 3, 6)
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (4, 1, TIMESTAMP '2026-10-05 18:35:00', 4, 7)
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (5, 1, TIMESTAMP '2026-10-05 17:00:00', 5, 5)
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (6, 1, TIMESTAMP '2026-10-05 17:05:00', 6, 8)
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (7, 1, TIMESTAMP '2026-10-05 17:10:00', 7, 6)
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (8, 1, TIMESTAMP '2026-10-07 17:00:00', 8, 5)
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (9, 1, TIMESTAMP '2026-10-07 17:05:00', 9, 8)
-  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (10, 1, TIMESTAMP '2026-10-07 17:10:00', 10, 7)
+  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (1, 1, TIMESTAMP '2026-10-07 10:30:00', 2, 5)
+  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (2, 1, TIMESTAMP '2026-10-07 18:30:00', 3, 4)
+  INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id) VALUES (3, 1, TIMESTAMP '2026-10-05 17:15:00', 4, 6)
 SELECT 1 FROM dual;

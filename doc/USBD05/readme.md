@@ -87,11 +87,12 @@ Instantiate the relational model of ShopRobot (USBD04) in Oracle, using the SQL 
 
 ## Example data
 
-* **CSV-derived data:** all 6 stations and all 30 robots from `JavaApp/data/stations.csv` and `JavaApp/data/robots.csv`; 23 item rows from orders `O00001` to `O00005` in `JavaApp/data/orders.csv`.
-* **CSV identifiers and fields:** station (`S001`...), robot (`R0001`...), customer (`C0050`...) and order (`O00001`...) identifiers are stored directly. Station coordinates and capacity, robot properties and station assignments, and order customer IDs and delivery times populate their matching schema columns.
-* **Order data limitations:** the CSV does not provide customer names/contact details, prices, order status, or creation time. The seed uses the CSV customer IDs, zero placeholder prices, and clearly identified test-fixture values for missing fields. The five orders cover all database statuses, and `O00001` is divided using its actual refrigerated/non-refrigerated items.
-* **Supporting test fixtures:** Porto Central Mall (three levels) and Gaia Outlet; illustrative areas with four vertices each; store names from the selected CSV orders plus Urban Style; synthetic merchants, carts, routes and station movements. All shops have a merchant as required by `create.sql`; Urban Style has no area assignment and is shown by Q15. Availability is not in the CSV, so Gelado is marked unavailable to exercise Q13.
-* **Test coverage:** one customer has no cart; the robots from the source files cover all four states; the station capacities and assignments match the CSV; the five orders cover all five database statuses.
+* **Data validation:** `orders.csv` has errors, so an order is used only if every line is valid: the shop exists in NorteShopping (`export-norteshopping.geojson`), the shop sells that kind of item (e.g. Zara does not sell fresh fish), the `needs_cooling` flag matches the item, and weight/volume are consistent multiples of the item. Only 5 of the 200 orders pass (`O00039`, `O00069`, `O00080`, `O00108`, `O00124`); all have one non-refrigerated item.
+* **CSV-derived data:** all 6 stations and all 30 robots from `stations.csv` and `robots.csv`; the 5 valid orders with their 4 customers, 5 products and 3 shops (Worten, Continente, FNAC).
+* **GeoJSON-derived data:** the shopping location is NorteShopping (address from the GeoJSON), with the levels -2, 0 and 1 shown by the back-office import; the lift areas use elevator `way/1368207251`; the shop areas use the real level, OSM id (`source_id`) and the first four points of the real outline of each shop.
+* **Order data limitations:** the CSV has no customer names/contacts, prices, order status or creation time for any order. The seed uses the CSV customer IDs, zero prices and clearly identified test values for these NOT NULL columns. The five orders cover all database statuses. No valid order has refrigerated items, so no order is split into refrigerated and non-refrigerated sub-orders.
+* **Supporting test values:** retailer, administrator, operator, merchants, carts, route stops and station movements are not in any source file. Mala de viagem is marked unavailable (Q13) because availability is not in the CSV. All shops have an area, so Q15 returns no rows.
+* **Test coverage:** one customer has no cart; the robots from the source files cover all four states; the station capacities and assignments match the CSV; the five orders cover all five database statuses; the order in delivery uses a BUSY robot of `robots.csv`.
 
 ## Edge Cases
 

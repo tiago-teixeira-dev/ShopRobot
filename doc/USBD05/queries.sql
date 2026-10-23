@@ -64,21 +64,21 @@ FROM ELEVATOR
          JOIN SHOPPING_LEVEL ON SHOPPING_LEVEL.level_id = AREA.level_id
 ORDER BY SHOPPING_LEVEL.level_number;
 
--- Q6. CSV order O00001 divided into refrigerated and non-refrigerated sub-orders
+-- Q6. Sub-orders of CSV order O00108, with the robot and the items
 SELECT SUB_ORDER.sub_order_id, SUB_ORDER.refrigerated, ROBOT.robot_id, ROBOT.battery_level, PRODUCT.name AS product, ORDER_ITEM.quantity
 FROM SUB_ORDER
          JOIN ROBOT ON ROBOT.robot_id = SUB_ORDER.robot_id
          JOIN ORDER_ITEM ON ORDER_ITEM.sub_order_id = SUB_ORDER.sub_order_id
          JOIN PRODUCT ON PRODUCT.product_id = ORDER_ITEM.product_id
-WHERE SUB_ORDER.order_id = 'O00001'
+WHERE SUB_ORDER.order_id = 'O00108'
 ORDER BY SUB_ORDER.refrigerated, PRODUCT.name;
 
--- Q7. Stops of CSV order O00001, in sequence
+-- Q7. Stops of CSV order O00108, in sequence
 SELECT SUB_ORDER.sub_order_id, SUB_ORDER.refrigerated, STOP.sequence_number, AREA.name AS stop_area
 FROM SUB_ORDER
          JOIN STOP ON STOP.sub_order_id = SUB_ORDER.sub_order_id
          JOIN AREA ON AREA.area_id = STOP.area_id
-WHERE SUB_ORDER.order_id = 'O00001'
+WHERE SUB_ORDER.order_id = 'O00108'
 ORDER BY SUB_ORDER.refrigerated, STOP.sequence_number;
 
 -- Q8. Orders by status
@@ -100,12 +100,13 @@ FROM ROBOT
 GROUP BY ROBOT.robot_state
 ORDER BY ROBOT.robot_state;
 
--- Q11. Robot stations: capacity, parked robots and free places
+-- Q11. Robot stations: capacity, parked robots and free places (a BUSY robot is out delivering, so it is not parked)
 SELECT ROBOT_STATION.name AS station, ROBOT_STATION.max_capacity,
        COUNT(ROBOT.robot_id) AS parked,
        ROBOT_STATION.max_capacity - COUNT(ROBOT.robot_id) AS free_places
 FROM ROBOT_STATION
          LEFT JOIN ROBOT ON ROBOT.station_id = ROBOT_STATION.station_id
+                        AND ROBOT.robot_state <> 'BUSY'
 GROUP BY ROBOT_STATION.station_id, ROBOT_STATION.name, ROBOT_STATION.max_capacity
 ORDER BY ROBOT_STATION.name;
 
@@ -136,10 +137,11 @@ WHERE NOT EXISTS (
 );
 
 
--- R1. Stations with more robots than their capacity
+-- R1. Stations with more parked robots than their capacity (BUSY robots are not parked)
 SELECT ROBOT_STATION.name
 FROM ROBOT_STATION
          LEFT JOIN ROBOT ON ROBOT.station_id = ROBOT_STATION.station_id
+                        AND ROBOT.robot_state <> 'BUSY'
 GROUP BY ROBOT_STATION.station_id, ROBOT_STATION.name, ROBOT_STATION.max_capacity
 HAVING COUNT(ROBOT.robot_id) > ROBOT_STATION.max_capacity;
 
