@@ -111,3 +111,38 @@
 - [x] **QA Sign-off Approved**
 - **Signed By:** Gonçalo Leite (QA Lead)
 - **Date:** 2026-10-20
+
+---
+
+## 🔁 Addendum: cooling rule rework (#107)
+
+The sign-off above covers the first version, where a mixed order was never feasible for one robot (old D4). Task #107 changed the rule after the forum answers (client 19/10, ESINF teacher 22/10). The rules are R1 to R3, described in "Clarifications" and decisions D4 and D9 of [readme.md](./readme.md). The acceptance criteria of #6 do not change. This addendum is for the QA review of the rework.
+
+- **Author (DEV):** João Teixeira
+- **QA:** (name)
+- **Commit under test:** `(hash)`
+- **QA Status:** ⏳ Waiting for QA
+
+### What changed
+- `OrderLoad.needsCooling()`: true when at least one item needs cooling.
+- `SingleRobotAssigner.canCarryAlone`: a load that needs cooling needs a robot with cooling (R1); a mixed order fits one robot with cooling that can carry its total weight and volume (R2).
+- Robot choice: for an order without refrigerated items, robots without cooling come first, then the highest battery, then the lowest id (R3, `WITHOUT_COOLING_FIRST`). For an order with refrigerated items, the rule is the highest battery, then the lowest id, as before.
+- USEI05: `OrderSplitterTest.ac1RealData` and `MultiRobotAssignerTest.ac2OrderThatFitsOneRobotGetsTheUsei04Robot` are disabled with `@Disabled` and a reason pointing to #108, because they compare USEI05 with the old USEI04 rule. Nothing else in USEI05 changed.
+
+### Test Matrix (addendum)
+
+| Test ID | Title / Scenario | Type | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
+| :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| **TC-11** (AC1, R2) | Mixed order with a robot with cooling | Automated | Run `SingleRobotAssignerTest`, `AC1 - a mixed order is feasible ...` | Feasible when the robot with cooling can carry the total weight and volume (limits inclusive). | ⏳ To run | | |
+| **TC-12** (AC1, R1, R2) | Mixed order without a suitable robot with cooling | Automated | Run `SingleRobotAssignerTest`, `AC1 - a mixed order is not feasible ...` (2 tests) and `AC1 - canCarryAlone ...` | Not feasible with only robots without cooling, however big, or when the robot with cooling cannot carry the total. `canCarryAlone` is false for a robot without cooling and any refrigerated item. | ⏳ To run | | |
+| **TC-13** (AC2, R1, R2) | Best robot for a mixed or refrigerated order | Automated | Run `SingleRobotAssignerTest`, `AC2 - a mixed order ...` and `AC2 - a refrigerated order ...` | The robot with cooling with the highest battery is chosen, even if a robot without cooling has more battery. | ⏳ To run | | |
+| **TC-14** (AC2, R3) | Order without refrigerated items | Automated | Run `SingleRobotAssignerTest`, `AC2 - an order without refrigerated items ...` (3 tests) | A robot without cooling is chosen even with a lower battery; a robot with cooling only when no robot without cooling can take it; a tie between robots without cooling goes to the lowest id. | ⏳ To run | | |
+| **TC-15** (AC4, R1) | Mixed order not assigned | Automated | Run `SingleRobotAssignerTest`, `AC4 - a mixed order without a READY robot with cooling ...` | No robot, message with `MIXED`, no robot and no station changed. | ⏳ To run | | |
+| **TC-16** | `needsCooling` | Automated | Run `OrderLoadTest`, `AC1 - the load needs cooling ...` | True for a mixed load and for a load where every item needs cooling, also for a sub-order; false without refrigerated items. | ⏳ To run | | |
+| **TC-17** | Real data and empirical study | Manual | Review the report in `readme.md`; optionally re-run the benchmark | Real data: 134 of 200 orders feasible (41 of 50 without refrigerated items, 18 of 19 refrigerated, 75 of 131 mixed). Complexity still O(Io + R); no heap. | ⏳ To run | | |
+| **TC-18** | Build | Automated | `mvn -B clean verify` (JDK 21) | BUILD SUCCESS; the only skipped tests are the two USEI05 tests disabled for #108. | ⏳ To run | | |
+
+### QA Sign-Off (addendum)
+- [ ] **QA Sign-off Approved** for the rework
+- **Signed By:**
+- **Date:**

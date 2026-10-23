@@ -20,7 +20,7 @@
 - [x] **Clear User Story:** written as *As a / I want to / So that*.
 - [x] **Acceptance Criteria:** AC1 to AC4 written in Given / When / Then, each one testable.
 - [x] **Upstream dependency done:** USEI01 loads the robots, stations and orders into `SystemData`.
-- [x] **Gaps in the statement decided:** minimum battery value, cooling rule, ties and station occupancy are recorded as team decisions D1 to D8 (see below).
+- [x] **Gaps in the statement decided:** minimum battery value, cooling rule, ties and station occupancy are recorded as decisions D1 to D9 (see below). The cooling rule and the robot preference follow the forum clarifications R1 to R3 (#107).
 - [x] **Inputs and outputs mapped:** order and minimum battery in; boolean or `AssignmentResult`, robot status and station free spots out.
 - [x] **Estimated:** size M on the board.
 - [x] **Small and actionable:** fits in Sprint 1. Splitting orders (USEI05) and a console menu option are out of scope.
@@ -29,10 +29,24 @@
 
 ## 💬 Customer Specifications & Clarifications
 
-- For a given order, the system checks if one robot alone can deliver it: the robot must be READY, have enough weight and volume capacity, and have at least the minimum battery.
-- Among the robots that can, the one with the highest battery is chosen. Its status changes from READY to BUSY and it leaves its station, so the station has one more free spot.
+- For a given order, the system checks if one robot alone can deliver it: the robot must be READY, have enough weight and volume capacity, have at least the minimum battery, and have cooling if any item needs cooling (R1).
+- Among the robots that can, the one with the highest battery is chosen. For an order without refrigerated items, robots without cooling come first (R3). The chosen robot changes from READY to BUSY and leaves its station, so the station has one more free spot.
 - If no robot can deliver the order alone, nothing changes. Orders that do not fit in one robot are split in USEI05.
 - The statement gives no value for the minimum battery, so the team chose one (D1).
+
+### Clarifications
+
+Forum answers that changed the cooling rule after the first version of this US (task #107). The acceptance criteria of #6 do not change.
+
+| Date | Source | Topic | Answer (summary) |
+| :--- | :--- | :--- | :--- |
+| 19/10 | Client, forum thread "USEI04 and USEI05" | Robots with cooling | Robots with cooling should be kept for refrigerated products. |
+| 22/10 | ESINF teacher, forum thread "USEI05 / USEI04 - Refrigerated robots and dry items" | Mixed orders | A robot with cooling may carry dry items. A robot without cooling must never carry an item with `needs_cooling = true`. A mixed order does not have to be split if one READY robot with cooling has enough weight and volume for all its items. |
+
+Rules applied, taken from the two answers together:
+- **R1:** any item that needs cooling requires a robot with cooling (D4).
+- **R2:** a mixed order is feasible for one robot if a robot with cooling can carry its total weight and volume (D4).
+- **R3:** an order without refrigerated items prefers robots without cooling; then the highest battery; then the lowest id (D9).
 
 ---
 
@@ -52,11 +66,12 @@
 | **D1** | The minimum battery is a parameter (`minBatteryPct`, 0 to 100). The default is `SingleRobotAssigner.DEFAULT_MIN_BATTERY_PCT = 20`. | **Team assumption.** The statement gives no value. |
 | **D2** | The robot status stays a `String` (USEI01 code). `Robot.setStatus` accepts only READY, BUSY, CHARGING and MAINTENANCE and throws `IllegalArgumentException` otherwise. The constructor and `CsvImporter` are not changed. | Keep USEI01 as it is; validate on update (NFR01). |
 | **D3** | Station occupancy is derived: the robots whose `stationId` matches and whose status is not BUSY. No counter is stored. A robot that becomes BUSY frees its spot. | A stored counter would have to be kept in sync with every status change. |
-| **D4** | Cooling rule, in one method (`canCarryAlone`): if every item needs cooling, the robot must have cooling; if the order mixes items with and without cooling, it is **not** feasible for one robot (USEI05 splits it); otherwise any robot can carry it. | **Team extension** based on the glossary entry "Sub-Order": refrigerated and non-refrigerated items travel apart. |
-| **D5** | A tie on battery is broken by the lowest robot id. | Deterministic result. It works because ids have a fixed width (e.g. `R0001`). |
+| **D4** | Cooling rule, in one method (`canCarryAlone`): if at least one item needs cooling (`OrderLoad.needsCooling`), the robot must have cooling (R1). A robot with cooling may also carry items without cooling, so a mixed order is feasible for one robot with cooling that can carry its **total** weight and volume (R2). An order without refrigerated items can use any robot. | **Forum** (ESINF teacher, 22/10), see Clarifications. It replaces the first team decision, where a mixed order was never feasible for one robot (#107). |
+| **D5** | A tie on battery is broken by the lowest robot id, also inside the preference of D9. | Deterministic result. It works because ids have a fixed width (e.g. `R0001`). |
 | **D6** | If the order is not feasible, no robot and no station changes. | AC4. |
-| **D7** | No heap-based structure. The best robot is found in one pass over the robots. | Sprint 1 rule. |
+| **D7** | No heap-based structure. The best robot is found in one pass over the robots, with a `Comparator` chosen by the load (D9). | Sprint 1 rule. |
 | **D8** | `isFeasible` is read-only, and `assign` reuses it. | The feasibility check can be used on its own (AC1) without side effects. |
+| **D9** | Robot preference (R3). For an order without refrigerated items: robots without cooling first, then the highest battery, then the lowest id (`WITHOUT_COOLING_FIRST`). A robot with cooling is chosen only when no robot without cooling is a candidate. For an order with refrigerated items only robots with cooling are candidates (D4), so the order is the highest battery, then the lowest id (`BEST_ROBOT_FIRST`). | **Forum** (client, 19/10, with the ESINF teacher, 22/10): robots with cooling are kept for refrigerated products. It refines AC2 ("highest battery") for orders without refrigerated items; the AC text of #6 does not change. |
 
 ---
 
@@ -65,7 +80,7 @@
 - **Rule Enforcement:** no `PriorityQueue` or other heap-based structure (Sprint 1).
 - **Data Integrity (NFR01):** a null order, an order without items, a minimum battery outside 0..100, an unknown station or an invalid status throws `IllegalArgumentException` with a clear message.
 - **Performance:** O(Io + R) per order, supported by an empirical study.
-- **Maintainability:** the single-robot compatibility rule lives in one method, `SingleRobotAssigner.canCarryAlone`.
+- **Maintainability:** the single-robot compatibility rule lives in one method, `SingleRobotAssigner.canCarryAlone`, and the robot preference in two comparators, `BEST_ROBOT_FIRST` and `WITHOUT_COOLING_FIRST`.
 
 ---
 
@@ -75,7 +90,7 @@
 - **USEI01** (done): robots, stations and orders loaded into `SystemData`.
 
 ### Downstream Dependencies (Impacted by this story)
-- **USEI05**: orders that one robot cannot carry (for example, orders that mix cooling and non-cooling items) are split there. `OrderLoad` and `canCarryAlone` can be reused for each sub-order.
+- **USEI05**: orders that one robot cannot carry are split there. `OrderLoad` and `canCarryAlone` can be reused for each sub-order (a sub-order never mixes cooling, so D4 gives the same answer as before for it). USEI05 is aligned with R1 to R3 in task #108. Until then, the two USEI05 tests that compare their result with USEI04 are disabled with `@Disabled` and a reason that points to #108: `OrderSplitterTest.ac1RealData` and `MultiRobotAssignerTest.ac2OrderThatFitsOneRobotGetsTheUsei04Robot`.
 - **USEI02** (related): the station console can reuse `SystemData.countParkedRobots` and `SystemData.freeSpots`.
 
 ---
@@ -105,8 +120,11 @@
 - **Totals equal to the robot limits:** feasible (`<=`).
 - **Battery equal to the minimum:** the robot is a candidate (`>=`).
 - **Same battery:** the robot with the lowest id is chosen.
-- **Mixed cooling order:** not feasible for one robot, even with a large robot with cooling.
-- **Order without cooling items:** can use a robot with cooling.
+- **Mixed cooling order:** feasible only with a robot with cooling that can carry the total weight and volume (R2). A robot without cooling is never a candidate, however big it is (R1).
+- **Mixed order, robot with cooling too small:** not feasible, even if the robot could carry the refrigerated items alone (it must carry the total).
+- **Refrigerated order:** only robots with cooling count; the one with the highest battery is chosen, even if a robot without cooling has more battery.
+- **Order without cooling items:** a robot without cooling is chosen, even with a lower battery than a robot with cooling (R3).
+- **Order without cooling items and no robot without cooling available** (not READY, too small or battery below the minimum): a robot with cooling is used (R3).
 - **No READY robot:** not feasible; nothing changes.
 - **Invalid input:** null or empty order, minimum battery outside 0..100, unknown station, invalid status → `IllegalArgumentException`.
 
@@ -117,12 +135,13 @@
 | Scenario ID | Test Case / Steps | Expected Result |
 | :--- | :--- | :--- |
 | **TC-01** (AC1) | `SingleRobotAssignerTest`, tests `AC1 - ...` | `isFeasible` is true only with a READY robot, battery ≥ minimum, enough weight and volume; limits and minimum are inclusive; the minimum can be a parameter. |
-| **TC-02** (AC1) | `SingleRobotAssignerTest`, cooling tests | A refrigerated order needs a robot with cooling; a non-refrigerated order can use one; a mixed order is not feasible. |
+| **TC-02** (AC1) | `SingleRobotAssignerTest`, cooling tests (R1, R2); `OrderLoadTest`, `AC1 - the load needs cooling ...` | A refrigerated or mixed order needs a robot with cooling; a mixed order is feasible when that robot can carry its total weight and volume, and not feasible when it cannot or when no READY robot has cooling; a non-refrigerated order can use a robot with cooling; `canCarryAlone` is tested directly. |
 | **TC-03** (AC1) | `SingleRobotAssignerTest`, `AC1 - isFeasible changes no robot and no station` | Statuses and free spots are equal before and after, for a true and a false answer. |
 | **TC-04** (AC2) | `SingleRobotAssignerTest`, tests `AC2 - ...` | Highest battery wins; robots not READY or too small are ignored; a tie goes to the lowest id. |
 | **TC-05** (AC3) | `SingleRobotAssignerTest`, tests `AC3 - ...`; `SystemDataTest` | The chosen robot becomes BUSY, its station gets one more free spot, nothing else changes. |
-| **TC-06** (AC4) | `SingleRobotAssignerTest`, tests `AC4 - ...` | Not feasible (too heavy, or mixed): no robot, message with the order id, nothing changes. |
+| **TC-06** (AC4) | `SingleRobotAssignerTest`, tests `AC4 - ...` | Not feasible (too heavy, or mixed without a READY robot with cooling): no robot, message with the order id (and `MIXED` for a mixed order), nothing changes. |
 | **TC-07** | `RobotTest`, `OrderLoadTest`, invalid-argument tests | Invalid status, null or empty order, minimum outside 0..100 → `IllegalArgumentException`. |
+| **TC-08** (AC2, R3) | `SingleRobotAssignerTest`, tests `AC2 - ...` with cooling (D9) | A mixed or refrigerated order goes to the robot with cooling with the highest battery. An order without refrigerated items goes to a robot without cooling even with a lower battery, uses a robot with cooling only when no robot without cooling can take it, and a tie between robots without cooling goes to the lowest id. |
 
 ---
 
@@ -136,7 +155,7 @@ See Report at [QA & Test Documentation: USEI04 Feasibility Check and Single-Robo
 
 - **Domain:** `Robot.java` (status constants, `setStatus`), `SystemData.java` (`countParkedRobots`, `freeSpots`), `Order.java`, `OrderItem.java`, `Station.java`
 - **Planning:** `OrderLoad.java`, `AssignmentResult.java`, `SingleRobotAssigner.java`
-- **Tests:** `RobotTest` (3), `SystemDataTest` (4), `OrderLoadTest` (5), `SingleRobotAssignerTest` (22)
+- **Tests:** `RobotTest` (3), `SystemDataTest` (4), `OrderLoadTest` (8: 6 of USEI04 and 2 of USEI05), `SingleRobotAssignerTest` (30)
 - **Benchmark:** `SingleRobotAssignerBenchmark` (in `shared-library/src/test/java`, not run by the normal build)
 
 ---
@@ -148,12 +167,12 @@ See Report at [QA & Test Documentation: USEI04 Feasibility Check and Single-Robo
 **Operations**
 * `isFeasible(order, minBatteryPct)`: validates the arguments, builds the `OrderLoad` of the order (total weight, total volume, items that need cooling) and looks for the best candidate robot. Returns `true` if there is one. It only reads (D8).
 * `assign(order, minBatteryPct)`: calls `isFeasible`. If it is false, it returns a not-feasible result with the reason and changes nothing (D6). Otherwise it finds the best robot again and sets its status to BUSY, which frees its station spot (D3).
-* `canCarryAlone(robot, load)`: the single-robot compatibility rule (weight, volume and cooling, D4).
+* `canCarryAlone(robot, load)`: the single-robot compatibility rule (weight, volume and cooling, D4). It uses `OrderLoad.needsCooling()` (at least one item needs cooling).
 * `countParkedRobots(stationId)` / `freeSpots(stationId)`: station occupancy, derived from the robots (D3).
 
 **Data structures**
 * **Robots (`HashMap<String, Robot>` from USEI01):** every check has to look at every robot (status, battery, capacity and cooling all matter), so the robots are visited once through `values()`, in O(R). No extra index is built.
-* **Best robot: one pass with a `Comparator`:** the pass keeps the best robot seen so far, using the comparator *highest battery, then lowest id*. Sorting all robots would cost O(R log R) to get just one robot. A sorted index (`TreeMap`/`TreeSet`) would have to be updated on every status or battery change and would still need filtering by capacity and cooling. A `PriorityQueue` (heap) is forbidden in Sprint 1 (D7).
+* **Best robot: one pass with a `Comparator`:** the pass keeps the best robot seen so far. The comparator is chosen once per check, in O(1), from the load (D9). When the load needs cooling it is `BEST_ROBOT_FIRST` (*highest battery, then lowest id*); only robots with cooling are candidates then. Otherwise it is `WITHOUT_COOLING_FIRST` (*without cooling first, then highest battery, then lowest id*). Each comparison is still O(1). Sorting all robots would cost O(R log R) to get just one robot. A sorted index (`TreeMap`/`TreeSet`) would have to be updated on every status or battery change and would still need filtering by capacity and cooling. A `PriorityQueue` (heap) is forbidden in Sprint 1 (D7).
 * **Order items (`ArrayList` inside `Order`, from USEI01):** read once by `OrderLoad.of`. After that, each robot is checked against the totals in O(1) instead of going through the items again.
 * **Valid statuses (`Set.of`)**: `contains` in O(1).
 * **Station occupancy, derived:** the station is found by id in the `HashMap` in O(1), and the robots are counted in O(R). No stored counter, so it can never get out of sync (D3).
@@ -166,8 +185,9 @@ R = robots, S = stations, O = orders, I = order-item lines (all orders), Io = it
 | :--- | :---: | :---: | :--- |
 | `Robot.setStatus` | O(1) | O(1) | `Set.contains` |
 | `OrderLoad.of(order)` | O(Io) | O(1) | One pass over the items |
-| `canCarryAlone(robot, load)` | O(1) | O(1) | Compares totals with the robot limits |
-| Best robot (private `findBestRobot`) | O(R) | O(1) | One pass over the robots, no sorting |
+| `OrderLoad.needsCooling()` | O(1) | O(1) | Uses the count kept by `OrderLoad.of` |
+| `canCarryAlone(robot, load)` | O(1) | O(1) | Cooling check (R1, R2) + compares totals with the robot limits |
+| Best robot (private `findBestRobot`) | O(R) | O(1) | Comparator chosen in O(1) (D9) + one pass over the robots, no sorting |
 | `isFeasible(order, min)` | **O(Io + R)** | O(1) | `OrderLoad.of` + one pass |
 | `assign(order, min)` | **O(Io + R)** | O(1) | `isFeasible` + `OrderLoad.of` + one pass + `setStatus`: about twice the work of `isFeasible` |
 | `countParkedRobots(stationId)` | O(R) | O(1) | Station lookup O(1) + count |
@@ -192,7 +212,7 @@ R = robots, S = stations, O = orders, I = order-item lines (all orders), Io = it
 * Every answer is added to a counter that is printed at the end, so the JIT cannot skip the calls.
 * For the real data, each run checks every order 100 times, because one pass is too short to time.
 
-**Environment.** JDK 21.0.7 (Eclipse Temurin, OpenJDK 64-Bit Server VM), Windows 11 (10.0), 13th Gen Intel Core i7-1355U, 12 logical CPUs, 15.6 GB RAM, max heap 4006 MiB. Run on 2026-10-15.
+**Environment.** JDK 21.0.7 (Eclipse Temurin, OpenJDK 64-Bit Server VM), Windows 11 (10.0), 13th Gen Intel Core i7-1355U, 12 logical CPUs, 15.6 GB RAM, max heap 4006 MiB. Run on 2026-10-23, after the cooling rule rework (#107). The first run (2026-10-15) used the old rule D4, where a mixed order was never feasible.
 
 **How to re-run** (from `JavaApp`; the normal build skips it):
 
@@ -204,44 +224,46 @@ mvn -pl shared-library -am -Dtest=SingleRobotAssignerBenchmark -Dsurefire.failIf
 
 | R | Io | O | Feasible | Median run (ms) | Time per check (us) | Time ratio vs previous row |
 |---:|---:|---:|---:|---:|---:|---:|
-| 100 | 10 | 1000 | 599/1000 | 1.528 | 1.528 | - |
-| 500 | 10 | 1000 | 601/1000 | 4.531 | 4.531 | 2.96 |
-| 1000 | 10 | 1000 | 610/1000 | 7.210 | 7.210 | 1.59 |
-| 5000 | 10 | 1000 | 620/1000 | 125.697 | 125.697 | 17.43 |
-| 10000 | 10 | 1000 | 625/1000 | 341.611 | 341.611 | 2.72 |
-| 50000 | 10 | 1000 | 603/1000 | 3288.499 | 3288.499 | 9.63 |
+| 100 | 10 | 1000 | 810/1000 | 3.325 | 3.325 | - |
+| 500 | 10 | 1000 | 791/1000 | 3.521 | 3.521 | 1.06 |
+| 1000 | 10 | 1000 | 810/1000 | 7.893 | 7.893 | 2.24 |
+| 5000 | 10 | 1000 | 806/1000 | 98.605 | 98.605 | 12.49 |
+| 10000 | 10 | 1000 | 807/1000 | 250.047 | 250.047 | 2.54 |
+| 50000 | 10 | 1000 | 785/1000 | 2439.836 | 2439.836 | 9.76 |
 
 **Series B - Io varies (R = 1000)**
 
 | R | Io | O | Feasible | Median run (ms) | Time per check (us) | Time ratio vs previous row |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1000 | 5 | 3000 | 1825/3000 | 29.007 | 9.669 | - |
-| 1000 | 10 | 3000 | 1840/3000 | 27.943 | 9.314 | 0.96 |
-| 1000 | 50 | 3000 | 1765/3000 | 26.358 | 8.786 | 0.94 |
-| 1000 | 100 | 3000 | 1815/3000 | 26.807 | 8.936 | 1.02 |
-| 1000 | 500 | 3000 | 1804/3000 | 40.277 | 13.426 | 1.50 |
-| 1000 | 1000 | 1500 | 911/1500 | 27.194 | 18.129 | 1.35 |
-| 1000 | 5000 | 300 | 60/300 | 15.222 | 50.739 | 2.80 |
-| 1000 | 20000 | 75 | 0/75 | 13.095 | 174.596 | 3.44 |
+| 1000 | 5 | 3000 | 2427/3000 | 26.109 | 8.703 | - |
+| 1000 | 10 | 3000 | 2417/3000 | 26.279 | 8.760 | 1.01 |
+| 1000 | 50 | 3000 | 2410/3000 | 25.346 | 8.449 | 0.96 |
+| 1000 | 100 | 3000 | 2369/3000 | 24.306 | 8.102 | 0.96 |
+| 1000 | 500 | 3000 | 2386/3000 | 37.692 | 12.564 | 1.55 |
+| 1000 | 1000 | 1500 | 1207/1500 | 25.736 | 17.158 | 1.37 |
+| 1000 | 5000 | 300 | 60/300 | 13.473 | 44.910 | 2.62 |
+| 1000 | 20000 | 75 | 0/75 | 8.447 | 112.632 | 2.51 |
 
 **Real data - `JavaApp/data`** (each run checks every order 100 times)
 
 | R | O | I (item lines) | Feasible | Checks per run | Median run (ms) | Time per check (us) |
 |---:|---:|---:|---:|---:|---:|---:|
-| 30 | 200 | 739 | 59/200 | 20000 | 8.324 | 0.416 |
+| 30 | 200 | 739 | 134/200 | 20000 | 6.159 | 0.308 |
 
 **Interpretation.**
-* **Series B (Io):** up to Io = 100 the time per check stays between 8.786 and 9.669 us. The fixed cost of visiting the 1,000 robots dominates. From Io = 500 on, it grows with Io at an almost constant rate per item. From Io = 1,000 to 5,000: (50.739 − 18.129) / 4,000 ≈ 0.0082 us per extra item. From Io = 5,000 to 20,000: (174.596 − 50.739) / 15,000 ≈ 0.0083 us per extra item. A fixed part for R plus a constant cost per item is what O(Io + R) predicts.
-* **Series A (R):** up to about 1,000 robots the growth is close to linear, and even a bit less than proportional, because each check also has a fixed part (`OrderLoad.of` over 10 items). Beyond that it is steeper: from 1,000 to 5,000 robots (×5) the time grows ×17.43, and from 10,000 to 50,000 (×5) it grows ×9.63. The time per robot goes from 7.210 / 1,000 ≈ 0.0072 us at R = 1,000 to 3288.499 / 50,000 ≈ 0.0658 us at R = 50,000. The code does the same O(1) work for each robot, so the theoretical complexity is still O(Io + R). The extra cost is **likely** due to cache effects: with many robots the objects no longer fit in the CPU caches. This was not measured.
-* **Real data:** 0.416 us per check with 30 robots. Only 59 of the 200 orders are feasible for one robot. 131 of the 200 orders mix cooling and non-cooling items, so by D4 they go to USEI05.
-* **Conclusion:** the measurements agree with O(Io + R) for Io, and for R up to about 1,000 robots. Above that, the growth is steeper than linear, likely because of memory effects and not because of the algorithm. The provided data has 30 robots, far below that point.
+* **Series B (Io):** up to Io = 100 the time per check stays between 8.102 and 8.760 us. The fixed cost of visiting the 1,000 robots dominates. From Io = 500 on, it grows with Io, but never faster than Io: from Io = 1,000 to 5,000 (×5 items) the time grows ×2.62, and from 5,000 to 20,000 (×4 items) it grows ×2.51. The cost per extra item is (44.910 − 17.158) / 4,000 ≈ 0.0069 us from Io = 1,000 to 5,000, and (112.632 − 44.910) / 15,000 ≈ 0.0045 us from Io = 5,000 to 20,000. A fixed part for R plus at most a constant cost per item is what O(Io + R) predicts. In the first run the cost per item was almost the same in both intervals (about 0.0082 us). This time it drops for the largest orders, which have only 75 to 300 orders per run. The cause was not measured.
+* **Series A (R):** from 500 to 1,000 robots (×2) the time grows ×2.24, close to linear. R = 100 is slower than expected (3.325 us; 1.528 us in the first run). It is the first case measured, and the fixed part of each check (`OrderLoad.of` over 10 items) weighs the most there; the cause was not measured. Beyond 1,000 robots the growth is steeper: from 1,000 to 5,000 robots (×5) the time grows ×12.49, and from 10,000 to 50,000 (×5) it grows ×9.76. The time per robot goes from 7.893 / 1,000 ≈ 0.0079 us at R = 1,000 to 2439.836 / 50,000 ≈ 0.0488 us at R = 50,000. The code does the same O(1) work for each robot, so the theoretical complexity is still O(Io + R). The extra cost is **likely** due to cache effects: with many robots the objects no longer fit in the CPU caches. This was not measured.
+* **Feasible column:** about 79% to 81% of the synthetic orders with Io ≤ 1,000 are now feasible, against about 60% in the first run. The 20% of mixed orders are now feasible when a READY robot with cooling can carry them (R2). The time per check did not change in a consistent way (for example 7.210 → 7.893 us at R = 1,000 in Series A, 9.314 → 8.760 us at Io = 10 in Series B). This is expected: the rework only adds the O(1) choice of the comparator per check.
+* **Real data:** 0.308 us per check with 30 robots (16 READY with battery ≥ 20%, 4 of them with cooling). **134 of the 200 orders** are feasible for one robot, against 59 with the old D4. By kind: 41 of 50 orders without refrigerated items, 18 of 19 orders where every item is refrigerated, and 75 of 131 mixed orders. The split by kind comes from a separate count over the CSV files with the same rule; its total matches the 134 of the benchmark. Checked one order at a time, every one of the 41 orders without refrigerated items has a robot without cooling that can take it, so R3 never has to fall back to a robot with cooling on this data. The other 66 orders go to USEI05.
+* **Conclusion:** the measurements agree with O(Io + R) for Io, and for R up to about 1,000 robots. Above that, the growth is steeper than linear, likely because of memory effects and not because of the algorithm. The provided data has 30 robots, far below that point. The cooling rule rework (#107) does not change the complexity.
 
 ---
 
 ## 🚧 Known Limitations
 
 - **Same order assigned twice:** the ESINF `Order` has no status yet, so `assign` can be called twice for the same order and take two robots. There is no guard, by decision.
-- **Refrigerated robot spent on a non-refrigerated order:** "highest battery first" may choose a robot with cooling for an order that does not need it, leaving a later refrigerated order without a robot.
+- **Robots with cooling can still run out:** R3 keeps robots with cooling for refrigerated items only inside one decision. An order without refrigerated items still takes a robot with cooling when no robot without cooling is a candidate, and a mixed order always takes one (R2). Each order is decided alone, with no look-ahead, so a later refrigerated order may find no free robot with cooling.
+- **USEI04 and USEI05 not aligned yet (#108):** USEI05 still splits every mixed order and does not apply R3, so for some orders it gives a different answer than USEI04. Two USEI05 tests that compare both are disabled until #108.
 - **No epsilon:** weight and volume are sums of `double` values compared with `<=` without a tolerance. A rounding error could reject an order whose exact total equals the robot limit.
 - **Negative free spots:** `freeSpots` can be negative if a station holds more robots than its capacity (the imported data is not checked for this).
 - **Ids compared alphabetically:** the tie-break is correct only with fixed-width ids (`R0001`, `R0002`, …). With `R9` and `R10`, `R10` would come first.
@@ -281,3 +303,12 @@ mvn -pl shared-library -am -Dtest=SingleRobotAssignerBenchmark -Dsurefire.failIf
 - [ ] Assigned Work table in `doc/readme.md` updated (QA).
 - [ ] Generative AI use declared (§3.6).
 - [ ] Hours registered, sub-issues closed, Status set to Done and issue closed.
+
+### Rework #107 (cooling rule clarified in the forum)
+- [x] R1 and R2 applied in `canCarryAlone` with `OrderLoad.needsCooling()`; R3 applied in the robot choice (D4 rewritten, D9 added).
+- [x] Tests written first (TDD) for R1 to R3, with the AC id in their `@DisplayName`.
+- [x] Clarifications, edge cases, known limitations and real-data numbers updated; benchmark re-run and empirical study updated.
+- [x] `qa-readme.md` addendum ready for QA.
+- [x] `mvn -B clean verify` green (JDK 21; `shared-library`: 148 tests, 0 failures, 2 skipped, the two USEI05 tests for #108), with no heap-based structure.
+- [ ] QA of the rework by someone other than the author (see the addendum in `qa-readme.md`).
+- [ ] USEI05 aligned with R1 to R3 and its two disabled tests enabled again (#108).

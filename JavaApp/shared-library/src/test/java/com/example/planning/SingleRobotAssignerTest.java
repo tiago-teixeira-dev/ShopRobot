@@ -188,14 +188,59 @@ class SingleRobotAssignerTest {
     }
 
     /**
-     * Tests that an order mixing refrigerated and non-refrigerated items is never feasible for one robot.
+     * Tests that a mixed order is feasible when a robot with cooling can carry its total weight and volume (R2).
      */
     @Test
-    @DisplayName("AC1 - an order that mixes refrigerated and non-refrigerated items is not feasible for one robot")
-    void ac1MixedOrderIsNotFeasible() {
-        addRobot("R0001", 1000.0, 1000.0, true, 100, Robot.READY, "S001");
+    @DisplayName("AC1 - a mixed order is feasible when a robot with cooling can carry its total weight and volume (R2)")
+    void ac1MixedOrderIsFeasibleWithCoolingRobot() {
+        addRobot("R0001", 10.0, 20.0, true, 80, Robot.READY, "S001");
+
+        assertTrue(assigner.isFeasible(order("O1", item(4.0, 8.0, true), item(6.0, 12.0, false))));
+    }
+
+    /**
+     * Tests that a mixed order is not feasible with robots without cooling, however big they are (R1).
+     */
+    @Test
+    @DisplayName("AC1 - a mixed order is not feasible when no READY robot has cooling (R1)")
+    void ac1MixedOrderNeedsCoolingRobot() {
+        addRobot("R0001", 1000.0, 1000.0, false, 100, Robot.READY, "S001");
+        addRobot("R0002", 1000.0, 1000.0, true, 100, Robot.CHARGING, "S002");
 
         assertFalse(assigner.isFeasible(order("O1", item(1.0, 1.0, true), item(1.0, 1.0, false))));
+    }
+
+    /**
+     * Tests that the robot with cooling must carry the total of a mixed order, not only its refrigerated items (R2).
+     */
+    @Test
+    @DisplayName("AC1 - a mixed order is not feasible when the robot with cooling cannot carry its total (R2)")
+    void ac1MixedOrderTooBigForCoolingRobot() {
+        addRobot("R0001", 10.0, 100.0, true, 100, Robot.READY, "S001");
+        addRobot("R0002", 1000.0, 1000.0, false, 100, Robot.READY, "S002");
+
+        assertFalse(assigner.isFeasible(order("O1", item(6.0, 1.0, true), item(6.0, 1.0, false))));
+    }
+
+    /**
+     * Tests the compatibility rule directly: a load with any refrigerated item needs a robot with cooling,
+     * and a load without refrigerated items can use any robot (R1, R2).
+     */
+    @Test
+    @DisplayName("AC1 - canCarryAlone: a load with any refrigerated item needs a robot with cooling (R1, R2)")
+    void ac1CanCarryAloneNeedsCoolingForAnyRefrigeratedItem() {
+        Robot cooling = new Robot("R0001", 50.0, 100.0, true, 80, Robot.READY, "S001");
+        Robot regular = new Robot("R0002", 50.0, 100.0, false, 80, Robot.READY, "S001");
+        OrderLoad mixed = OrderLoad.of(order("O1", item(1.0, 1.0, true), item(1.0, 1.0, false)));
+        OrderLoad refrigerated = OrderLoad.of(order("O2", item(1.0, 1.0, true)));
+        OrderLoad dry = OrderLoad.of(order("O3", item(1.0, 1.0, false)));
+
+        assertTrue(SingleRobotAssigner.canCarryAlone(cooling, mixed));
+        assertFalse(SingleRobotAssigner.canCarryAlone(regular, mixed));
+        assertTrue(SingleRobotAssigner.canCarryAlone(cooling, refrigerated));
+        assertFalse(SingleRobotAssigner.canCarryAlone(regular, refrigerated));
+        assertTrue(SingleRobotAssigner.canCarryAlone(cooling, dry));
+        assertTrue(SingleRobotAssigner.canCarryAlone(regular, dry));
     }
 
     /**
@@ -297,6 +342,85 @@ class SingleRobotAssignerTest {
         assertEquals("R0001", result.getRobot().getId());
     }
 
+    /**
+     * Tests that a mixed order goes to a robot with cooling, even when a robot without cooling has more battery (R1, R2).
+     */
+    @Test
+    @DisplayName("AC2 - a mixed order is assigned to the robot with cooling, even if a robot without cooling has more battery")
+    void ac2MixedOrderGoesToCoolingRobot() {
+        addRobot("R0001", 100.0, 400.0, false, 100, Robot.READY, "S001");
+        addRobot("R0002", 50.0, 100.0, true, 40, Robot.READY, "S002");
+
+        AssignmentResult result = assigner.assign(order("O1", item(1.0, 1.0, true), item(2.0, 2.0, false)));
+
+        assertTrue(result.isFeasible());
+        assertEquals("R0002", result.getRobot().getId());
+    }
+
+    /**
+     * Tests that a refrigerated order goes to the robot with cooling that has the highest battery (R1).
+     */
+    @Test
+    @DisplayName("AC2 - a refrigerated order is assigned to the robot with cooling that has the highest battery")
+    void ac2RefrigeratedOrderGoesToCoolingRobotWithHighestBattery() {
+        addRobot("R0001", 50.0, 100.0, false, 100, Robot.READY, "S001");
+        addRobot("R0002", 50.0, 100.0, true, 50, Robot.READY, "S001");
+        addRobot("R0003", 50.0, 100.0, true, 70, Robot.READY, "S002");
+
+        AssignmentResult result = assigner.assign(order("O1", item(1.0, 1.0, true)));
+
+        assertEquals("R0003", result.getRobot().getId());
+    }
+
+    /**
+     * Tests that an order without refrigerated items prefers a robot without cooling, even with a lower battery (R3).
+     */
+    @Test
+    @DisplayName("AC2 - an order without refrigerated items prefers a robot without cooling, even with a lower battery (R3)")
+    void ac2DryOrderPrefersRobotWithoutCooling() {
+        addRobot("R0001", 50.0, 100.0, true, 100, Robot.READY, "S001");
+        addRobot("R0002", 50.0, 100.0, false, 30, Robot.READY, "S002");
+        addRobot("R0003", 50.0, 100.0, false, 45, Robot.READY, "S001");
+
+        AssignmentResult result = assigner.assign(order("O1", item(1.0, 1.0, false)));
+
+        assertEquals("R0003", result.getRobot().getId());
+    }
+
+    /**
+     * Tests that an order without refrigerated items uses a robot with cooling only when no robot without cooling
+     * can take it: not READY, too small or battery below the minimum (R3).
+     */
+    @Test
+    @DisplayName("AC2 - an order without refrigerated items uses a robot with cooling when no robot without cooling can take it (R3)")
+    void ac2DryOrderUsesCoolingRobotWhenNoOtherCanTakeIt() {
+        addRobot("R0001", 50.0, 100.0, false, 100, Robot.CHARGING, "S001");
+        addRobot("R0002", 5.0, 100.0, false, 90, Robot.READY, "S001");
+        addRobot("R0003", 50.0, 100.0, false, SingleRobotAssigner.DEFAULT_MIN_BATTERY_PCT - 1, Robot.READY, "S002");
+        addRobot("R0004", 50.0, 100.0, true, 60, Robot.READY, "S002");
+
+        AssignmentResult result = assigner.assign(order("O1", item(10.0, 1.0, false)));
+
+        assertTrue(result.isFeasible());
+        assertEquals("R0004", result.getRobot().getId());
+    }
+
+    /**
+     * Tests that, for an order without refrigerated items, a tie between robots without cooling goes to the lowest
+     * id, even when a robot with cooling has more battery (R3, D5).
+     */
+    @Test
+    @DisplayName("AC2 - an order without refrigerated items breaks a tie between robots without cooling by the lowest id (R3)")
+    void ac2DryOrderTieBetweenRobotsWithoutCooling() {
+        addRobot("R0001", 50.0, 100.0, true, 100, Robot.READY, "S001");
+        addRobot("R0003", 50.0, 100.0, false, 70, Robot.READY, "S001");
+        addRobot("R0002", 50.0, 100.0, false, 70, Robot.READY, "S002");
+
+        AssignmentResult result = assigner.assign(order("O1", item(1.0, 1.0, false)));
+
+        assertEquals("R0002", result.getRobot().getId());
+    }
+
     // ---------------------------------------------------------------- AC3: status and station
 
     /**
@@ -375,12 +499,13 @@ class SingleRobotAssignerTest {
     }
 
     /**
-     * Tests that a mixed order is not assigned, even to a big robot with cooling, and changes nothing.
+     * Tests that a mixed order is not assigned when no READY robot has cooling, and changes nothing (R1).
      */
     @Test
-    @DisplayName("AC4 - a mixed order is not assigned and changes no robot and no station")
-    void ac4MixedOrderChangesNothing() {
-        addRobot("R0001", 1000.0, 1000.0, true, 100, Robot.READY, "S001");
+    @DisplayName("AC4 - a mixed order without a READY robot with cooling is not assigned and changes no robot and no station")
+    void ac4MixedOrderWithoutCoolingRobotChangesNothing() {
+        addRobot("R0001", 1000.0, 1000.0, false, 100, Robot.READY, "S001");
+        addRobot("R0002", 1000.0, 1000.0, true, 100, Robot.MAINTENANCE, "S002");
         Map<String, String> statusesBefore = robotStatuses();
         Map<String, Integer> freeSpotsBefore = stationFreeSpots();
 

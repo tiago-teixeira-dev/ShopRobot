@@ -88,6 +88,14 @@ public final class OrderLoad {
     /** @return the number of items that need cooling */
     public int getCoolingItemCount() { return coolingItemCount; }
 
+    /**
+     * Tells if the load needs a robot with cooling: at least one of its items needs cooling
+     * (forum rule R1, used by {@link SingleRobotAssigner#canCarryAlone}).
+     *
+     * @return true if at least one item needs cooling (every item, or a mix)
+     */
+    public boolean needsCooling() { return coolingItemCount > 0; }
+
     /** @return true if every item of the order needs cooling */
     public boolean isAllCooling() { return coolingItemCount == itemCount; }
 

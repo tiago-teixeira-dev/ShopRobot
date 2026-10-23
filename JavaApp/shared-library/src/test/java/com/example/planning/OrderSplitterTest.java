@@ -7,6 +7,7 @@ import com.example.domain.Station;
 import com.example.domain.SubOrder;
 import com.example.domain.SystemData;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -396,6 +397,7 @@ class OrderSplitterTest {
      * 59 orders with one sub-order are exactly the 59 that USEI04 can assign to a single robot.
      */
     @Test
+    @Disabled("Cooling rule from the forum changed USEI04 (#107); re-enable and update in #108 - USEI05")
     @DisplayName("AC1 - real data: 9 orders not splittable, 59 with one sub-order (the same 59 as USEI04)")
     void ac1RealData() {
         SystemData realData = RealDataFixture.load();
