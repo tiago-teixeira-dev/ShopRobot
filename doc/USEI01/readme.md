@@ -38,7 +38,7 @@
 
 - [x] **AC1 - Import:** Given the files with robots, parking stations and purchase orders, When the System Planner imports them, Then all the robots, stations and orders are loaded into the system, without missing or changed data.
 - [x] **AC2 - Suitable structures:** Given the data loaded into the system, When the way it is stored is reviewed, Then each kind of data is kept in the structure that best fits how it is searched and used, and the choice is justified in the report.
-- [x] **AC3 - Import problems:** Given a file with a badly formed line or a missing value, When the import runs, Then a clear message or log entry tells what is wrong.
+- [x] **AC3 - Import problems:** Given a file with a badly formed line, a missing value, or a robot that would exceed its station's capacity, When the import runs, Then a clear `[ERROR]` message is printed with the robot ID, station ID and line number, and the **entire import is cancelled** (no partial data is committed to the system).
 
 ---
 
@@ -84,8 +84,12 @@
 
 ## ⚠️ Edge Cases
 
-- **Malformed Lines:** What happens if a file has text where numbers are expected? (Catch exception, log error to console, continue to next line).
-- **Missing Values:** What happens if a CSV field is empty? (Catch exception, log error to console, continue to next line).
+- **Malformed Lines / Missing Values:** If any data line fails to parse (e.g. text where a number is expected, or a missing field), a `[ERROR]` is logged and the **entire import is cancelled** — no partial data is committed.
+- **Invalid file extension:** Only `.csv` files are accepted. Any other extension causes immediate rejection with an error message.
+- **Station capacity (robots only):** Only robots with status `READY`, `CHARGING` or `MAINTENANCE` physically occupy a parking slot and count towards `max_capacity`. `BUSY` robots are out on delivery and **do not** consume a slot. If adding a parked robot would exceed the station's `max_capacity`, the robot is rejected, the error is logged with the robot ID, station ID and line number, and the **entire import is aborted**.
+- **Unknown station (robots only):** If a parked robot references a station ID not present in the system (stations must be loaded first), the import is aborted.
+- **Import order:** `loadStations` must always be called before `loadRobots` to enable capacity validation.
+- **Missing file:** An `[ERROR]` is logged and the system continues with empty collections.
 
 ---
 
@@ -93,9 +97,14 @@
 
 | Scenario ID | Test Case / Steps | Expected Result |
 | :--- | :--- | :--- |
-| **TC-01** | Load valid CSV files (Task #50) | All data loads into memory without errors. |
-| **TC-02** | Load malformed CSV file (Task #50) | Error is logged; valid rows imported; malformed row skipped. |
-| **TC-03** | Missing file (Task #50) | Error message is displayed, system continues running with empty collections. |
+| **TC-01** | Load valid CSV files | All data loads into memory without errors. |
+| **TC-02** | Load malformed CSV file (e.g. text instead of number) | `[ERROR]` is logged; **entire import cancelled**; no data committed. |
+| **TC-03** | Missing file | `[ERROR]` is displayed; system continues with empty collections. |
+| **TC-04** | File without `.csv` extension | `[ERROR]` is logged; import rejected immediately. |
+| **TC-05** | Station capacity not exceeded (parked < max, BUSY ignored) | All robots loaded, including BUSY ones beyond the parked limit. |
+| **TC-06** | Station capacity exceeded by a parked robot | `[ERROR]` with robot ID, station ID and line number; entire import cancelled. |
+| **TC-07** | Parked robot references unknown station | `[ERROR]` logged; entire import cancelled. |
+| **TC-08** | BUSY robot references unknown station | Robot is accepted (BUSY robots do not require station validation). |
 
 ---
 
