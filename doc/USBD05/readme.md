@@ -3,8 +3,7 @@
 * **Priority:** P1
 * **Story Points:** 3 (size M)
 * **Module / Component:** Database / Oracle (`doc/USBD05`)
-* **Status:** Testing
-
+* **Status:** Done
 ---
 
 ## 👤 User Story Description
