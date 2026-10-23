@@ -69,6 +69,9 @@ public class SystemData {
         return requireStation(stationId).getMaxCapacity() - countParkedRobots(stationId);
     }
 
+    /**
+     * Returns the station with the given id.
+     */
     private Station requireStation(String stationId) {
         Station station = stations.get(stationId);
         if (station == null) {
