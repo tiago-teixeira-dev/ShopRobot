@@ -89,5 +89,4 @@ Not applicable (no Java code in this user story).
 > 🟢 **Approved on 2026-10-20 (previous data):** the database is created on Oracle FreeSQL from the relational model (AC3), every table has data (AC1), and the queries show the requirements with no business-rule violations (AC2).
 
 - [x] **QA Sign-off Approved** — Tiago Teixeira (QA Lead)
-- **Signed By:**
-- **Date:**
+- **Date:** 23/10/2026
