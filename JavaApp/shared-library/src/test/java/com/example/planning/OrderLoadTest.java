@@ -78,6 +78,21 @@ class OrderLoadTest {
     }
 
     /**
+     * Tests that a load needs cooling as soon as one item needs cooling (USEI04, R1), also for a sub-order.
+     */
+    @Test
+    @DisplayName("AC1 - the load needs cooling when at least one item needs cooling (USEI04, R1)")
+    void ac1NeedsCoolingWhenAnyItemNeedsCooling() {
+        SubOrder refrigerated = new SubOrder("O00001-1", "O00001", true);
+        refrigerated.addItem(item(1.0, 1.0, true));
+
+        assertTrue(OrderLoad.of(order(item(1.0, 1.0, true), item(1.0, 1.0, true))).needsCooling());
+        assertTrue(OrderLoad.of(order(item(1.0, 1.0, true), item(1.0, 1.0, false))).needsCooling());
+        assertFalse(OrderLoad.of(order(item(1.0, 1.0, false), item(1.0, 1.0, false))).needsCooling());
+        assertTrue(OrderLoad.ofSubOrder(refrigerated).needsCooling());
+    }
+
+    /**
      * Tests that a null order or an order without items is rejected.
      */
     @Test

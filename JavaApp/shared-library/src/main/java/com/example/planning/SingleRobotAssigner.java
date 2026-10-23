@@ -11,8 +11,10 @@ import java.util.Locale;
  * Feasibility check and single-robot assignment of orders (USEI04).
  * <p>
  * A robot is a candidate for an order when it is READY, its battery is at least the minimum and it
- * can carry the whole order alone ({@link #canCarryAlone(Robot, OrderLoad)}). The best candidate is
- * the one with the highest battery; a tie is broken by the lowest robot id.
+ * can carry the whole order alone ({@link #canCarryAlone(Robot, OrderLoad)}). For an order with
+ * refrigerated items only robots with cooling are candidates, and the best one has the highest battery.
+ * For an order without refrigerated items, robots without cooling come first (forum rule R3), then
+ * the highest battery. A tie is always broken by the lowest robot id.
  * </p>
  * <p>
  * No heap-based structure is used (Sprint 1 rule): the best robot is found in one pass over the
@@ -34,6 +36,14 @@ public class SingleRobotAssigner {
      */
     static final Comparator<Robot> BEST_ROBOT_FIRST =
             Comparator.comparingInt(Robot::getBatteryPct).reversed().thenComparing(Robot::getId);
+
+    /**
+     * Best robot first for an order without refrigerated items (forum rule R3): robots without cooling
+     * first ({@code false} comes before {@code true}), then {@link #BEST_ROBOT_FIRST}. This keeps the
+     * robots with cooling for refrigerated orders.
+     */
+    static final Comparator<Robot> WITHOUT_COOLING_FIRST =
+            Comparator.comparing(Robot::hasCooling).thenComparing(BEST_ROBOT_FIRST);
 
     private final SystemData systemData;
 
@@ -91,8 +101,9 @@ public class SingleRobotAssigner {
 
     /**
      * Assigns the order to the best robot: READY, battery at least the minimum, able to carry the
-     * order alone, highest battery (ties broken by the lowest id). The robot changes from READY to
-     * BUSY, which frees its spot in the station. If the order is not feasible, nothing changes.
+     * order alone, highest battery (ties broken by the lowest id). For an order without refrigerated
+     * items, a robot without cooling is preferred over one with cooling (R3). The robot changes from
+     * READY to BUSY, which frees its spot in the station. If the order is not feasible, nothing changes.
      * <p>Time complexity: O(Io + R).</p>
      *
      * @param order         the order to assign
@@ -110,12 +121,12 @@ public class SingleRobotAssigner {
     }
 
     /**
-     * Single-robot compatibility rule. This is the only place where it is defined, so it can be
-     * changed easily.
+     * Single-robot compatibility rule (forum rules R1 and R2, 19/10 and 22/10). This is the only place
+     * where it is defined, so it can be changed easily.
      * <ul>
-     *     <li>An order that mixes refrigerated and non-refrigerated items is never carried by one
-     *     robot: those items travel apart (see Sub-Order in the glossary; USEI05 splits them).</li>
-     *     <li>An order where every item needs cooling needs a robot with cooling.</li>
+     *     <li>R1: a load with at least one item that needs cooling needs a robot with cooling.</li>
+     *     <li>R2: a robot with cooling may also carry items without cooling, so a mixed order fits one
+     *     robot with cooling when the robot can carry its total weight and volume.</li>
      *     <li>The total weight and volume must not exceed the robot limits.</li>
      * </ul>
      * <p>Time complexity: O(1).</p>
@@ -125,10 +136,7 @@ public class SingleRobotAssigner {
      * @return true if the robot can carry the whole order alone
      */
     public static boolean canCarryAlone(Robot robot, OrderLoad load) {
-        if (load.isMixedCooling()) {
-            return false;
-        }
-        if (load.isAllCooling() && !robot.hasCooling()) {
+        if (load.needsCooling() && !robot.hasCooling()) {
             return false;
         }
         return load.getTotalWeight() <= robot.getMaxWeight()
@@ -137,14 +145,17 @@ public class SingleRobotAssigner {
 
     /**
      * Finds the best candidate in one pass over the robots. Changes nothing. O(R).
+     * The order of preference depends on the load: {@link #BEST_ROBOT_FIRST} when the load needs
+     * cooling (only robots with cooling are candidates), {@link #WITHOUT_COOLING_FIRST} otherwise (R3).
      *
      * @return the best robot, or null if there is no candidate
      */
     private Robot findBestRobot(OrderLoad load, int minBatteryPct) {
+        Comparator<Robot> preference = load.needsCooling() ? BEST_ROBOT_FIRST : WITHOUT_COOLING_FIRST;
         Robot best = null;
         for (Robot robot : systemData.getRobots().values()) {
             if (isCandidate(robot, load, minBatteryPct)
-                    && (best == null || BEST_ROBOT_FIRST.compare(robot, best) < 0)) {
+                    && (best == null || preference.compare(robot, best) < 0)) {
                 best = robot;
             }
         }
