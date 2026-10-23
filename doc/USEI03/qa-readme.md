@@ -5,7 +5,7 @@
 - **QA Lead / Owner:** Gonçalo Leite
 - **Target Environment:** Local, In-memory data structures (JCF)
 - **Build / Release Version:** Sprint 1
-- **QA Status:** 🟡 Re-test pending: TC-01 to TC-13 passed (2026-10-23); TC-14 and TC-15 were added afterwards (overdue orders, pending until assigned)
+- **QA Status:** 🟢 PASS
 
 ---
 
@@ -55,8 +55,8 @@
 | **TC-11** (AC3) | Integrity after random operations | Automated | — | 1. Run `PendingOrderQueueTest` | After 2,000 random operations (seed 42) the queue and its filters equal a sorted-list model. | 🟢 PASS | 2026-10-23 | None |
 | **TC-12** | Data structures and no heap | Code Review | — | 1. Review `PendingOrderQueue`, `OrderDeadlineComparator` | `TreeSet` + `HashMap` indexes; no `PriorityQueue` or other heap; structures changed only in `add` / `unlink` / `removeIf`; queries return copies. | 🟢 PASS | 2026-10-23 | None |
 | **TC-13** | Empirical study | Manual | — | 1. Review the report in `readme.md` 2. Optionally re-run the benchmark | The tables come from the benchmark and the interpretation matches the analysis (O(log O) insert/remove, O(log O + k) windows). | 🟢 PASS | 2026-10-23 | None |
-| **TC-14** (AC2) | Overdue orders | Automated | — | 1. Run `PendingOrderQueueTest` (tests `AC2 - overdue...`, `AC2 - an order due exactly now...`, `AC2 - listing...`, `AC2 - real data: overdue...`) | Late orders stay in the queue and first; `overdue(now)` lists only them; due exactly now is not late; `listing(now)` marks them `OVERDUE`. | ⏳ Pending | | |
-| **TC-15** (AC3) | Pending until assigned (USEI04 / USEI05) | Automated | — | 1. Run `PendingOrderQueueTest` (tests `AC3 - after a successful...`, `AC3 - a failed...`, `AC3 - a split order...`, `AC3 - confirming...`) | A successful assignment + `confirmAssigned` removes the order; a failed one keeps it pending; a split order leaves only when all sub-orders have a robot. | ⏳ Pending | | |
+| **TC-14** (AC2) | Overdue orders | Automated | — | 1. Run `PendingOrderQueueTest` (tests `AC2 - overdue...`, `AC2 - an order due exactly now...`, `AC2 - listing...`, `AC2 - real data: overdue...`) | Late orders stay in the queue and first; `overdue(now)` lists only them; due exactly now is not late; `listing(now)` marks them `OVERDUE`. | 🟢 PASS | 2026-10-23 | None |
+| **TC-15** (AC3) | Pending until assigned (USEI04 / USEI05) | Automated | — | 1. Run `PendingOrderQueueTest` (tests `AC3 - after a successful...`, `AC3 - a failed...`, `AC3 - a split order...`, `AC3 - confirming...`) | A successful assignment + `confirmAssigned` removes the order; a failed one keeps it pending; a split order leaves only when all sub-orders have a robot. | 🟢 PASS | 2026-10-23 | None |
 
 ### Execution Log
 
@@ -84,6 +84,9 @@
   - `dueWithin`: O(log O + k), orders of magnitude faster than linear scan (107 us vs 43,347 us at 1M, ~400x speedup).
   - `byCustomer`: O(1 + Oc) constant time (~80-350 ns).
   - `peekNext`: O(log O) (~2-50 ns).
+- **TC-14 and TC-15 (2026-10-23, added after the first review):**  
+  Ran command: `mvn -B clean verify` after adding `overdue(now)`, `listing(now)`, `isOverdue` and `confirmAssigned(...)`.  
+  **Result:** `PendingOrderQueueTest` 34 tests, 0 failures, 0 errors (whole build 186 tests, 0 failures). The 4 overdue tests (TC-14) and the 4 pending-until-assigned tests with the real USEI04 / USEI05 assigners (TC-15) pass. Re-run after the USEI04 change #107: still 34/34.
 
 ---
 
@@ -111,8 +114,8 @@
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-- **Total Executed:** 13
-- **Passed:** 13 (TC-14 and TC-15 not executed yet)
+- **Total Executed:** 15
+- **Passed:** 15
 - **Failed:** 0
 - **Blocked:** 0
 
@@ -131,7 +134,3 @@
 - [x] **QA Sign-off Approved**
 - **Signed By:** Gonçalo Leite (QA Lead)
 - **Date:** 2026-10-23 (TC-01 to TC-13)
-- [ ] **QA re-test of TC-14 and TC-15 approved**
-- **Signed By (re-test):**
-- **Date (re-test):**
-

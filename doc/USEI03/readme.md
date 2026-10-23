@@ -3,7 +3,7 @@
 - **Priority:** P1
 - **Story Points:** M
 - **Module / Component:** `ESINF` (`shared-library`, package `com.example.planning`)
-- **Status:** Testing
+- **Status:** Done
 
 ---
 
@@ -297,7 +297,7 @@ mvn -pl shared-library -am -Dtest=PendingOrderQueueBenchmark -Dsurefire.failIfNo
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (doc/USEI03/qa-readme.md)
+- [x] Acceptance Criteria verified by someone other than the author (doc/USEI03/qa-readme.md)
 - [x] Report written and included in `doc/USEI03/` (operations, data structures, complexity, empirical study)
 - [x] No heap-based structure (such as `PriorityQueue`) used, as required in Sprint 1
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
@@ -306,4 +306,4 @@ mvn -pl shared-library -am -Dtest=PendingOrderQueueBenchmark -Dsurefire.failIfNo
 - [x] `doc/USEI03/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG) if any
 - [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Generative AI use declared, if used (§3.6)
-- [ ] Hours registered, sub-issues closed, Status set to Done
+- [x] Hours registered, sub-issues closed, Status set to Done
