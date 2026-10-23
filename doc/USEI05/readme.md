@@ -3,7 +3,7 @@
 - **Priority:** TBD
 - **Story Points:** TBD
 - **Module / Component:** `ESINF` (`shared-library`, packages `com.example.domain` and `com.example.planning`)
-- **Status:** Testing
+- **Status:** Done
 
 ---
 
@@ -43,22 +43,22 @@ Description: When a purchase order cannot be fulfilled by a single robot, it is 
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - Split into sub-orders**
+- [x] **AC1 - Split into sub-orders**
   **Given** I am a System Operator and I have an order that no single robot can fulfil,
   **When** I split it,
   **Then** it is divided into sub-orders where items are grouped by compatibility (for example, refrigerated apart from non-refrigerated) and each sub-order respects the weight and volume limits of a robot.
 
-- [ ] **AC2 - Different robots**
+- [x] **AC2 - Different robots**
   **Given** I am a System Operator and an order was split into sub-orders,
   **When** I assign them,
   **Then** each sub-order is linked to a different available robot.
 
-- [ ] **AC3 - Summary**
+- [x] **AC3 - Summary**
   **Given** I am a System Operator and the sub-orders of an order were assigned to robots,
   **When** I ask for the result,
   **Then** a summary shows the original order, the sub-orders and the robot assigned to each one.
 
-- [ ] **AC4 - Not enough robots**
+- [x] **AC4 - Not enough robots**
   **Given** I am a System Operator and an order has more sub-orders than available robots,
   **When** I try to assign them,
   **Then** no sub-order is assigned.
@@ -320,7 +320,7 @@ Sub-orders per splittable order (K: orders), both runs: `{1=59, 2=76, 3=26, 4=23
 ## 🏁 Definition of Done (DoD) for this US
 
 ### Functionality and QA
-- [ ] AC1 to AC4 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md).
+- [x] AC1 to AC4 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md).
 - [x] Each AC covered by at least one automated test with the AC id in its `@DisplayName`.
 - [x] Tests prove that `split` changes nothing and that a not splittable or not assigned order changes no robot and no station.
 - [x] Real data checked: 9 not splittable, 191 assigned, 59 with one sub-order (the same as USEI04).
@@ -339,8 +339,8 @@ Sub-orders per splittable order (K: orders), both runs: `{1=59, 2=76, 3=26, 4=23
 - [x] Empirical study backed by a benchmark that is in the repository and can be re-run.
 
 ### Integration
-- [ ] Merged into `main` (trunk-based), with the commits linked to issue #8.
-- [ ] Nightly build green after the merge.
+- [x] Merged into `main` (trunk-based), with the commits linked to issue #8.
+- [x] Nightly build green after the merge.
 
 ### Documentation and board
 - [x] `doc/USEI05/readme.md` complete; `doc/USEI05/qa-readme.md` ready for QA.
@@ -349,4 +349,4 @@ Sub-orders per splittable order (K: orders), both runs: `{1=59, 2=76, 3=26, 4=23
 - [ ] Assigned Work table in `doc/readme.md` updated (QA).
 - [ ] Priority and story points copied from the board.
 - [ ] Generative AI use declared (§3.6).
-- [ ] Hours registered, sub-issues #71 to #77 closed, Status set to Done and issue closed.
+- [x] Hours registered, sub-issues #71 to #77 closed, Status set to Done and issue closed.
