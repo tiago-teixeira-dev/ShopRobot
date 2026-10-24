@@ -141,6 +141,7 @@ The sign-off above covers the first version, where a mixed order was never feasi
 | **TC-16** | `needsCooling` | Automated | Run `OrderLoadTest`, `AC1 - the load needs cooling ...` | True for a mixed load and for a load where every item needs cooling, also for a sub-order; false without refrigerated items. | ⏳ To run | | |
 | **TC-17** | Real data and empirical study | Manual | Review the report in `readme.md`; optionally re-run the benchmark | Real data: 134 of 200 orders feasible (41 of 50 without refrigerated items, 18 of 19 refrigerated, 75 of 131 mixed). Complexity still O(Io + R); no heap. | ⏳ To run | | |
 | **TC-18** | Build | Automated | `mvn -B clean verify` (JDK 21) | BUILD SUCCESS; the only skipped tests are the two USEI05 tests disabled for #108. | ⏳ To run | | |
+| **TC-19** | Sequence diagram matches the code | Code Review | Compare `sequence-diagram.svg` (readme, "Sequence Diagram") with `SingleRobotAssigner.assign`, `isFeasible`, `findBestRobot`, `OrderLoad.of`, `Robot.setStatus` and `AssignmentResult` | Every arrow is a real call, in the same order; the `alt`, `loop` and `opt` fragments match the code (preference chosen by `needsCooling`, R1/R3; not feasible changes nothing; feasible sets the robot to BUSY). | ⏳ To run | | |
 
 ### QA Sign-Off (addendum)
 - [ ] **QA Sign-off Approved** for the rework

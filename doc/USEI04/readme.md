@@ -160,6 +160,16 @@ See Report at [QA & Test Documentation: USEI04 Feasibility Check and Single-Robo
 
 ---
 
+## 🔄 Sequence Diagram
+
+![Sequence diagram](sequence-diagram.svg)
+
+(Source: `sequence-diagram.puml`)
+
+Every arrow is a call in the current code (`SingleRobotAssigner.assign`). Simple getters (for example `Robot.getStatus` or `OrderItem.getWeight`) are left out; the notes say what each check reads.
+
+---
+
 ## 📊 Report: Operations, Data Structures, Complexity and Empirical Study
 
 ### 1. Operations and Data Structures Justification
