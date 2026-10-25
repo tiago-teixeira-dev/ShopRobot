@@ -1,0 +1,85 @@
+@startuml
+title USEI04 - Feasibility check and single-robot assignment
+
+actor "System Operator" as SO
+participant "SingleRobotAssigner" as SRA
+participant "OrderLoad" as OL
+participant "SystemData" as SD
+participant "best : Robot" as R
+participant "AssignmentResult" as AR
+
+note over SO, SRA
+  No console menu yet: called from code and tests.
+  assign(order) uses the default minimum battery, 20% (D1).
+  isFeasible(order, minBatteryPct) alone does the same checks
+  and changes nothing (AC1, D8).
+end note
+
+SO -> SRA : assign(order, minBatteryPct)
+activate SRA
+
+SRA -> SRA : isFeasible(order, minBatteryPct)
+activate SRA
+note right of SRA
+  validateMinBattery: 0 to 100.
+  Invalid minimum, null order or order
+  without items -> IllegalArgumentException
+end note
+
+SRA -> OL : of(order)
+activate OL
+note right of OL
+  one pass over order.getItems():
+  total weight, total volume,
+  items that need cooling - O(Io)
+end note
+OL --> SRA : load
+deactivate OL
+
+SRA -> SRA : findBestRobot(load, minBatteryPct)
+activate SRA
+SRA -> OL : needsCooling()
+alt load needs cooling (R1)
+  note over SRA : preference = BEST_ROBOT_FIRST\n(highest battery, then lowest id)
+else no item needs cooling (R3)
+  note over SRA : preference = WITHOUT_COOLING_FIRST\n(without cooling first, then highest battery, then lowest id)
+end
+
+SRA -> SD : getRobots()
+SD --> SRA : robots
+loop each robot in robots.values() - O(R)
+  SRA -> SRA : isCandidate(robot, load, minBatteryPct)
+  note right of SRA
+    isAvailable: READY and battery >= minimum
+    canCarryAlone: cooling rule (R1, R2) and
+    total weight and volume <= robot limits
+  end note
+  opt candidate and (best == null or preference.compare(robot, best) < 0)
+    note over SRA : best = robot
+  end
+end
+deactivate SRA
+deactivate SRA
+
+alt not feasible (findBestRobot returned null)
+  SRA -> AR : notFeasible(order, notFeasibleReason(order, minBatteryPct))
+  note right of AR
+    reason: order id, total weight and volume,
+    items that need cooling (ALL, MIXED or NONE)
+  end note
+  SRA --> SO : result (no robot, reason)
+  note over SO, SRA : no robot and no station changes (D6, AC4)
+else feasible
+  SRA -> SRA : findBestRobot(OrderLoad.of(order), minBatteryPct)
+  note right of SRA : same checks as in isFeasible:\nreturns the same robot (best)
+  SRA -> R : setStatus(Robot.BUSY)
+  note right of R
+    READY -> BUSY. Its station gets one
+    more free spot: occupancy is derived (D3)
+  end note
+  SRA -> AR : assigned(order, best)
+  SRA --> SO : result (best robot, message)
+end
+deactivate SRA
+
+@enduml
