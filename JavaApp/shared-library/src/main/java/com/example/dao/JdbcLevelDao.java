@@ -10,13 +10,30 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class JdbcLevelDao implements LevelDao{
+/**
+ * JDBC implementation of {@link LevelDao}.
+ *
+ * <p>Reads the levels from the {@code SHOPPING_LEVEL} table.</p>
+ */
+public class JdbcLevelDao implements LevelDao {
+
     private final DataSource dataSource;
 
+    /**
+     * Creates a DAO that gets its connections from the given data source.
+     *
+     * @param dataSource the source of database connections
+     */
     public JdbcLevelDao(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
+    /**
+     * Finds all the levels of the shopping, ordered by level number.
+     *
+     * @return the levels, or an empty list if there are none (never null)
+     * @throws DaoException if the database cannot be queried
+     */
     @Override
     public List<Level> findAll() {
         String sql = "SELECT level_number, name FROM SHOPPING_LEVEL ORDER BY level_number";
@@ -38,6 +55,4 @@ public class JdbcLevelDao implements LevelDao{
 
         return levels;
     }
-
-
 }
