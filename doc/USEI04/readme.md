@@ -90,7 +90,7 @@ Rules applied, taken from the two answers together:
 - **USEI01** (done): robots, stations and orders loaded into `SystemData`.
 
 ### Downstream Dependencies (Impacted by this story)
-- **USEI05**: orders that one robot cannot carry are split there. `OrderLoad` and `canCarryAlone` can be reused for each sub-order (a sub-order never mixes cooling, so D4 gives the same answer as before for it). USEI05 is aligned with R1 to R3 in task #108. Until then, the two USEI05 tests that compare their result with USEI04 are disabled with `@Disabled` and a reason that points to #108: `OrderSplitterTest.ac1RealData` and `MultiRobotAssignerTest.ac2OrderThatFitsOneRobotGetsTheUsei04Robot`.
+- **USEI05**: orders that one robot cannot carry are split there. `OrderLoad` and `canCarryAlone` are reused for each sub-order: a sub-order may mix items with and without cooling (R4), and `OrderLoad.ofSubOrder` counts its items that need cooling, so D4 applies to it as to an order. USEI05 was aligned with R1 to R3 in task #108: an order that USEI04 accepts for one robot is not split, and the two USEI05 tests that compare their result with USEI04 (`OrderSplitterTest.ac1RealData` and `MultiRobotAssignerTest.ac2OrderThatFitsOneRobotGetsTheUsei04Robot`) are enabled again.
 - **USEI02** (related): the station console can reuse `SystemData.countParkedRobots` and `SystemData.freeSpots`.
 
 ---
@@ -273,7 +273,6 @@ mvn -pl shared-library -am -Dtest=SingleRobotAssignerBenchmark -Dsurefire.failIf
 
 - **Same order assigned twice:** the ESINF `Order` has no status yet, so `assign` can be called twice for the same order and take two robots. There is no guard, by decision.
 - **Robots with cooling can still run out:** R3 keeps robots with cooling for refrigerated items only inside one decision. An order without refrigerated items still takes a robot with cooling when no robot without cooling is a candidate, and a mixed order always takes one (R2). Each order is decided alone, with no look-ahead, so a later refrigerated order may find no free robot with cooling.
-- **USEI04 and USEI05 not aligned yet (#108):** USEI05 still splits every mixed order and does not apply R3, so for some orders it gives a different answer than USEI04. Two USEI05 tests that compare both are disabled until #108.
 - **No epsilon:** weight and volume are sums of `double` values compared with `<=` without a tolerance. A rounding error could reject an order whose exact total equals the robot limit.
 - **Negative free spots:** `freeSpots` can be negative if a station holds more robots than its capacity (the imported data is not checked for this).
 - **Ids compared alphabetically:** the tie-break is correct only with fixed-width ids (`R0001`, `R0002`, …). With `R9` and `R10`, `R10` would come first.
@@ -321,4 +320,4 @@ mvn -pl shared-library -am -Dtest=SingleRobotAssignerBenchmark -Dsurefire.failIf
 - [x] `qa-readme.md` addendum ready for QA.
 - [x] `mvn -B clean verify` green (JDK 21; `shared-library`: 148 tests, 0 failures, 2 skipped, the two USEI05 tests for #108), with no heap-based structure.
 - [ ] QA of the rework by someone other than the author (see the addendum in `qa-readme.md`).
-- [ ] USEI05 aligned with R1 to R3 and its two disabled tests enabled again (#108).
+- [x] USEI05 aligned with R1 to R3 and its two disabled tests enabled again (#108).

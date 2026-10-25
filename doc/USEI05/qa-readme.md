@@ -141,3 +141,4 @@
 - **Signed By:** Gonçalo Leite (QA Lead)
 - **Date:** 2026-10-23
 
+---
