@@ -28,11 +28,11 @@ In the Shopping application, the customer chooses a level of the shopping and se
 * "Store" in the user story is the class `Shop` of the domain model.
 * Only active shops (`active = 1`) are listed, since only the stores that joined the solution are available in the application.
 * Levels are identified by `level_number`. This assumes a single shopping location (in the relational model the number is only unique inside a location).
-* Until the import (USLP06) is available, the levels and shops come from a sample data script loaded into H2.
+* The levels and shops come from a sample data script loaded into H2. The import (USLP06) saves its data in the back-office database, which is not shared with the Shopping application yet.
 
 ### Open points
 
-* A shop can occupy several areas (USBD04). The query joins level, area and shop, so a shop with two areas on the same level would be listed twice. The sample data does not have this case. To be solved or confirmed with the team.
+* A shop can occupy several areas (USBD04). The query joins level, area and shop, so a shop with two areas on the same level would be listed twice. The sample data does not have this case, but the real data imported in USLP06 does (for example Worten, MEO, NOS and Guess have two areas each). To be solved when the database is shared between the applications.
 * The H2 sample script is a simplified version of the Oracle model: it only creates `SHOPPING_LEVEL`, `AREA` and `SHOP`, with the same table and column names but without foreign keys and without `MERCHANT`.
 * The menu numbers start at 1 (0 is "Back") while the levels start at 0, so option 2 shows "Level 1". Kept as it is.
 
@@ -49,7 +49,7 @@ In the Shopping application, the customer chooses a level of the shopping and se
 ## 🔒 Non-Functional Requirements
 
 * **NFR02 (Database):** data access through the DAO pattern with JDBC.
-* **NFR04 (OOP):** the screen only depends on the DAO interfaces. The domain classes are immutable and validate their data.
+* **NFR04 (OOP):** the screen only depends on the DAO interfaces. The domain classes are immutable and `Area` and `Shop` validate their data.
 * **NFR05 (Documentation):** Javadoc, CamelCase, diagrams in SVG.
 
 ---
@@ -58,12 +58,12 @@ In the Shopping application, the customer chooses a level of the shopping and se
 
 ### Upstream (required before starting)
 * **USLP03** Skeleton of the Shopping application (`ShoppingConsoleUI`).
-* **USLP06** Store and level data. Not available yet, so sample data is used.
+* **USLP06** Store and level data. Done in the back-office, but its database is not shared with the Shopping application yet, so sample data is used.
 * **USBD04** Relational model (names of tables and columns).
 
 ### Downstream (impacted by this story)
 * None in Sprint 1.
-* When USLP06 imports real data, `SampleDataLoader` stops being needed. The DAOs and the screen do not change.
+* When the database is shared between the applications, the sample data stops being needed. The DAOs and the screen do not change.
 
 ---
 
@@ -87,7 +87,7 @@ In the Shopping application, the customer chooses a level of the shopping and se
 ## 🧱 Design
 
 ### Domain classes (`shared-library`, `com.example.domain`)
-`Level`, `Area` and `Shop` are immutable and validate their data in the constructors (shop name not blank, shop must have an area, area must have a level).
+`Level`, `Area` and `Shop` are immutable. `Area` and `Shop` validate their data in the constructors (shop name not blank, shop must have an area, area must have a level). The name of a level is optional.
 
 ### Data access (`shared-library`, `com.example.dao`)
 
@@ -95,7 +95,7 @@ In the Shopping application, the customer chooses a level of the shopping and se
 |---|---|
 | `LevelDao` / `JdbcLevelDao` | `findAll()`: levels ordered by number |
 | `ShopDao` / `JdbcShopDao` | `findByLevel(levelNumber)`: active shops of a level, ordered by name |
-| `SampleDataLoader` | Loads `uslp04-sample-data.sql` (tables and sample data) into H2. Temporary, until USLP06 |
+| `SampleDataLoader` | Loads `uslp04-sample-data.sql` (tables and sample data) into H2. Temporary, until the database is shared |
 
 They follow the pattern of the template (`UserDao` / `JdbcUserDao`), use `PreparedStatement`, wrap errors in `DaoException` and never return `null` (an empty list is returned).
 
@@ -152,13 +152,17 @@ From the `JavaApp` folder:
 mvn -B clean verify
 ```
 
+Only the tests of this story (domain, DAOs and screen):
+
+```
+mvn -B -pl app-one -am clean verify
+```
+
 Run the application:
 
 ```
 mvn -pl app-one -am compile exec:java -Dexec.mainClass=com.example.appone.Main
 ```
-
-Note: `MainTest` (USLP03) can wait for keyboard input when running the whole build. Running only the module of this story (`-pl shared-library`) avoids it.
 
 ---
 
@@ -178,7 +182,7 @@ See Report at [QA & Test Documentation: USLP04](./qa-readme.md)
 
 ## 🔄 Sequence Diagram
 
-![Sequence diagram](sequence-diagram.svg)
+![Sequence diagram](sequence-diagram-USLP04.svg)
 
 (Source: `sequence-diagram.puml`)
 
@@ -187,8 +191,7 @@ See Report at [QA & Test Documentation: USLP04](./qa-readme.md)
 ## 🤖 Generative AI Use
 
 * **Tool:** Claude.
-* **Purpose:** guidance on the DAO pattern and JDBC, help writing and debugging the code and the unit tests, and drafting this README.
-* **Parts of the work:** the domain classes, DAOs, `SampleDataLoader`, `ListShopsUI`, their tests and this document were written with the assistant's help. The author reviewed, ran and adapted them, and is responsible for them.
+* **Purpose:** Support for development and documentation
 
 ---
 

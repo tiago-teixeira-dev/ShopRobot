@@ -169,7 +169,7 @@ See Report at [QA & Test Documentation: USLP05](./qa-readme.md)
 
 ## 🔄 Sequence Diagram
 
-![Sequence diagram](sequence-diagram-USLP04.svg)
+![Sequence diagram](sequence-diagram.svg)
 
 (Source: `sequence-diagram.puml`)
 
@@ -178,8 +178,7 @@ See Report at [QA & Test Documentation: USLP05](./qa-readme.md)
 ## 🤖 Generative AI Use
 
 * **Tool:** Claude.
-* **Purpose:** guidance on the structure of the application, the JDBC connection check and JSON reading with Jackson, help writing and debugging the code and the unit tests, and drafting this README.
-* **Parts of the work:** `BackOfficeConsoleUI`, `JsonFileReader`, `JsonReadException`, `checkConnection()`, their tests, the `MainTest` fixes and this document were written with the assistant's help. The author reviewed, ran and adapted them, and is responsible for them.
+* **Purpose:** Support for development and documentation
 
 ---
 

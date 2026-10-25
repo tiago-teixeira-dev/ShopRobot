@@ -1,7 +1,7 @@
-# [USEI02] Parking Stations Status and Parked Robots
+# [USEI02] Parking Station Monitoring and Control Console
 
 - **Priority:** P2
-- **Story Points:** 5
+- **Story Points:** S
 - **Module / Component:** `ESINF`
 - **Status:** Done
 
@@ -9,20 +9,22 @@
 
 ## 👤 User Story Description
 
-**As a** Maintenance Operator,  
-**I want to** see the status of the parking stations and the robots parked in them, with their battery levels from highest to lowest,  
+**As a** Maintenance Operator,
+**I want to** to see the status of the parking stations and the robots parked in them, with their battery levels from highest to lowest,  
 **So that** I can monitor the parking stations and their robots.
+
+**Source:** Project statement, USEI02.
 
 ---
 
 ## 🚦 Definition of Ready (DoR)
 
-- [ ] **Clear User Story:** Story follows the standard *As a / I want to / So that* format.
-- [ ] **Acceptance Criteria Defined:** Clear, testable ACs agreed upon by Product and Engineering.
-- [ ] **Dependencies Identified:** Depends on USEI01.
-- [ ] **Inputs/Outputs Mapped:** Required data fields and error states are documented.
-- [ ] **Estimation Complete:** Story has been refined and estimated by the dev team.
-- [ ] **Small & Actionable:** Story is scoped down enough to be completed within a single sprint.
+- [x] **Clear User Story:** Story follows the standard *As a / I want to / So that* format.
+- [x] **Acceptance Criteria Defined:** Clear, testable ACs agreed upon by Product and Engineering.
+- [x] **Dependencies Identified:** Depends on USEI01.
+- [x] **Inputs/Outputs Mapped:** Required data fields and error states are documented.
+- [x] **Estimation Complete:** Story has been refined and estimated by the dev team.
+- [x] **Small & Actionable:** Story is scoped down enough to be completed within a single sprint.
 
 ---
 
@@ -41,9 +43,9 @@
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - Station status:** Given the parking stations are loaded in the system, When the operator asks for their status, Then each station shows its maximum capacity, occupied spots and free spots.
-- [ ] **AC2 - Parked robots:** Given a station chosen by the operator, When the operator asks for its robots, Then the parked robots are listed with their operational status (READY, CHARGING or MAINTENANCE) and battery level.
-- [ ] **AC3 - Sorted by battery:** Given the list of robots parked in a station, When it is shown, Then the robots are sorted by battery level, the highest first.
+- [x] **AC1 - Station status:** Given the parking stations are loaded in the system, When the operator asks for their status, Then each station shows its maximum capacity, occupied spots and free spots.
+- [x] **AC2 - Parked robots:** Given a station chosen by the operator, When the operator asks for its robots, Then the parked robots are listed with their operational status (READY, CHARGING or MAINTENANCE) and battery level.
+- [x] **AC3 - Sorted by battery:** Given the list of robots parked in a station, When it is shown, Then the robots are sorted by a custom `Comparator` (battery level, highest first; robot id on a tie).
 
 ---
 
@@ -76,8 +78,8 @@
 ### Outputs
 | Field Name | Data Type | Destination | Example / Description |
 | :--- | :--- | :--- | :--- |
-| Station status | `List<StationStatus>` | Console | `ST01 - Station A \| capacity 5 \| occupied 3 \| free 2` |
-| Parked robots | `List<Robot>` | Console | `R3 \| MAINTENANCE \| 95%`, highest battery first |
+| Station status | `List<StationStatus>` | Console | `S001 - Entrada Norte \| capacity 10 \| occupied 4 \| free 6` |
+| Parked robots | `List<Robot>` | Console | `R0018 \| READY \| 100%`, highest battery first |
 | Messages | String | Console | "No parking stations loaded.", "Station not found: X", "No robots parked in X." |
 
 ---
@@ -142,7 +144,7 @@ See Report at [QA & Test Documentation: USEI02 Parking Stations Status and Parke
 
 ## 🔄 Sequence Diagram
 
-![Sequence diagram](sequence-diagram.svg)
+![Sequence diagram](sequence-diagram-USEI02.svg)
 
 (Source: `sequence-diagram.puml`)
 
@@ -198,7 +200,7 @@ Execution time measured with `System.nanoTime()` for different numbers of robots
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (doc/USEI02/qa-readme.md)
+- [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI02/qa-readme.md`)
 - [ ] Report written and included in `doc/USEI02/` (operations, data structures, complexity, empirical study)
 - [ ] No heap-based structure (such as `PriorityQueue`) used, as required in Sprint 1
 - [ ] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)

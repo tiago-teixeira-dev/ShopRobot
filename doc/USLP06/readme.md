@@ -191,8 +191,7 @@ See Report at [QA & Test Documentation: USLP06](./qa-readme.md)
 ## 🤖 Generative AI Use
 
 * **Tool:** Claude.
-* **Purpose:** analysis of the GeoJSON file and its mapping to the relational model, help writing and debugging the parser, the DAO, the menu option and the unit tests, and drafting this README.
-* **Parts of the work:** `GeoJsonParser`, `ShoppingImporter`, `JdbcShoppingImportDao`, `uslp06-schema.sql`, the changes to `BackOfficeConsoleUI` and `SampleDataLoader`, their tests and this document were written with the assistant's help. The author reviewed, ran and adapted them, and is responsible for them.
+* **Purpose:** Support for development and documentation
 
 ---
 
