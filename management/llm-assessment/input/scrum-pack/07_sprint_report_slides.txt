@@ -1,0 +1,127 @@
+Text of the Sprint 1 Status Report slides as filled in by the team on 25/10/2026 (slides 9, 10 and 13 are the parts this evaluation will complete). Images are not included.
+
+===== SLIDE 1 =====
+2DH04
+SPRINT 1 REPORT
+LAPR3 2026-2027
+Carlos Pires / (1260601) | Tiago Teixeira  / (1260607) | Gonçalo Leite / (1241608) | João Teixeira / (1241932) | …
+ /  /  |  /  /  |  /  /  |  /  / Foto /  | 
+TEAM IDENTIFICATION
+TEAM MEMBERS
+[image]
+[image]
+[image]
+
+===== SLIDE 2 =====
+Sprint 1 planning
+SPRINT BACKLOG | 
+Number of user stories: 16 | 
+Number of bugs: 1 | 
+Number of tasks: 96 | 
+Number of Management Tasks (Scrum): 12 | 
+Number of team members                                   (including those not attending LAPR3): | Planned: 4 / Actual: 4
+Total estimation vs execution:  /  | Planned story points/workhours:  / Executed story points/workhours: 
+Planned Start Date: 28 de setembro                     Real Start Date: 30 de setembro 
+Planned End Date: 26 de outubro                        Real End Date: 26 de outubro
+2
+
+===== SLIDE 3 =====
+Sprint 1 planning
+Assignment US / (as stated in the project assignment) | Commited? / (Yes / no according to team planning) | Todo | Doing | Testing | Done | Blocked
+USLP01 | yes |  |  |  | x | 
+USLP02 | Yes |  |  |  | x | 
+USLP03 | Yes |  |  |  | x | 
+USLP04 | Yes |  |  |  | X | 
+USLP05 | Yes |  |  |  | X | 
+USLP06 | Yes |  |  |  | X | 
+USBD01 | Yes |  |  |  | X | 
+USBD02 | Yes |  |  |  | X | 
+USBD03 | Yes |  |  |  | X | 
+USBD04 | yes |  |  |  | X | 
+3
+
+===== SLIDE 4 =====
+Sprint 1 planning
+Assignment US / (as stated in the project assignment) | Commited? / (Yes / no according to team planning) | Todo | Doing | Testing | Done | Blocked
+USBD05 | yes |  |  |  | x | 
+USEI01 | Yes |  |  |  | x | 
+USEI02 | Yes |  |  |  | x | 
+USEI03 | Yes |  |  |  | X | 
+USEI04 | Yes |  |  |  | X | 
+USEI05 | Yes |  |  |  | X | 
+4
+
+===== SLIDE 5 =====
+Work by team member
+5
+[image]
+
+===== SLIDE 6 =====
+Work by type
+6
+[image]
+
+===== SLIDE 7 =====
+Issues / Assumptions / unanswered questions
+Description | Responsible | Date | Related issue /  / item in Git
+We assumed that robots with a battery level below 20% are not able to take an order. | USEI04 | 22/10/2026 | #6
+ /  /  /  |  |  | 
+ /  /  /  |  |  | 
+ /  /  /  |  |  | 
+7
+
+===== SLIDE 8 =====
+Daily Meetings Attendance
+Date | Place / duration | Team member 1 | Team member 2 | Team member 3 | Team member 4
+01/10 | Class / 5 min | x | x | x | X
+08/10 | Online / 10 min | x | x | x | X
+09/10 | Presencial / 10 min | x | x | x | X
+10/10 | Online / 10 min | x | x | x | X
+13/10 | Class / 10 min | x | x | x | X
+15/10 | Class / 10 min | x | x | x | X
+16/10 | Class / 10 min | x | x | x | X
+20/10 | Online / 10 min | x | x | x | X
+8
+
+===== SLIDE 9 =====
+LLM team performance assessment (Write here the A.I. tool you have used)
+Source file (include file as attachment):
+Input (your prompt) :
+9
+
+===== SLIDE 10 =====
+Output file (include the file as an attachment):
+Output (one line/one statement max. per team member):
+Opinion about the output:
+10
+LLM team performance assessment (Write here the A.I. tool you have used)
+
+===== SLIDE 11 =====
+What went well?
+During this sprint, the team kept a good workflow, with clear communication and good coordination. We stayed focused, attended classes regularly and completed all planned tasks. Above all, the whole team made a shared effort to deliver the best possible result on every user story.
+What went wrong?
+The sprint planning could have been more organized, with the division of user stories and QAs defined more clearly at the start of the sprint. As for daily meetings, we did not hold them every day. Because we saw each other in classes, we did not feel they were necessary on certain days, since everyone was on track and did not need help. Whenever someone needed support, we discussed it together during class.
+What have we learned?
+During this sprint, we learned more about project management, from organizing tasks and planning sprints to coordinating work as a team. Our Java programming skills improved, and we learned to work with an SQL database as part of the project. We also developed soft skills, especially communication, teamwork, responsibility and problem-solving.
+11
+Sprint Retrospective                        Date: 
+
+===== SLIDE 12 =====
+Sprint Retrospective                        Date:  24/10/2026
+Action items:
+Sprint Planning-
+We had some organisation problems during the sprint, and we were a bit disorganised with the user stories and the QA reviews. Next sprint, we will spend more time on the planning meeting, define who develops and who reviews each user story from the start, and set internal dates so that every story is finished and reviewed calmly before the end of the sprint.
+Daily Meetings-
+During this sprint we held some daily meetings, but not very often, because we already talked to each other throughout the week and did not feel the need to meet every day. Even so, the dailies are important to keep a record of our progress so the teachers can follow our work. Next sprint, we will hold them more regularly and write down what each member did, so everything is documented throughout the sprint.
+12
+
+===== SLIDE 13 =====
+Overall Project performance
+Comments: The team kept a good workflow, with clear communication and good coordination.
+LLM evaluation:
+How do you feel about teamwork: Very good
+[image]
+13
+
+===== SLIDE 14 =====
+[image]

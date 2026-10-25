@@ -1,0 +1,28 @@
+issue,title,type,board_status,assignee,area,iteration,size,effort,priority,sub_issues_completed_total
+2,USLP01 - Domain model (also covers USBD03),User Story,Done,CarlosPires-lab,LAPR3,Iteration 1 (2026-09-28 + 21 days),L,,P0,5/5
+5,USLP02 - Initial version of the Data dictionary / glossary (also covers USBD02),User Story,Done,Jp3teixeira,LAPR3,Iteration 1 (2026-09-28 + 21 days),S,,P1,4/4
+7,USLP03 - Shopping app skeleton,User Story,Done,GL3ite,LAPR3,Iteration 1 (2026-09-28 + 21 days),S,,P1,4/4
+9,USLP04 - List available stores,User Story,Done,Tiago1260607,LAPR3,Iteration 1 (2026-09-28 + 21 days),M,,P1,5/5
+10,USLP05 - Back-office skeleton,User Story,Done,Tiago1260607,LAPR3,Iteration 1 (2026-09-28 + 21 days),S,,P1,6/6
+11,USLP06 - Import stores and levels from GeoJSON,User Story,Done,Tiago1260607,LAPR3,Iteration 1 (2026-09-28 + 21 days),L,,P1,6/6
+1,USEI01 - Data Import and System Initialization,User Story,Done,GL3ite,ESINF,Iteration 1 (2026-09-28 + 21 days),M,,P0,6/6
+3,USEI02 - Parking Station Monitoring and Control Console,User Story,Done,Tiago1260607,ESINF,Iteration 1 (2026-09-28 + 21 days),S,,P2,6/6
+4,USEI03 - Order Queue Management and Time-Window Filtering,User Story,Done,CarlosPires-lab,ESINF,Iteration 1 (2026-09-28 + 21 days),M,,P1,6/6
+6,USEI04 - Feasibility Check and Single-Robot Assignment,User Story,Done,Jp3teixeira,ESINF,Iteration 1 (2026-09-28 + 21 days),M,,P1,6/6
+8,USEI05 - Complex Order Partitioning Across Multiple Robots,User Story,Done,Jp3teixeira,ESINF,Iteration 1 (2026-09-28 + 21 days),L,,P1,7/7
+12,USBD01 - Project Requirements Document,User Story,Done,GL3ite,BDDAD,Iteration 1 (2026-09-28 + 21 days),M,,P1,5/5
+13,USBD04 - Relational Model (Logical Level),User Story,Done,CarlosPires-lab,BDDAD,Iteration 1 (2026-09-28 + 21 days),L,,P0,5/5
+14,USBD05 - Relational Model Instantiation in Oracle,User Story,Done,CarlosPires-lab,BDDAD,Iteration 1 (2026-09-28 + 21 days),M,,P1,6/6
+106,Bugfix: Validate .csv extension & abort import on malformed line,Bug,Done,GL3ite,,,,,,
+107,USEI04 - Apply cooling rule clarified in the forum,Task,Done,Jp3teixeira,ESINF,Iteration 1 (2026-09-28 + 21 days),,,,
+108,USEI05 - Apply cooling rule clarified in the forum,Task,Done,Jp3teixeira,ESINF,Iteration 1 (2026-09-28 + 21 days),,,,
+15,Daily Meeting 01/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
+16,Sprint Planning 2/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
+95,Daily Meeting 8/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
+96,Daily Meeting 9/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
+97,Daily Meeting 10/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
+98,Daily Meeting 13/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
+101,Daily Meeting 15/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
+102,Daily Meeting 16/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
+103,Daily Meeting 20/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
+105,Daily Meeting 21/10,Task (management),Logbook,,LAPR3,Iteration 1 (2026-09-28 + 21 days),,,,
