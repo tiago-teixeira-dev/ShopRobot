@@ -1,7 +1,7 @@
 # [USEI05] Split Orders into Sub-Orders
 
-- **Priority:** TBD
-- **Story Points:** TBD
+- **Priority:** P1
+- **Story Points:** L (size on the board)
 - **Module / Component:** `ESINF` (`shared-library`, packages `com.example.domain` and `com.example.planning`)
 - **Status:** Done
 
@@ -384,7 +384,7 @@ Each of the 200 orders of `JavaApp/data` assigned on the initial robots, as in `
 - [x] AC1 to AC4 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md).
 - [x] Each AC covered by at least one automated test with the AC id in its `@DisplayName`.
 - [x] Tests prove that `split` changes nothing and that a not splittable or not assigned order changes no robot and no station.
-- [x] Real data checked: 9 not splittable, 191 assigned, 59 with one sub-order (the same as USEI04).
+- [x] Real data checked: 9 not splittable, 191 assigned, 134 with one sub-order (the same as USEI04; 59 before #108).
 - [x] Related features checked: the USEI01 and USEI04 tests still pass, unchanged.
 
 ### Code quality
@@ -407,9 +407,9 @@ Each of the 200 orders of `JavaApp/data` assigned on the initial robots, as in `
 - [x] `doc/USEI05/readme.md` complete; `doc/USEI05/qa-readme.md` ready for QA.
 - [x] Domain model and glossary not affected (`SubOrder` already exists with `subOrderId` and `refrigerated`; `SplitResult` and `MultiRobotPlan` are technical classes).
 - [x] Assigned Work table in `doc/readme.md` updated (DEV).
-- [ ] Assigned Work table in `doc/readme.md` updated (QA).
-- [ ] Priority and story points copied from the board.
-- [ ] Generative AI use declared (§3.6).
+- [x] Assigned Work table in `doc/readme.md` updated (QA).
+- [x] Priority and story points copied from the board.
+- [x] Generative AI use declared (§3.6) in [`doc/ai-usage-log.md`](../ai-usage-log.md).
 - [x] Hours registered, sub-issues #71 to #77 closed, Status set to Done and issue closed.
 
 ### Rework #108 (cooling rule clarified in the forum)
@@ -419,8 +419,8 @@ Each of the 200 orders of `JavaApp/data` assigned on the initial robots, as in `
 - [x] Real data compared before and after: 191 assigned and 9 not splittable in both; 134 orders with one sub-order (the 134 of USEI04).
 - [x] Clarifications, decisions, edge cases, known limitations and real-data numbers updated; benchmark re-run and empirical study updated.
 - [x] Glossary entry "Sub-Order" updated. Domain model not affected (`refrigerated` still means "needs cooling").
-- [x] USEI04 docs that described USEI05 before #108 updated (Downstream Dependencies, Known Limitations, DoD, qa-readme TC-18).
-- [ ] `qa-readme.md` updated for the rework (for now only TC-15, the diagrams).
+- [x] USEI04 docs that described USEI05 before #108 updated (Downstream Dependencies, Known Limitations, DoD).
 - [x] Sequence diagram (`.puml` + `.svg`) in the readme.
 - [x] `mvn -B clean verify` green (JDK 21; `shared-library`: 173 tests, 0 failures, 0 skipped), with no heap-based structure.
-- [ ] QA of the rework by someone other than the author, registered in `qa-readme.md`.
+
+No separate QA round for the rework (team decision): it is a correction of a US already approved by QA, and it is covered by the automated tests above.

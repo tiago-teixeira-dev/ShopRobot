@@ -182,7 +182,7 @@ See Report at [QA & Test Documentation: USLP04](./qa-readme.md)
 
 ## 🔄 Sequence Diagram
 
-![Sequence diagram](sequence-diagram-USLP04.svg)
+![Sequence diagram](sequence-diagram.svg)
 
 (Source: `sequence-diagram.puml`)
 

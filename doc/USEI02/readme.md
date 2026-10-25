@@ -144,7 +144,7 @@ See Report at [QA & Test Documentation: USEI02 Parking Stations Status and Parke
 
 ## 🔄 Sequence Diagram
 
-![Sequence diagram](sequence-diagram-USEI02.svg)
+![Sequence diagram](sequence-diagram.svg)
 
 (Source: `sequence-diagram.puml`)
 

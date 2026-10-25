@@ -2,10 +2,10 @@
 
 This Maven reactor builds three applications and one shared library:
 
-- `shared-library`: shared JDBC, H2, and DAO code
-- `app-one`: the original user-management application
-- `app-two`: a second application using the shared DAO library
-- `app-three`: a third application with unit tests
+- `shared-library`: domain classes, JDBC/H2 DAO code, the CSV import (USEI01) and the ESINF planning code (USEI02 to USEI05)
+- `app-one`: the Shopping app (front office, text UI: USLP03, USLP04)
+- `app-two`: the Back-office app (text UI: USLP05, GeoJSON import USLP06, parking stations USEI02; it also runs the USEI01 CSV import at start-up)
+- `app-three`: the template application, not used in Sprint 1
 
 ## Important
 
@@ -17,7 +17,7 @@ If you really want to change the name of the Java applications, please also **ca
 
 ## Build
 
-From this directory, build all modules and generate JaCoCo reports:
+The build needs **JDK 21** (set `JAVA_HOME` to it). From this directory, build all modules and generate JaCoCo reports:
 
 ```sh
 mvn -B clean verify
@@ -28,13 +28,17 @@ The shared-library coverage report is generated at `shared-library/target/site/j
 
 ## Run
 
-Run either application with Maven and its shared-library dependency on the classpath:
+Run either application with Maven and its shared-library dependency on the classpath. Run the commands from this directory (`JavaApp/`):
 
 ```sh
 mvn -pl app-one -am compile exec:java -Dexec.mainClass=com.example.appone.Main
 mvn -pl app-two -am compile exec:java -Dexec.mainClass=com.example.apptwo.Main
 mvn -pl app-three -am compile exec:java -Dexec.mainClass=com.example.appthree.Main
 ```
+
+Keep `-Dexec.mainClass=...`: without it, Maven stops with "The parameters 'mainClass' ... are missing or invalid".
+
+**`app-two` must be started from `JavaApp/`.** It reads `data/stations.csv`, `data/robots.csv`, `data/orders.csv` and `data/export-norteshopping.geojson` relative to the working directory. Started from another folder (the repository root, `app-two/`, or an IDE run configuration with a different working directory) it prints `[ERROR] Could not read the ... file` and starts with no stations, robots or orders. In IntelliJ, set the working directory of the run configuration to `JavaApp`.
 
 ## Test
 
@@ -44,3 +48,4 @@ Run all tests with:
 mvn -B test
 ```
 
+The benchmarks of the empirical studies are skipped in normal builds. Run them with `-Dbenchmark=true` (see the readmes of USEI03, USEI04 and USEI05).

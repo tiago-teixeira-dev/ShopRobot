@@ -3,7 +3,7 @@
 - **Priority:** P1
 - **Story Points:** M (size on the board)
 - **Module / Component:** `ESINF` (`shared-library`, package `com.example.planning`)
-- **Status:** Testing
+- **Status:** Done
 
 ---
 
@@ -284,7 +284,7 @@ mvn -pl shared-library -am -Dtest=SingleRobotAssignerBenchmark -Dsurefire.failIf
 ## 🏁 Definition of Done (DoD) for this US
 
 ### Functionality and QA
-- [ ] AC1 to AC4 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md).
+- [x] AC1 to AC4 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md).
 - [x] Each AC covered by at least one automated test with the AC id in its `@DisplayName`.
 - [x] Tests prove that `isFeasible` changes nothing and that a not-feasible assignment changes no robot and no station.
 - [x] Related features checked: the USEI01 import tests still pass.
@@ -302,22 +302,22 @@ mvn -pl shared-library -am -Dtest=SingleRobotAssignerBenchmark -Dsurefire.failIf
 - [x] Empirical study backed by a benchmark that is in the repository and can be re-run.
 
 ### Integration
-- [ ] Merged into `main` (trunk-based), with the commits linked to issue #6.
+- [x] Merged into `main` (trunk-based), with the commits tagged `[USEI04]` or linked to #70 and #107 (not to issue #6).
 - [ ] Nightly build green after the merge.
 
 ### Documentation and board
 - [x] `doc/USEI04/readme.md` complete; `doc/USEI04/qa-readme.md` ready for QA.
 - [x] Domain model and glossary not affected (`OrderLoad` and `AssignmentResult` are technical classes, not business concepts).
 - [x] Assigned Work table in `doc/readme.md` updated (DEV).
-- [ ] Assigned Work table in `doc/readme.md` updated (QA).
-- [ ] Generative AI use declared (§3.6).
+- [x] Assigned Work table in `doc/readme.md` updated (QA).
+- [x] Generative AI use declared (§3.6) in [`doc/ai-usage-log.md`](../ai-usage-log.md).
 - [ ] Hours registered, sub-issues closed, Status set to Done and issue closed.
 
 ### Rework #107 (cooling rule clarified in the forum)
 - [x] R1 and R2 applied in `canCarryAlone` with `OrderLoad.needsCooling()`; R3 applied in the robot choice (D4 rewritten, D9 added).
 - [x] Tests written first (TDD) for R1 to R3, with the AC id in their `@DisplayName`.
 - [x] Clarifications, edge cases, known limitations and real-data numbers updated; benchmark re-run and empirical study updated.
-- [x] `qa-readme.md` addendum ready for QA.
 - [x] `mvn -B clean verify` green (JDK 21; `shared-library`: 173 tests, 0 failures, 0 skipped after #108, which enabled the two USEI05 tests again), with no heap-based structure.
-- [ ] QA of the rework by someone other than the author (see the addendum in `qa-readme.md`).
 - [x] USEI05 aligned with R1 to R3 and its two disabled tests enabled again (#108).
+
+No separate QA round for the rework (team decision): it is a correction of a US already approved by QA, and it is covered by the automated tests above.

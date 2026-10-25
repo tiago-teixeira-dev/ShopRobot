@@ -133,5 +133,3 @@ Not applicable yet: there is no business logic to diagram.
 * [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 * [ ] Generative AI use declared, if used (§3.6)
 * [ ] Hours registered, sub-issues closed, Status set to Done
-
-*(Full list: [Definition of Done](../definition-of-done.md))*

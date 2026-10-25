@@ -56,7 +56,6 @@
 | **TC-12** | USEI04 not broken | Automated | — | 1. Run `SingleRobotAssignerTest` | The 22 USEI04 tests pass unchanged. | 🟢 PASS | 2026-10-23 | None |
 | **TC-13** | Data structures and no heap | Code Review | — | 1. Review `SubOrder`, `OrderSplitter`, `MultiRobotAssigner`, `MultiRobotPlan` | `ArrayList` + `List.sort`, `HashSet`, `HashMap`; no `PriorityQueue` or other heap; occupancy derived, not stored. | 🟢 PASS | 2026-10-23 | None |
 | **TC-14** | Empirical study | Manual | — | 1. Review the report in `readme.md` 2. Optionally re-run the benchmark | The tables come from the benchmark (two runs, same counts); the real-data counts are 9 / 191 / 59 with K distribution `{1=59, 2=76, 3=26, 4=23, 5=7}`; the interpretation matches the complexity analysis and states where it does not. | 🟢 PASS | 2026-10-23 | None |
-| **TC-15** | Sequence diagram matches the code (#108) | Code Review | — | 1. Compare `sequence-diagram.svg` (readme, "Sequence Diagram") with `MultiRobotAssigner.assign`, `OrderSplitter.split`, `SingleRobotAssigner.isFeasible`, `SplitResult` and `MultiRobotPlan` | Every arrow is a real call, in the same order; the `break`, `opt`, `loop` and `alt` fragments match the code (R2 shortcut, R4 sharing, robot preference by load R1/R3, all or nothing). | ⏳ To run | | |
 
 ### Execution Log
 

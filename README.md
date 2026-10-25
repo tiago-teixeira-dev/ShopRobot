@@ -1,47 +1,36 @@
-# Repository of the Integrative Project of the 3th Semester of LEI
+# ShopRobot: Integrative Project of the 3rd Semester of LEI (2026/27), team 2DH04
 
-[Project Management](./management/README.md)
+ShopRobot is a proof of concept of autonomous robots that collect a customer's purchases in the shops of a shopping location and deliver them to a delivery spot.
 
-[Technical Documentaion of the Project](./doc/readme.md)
+- [Project Management](./management/README.md)
+- [Technical Documentation of the Project](./doc/readme.md) (glossary, domain model, assigned work and one folder per user story)
+- [Generative AI usage log](./doc/ai-usage-log.md)
 
-## General Instructions
+## Folders
 
-This is a template of the structure of the repository you should use.
+| Folder | Content |
+| :--- | :--- |
+| `doc/` | Technical documentation: glossary, domain model and one folder per user story (`readme.md` with its own DoR/DoD, `qa-readme.md`, diagrams, SQL scripts for BDDAD). |
+| `JavaApp/` | Maven project (Java 21): `app-one` Shopping app, `app-two` Back-office app, `shared-library` (domain, DAO, CSV import and ESINF planning), `app-three` (template, not used yet). See [JavaApp/README.md](./JavaApp/README.md). |
+| `JavaApp/data/` | Input data: robots, stations and orders (CSV) and the NorteShopping GeoJSON file. |
+| `management/` | Sprint reports, burndown chart and self and peer assessment files. |
+| `lib/` | PlantUML jar used by `generate-diagrams.sh`. The jar is not in Git (`*.jar` is ignored). |
 
-Students should follow the struture of the template but the actual contents are only for illustration.
+## Build and run
 
-Please consider the following instructions.
+Requires **JDK 21** and Maven. Run every command from the `JavaApp/` folder:
 
-You may remove this section after reading and applying its guidelines.
+```sh
+cd JavaApp
+mvn -B clean verify
+mvn -pl app-one -am compile exec:java -Dexec.mainClass=com.example.appone.Main
+mvn -pl app-two -am compile exec:java -Dexec.mainClass=com.example.apptwo.Main
+```
 
-### Folders and Files
+**The back-office (`app-two`) must be started from `JavaApp/`.** It reads `data/stations.csv`, `data/robots.csv`, `data/orders.csv` and `data/export-norteshopping.geojson` relative to the working directory. Started from another folder (the repository root, the module folder, or an IDE run configuration with a different working directory) it prints `[ERROR] Could not read the ... file` and starts with no stations, robots or orders. In IntelliJ, set the working directory of the run configuration to `JavaApp`.
 
-#### Doc
+Both applications use an H2 in-memory database, so the data is lost when they close and is not shared between them (see the known limitations of USLP05 and USLP06). The SQL for Oracle is in `doc/USBD04` and `doc/USBD05`.
 
-Ihis is the folder that should contain the technical documentation of the project
+## Diagrams
 
-Inside there is a **domain-model** folder that contains the domain model in PlantUML.
-
-There is also a **glossary** folder where you should put the glossary of the project.
-
-Each User Story should have a sub folder for its technical documentation. There is an example in the folder **doc/USLP01**.
-
-#### Application Folders
-
-The code for each application of the project should reside in a specific folder. In this template you will find a **JavaApp** folder that includes three example java application and one shared library, and uses maven, a H2 database and the DAO pattern.
-
-#### Lib
-
-This folders contains the PlantUML jar file that is used to generate the PlantUML **svg** output files.
-
-#### .gitignore
-
-Please keep the **.gitignore** file updated so that no garbage is added to the repository!
-
-### IMPORTANT
-
-As far as possible all diagrams should be produced in PlantUML. Their source code should reside in **puml** files and the graphical output in **svg** files.
-
-You can use the **generate-diagrams.sh** script to generate the **svg** files for all **puml** files inside the **doc** folder.
-
-Do not forget to generate the **svg** files after changes to **puml** files.
+All diagrams are produced in PlantUML. The source is in `.puml` files and the output in `.svg` files, next to each other in `doc/`. With `lib/plantuml.jar` in place, `./generate-diagrams.sh` (run from the repository root) generates the SVG files for every `.puml` file in `doc/`. Generate the SVG files again after any change to a `.puml` file.

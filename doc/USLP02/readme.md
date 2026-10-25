@@ -1,10 +1,10 @@
 # [USLP02] Project Glossary
 
 * **Priority:** High
-* **Size:** M
+* **Size:** S
 * **Area / Sprint:** LAPR3 (also covers USBD02) / Sprint 1
 * **Module / Component:** Documentation / `doc/glossary`
-* **Status:** Testing
+* **Status:** Done
 
 ---
 
@@ -134,12 +134,10 @@ Not applicable (documentation only).
 
 ## 🏁 Definition of Done (DoD)
 
-Common items: see [`doc/definition-of-done.md`](../definition-of-done.md). Items of this US:
-
-* [ ] Acceptance Criteria verified by someone other than the author ([qa-readme.md](./qa-readme.md)).
+* [x] Acceptance Criteria verified by someone other than the author ([qa-readme.md](./qa-readme.md)).
 * [x] Glossary written in `doc/glossary/readme.md` and integrated in `main` (see the Git rules of the team).
-* [ ] Consistent with the domain model (USLP01) after the review.
-* [ ] `doc/USLP02/readme.md` and `qa-readme.md` complete.
+* [x] Consistent with the domain model (USLP01) after the review.
+* [x] `doc/USLP02/readme.md` and `qa-readme.md` complete.
 * [x] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
 * [ ] Generative AI use declared, if used (§3.6), at the project defence.
 * [ ] Hours registered, sub-issues closed, Status set to Done.

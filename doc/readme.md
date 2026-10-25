@@ -1,4 +1,4 @@
-# Technical Documentation for Team XXX
+# Technical Documentation for Team 2DH04
 
 ## Glossary
 
@@ -19,7 +19,7 @@ NOTE: the domain model should:
 - include enumerates if necessary;
 - you may also include meaninfull methods realated to the business.
 
-**Example Domain Model Diagram**
+**Domain Model Diagram**
 
 ![Domain Model](./domain-model/domain-model.svg)
 
@@ -29,27 +29,29 @@ Please keep this table updated at all times!
 
 ### 🏃 Sprint 1 Work Summary
 
+USBD02 is the same deliverable as USLP02, and USBD03 the same as USLP01, so they link to those folders.
+
 **DEV**
 | Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **John Doe** | [USLP01](./USLP01/readme.md), US-102 | — | US-301 | — | — |
-| **Jane Smith** | — | US-201, US-202 | — | US-401 | — |
-| **Alex Rivera** | US-103 | — | — | — | US-501, US-502 |
-| **Maria Garcia** | — | US-203 | US-302, US-303 | — | — |
-| **David Chen** | — | — | — | US-402, US-403 | US-503 |
-| **João Teixeira** | [USLP02](./USLP02/readme.md) | — | [USEI04](./USEI04/readme.md), [USEI05](./USEI05/readme.md) | — | — |
+| **Carlos Pires** | [USLP01](./USLP01/readme.md) | [USBD03](./USLP01/readme.md), [USBD04](./USBD04/readme.md), [USBD05](./USBD05/readme.md) | [USEI03](./USEI03/readme.md) | — | — |
+| **Gonçalo Leite** | [USLP03](./USLP03/readme.md) | [USBD01](./USBD01/readme.md) | [USEI01](./USEI01/readme.md) | — | — |
+| **João Teixeira** | [USLP02](./USLP02/readme.md) | [USBD02](./USLP02/readme.md) | [USEI04](./USEI04/readme.md), [USEI05](./USEI05/readme.md) | — | — |
+| **Tiago Teixeira** | [USLP04](./USLP04/readme.md), [USLP05](./USLP05/readme.md), [USLP06](./USLP06/readme.md) | — | [USEI02](./USEI02/readme.md) | — | — |
 
 **QA**
 
 | Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **John Doe** | US-101, US-102 | — | US-301 | — | — |
-| **Jane Smith** | [USLP01](USLP01/qa-readme.md) | US-201, US-202 | — | US-401 | — |
-| **Alex Rivera** | US-103 | — | — | — | US-501, US-502 |
-| **Maria Garcia** | — | US-203 | US-302, US-303 | — | — |
-| **David Chen** | — | — | — | US-402, US-403 | US-503 |
-| **Tiago Teixeira** | [USLP02](./USLP02/qa-readme.md) | — | — | — | — |
+| **Carlos Pires** | [USLP04](./USLP04/qa-readme.md), [USLP05](./USLP05/qa-readme.md), [USLP06](./USLP06/qa-readme.md) | — | [USEI02](./USEI02/qa-readme.md) | — | — |
+| **Gonçalo Leite** | — | — | [USEI03](./USEI03/qa-readme.md), [USEI04](./USEI04/qa-readme.md), [USEI05](./USEI05/qa-readme.md) | — | — |
+| **João Teixeira** | [USLP01](./USLP01/qa-readme.md), [USLP03](./USLP03/qa-readme.md) | [USBD03](./USLP01/qa-readme.md) | — | — | — |
+| **Tiago Teixeira** | [USLP02](./USLP02/qa-readme.md) | [USBD01](./USBD01/qa-readme.md), [USBD02](./USLP02/qa-readme.md), [USBD04](./USBD04/qa-readme.md), [USBD05](./USBD05/qa-readme.md) | [USEI01](./USEI01/qa-readme.md) | — | — |
 
 ### 🏃 Sprint 2 Work Summary
 
 ### 🏃 Sprint 3 Work Summary
+
+## Generative AI Usage
+
+[AI usage log](./ai-usage-log.md) (project statement §3.6).
