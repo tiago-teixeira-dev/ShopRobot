@@ -318,6 +318,6 @@ mvn -pl shared-library -am -Dtest=SingleRobotAssignerBenchmark -Dsurefire.failIf
 - [x] Tests written first (TDD) for R1 to R3, with the AC id in their `@DisplayName`.
 - [x] Clarifications, edge cases, known limitations and real-data numbers updated; benchmark re-run and empirical study updated.
 - [x] `qa-readme.md` addendum ready for QA.
-- [x] `mvn -B clean verify` green (JDK 21; `shared-library`: 148 tests, 0 failures, 2 skipped, the two USEI05 tests for #108), with no heap-based structure.
+- [x] `mvn -B clean verify` green (JDK 21; `shared-library`: 173 tests, 0 failures, 0 skipped after #108, which enabled the two USEI05 tests again), with no heap-based structure.
 - [ ] QA of the rework by someone other than the author (see the addendum in `qa-readme.md`).
 - [x] USEI05 aligned with R1 to R3 and its two disabled tests enabled again (#108).

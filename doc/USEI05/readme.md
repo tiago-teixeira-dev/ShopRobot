@@ -208,6 +208,16 @@ See Report at [QA & Test Documentation: USEI05 Split Orders into Sub-Orders](./q
 
 ---
 
+## 🔄 Sequence Diagram
+
+![Sequence diagram](sequence-diagram.svg)
+
+(Source: `sequence-diagram.puml`)
+
+Every arrow is a call in the current code (`MultiRobotAssigner.assign`), in the order it happens. Simple getters and assignments are left out; the notes say what each step reads or keeps. The USEI04 check (`isFeasible`) is drawn in the USEI04 sequence diagram.
+
+---
+
 ## 📊 Report: Operations, Data Structures, Complexity and Empirical Study
 
 ### 1. Operations and Data Structures Justification
@@ -410,6 +420,7 @@ Each of the 200 orders of `JavaApp/data` assigned on the initial robots, as in `
 - [x] Clarifications, decisions, edge cases, known limitations and real-data numbers updated; benchmark re-run and empirical study updated.
 - [x] Glossary entry "Sub-Order" updated. Domain model not affected (`refrigerated` still means "needs cooling").
 - [x] USEI04 docs that described USEI05 before #108 updated (Downstream Dependencies, Known Limitations, DoD, qa-readme TC-18).
-- [x] `qa-readme.md` addendum ready for QA.
+- [ ] `qa-readme.md` updated for the rework (for now only TC-15, the diagrams).
+- [x] Sequence diagram (`.puml` + `.svg`) in the readme.
 - [x] `mvn -B clean verify` green (JDK 21; `shared-library`: 173 tests, 0 failures, 0 skipped), with no heap-based structure.
-- [ ] QA of the rework by someone other than the author (see the addendum in `qa-readme.md`).
+- [ ] QA of the rework by someone other than the author, registered in `qa-readme.md`.

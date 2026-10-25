@@ -1,0 +1,116 @@
+@startuml
+title USEI05 - Split an order and assign its sub-orders to robots
+
+actor "System Operator" as SO
+participant "MultiRobotAssigner" as MRA
+participant "OrderSplitter" as OS
+participant "SingleRobotAssigner" as SRA
+participant "SplitResult" as SR
+participant "robot : Robot" as R
+participant "MultiRobotPlan" as MRP
+
+note over SO, MRA
+  No console menu yet: called from code and tests.
+  assign(order) uses the default minimum battery, 20%.
+end note
+
+SO -> MRA : assign(order, minBatteryPct)
+activate MRA
+
+MRA -> OS : split(order, minBatteryPct)
+activate OS
+note right of OS
+  validateMinBattery and validateOrder:
+  invalid minimum, null order or order
+  without items -> IllegalArgumentException
+end note
+
+OS -> SRA : isFeasible(order, minBatteryPct)
+note right of SRA : USEI04 check\n(see the USEI04 sequence diagram)
+break the whole order fits one robot (R2, D15)
+  OS -> SR : split(order, List.of(wholeOrder(order)))
+  note right of SR : one sub-order <orderId>-1\nwith every item
+end
+
+note right of OS : one pass over order.getItems():\ncoolingItems and otherItems
+OS -> OS : largestAvailableRobot(false, minBatteryPct)
+note right of OS : one pass over SystemData.getRobots(), O(R)
+break no available robot
+  OS -> SR : notSplittable(order, reason)
+end
+OS -> OS : largestAvailableRobot(true, minBatteryPct)
+break items that need cooling and no available robot with cooling
+  OS -> SR : notSplittable(order, reason)
+end
+
+OS -> OS : splitClass(orderId, coolingItems, largestCooling, minBatteryPct, subOrders)
+note right of OS
+  one sub-order if one robot carries them all (D5),
+  else first fit, largest first (D6).
+  These sub-orders need a robot with cooling (R1).
+end note
+opt every item that needs cooling was placed
+  OS -> OS : shareCoolingSubOrders(otherItems, subOrders, largestCooling)
+  note right of OS
+    R4 (D16): items without cooling, largest first,
+    go into the first sub-order with cooling items
+    where they still fit
+  end note
+  OS -> OS : splitClass(orderId, leftOver, largest, minBatteryPct, subOrders)
+  note right of OS : items without cooling left ->\nsub-orders without cooling (D5, D6)
+end
+break an item is bigger than the largest robot it can use
+  OS -> SR : notSplittable(order, reason)
+end
+OS -> SR : split(order, subOrders)
+OS --> MRA : split
+deactivate OS
+note over MRA, OS
+  each break returns its SplitResult at once.
+  split changes no robot and no station (D1)
+end note
+
+break not splittable (split.isSplittable() is false)
+  MRA -> MRP : notSplittable(split)
+  MRA --> SO : plan (reason)
+  note over SO, MRA : nothing changes
+end
+
+MRA -> OS : largestAvailableRobot(true, minBatteryPct)
+MRA -> OS : largestAvailableRobot(false, minBatteryPct)
+note over MRA, OS
+  choosingOrder.sort(largestSubOrderFirst(...)):
+  sub-orders with cooling items first, then the
+  larger ones (D9) - O(K log K)
+end note
+
+loop each sub-order in choosing order
+  MRA -> MRA : findBestRobot(OrderLoad.ofSubOrder(subOrder), minBatteryPct, usedRobotIds)
+  note right of MRA
+    preference by load: BEST_ROBOT_FIRST if it needs
+    cooling, else WITHOUT_COOLING_FIRST (R1, R3).
+    One pass over SystemData.getRobots(): isAvailable,
+    not used yet, canCarryAlone - O(R).
+    null -> missingRobots++, else keep the robot
+  end note
+end
+
+alt robots missing (missingRobots > 0) - AC4
+  MRA -> MRP : notAssigned(split, missingRobots)
+  MRA --> SO : plan (N robot(s) missing)
+  note over SO, MRA : no robot changed (all or nothing, D10)
+else every sub-order has a robot - AC2
+  loop each chosen robot
+    MRA -> R : setStatus(Robot.BUSY)
+  end
+  note right of R
+    only now READY -> BUSY; its station
+    gets one more free spot (derived, D12)
+  end note
+  MRA -> MRP : assigned(split, robotBySubOrderId)
+  MRA --> SO : plan (sub-orders and robot of each one)
+  note over SO, MRA : plan.toString() is the summary (AC3)
+end
+deactivate MRA
+
+@enduml
