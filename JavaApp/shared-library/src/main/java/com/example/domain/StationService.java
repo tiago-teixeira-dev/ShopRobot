@@ -15,9 +15,7 @@ import java.util.Map;
 public class StationService {
 
     /** Robots are sorted by battery, highest first; on a tie, by id. */
-    private static final Comparator<Robot> BY_BATTERY_DESC =
-            Comparator.comparingInt(Robot::getBatteryPct).reversed()
-                    .thenComparing(Robot::getId);
+    private static final Comparator<Robot> BY_BATTERY_DESC = Comparator.comparingInt(Robot::getBatteryPct).reversed().thenComparing(Robot::getId);
 
     private final SystemData systemData;
 
@@ -49,7 +47,7 @@ public class StationService {
         List<StationStatus> result = new ArrayList<>();
         for (Station station : systemData.getStations().values()) {
             int occupied = parkedCount.getOrDefault(station.getId(), 0);
-            int free = station.getMaxCapacity() - occupied;
+            int free = Math.max(0, station.getMaxCapacity() - occupied);
             result.add(new StationStatus(station, occupied, free));
         }
         return result;
@@ -71,7 +69,7 @@ public class StationService {
                 parked.add(robot);
             }
         }
-        parked.sort(BY_BATTERY_DESC);
+        parked.sort(new RobotBatteryComparator());
         return parked;
     }
 
