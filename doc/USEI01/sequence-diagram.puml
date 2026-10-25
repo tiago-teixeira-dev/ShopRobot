@@ -1,0 +1,63 @@
+@startuml
+title USEI01 - Import of stations, robots and purchase orders
+
+actor "System Planner" as SP
+participant "Main" as M
+participant "CsvImporter" as CI
+participant "CSV file" as F
+participant "SystemData" as SD
+
+SP -> M : start the application
+activate M
+M -> SD : new SystemData()
+note right of SD
+  AC2: one HashMap<id, entity>
+  for stations, robots and orders
+  (search by id in O(1))
+end note
+
+loop for each file, in this order: stations, robots, orders
+  M -> CI : load<Kind>(file, systemData)
+  activate CI
+
+  alt the file does not end with ".csv"
+    CI --> SP : [ERROR] Invalid file extension
+    CI --> M : return (nothing loaded)
+  else the extension is valid
+    CI -> CI : create a temporary map
+
+    loop each data line (the header is skipped)
+      CI -> F : readLine()
+      F --> CI : line
+      CI -> CI : split(",") and convert the fields
+
+      opt robots with status READY, CHARGING or MAINTENANCE
+        CI -> SD : get the station of the robot
+        CI -> CI : the station must exist and\nnot be full (parked robots < capacity)
+      end
+
+      CI -> CI : create the entity
+      note right of CI : orders: lines with the same order id\nare grouped in one Order
+      break a problem was found in the steps above
+        CI --> SP : [ERROR] line number and reason (AC3)\n[ERROR] Import aborted. Nothing loaded.
+        CI --> M : return (temporary map discarded)
+      end
+      CI -> CI : add the entity to the temporary map
+    end
+
+    CI -> SD : putAll(temporary map)
+    note right of CI : AC1: loaded only if\nevery line is valid
+    CI --> M : return
+  end
+  deactivate CI
+end
+
+M --> SP : "System Data Initialization Complete."\nRobots, Stations and Orders count
+deactivate M
+
+note over M, SD
+  Problems: bad line, missing or invalid value, unknown station,
+  station full, file that cannot be read.
+  The loaders return nothing, so Main goes on after a cancel.
+end note
+@enduml
