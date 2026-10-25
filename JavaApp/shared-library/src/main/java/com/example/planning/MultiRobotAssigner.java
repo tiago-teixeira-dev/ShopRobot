@@ -16,10 +16,11 @@ import java.util.Set;
 /**
  * Splits an order into sub-orders and assigns each sub-order to a different robot (USEI05, phase 2).
  * <p>
- * The sub-orders choose their robot one at a time: refrigerated ones first (only robots with cooling
- * can take them), then the larger ones first. Each takes, among the available robots that are not
- * used yet and can carry it ({@link SingleRobotAssigner#canCarryAlone}), the one with the highest
- * battery, a tie going to the lowest id (the USEI04 rule).
+ * The sub-orders choose their robot one at a time: the ones with cooling items first (only robots with
+ * cooling can take them, forum rule R1), then the larger ones first. Each takes, among the available
+ * robots that are not used yet and can carry it ({@link SingleRobotAssigner#canCarryAlone}), the best one
+ * by the USEI04 rule: the highest battery, a tie going to the lowest id; for a sub-order without cooling
+ * items, robots without cooling come first (forum rule R3).
  * </p>
  * <p>
  * All or nothing: only when every sub-order has a robot do those robots change from READY to BUSY,
@@ -106,17 +107,21 @@ public class MultiRobotAssigner {
 
     /**
      * Finds, in one pass, the best available robot that is not used yet and can carry the load.
+     * The order of preference is the one of USEI04: {@code BEST_ROBOT_FIRST} when the load needs cooling
+     * (only robots with cooling can carry it, R1), {@code WITHOUT_COOLING_FIRST} otherwise (R3).
      * Changes nothing. O(R).
      *
      * @return the best robot, or null if there is none
      */
     private Robot findBestRobot(OrderLoad load, int minBatteryPct, Set<String> usedRobotIds) {
+        Comparator<Robot> preference = load.needsCooling()
+                ? SingleRobotAssigner.BEST_ROBOT_FIRST : SingleRobotAssigner.WITHOUT_COOLING_FIRST;
         Robot best = null;
         for (Robot robot : systemData.getRobots().values()) {
             if (SingleRobotAssigner.isAvailable(robot, minBatteryPct)
                     && !usedRobotIds.contains(robot.getId())
                     && SingleRobotAssigner.canCarryAlone(robot, load)
-                    && (best == null || SingleRobotAssigner.BEST_ROBOT_FIRST.compare(robot, best) < 0)) {
+                    && (best == null || preference.compare(robot, best) < 0)) {
                 best = robot;
             }
         }
@@ -124,8 +129,8 @@ public class MultiRobotAssigner {
     }
 
     /**
-     * Choosing order: refrigerated first, then larger dominant size (for the largest robot of its
-     * class, as in the split), then higher weight, then id.
+     * Choosing order: refrigerated first (at least one cooling item), then larger dominant size (for the
+     * largest robot it can use, as in the split), then higher weight, then id.
      */
     private static Comparator<SubOrder> largestSubOrderFirst(Robot largestCooling, Robot largest) {
         Comparator<SubOrder> bySize = Comparator.comparingDouble(subOrder -> OrderSplitter.dominantSize(

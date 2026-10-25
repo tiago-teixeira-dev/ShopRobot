@@ -57,7 +57,8 @@ public final class OrderLoad {
     /**
      * Builds the load of a sub-order from the totals it already keeps (USEI05), so that
      * {@link SingleRobotAssigner#canCarryAlone} can be reused for sub-orders.
-     * A sub-order never mixes cooling, so either every item needs cooling or none does.
+     * A sub-order may mix items with and without cooling (forum rule R4), so its own count of items
+     * that need cooling is used: the load needs cooling as soon as one item does (R1).
      * <p>Time complexity: O(1).</p>
      *
      * @param subOrder the sub-order
@@ -71,9 +72,8 @@ public final class OrderLoad {
         if (subOrder.getItemCount() == 0) {
             throw new IllegalArgumentException("Sub-order " + subOrder.getId() + " has no items.");
         }
-        int itemCount = subOrder.getItemCount();
-        return new OrderLoad(subOrder.getTotalWeight(), subOrder.getTotalVolume(), itemCount,
-                subOrder.isRefrigerated() ? itemCount : 0);
+        return new OrderLoad(subOrder.getTotalWeight(), subOrder.getTotalVolume(), subOrder.getItemCount(),
+                subOrder.getCoolingItemCount());
     }
 
     /** @return the total weight of the order in kg */

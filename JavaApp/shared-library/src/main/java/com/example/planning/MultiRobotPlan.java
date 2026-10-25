@@ -119,9 +119,20 @@ public final class MultiRobotPlan {
                     "robot %s (battery %d%%, station %s)", robot.getId(), robot.getBatteryPct(), robot.getStationId());
             summary.append(System.lineSeparator()).append(String.format(Locale.ROOT,
                     "  %-12s | %-16s | %3d item(s) | %8.2f kg | %8.2f l | %s", subOrder.getId(),
-                    subOrder.isRefrigerated() ? "refrigerated" : "non-refrigerated", subOrder.getItemCount(),
+                    coolingLabel(subOrder), subOrder.getItemCount(),
                     subOrder.getTotalWeight(), subOrder.getTotalVolume(), robotText));
         }
         return summary.toString();
+    }
+
+    /**
+     * Cooling of a sub-order for the summary: "refrigerated" when every item needs cooling, "mixed" when
+     * only some do (forum rule R4), "non-refrigerated" when none does. O(1).
+     */
+    private static String coolingLabel(SubOrder subOrder) {
+        if (subOrder.getCoolingItemCount() == 0) {
+            return "non-refrigerated";
+        }
+        return subOrder.getCoolingItemCount() == subOrder.getItemCount() ? "refrigerated" : "mixed";
     }
 }

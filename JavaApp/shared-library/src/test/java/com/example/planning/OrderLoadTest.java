@@ -83,7 +83,7 @@ class OrderLoadTest {
     @Test
     @DisplayName("AC1 - the load needs cooling when at least one item needs cooling (USEI04, R1)")
     void ac1NeedsCoolingWhenAnyItemNeedsCooling() {
-        SubOrder refrigerated = new SubOrder("O00001-1", "O00001", true);
+        SubOrder refrigerated = new SubOrder("O00001-1", "O00001");
         refrigerated.addItem(item(1.0, 1.0, true));
 
         assertTrue(OrderLoad.of(order(item(1.0, 1.0, true), item(1.0, 1.0, true))).needsCooling());
@@ -102,25 +102,33 @@ class OrderLoadTest {
     }
 
     /**
-     * Tests that the load of a sub-order uses its totals and its cooling flag (USEI05).
+     * Tests that the load of a sub-order uses its totals and its items that need cooling (USEI05),
+     * also for a sub-order that mixes items with and without cooling (forum rule R4).
      */
     @Test
-    @DisplayName("AC2 - the load of a sub-order has its totals and its cooling flag")
+    @DisplayName("AC2 - the load of a sub-order has its totals and its cooling items, also when mixed (R4)")
     void ac2LoadOfSubOrder() {
-        SubOrder refrigerated = new SubOrder("O00001-1", "O00001", true);
+        SubOrder refrigerated = new SubOrder("O00001-1", "O00001");
         refrigerated.addItem(item(1.5, 2.0, true));
         refrigerated.addItem(item(0.5, 1.0, true));
-        SubOrder nonRefrigerated = new SubOrder("O00001-2", "O00001", false);
+        SubOrder nonRefrigerated = new SubOrder("O00001-2", "O00001");
         nonRefrigerated.addItem(item(4.0, 9.0, false));
+        SubOrder mixed = new SubOrder("O00001-3", "O00001");
+        mixed.addItem(item(1.0, 1.0, true));
+        mixed.addItem(item(2.0, 2.0, false));
 
         OrderLoad coolingLoad = OrderLoad.ofSubOrder(refrigerated);
         OrderLoad otherLoad = OrderLoad.ofSubOrder(nonRefrigerated);
+        OrderLoad mixedLoad = OrderLoad.ofSubOrder(mixed);
 
         assertEquals(2.0, coolingLoad.getTotalWeight(), 1e-9);
         assertEquals(3.0, coolingLoad.getTotalVolume(), 1e-9);
         assertEquals(2, coolingLoad.getItemCount());
         assertTrue(coolingLoad.isAllCooling());
         assertEquals("NONE", otherLoad.getCoolingDescription());
+        assertEquals(1, mixedLoad.getCoolingItemCount());
+        assertTrue(mixedLoad.needsCooling());
+        assertEquals("MIXED", mixedLoad.getCoolingDescription());
     }
 
     /**
@@ -131,6 +139,6 @@ class OrderLoadTest {
     void ac2NullOrEmptySubOrderIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> OrderLoad.ofSubOrder(null));
         assertThrows(IllegalArgumentException.class,
-                () -> OrderLoad.ofSubOrder(new SubOrder("O00001-1", "O00001", false)));
+                () -> OrderLoad.ofSubOrder(new SubOrder("O00001-1", "O00001")));
     }
 }

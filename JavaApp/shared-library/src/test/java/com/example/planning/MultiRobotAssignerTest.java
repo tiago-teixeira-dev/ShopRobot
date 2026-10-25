@@ -7,7 +7,6 @@ import com.example.domain.Station;
 import com.example.domain.SubOrder;
 import com.example.domain.SystemData;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -136,7 +135,7 @@ class MultiRobotAssignerTest {
 
     /**
      * Tests that refrigerated sub-orders choose first and get a robot with cooling even when the
-     * non-refrigerated robot has a higher battery.
+     * non-refrigerated robot has a higher battery. The order (11 kg) does not fit one robot, so it is split.
      */
     @Test
     @DisplayName("AC2 - refrigerated sub-orders choose first and get a robot with cooling")
@@ -144,7 +143,7 @@ class MultiRobotAssignerTest {
         addRobot("R0001", 10.0, 10.0, true, 50, Robot.READY, "S001");
         addRobot("R0002", 10.0, 10.0, false, 100, Robot.READY, "S002");
 
-        MultiRobotPlan plan = assigner.assign(order("O1", item("Book", 5.0, false), item("Milk", 5.0, true)));
+        MultiRobotPlan plan = assigner.assign(order("O1", item("Book", 6.0, false), item("Milk", 5.0, true)));
 
         assertTrue(plan.isAssigned());
         assertTrue(plan.getSubOrders().get(0).isRefrigerated());
@@ -251,7 +250,6 @@ class MultiRobotAssignerTest {
      * Tests that an order that fits one robot gets the same robot as the USEI04 single-robot assignment.
      */
     @Test
-    @Disabled("Cooling rule from the forum changed USEI04 (#107); re-enable and update in #108 - USEI05")
     @DisplayName("AC2 - an order that fits one robot gets the same robot as USEI04")
     void ac2OrderThatFitsOneRobotGetsTheUsei04Robot() {
         addRobot("R0001", 50.0, 100.0, false, 60, Robot.READY, "S001");
@@ -265,6 +263,72 @@ class MultiRobotAssignerTest {
 
         assertEquals(1, plan.getSubOrders().size());
         assertEquals(single.getRobot().getId(), robotIdOf(plan, 0));
+    }
+
+    /**
+     * Tests that a mixed order that one robot with cooling can carry is not split and gets the same robot
+     * as USEI04 (forum rule R2): the robot with cooling with the highest battery, even if a robot without
+     * cooling has more battery.
+     */
+    @Test
+    @DisplayName("AC2 - a mixed order that fits one robot with cooling stays whole and gets the USEI04 robot (R2)")
+    void ac2MixedOrderThatFitsOneCoolingRobotGetsTheUsei04Robot() {
+        addRobot("R0001", 50.0, 100.0, false, 99, Robot.READY, "S001");
+        addRobot("R0002", 20.0, 20.0, true, 60, Robot.READY, "S002");
+        addRobot("R0003", 50.0, 100.0, true, 85, Robot.READY, "S001");
+        Order order = order("O1", item("Milk", 2.0, true), item("Book", 10.0, false));
+        AssignmentResult single = new SingleRobotAssigner(data).assign(order);
+        single.getRobot().setStatus(Robot.READY);
+
+        MultiRobotPlan plan = assigner.assign(order);
+
+        assertTrue(plan.isAssigned());
+        assertEquals(1, plan.getSubOrders().size());
+        assertEquals(2, plan.getSubOrders().get(0).getItemCount());
+        assertEquals("R0003", robotIdOf(plan, 0));
+        assertEquals(single.getRobot().getId(), robotIdOf(plan, 0));
+    }
+
+    /**
+     * Tests that a sub-order with a cooling item goes to a robot with cooling, even when a robot without
+     * cooling has more battery (forum rule R1). The order (18 kg) is split into a mixed sub-order
+     * (Milk + Box A, R4) and Box B.
+     */
+    @Test
+    @DisplayName("AC2 - a sub-order with a cooling item never goes to a robot without cooling, even with more battery (R1)")
+    void ac2SubOrderWithCoolingItemGetsARobotWithCooling() {
+        addRobot("R0001", 10.0, 10.0, true, 40, Robot.READY, "S001");
+        addRobot("R0002", 10.0, 10.0, false, 100, Robot.READY, "S002");
+        addRobot("R0003", 10.0, 10.0, false, 90, Robot.READY, "S001");
+
+        MultiRobotPlan plan = assigner.assign(order("O1", item("Box A", 8.0, false),
+                item("Milk", 2.0, true), item("Box B", 8.0, false)));
+
+        assertTrue(plan.isAssigned());
+        assertEquals(2, plan.getSubOrders().size());
+        SubOrder mixed = plan.getSubOrders().get(0);
+        assertTrue(mixed.isRefrigerated());
+        assertEquals(2, mixed.getItemCount());
+        assertEquals("R0001", plan.getRobot(mixed).getId());
+        assertEquals("R0002", robotIdOf(plan, 1));
+    }
+
+    /**
+     * Tests that a sub-order without cooling items prefers a robot without cooling, even with less
+     * battery, so robots with cooling stay free for refrigerated items (forum rule R3, as in USEI04).
+     */
+    @Test
+    @DisplayName("AC2 - a sub-order without cooling items prefers a robot without cooling, even with less battery (R3)")
+    void ac2DrySubOrderPrefersARobotWithoutCooling() {
+        Robot cooling = addRobot("R0001", 10.0, 10.0, true, 100, Robot.READY, "S001");
+        addRobot("R0002", 10.0, 10.0, false, 50, Robot.READY, "S002");
+        addRobot("R0003", 10.0, 10.0, false, 40, Robot.READY, "S001");
+
+        MultiRobotPlan plan = assigner.assign(order("O1", item("A", 6.0, false), item("B", 6.0, false)));
+
+        assertTrue(plan.isAssigned());
+        assertEquals(Set.of("R0002", "R0003"), Set.of(robotIdOf(plan, 0), robotIdOf(plan, 1)));
+        assertEquals(Robot.READY, cooling.getStatus());
     }
 
     /**
@@ -306,10 +370,11 @@ class MultiRobotAssignerTest {
     // ---------------------------------------------------------------- AC3: summary
 
     /**
-     * Tests that the summary shows the original order, the sub-orders and the robot of each one.
+     * Tests that the summary shows the original order, the sub-orders, their cooling and the robot of
+     * each one. The order (14 kg) is split into Milk + Book, a mixed sub-order (R4), and Lamp.
      */
     @Test
-    @DisplayName("AC3 - the summary shows the original order, the sub-orders and the robot of each one")
+    @DisplayName("AC3 - the summary shows the original order, the sub-orders, their cooling and the robot of each one")
     void ac3SummaryShowsOrderSubOrdersAndRobots() {
         addRobot("R0001", 10.0, 10.0, true, 90, Robot.READY, "S001");
         addRobot("R0002", 10.0, 10.0, false, 80, Robot.READY, "S002");
@@ -323,17 +388,38 @@ class MultiRobotAssignerTest {
         assertTrue(summary.contains("Order O1"));
         assertTrue(summary.contains("customer C0001"));
         assertTrue(summary.contains("3 item(s)"));
-        assertTrue(summary.contains("3 sub-order(s), assigned"));
+        assertTrue(summary.contains("2 sub-order(s), assigned"));
         String[] lines = summary.split("\\R");
-        assertEquals(4, lines.length);
-        for (int index = 0; index < 3; index++) {
+        assertEquals(3, lines.length);
+        for (int index = 0; index < 2; index++) {
             SubOrder subOrder = plan.getSubOrders().get(index);
             String line = lines[index + 1];
             assertTrue(line.contains(subOrder.getId()), line);
             assertTrue(line.contains("robot " + plan.getRobot(subOrder).getId()), line);
         }
-        assertTrue(lines[1].contains("refrigerated") && !lines[1].contains("non-refrigerated"));
-        assertTrue(lines[2].contains("non-refrigerated"));
+        assertTrue(lines[1].contains("| mixed "), lines[1]);
+        assertTrue(lines[2].contains("| non-refrigerated "), lines[2]);
+    }
+
+    /**
+     * Tests the three cooling labels of the summary: refrigerated (every item), mixed and non-refrigerated.
+     */
+    @Test
+    @DisplayName("AC3 - the summary labels each sub-order refrigerated, mixed or non-refrigerated")
+    void ac3SummaryLabelsTheCoolingOfEachSubOrder() {
+        addRobot("R0001", 10.0, 10.0, true, 90, Robot.READY, "S001");
+        addRobot("R0002", 10.0, 10.0, true, 85, Robot.READY, "S002");
+        addRobot("R0003", 10.0, 10.0, false, 80, Robot.READY, "S001");
+
+        MultiRobotPlan plan = assigner.assign(order("O1", item("Ice A", 7.0, true), item("Ice B", 7.0, true),
+                item("Pen", 3.0, false), item("Box", 6.0, false)));
+        String[] lines = plan.toString().split("\\R");
+
+        assertTrue(plan.isAssigned());
+        assertEquals(4, lines.length);
+        assertTrue(lines[1].contains("| mixed "), lines[1]);
+        assertTrue(lines[2].contains("| refrigerated "), lines[2]);
+        assertTrue(lines[3].contains("| non-refrigerated "), lines[3]);
     }
 
     /**
@@ -416,6 +502,32 @@ class MultiRobotAssignerTest {
         assertFalse(plan.isAssigned());
         assertEquals(1, plan.getMissingRobots());
         assertEquals(statusesBefore, robotStatuses());
+    }
+
+    /**
+     * Tests the all-or-nothing rule with a mixed sub-order: the order is split into Ice A + Box (mixed, R4)
+     * and Ice B, both need a robot with cooling, and there is only one. Nothing is assigned.
+     */
+    @Test
+    @DisplayName("AC4 - a mixed sub-order without a free robot with cooling: no sub-order is assigned and nothing changes")
+    void ac4MixedSubOrderWithoutAFreeCoolingRobot() {
+        addRobot("R0001", 10.0, 10.0, true, 90, Robot.READY, "S001");
+        addRobot("R0002", 10.0, 10.0, false, 80, Robot.READY, "S002");
+        addRobot("R0003", 10.0, 10.0, false, 70, Robot.READY, "S001");
+        Map<String, String> statusesBefore = robotStatuses();
+        Map<String, Integer> freeSpotsBefore = stationFreeSpots();
+
+        MultiRobotPlan plan = assigner.assign(order("O1", item("Ice A", 7.0, true),
+                item("Ice B", 7.0, true), item("Box", 3.0, false)));
+
+        assertEquals(2, plan.getSubOrders().size());
+        SubOrder mixed = plan.getSubOrders().get(0);
+        assertTrue(mixed.isRefrigerated());
+        assertEquals(2, mixed.getItemCount());
+        assertFalse(plan.isAssigned());
+        assertEquals(1, plan.getMissingRobots());
+        assertEquals(statusesBefore, robotStatuses());
+        assertEquals(freeSpotsBefore, stationFreeSpots());
     }
 
     /**

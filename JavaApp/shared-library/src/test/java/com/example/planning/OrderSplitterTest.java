@@ -7,7 +7,6 @@ import com.example.domain.Station;
 import com.example.domain.SubOrder;
 import com.example.domain.SystemData;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -104,26 +103,68 @@ class OrderSplitterTest {
     }
 
     /**
-     * Tests that refrigerated items never share a sub-order with non-refrigerated items.
+     * Tests that a mixed order that one robot with cooling can carry stays whole (forum rule R2), the same
+     * answer as USEI04.
      */
     @Test
-    @DisplayName("AC1 - refrigerated items are grouped apart from non-refrigerated items")
-    void ac1RefrigeratedItemsTravelApart() {
+    @DisplayName("AC1 - a mixed order that fits one robot with cooling is not split (R2)")
+    void ac1MixedOrderThatFitsOneCoolingRobotIsNotSplit() {
         addRobot("R0001", 50.0, 100.0, true, 80, Robot.READY, "S001");
         addRobot("R0002", 50.0, 100.0, false, 70, Robot.READY, "S002");
 
         SplitResult result = splitter.split(order("O1", item("Milk", 1.0, 1.0, true),
                 item("Book", 2.0, 2.0, false), item("Cheese", 1.0, 1.0, true)));
 
+        assertEquals(1, result.getSubOrders().size());
+        SubOrder only = result.getSubOrders().get(0);
+        assertEquals("O1-1", only.getId());
+        assertTrue(only.isRefrigerated());
+        assertEquals(List.of("Milk", "Book", "Cheese"), names(only));
+    }
+
+    /**
+     * Tests the sharing of forum rule R4. Both robots carry 10 kg / 10 l and the order (2 + 8 + 8 = 18 kg)
+     * does not fit one robot. Milk opens the sub-order with cooling, Box A (8) still fits there, and only
+     * Box B needs a sub-order without cooling.
+     */
+    @Test
+    @DisplayName("AC1 - in a split, dry items share the sub-order with cooling items when it has room (R4)")
+    void ac1DryItemsShareTheCoolingSubOrderWhenItHasRoom() {
+        addRobot("R0001", 10.0, 10.0, true, 80, Robot.READY, "S001");
+        addRobot("R0002", 10.0, 10.0, false, 70, Robot.READY, "S002");
+
+        SplitResult result = splitter.split(order("O1", item("Box A", 8.0, 8.0, false),
+                item("Milk", 2.0, 2.0, true), item("Box B", 8.0, 8.0, false)));
+
         assertEquals(2, result.getSubOrders().size());
-        SubOrder refrigerated = result.getSubOrders().get(0);
-        SubOrder other = result.getSubOrders().get(1);
-        assertEquals("O1-1", refrigerated.getId());
-        assertTrue(refrigerated.isRefrigerated());
-        assertEquals(List.of("Milk", "Cheese"), names(refrigerated));
-        assertEquals("O1-2", other.getId());
-        assertFalse(other.isRefrigerated());
-        assertEquals(List.of("Book"), names(other));
+        SubOrder withCooling = result.getSubOrders().get(0);
+        assertEquals("O1-1", withCooling.getId());
+        assertTrue(withCooling.isRefrigerated());
+        assertEquals(List.of("Milk", "Box A"), names(withCooling));
+        SubOrder dry = result.getSubOrders().get(1);
+        assertEquals("O1-2", dry.getId());
+        assertFalse(dry.isRefrigerated());
+        assertEquals(List.of("Box B"), names(dry));
+    }
+
+    /**
+     * Tests that dry items get a sub-order without cooling when the sub-order with cooling items has no
+     * room left (R4: separate them only when needed). Ice (7 kg) leaves 3 kg, less than each Box (4 kg).
+     */
+    @Test
+    @DisplayName("AC1 - dry items are separated only when no sub-order with cooling items has room (R4)")
+    void ac1DryItemsAreSeparatedWhenTheCoolingSubOrderHasNoRoom() {
+        addRobot("R0001", 10.0, 10.0, true, 80, Robot.READY, "S001");
+        addRobot("R0002", 10.0, 10.0, false, 70, Robot.READY, "S002");
+
+        SplitResult result = splitter.split(order("O1", item("Ice", 7.0, 7.0, true),
+                item("Box A", 4.0, 4.0, false), item("Box B", 4.0, 4.0, false)));
+
+        assertEquals(2, result.getSubOrders().size());
+        assertEquals(List.of("Ice"), names(result.getSubOrders().get(0)));
+        assertTrue(result.getSubOrders().get(0).isRefrigerated());
+        assertEquals(List.of("Box A", "Box B"), names(result.getSubOrders().get(1)));
+        assertFalse(result.getSubOrders().get(1).isRefrigerated());
     }
 
     /**
@@ -349,17 +390,19 @@ class OrderSplitterTest {
     }
 
     /**
-     * Tests, on 200 random orders (fixed seed), that every item is in exactly one sub-order, that no
-     * sub-order mixes cooling, that every sub-order can be carried by one available robot, and that
-     * the ids are {@code <orderId>-1 .. <orderId>-K}.
+     * Tests, on 200 random orders (fixed seed), that every item is in exactly one sub-order, that every
+     * sub-order can be carried by one available robot (a robot with cooling when it has a cooling item, R1),
+     * that the ids are {@code <orderId>-1 .. <orderId>-K}, and that an order has one sub-order exactly when
+     * USEI04 can assign it to a single robot (R2).
      */
     @Test
-    @DisplayName("AC1 - random orders: every item in exactly one sub-order, never mixed, each fits a robot")
+    @DisplayName("AC1 - random orders: every item in exactly one sub-order, each fits a robot, one sub-order exactly when USEI04 can assign it")
     void ac1InvariantsOnRandomOrders() {
         addRobot("R0001", 25.0, 80.0, false, 70, Robot.READY, "S001");
         addRobot("R0002", 80.0, 320.0, false, 60, Robot.READY, "S001");
         addRobot("R0003", 60.0, 220.0, true, 90, Robot.READY, "S002");
         addRobot("R0004", 40.0, 140.0, true, 50, Robot.READY, "S002");
+        SingleRobotAssigner singleRobot = new SingleRobotAssigner(data);
         Random random = new Random(42);
 
         for (int index = 0; index < 200; index++) {
@@ -373,17 +416,23 @@ class OrderSplitterTest {
             SplitResult result = splitter.split(order);
 
             assertTrue(result.isSplittable(), order.getOrderId());
+            assertEquals(singleRobot.isFeasible(order), result.getSubOrders().size() == 1, order.getOrderId());
             Map<OrderItem, Integer> seen = new IdentityHashMap<>();
             int number = 1;
             for (SubOrder subOrder : result.getSubOrders()) {
                 assertEquals(order.getOrderId() + "-" + number++, subOrder.getId());
                 OrderLoad load = OrderLoad.ofSubOrder(subOrder);
                 assertTrue(data.getRobots().values().stream()
-                        .anyMatch(robot -> SingleRobotAssigner.canCarryAlone(robot, load)), subOrder.getId());
+                        .anyMatch(robot -> SingleRobotAssigner.canCarryAlone(robot, load)
+                                && (robot.hasCooling() || !subOrder.isRefrigerated())), subOrder.getId());
+                int coolingItems = 0;
                 for (OrderItem item : subOrder.getItems()) {
-                    assertEquals(subOrder.isRefrigerated(), item.needsCooling());
+                    if (item.needsCooling()) {
+                        coolingItems++;
+                    }
                     seen.merge(item, 1, Integer::sum);
                 }
+                assertEquals(coolingItems > 0, subOrder.isRefrigerated(), subOrder.getId());
             }
             assertEquals(order.getItems().size(), seen.size(), order.getOrderId());
             for (OrderItem item : order.getItems()) {
@@ -394,11 +443,10 @@ class OrderSplitterTest {
 
     /**
      * Tests the real data in {@code JavaApp/data}: 9 orders have an item bigger than any robot, and the
-     * 59 orders with one sub-order are exactly the 59 that USEI04 can assign to a single robot.
+     * 134 orders with one sub-order are exactly the 134 that USEI04 can assign to a single robot (R2).
      */
     @Test
-    @Disabled("Cooling rule from the forum changed USEI04 (#107); re-enable and update in #108 - USEI05")
-    @DisplayName("AC1 - real data: 9 orders not splittable, 59 with one sub-order (the same 59 as USEI04)")
+    @DisplayName("AC1 - real data: 9 orders not splittable, 134 with one sub-order (the same 134 as USEI04)")
     void ac1RealData() {
         SystemData realData = RealDataFixture.load();
         OrderSplitter realSplitter = new OrderSplitter(realData);
@@ -421,7 +469,7 @@ class OrderSplitterTest {
 
         assertEquals(200, realData.getOrders().size());
         assertEquals(9, notSplittable);
-        assertEquals(59, oneSubOrder);
+        assertEquals(134, oneSubOrder);
     }
 
     /**
