@@ -1,7 +1,6 @@
 package com.example.domain;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,9 +12,6 @@ import java.util.Map;
  * station when its station id matches and it is not BUSY.</p>
  */
 public class StationService {
-
-    /** Robots are sorted by battery, highest first; on a tie, by id. */
-    private static final Comparator<Robot> BY_BATTERY_DESC = Comparator.comparingInt(Robot::getBatteryPct).reversed().thenComparing(Robot::getId);
 
     private final SystemData systemData;
 
