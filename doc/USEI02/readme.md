@@ -10,7 +10,7 @@
 ## 👤 User Story Description
 
 **As a** Maintenance Operator,
-**I want to** to see the status of the parking stations and the robots parked in them, with their battery levels from highest to lowest,  
+**I want to** see the status of the parking stations and the robots parked in them, with their battery levels from highest to lowest,  
 **So that** I can monitor the parking stations and their robots.
 
 **Source:** Project statement, USEI02.
@@ -137,8 +137,9 @@ See Report at [QA & Test Documentation: USEI02 Parking Stations Status and Parke
 
 ## 🧩 Related Modules & Classes
 
-- **Domain (`shared-library`):** `StationService.java`, `StationStatus.java`, and from USEI01 `Robot.java`, `Station.java`, `SystemData.java`
+- **Domain (`shared-library`):** `StationService.java`, `StationStatus.java`, `RobotBatteryComparator.java`, and from USEI01 `Robot.java`, `Station.java`, `SystemData.java`
 - **UI (`app-two`):** `BackOfficeConsoleUI.java` (option 2), `Main.java`
+- **Tests (`shared-library`):** `StationServiceTest.java` (unit tests), `StationServiceBenchmark.java` (empirical study)
 
 ---
 
@@ -164,7 +165,7 @@ See Report at [QA & Test Documentation: USEI02 Parking Stations Status and Parke
 * **`HashMap<String, Integer>` (parked robots per station):** built in one pass over the robots. Each insertion and lookup by station id is **O(1)** on average, so the robots do not have to be scanned once per station.
 * **`ArrayList<StationStatus>` / `ArrayList<Robot>` (results):** keep the order of the elements, which is needed to show the robots sorted (AC3). Adding at the end is O(1) amortized.
 * **`StationStatus`:** groups the station with its occupied and free spots, so one method can return the three values together. It is calculated each time, so it is always up to date.
-* **Sorting:** `List.sort` with a `Comparator` (battery descending, then id). Java uses TimSort, which is not heap-based, so the Sprint 1 rule is respected (no `PriorityQueue`).
+* **Sorting:** `List.sort` with the custom `RobotBatteryComparator` (battery descending, then id). Java uses TimSort, which is not heap-based, so the Sprint 1 rule is respected (no `PriorityQueue`).
 
 ### 3. Theoretical Complexity Analysis
 
@@ -179,16 +180,25 @@ In the worst case (all robots in the same station, k = R) `getParkedRobots` is *
 
 ### 4. Empirical Study
 
-Execution time measured with `System.nanoTime()` for different numbers of robots (stations fixed), average of several runs:
+Execution time measured with `System.nanoTime()` in `StationServiceBenchmark` (test folder): 6 stations, robots generated with a fixed seed, 5 warm-up runs and the average of 10 runs. `getParkedRobots` is measured on station S1, which has about 1/8 of the robots parked (k ≈ R/8).
 
 | Robots (R) | `getStationsStatus()` | `getParkedRobots()` |
 | :--- | :--- | :--- |
-| 1 000 | (to measure) | (to measure) |
-| 10 000 | (to measure) | (to measure) |
-| 100 000 | (to measure) | (to measure) |
-| 1 000 000 | (to measure) | (to measure) |
+| 1 000 | 0.342 ms | 0.415 ms |
+| 10 000 | 2.842 ms | 2.268 ms |
+| 100 000 | 8.683 ms | 12.791 ms |
+| 1 000 000 | 57.149 ms | 131.083 ms |
 
-*Conclusion:* (to write after measuring) `getStationsStatus()` is expected to grow linearly with R, and `getParkedRobots()` slightly faster than linearly when many robots are in the same station, because of the sorting.
+How to run (from `JavaApp`):
+
+```
+mvn -pl shared-library test-compile
+java -cp shared-library/target/classes:shared-library/target/test-classes com.example.domain.StationServiceBenchmark
+```
+
+*Conclusion:* the results agree with the theoretical analysis. From 100 000 to 1 000 000 robots, `getStationsStatus()` grows about 6.6 times, close to linear (O(R + S)). In the same range `getParkedRobots()` grows about 10 times and becomes slower than `getStationsStatus()`, because it also sorts the k robots of the station (O(R + k log k)). Below 10 000 robots the times are under 3 ms and are dominated by JVM warm-up and cache effects, so they are irregular.
+
+*Bottlenecks and trade-offs:* both operations scan every robot, because the parked robots are calculated on each request instead of being stored per station. A map from station to robots would make `getParkedRobots()` O(k), but it would have to be updated every time a robot changes state (USEI04). We kept the simpler solution, which is always up to date and fast enough for the real data (30 robots and 6 stations).
 
 ---
 
