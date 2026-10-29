@@ -33,6 +33,7 @@ public class StationService {
      * @return one status per station
      */
     public List<StationStatus> getStationsStatus() {
+        // USEI02 (6): volta 1, contar por estação: O(R)
         Map<String, Integer> parkedCount = new HashMap<>();
         for (Robot robot : systemData.getRobots().values()) {
             if (isParked(robot)) {
@@ -40,6 +41,7 @@ public class StationService {
             }
         }
 
+        // USEI02 (7): volta 2, ocupados e livres: O(S)
         List<StationStatus> result = new ArrayList<>();
         for (Station station : systemData.getStations().values()) {
             int occupied = parkedCount.getOrDefault(station.getId(), 0);
@@ -65,10 +67,12 @@ public class StationService {
                 parked.add(robot);
             }
         }
+        // USEI02 (9): ordenação sem heap (TimSort)
         parked.sort(new RobotBatteryComparator());
         return parked;
     }
 
+    // USEI02 (8): regra de estacionado = tem estação e não está BUSY
     /**
      * A robot is parked when it has a station and is not BUSY.
      *
