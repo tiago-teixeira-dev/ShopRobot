@@ -172,6 +172,7 @@ public class BackOfficeConsoleUI {
                     + " | occupied " + s.getOccupied()
                     + " | free " + s.getFree());
         }
+        //S001 - Entrada Norte | capacity 10 | occupied 4 | free 6
 
         out.print("Station id to see its robots (Enter to go back): ");
         String stationId = in.hasNextLine() ? in.nextLine().trim() : "";
@@ -184,6 +185,7 @@ public class BackOfficeConsoleUI {
             return;
         }
 
+
         List<Robot> robots = stationService.getParkedRobots(stationId);
         if (robots.isEmpty()) {
             out.println("No robots parked in " + stationId + ".");
@@ -193,9 +195,10 @@ public class BackOfficeConsoleUI {
         for (Robot robot : robots) {
             out.println("  " + robot.getId() + " | " + robot.getStatus() + " | " + robot.getBatteryPct() + "%");
         }
+        //R0001 | READY | 95%
     }
 
-    /** Shows the imported stores grouped by level, then the errors. */
+    /** Shows the imported stores grouped by level, then the  errors. */
     private void printResult(ImportResult result) {
         Map<Integer, SortedSet<String>> storesByLevel = new TreeMap<>();
         for (ImportedShop shop : result.shops()) {

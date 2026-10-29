@@ -20,6 +20,7 @@ public class RobotBatteryComparator implements Comparator<Robot> {
      */
     @Override
     public int compare(Robot a, Robot b) {
+        // USEI02 (10): b antes de a = ordem descendente
         int byBattery = Integer.compare(b.getBatteryPct(), a.getBatteryPct());
         if (byBattery != 0) {
             return byBattery;
