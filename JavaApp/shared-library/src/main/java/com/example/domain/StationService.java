@@ -67,12 +67,11 @@ public class StationService {
                 parked.add(robot);
             }
         }
-        // USEI02 (9): ordenação sem heap (TimSort)
+
         parked.sort(new RobotBatteryComparator());
         return parked;
     }
 
-    // USEI02 (8): regra de estacionado = tem estação e não está BUSY
     /**
      * A robot is parked when it has a station and is not BUSY.
      *
