@@ -14,8 +14,8 @@ class UserDaoTest {
 
     @BeforeEach
     void setUp() {
-        DatabaseConfig.initialize();
-        userDao = new JdbcUserDao(DatabaseConfig.getDataSource());
+        TestDatabase.initializeUsers(TestDatabase.h2());
+        userDao = new JdbcUserDao(TestDatabase.h2());
     }
 
     @Test

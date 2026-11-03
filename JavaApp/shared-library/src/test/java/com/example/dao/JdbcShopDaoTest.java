@@ -28,7 +28,7 @@ class JdbcShopDaoTest {
      */
     @BeforeEach
     void setUp() throws Exception {
-        DataSource dataSource = DatabaseConfig.getDataSource();
+        DataSource dataSource = TestDatabase.h2();
         try (Connection connection = dataSource.getConnection();
              InputStreamReader reader = new InputStreamReader(
                      getClass().getResourceAsStream("/uslp04-sample-data.sql"))) {

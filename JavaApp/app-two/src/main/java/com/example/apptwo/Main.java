@@ -3,7 +3,6 @@ package com.example.apptwo;
 import com.example.apptwo.ui.BackOfficeConsoleUI;
 import com.example.dao.DaoException;
 import com.example.dao.DatabaseConfig;
-import com.example.dao.SampleDataLoader;
 import com.example.domain.Order;
 import com.example.domain.Robot;
 import com.example.domain.Station;
@@ -24,7 +23,6 @@ public class Main {
     public static void main(String[] args) {
         try {
             DatabaseConfig.checkConnection();
-            SampleDataLoader.load(DatabaseConfig.getDataSource(), "/uslp06-schema.sql");
         } catch (DaoException e) {
             System.out.println("Error: " + e.getMessage());
             return;

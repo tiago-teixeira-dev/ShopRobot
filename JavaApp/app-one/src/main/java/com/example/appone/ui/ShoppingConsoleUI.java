@@ -5,7 +5,6 @@ import com.example.dao.DaoException;
 import com.example.dao.DatabaseConfig;
 import com.example.dao.JdbcLevelDao;
 import com.example.dao.JdbcShopDao;
-import com.example.dao.SampleDataLoader;
 
 /**
  * Text-based user interface for the ShopRobot application.
@@ -80,14 +79,10 @@ public class ShoppingConsoleUI {
     /**
      * Shows the levels and the shops of the chosen level (USLP04).
      *
-     * <p>The sample data is loaded first, as a temporary solution until the
-     * shopping data is imported (USLP06).</p>
-     *
      * @param scanner the scanner used to read the user input
      */
     private void listShops(Scanner scanner) {
         try {
-            SampleDataLoader.load(DatabaseConfig.getDataSource());
             new ListShopsUI(
                     new JdbcLevelDao(DatabaseConfig.getDataSource()),
                     new JdbcShopDao(DatabaseConfig.getDataSource())

@@ -1,6 +1,7 @@
 package com.example.apptwo;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MainTest {
 
     @Test
+    @EnabledIfEnvironmentVariable(named = "DB_URL", matches = ".+")
     void connectsToDatabaseAndShowsMenu() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         PrintStream originalOut = System.out;
@@ -33,7 +35,7 @@ class MainTest {
         }
 
         String printed = output.toString(StandardCharsets.UTF_8);
-        assertFalse(printed.contains("Error:"));
+        assertFalse(printed.contains("Error:"), printed);
         assertTrue(printed.contains("=== ShopRobot Back-Office ==="));
     }
 }
