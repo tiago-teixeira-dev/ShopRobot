@@ -157,6 +157,7 @@ See Report at [QA & Test Documentation: USEI04 Feasibility Check and Single-Robo
 - **Planning:** `OrderLoad.java`, `AssignmentResult.java`, `SingleRobotAssigner.java`
 - **Tests:** `RobotTest` (3), `SystemDataTest` (4), `OrderLoadTest` (8: 6 of USEI04 and 2 of USEI05), `SingleRobotAssignerTest` (30)
 - **Benchmark:** `SingleRobotAssignerBenchmark` (in `shared-library/src/test/java`, not run by the normal build)
+- **Console:** Administration app (`app-two`), menu option 4 - Assign an order to one robot (`OrderAssignmentUI.assignToOneRobot`, tested in `OrderAssignmentUITest`)
 
 ---
 
@@ -277,7 +278,6 @@ mvn -pl shared-library -am -Dtest=SingleRobotAssignerBenchmark -Dsurefire.failIf
 - **Negative free spots:** `freeSpots` can be negative if a station holds more robots than its capacity (the imported data is not checked for this).
 - **Ids compared alphabetically:** the tie-break is correct only with fixed-width ids (`R0001`, `R0002`, …). With `R9` and `R10`, `R10` would come first.
 - **Status not validated on import:** the `Robot` constructor and `CsvImporter` still accept any status text (D2).
-- **No console menu option yet:** the feature is only reachable from code and tests.
 
 ---
 
