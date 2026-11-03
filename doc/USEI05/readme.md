@@ -205,6 +205,7 @@ See Report at [QA & Test Documentation: USEI05 Split Orders into Sub-Orders](./q
 - **Planning:** `OrderSplitter.java`, `SplitResult.java`, `MultiRobotAssigner.java`, `MultiRobotPlan.java` (new); `OrderLoad.java` (`ofSubOrder`), `SingleRobotAssigner.java` (`isAvailable`, visibility only; `isFeasible` and `WITHOUT_COOLING_FIRST` reused since #108)
 - **Tests:** `SubOrderTest` (6), `OrderLoadTest` (8: 6 of USEI04 and 2 of USEI05), `OrderSplitterTest` (19), `MultiRobotAssignerTest` (24), `RealDataFixture` (helper)
 - **Benchmark:** `MultiRobotAssignerBenchmark` (in `shared-library/src/test/java`, not run by the normal build)
+- **Console:** Administration app (`app-two`), menu option 5 - Split an order across robots (`OrderAssignmentUI.splitAcrossRobots`, tested in `OrderAssignmentUITest`)
 
 ---
 
@@ -374,7 +375,6 @@ Each of the 200 orders of `JavaApp/data` assigned on the initial robots, as in `
 - **Same order assigned twice:** the ESINF `Order` has no status yet, so `assign` can be called twice for the same order (same limitation as USEI04).
 - **No epsilon:** weights and volumes are sums of `double` values compared with `<=` without a tolerance.
 - **Ids compared alphabetically:** the tie-breaks are correct with fixed-width ids (`R0001`, `O00001`); sub-order `O1-10` sorts before `O1-2`, which only matters for sub-orders of exactly the same size.
-- **No console menu option yet:** the feature is only reachable from code and tests.
 
 ---
 
