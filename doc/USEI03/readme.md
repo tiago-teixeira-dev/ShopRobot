@@ -159,6 +159,7 @@ See Report at [QA & Test Documentation: USEI03 Order Queue Management and Time-W
 - **Planning (new):** `OrderDeadlineComparator.java`, `PendingOrderQueue.java`
 - **Tests:** `PendingOrderQueueTest` (34), using `SingleRobotAssigner` (USEI04) and `MultiRobotAssigner` (USEI05) unchanged
 - **Benchmark:** `PendingOrderQueueBenchmark` (in `shared-library/src/test/java`, not run by the normal build)
+- **Console:** Administration app (`app-two`), menu option 3 - Pending orders queue (`PendingOrdersUI`, tested in `PendingOrdersUITest`)
 
 ---
 
@@ -283,9 +284,8 @@ mvn -pl shared-library -am -Dtest=PendingOrderQueueBenchmark -Dsurefire.failIfNo
 - **Deadline must not change while the order is in the queue:** `Order` has no setter today. If one is added in the future, the order must be removed and added again, otherwise the tree would be out of order.
 - **Removed orders stay in `SystemData`:** the queue holds the pending orders; `SystemData.getOrders()` still holds every imported order (D6).
 - **`dueWithin` near `LocalDateTime.MAX`:** `now + window` beyond the maximum date throws `DateTimeException` (not a realistic case).
-- **Assignment must be confirmed by the caller:** USEI04 / USEI05 were not changed, so the code that assigns an order has to call `confirmAssigned(result)` (there is no console option yet that does both).
+- **Assignment must be confirmed by the caller:** USEI04 / USEI05 were not changed, so the code that assigns an order has to call `confirmAssigned(result)` (back-office options 4 and 5 do both).
 - **Not thread-safe:** one operator console at a time (no concurrency in Sprint 1).
-- **No console menu option yet:** the feature is only reachable from code and tests.
 
 ---
 

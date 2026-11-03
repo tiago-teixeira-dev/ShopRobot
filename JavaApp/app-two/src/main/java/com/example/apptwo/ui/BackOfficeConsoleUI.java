@@ -10,6 +10,7 @@ import com.example.domain.Robot;
 import com.example.domain.StationService;
 import com.example.domain.StationStatus;
 import com.example.domain.SystemData;
+import com.example.planning.PendingOrderQueue;
 
 import java.io.InputStream;
 import java.io.PrintStream;
@@ -47,17 +48,19 @@ public class BackOfficeConsoleUI {
     private final PrintStream out;
     private final ShoppingImporter importer;
     private final StationService stationService;
+    private final PendingOrdersUI pendingOrders;
+    private final OrderAssignmentUI orderAssignment;
 
     /**
      * Creates the UI using the keyboard, the console, the application database
-     * and the loaded stations and robots.
+     * and the loaded stations, robots and orders.
      *
-     * @param systemData the stations and robots loaded in USEI01
+     * @param systemData the stations, robots and orders loaded in USEI01
      */
     public BackOfficeConsoleUI(SystemData systemData) {
         this(System.in, System.out,
                 new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
-                new StationService(systemData));
+                systemData);
     }
 
     /**
@@ -69,7 +72,7 @@ public class BackOfficeConsoleUI {
 
     /**
      * Creates the UI with the given input and output, using the application database
-     * and no stations loaded.
+     * and no stations, robots or orders loaded.
      *
      * @param in  where the user's choices are read from
      * @param out where the menu and messages are written to
@@ -77,23 +80,28 @@ public class BackOfficeConsoleUI {
     public BackOfficeConsoleUI(InputStream in, PrintStream out) {
         this(in, out,
                 new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
-                new StationService(new SystemData()));
+                new SystemData());
     }
 
     /**
-     * Creates the UI with the given input, output, importer and station service.
+     * Creates the UI with the given input, output, importer and loaded data.
+     * Options 2 to 5 share the same data and one pending-order queue, so an order assigned
+     * in option 4 or 5 leaves the queue of option 3 and frees its robot's spot in option 2.
      *
-     * @param in             where the user's choices are read from
-     * @param out            where the menu and messages are written to
-     * @param importer       the importer used by option 1
-     * @param stationService the service used by option 2
+     * @param in         where the user's choices are read from
+     * @param out        where the menu and messages are written to
+     * @param importer   the importer used by option 1
+     * @param systemData the stations, robots and orders used by options 2 to 5
      */
     public BackOfficeConsoleUI(InputStream in, PrintStream out,
-                               ShoppingImporter importer, StationService stationService) {
+                               ShoppingImporter importer, SystemData systemData) {
         this.in = new Scanner(in);
         this.out = out;
         this.importer = importer;
-        this.stationService = stationService;
+        this.stationService = new StationService(systemData);
+        PendingOrderQueue queue = PendingOrderQueue.from(systemData);
+        this.pendingOrders = new PendingOrdersUI(this.in, out, queue);
+        this.orderAssignment = new OrderAssignmentUI(this.in, out, systemData, queue);
     }
 
     /**
@@ -110,6 +118,9 @@ public class BackOfficeConsoleUI {
             switch (in.nextLine().trim()) {
                 case "1" -> importStores();
                 case "2" -> showStations();
+                case "3" -> pendingOrders.run();
+                case "4" -> orderAssignment.assignToOneRobot();
+                case "5" -> orderAssignment.splitAcrossRobots();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -125,6 +136,9 @@ public class BackOfficeConsoleUI {
         out.println("=== ShopRobot Back-Office ===");
         out.println("1 - Import stores and levels (GeoJSON)");
         out.println("2 - Parking stations status");
+        out.println("3 - Pending orders queue");
+        out.println("4 - Assign an order to one robot");
+        out.println("5 - Split an order across robots");
         out.println("0 - Exit");
         out.print("Option: ");
     }
