@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MainTest {
     @Test
-    void savesAndLabelsUserThroughSharedLibrary() {
+    void labelsUserThroughSharedLibrary() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         PrintStream originalOutput = System.out;
 
@@ -20,6 +20,6 @@ class MainTest {
             System.setOut(originalOutput);
         }
 
-        assertTrue(output.toString().contains("Third application saved: Third App <third-app@example.com>"));
+        assertTrue(output.toString().contains("Third application user: Third App <third-app@example.com>"));
     }
 }

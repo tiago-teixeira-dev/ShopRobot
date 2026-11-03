@@ -1,17 +1,12 @@
 package com.example.appthree;
 
-import com.example.dao.DatabaseConfig;
-import com.example.dao.JdbcUserDao;
 import com.example.dao.User;
-import com.example.dao.UserDao;
 
 public class Main {
     public static void main(String[] args) {
-        DatabaseConfig.initialize();
+        // No database here: the Oracle schema (NFR06) has no users table.
+        User user = new User(null, "Third App", "third-app@example.com");
 
-        UserDao userDao = new JdbcUserDao(DatabaseConfig.getDataSource());
-        User user = userDao.save(new User(null, "Third App", "third-app@example.com"));
-
-        System.out.println("Third application saved: " + UserLabel.format(user));
+        System.out.println("Third application user: " + UserLabel.format(user));
     }
 }

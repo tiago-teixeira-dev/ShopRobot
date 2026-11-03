@@ -1,8 +1,6 @@
 package com.example.apptwo.ui;
 
 import com.example.apptwo.importer.ShoppingImporter;
-import com.example.dao.DatabaseConfig;
-import com.example.dao.JdbcShoppingImportDao;
 import com.example.domain.Order;
 import com.example.domain.OrderItem;
 import com.example.domain.Robot;
@@ -25,12 +23,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BackOfficeConsoleUITest {
 
+    /** Importer that saves nothing, so that these tests need no database (none in the nightly build). */
+    private static final ShoppingImporter NO_DATABASE =
+            new ShoppingImporter((locationId, shopName, shopType, levelNumber, polygon) -> { });
+
     /** Runs the menu with the given typed lines and returns what was printed. */
     private String run(String typed) {
+        return run(typed, new SystemData());
+    }
+
+    /** Runs the menu on the given data and returns what was printed. */
+    private String run(String typed, SystemData data) {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         BackOfficeConsoleUI ui = new BackOfficeConsoleUI(
                 new ByteArrayInputStream(typed.getBytes(StandardCharsets.UTF_8)),
-                new PrintStream(buffer, true, StandardCharsets.UTF_8));
+                new PrintStream(buffer, true, StandardCharsets.UTF_8),
+                NO_DATABASE, data);
         ui.start();
         return buffer.toString(StandardCharsets.UTF_8);
     }
@@ -92,13 +100,7 @@ class BackOfficeConsoleUITest {
         order.addItem(new OrderItem("Item", "Shop", 5.0, 5.0, false));
         data.getOrders().put("O00001", order);
 
-        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        new BackOfficeConsoleUI(
-                new ByteArrayInputStream("4\n\n\ny\n3\n2\n\n0\n".getBytes(StandardCharsets.UTF_8)),
-                new PrintStream(buffer, true, StandardCharsets.UTF_8),
-                new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
-                data).start();
-        String output = buffer.toString(StandardCharsets.UTF_8);
+        String output = run("4\n\n\ny\n3\n2\n\n0\n", data);
 
         assertTrue(output.contains("Order O00001 assigned to robot R0001"));
         assertTrue(output.contains("No pending orders."));
