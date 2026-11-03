@@ -3,8 +3,7 @@
 **Issue:** #206 – NFR06 - Pair session on the Oracle XE setup and the Sprint 1 database scripts
 **Parent:** #198 – NFR06 - Set up the local Oracle XE database shared by all applications
 **Participants:** Carlos Pires, João Teixeira
-**Date:** __/11/2026
-**Status:** Draft – to be confirmed in the session
+**Date:** 03/11/2026
 
 ---
 
