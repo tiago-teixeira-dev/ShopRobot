@@ -39,9 +39,10 @@ SQL scripts in `database/`, run in this order:
 
 | File | What it does | Run as |
 | :--- | :--- | :--- |
-| 01-create-user.sql | Creates the SHOPROBOT user and its grants | SYSTEM |
-| 02-schema.sql | Creates the tables, from doc/USBD04/ddl.sql (updated by NFR07) | SHOPROBOT |
-| 03-base-data.sql | Inserts the base data, from doc/USBD05/insert.sql | SHOPROBOT |
+| 02-schema.sql | Creates the tables, from doc/USBD05/create.sql (not doc/USBD04/ddl.sql: its identity columns reject the ids inserted by insert.sql and JdbcShoppingImportDao) | SHOPROBOT |
+| 03-base-data.sql | Inserts merchant 0 "Unassigned", needed by the GeoJSON import, and the base data from doc/USBD05/insert.sql | SHOPROBOT |
+
+There is no 01-create-user.sql: the SHOPROBOT user is created by hand, in step 6 of the setup guide, so that no password is in a file.
 
 The folders for the PL/SQL functions and their anonymous-block tests are agreed in #212 (NFR08).
 

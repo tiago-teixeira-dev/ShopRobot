@@ -138,6 +138,10 @@ CONNECT SHOPROBOT/password@localhost:1521/XEPDB1
 
 Run SQL\*Plus from the repository folder so that the paths are found. See [readme.md](./readme.md) (#210) for the details.
 
+Expected output: `02-schema.sql` ends by showing 23 tables and 29 foreign keys. If a statement fails, the script stops and SQL\*Plus closes: read the error, fix it and run the scripts again.
+
+`02-schema.sql` removes the tables first, so all their data is lost. Run `03-base-data.sql` only after it: on tables that already have the data, it stops with `ORA-00001`.
+
 ---
 
 ## Common problems
