@@ -1,4 +1,164 @@
 package com.example.dao;
 
-public class PlsqlDaoTest {
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import javax.sql.DataSource;
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Unit tests of {@link PlsqlDao}, with the JDBC objects mocked by Mockito,
+ * so no database is needed (NFR08, NFR11).
+ */
+class PlsqlDaoTest {
+
+    /** Minimal DAO used only to reach the protected methods of {@link PlsqlDao}. */
+    private static class TestDao extends PlsqlDao {
+
+        /**
+         * Creates the test DAO.
+         *
+         * @param dataSource mocked source of connections
+         */
+        TestDao(DataSource dataSource) {
+            super(dataSource);
+        }
+
+        /**
+         * Calls a function that returns a cursor of names.
+         *
+         * @param id input parameter of the function
+         * @return the names read from the cursor
+         */
+        List<String> names(int id) {
+            return callForList("fn_test", rs -> rs.getString("name"), id);
+        }
+
+        /**
+         * Calls a function without parameters that returns a number.
+         *
+         * @return the number returned
+         */
+        int count() {
+            return callForInt("fn_count");
+        }
+
+        /**
+         * Calls a function without parameters that returns a text.
+         *
+         * @return the text returned
+         */
+        String label() {
+            return callForString("fn_label");
+        }
+    }
+
+    /** Mocked connection, to check that it is closed. */
+    private Connection connection;
+
+    /** Mocked statement, to control what the function returns. */
+    private CallableStatement statement;
+
+    /** DAO under test. */
+    private TestDao dao;
+
+    /**
+     * Mocks the data source, the connection and the statement before each test.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @BeforeEach
+    void setUp() throws SQLException {
+        DataSource dataSource = mock(DataSource.class);
+        connection = mock(Connection.class);
+        statement = mock(CallableStatement.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareCall(anyString())).thenReturn(statement);
+        dao = new TestDao(dataSource);
+    }
+
+    /**
+     * A cursor with two rows gives a list with two objects, the call has the right syntax
+     * and parameter, and the result set, statement and connection are closed.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void callForListMapsEveryRowAndClosesEverything() throws SQLException {
+        ResultSet resultSet = mock(ResultSet.class);
+        when(statement.getObject(1, ResultSet.class)).thenReturn(resultSet);
+        when(resultSet.next()).thenReturn(true, true, false);
+        when(resultSet.getString("name")).thenReturn("A", "B");
+
+        assertEquals(List.of("A", "B"), dao.names(5));
+        verify(connection).prepareCall("{? = call fn_test(?)}");
+        verify(statement).setObject(2, 5);
+        verify(resultSet).close();
+        verify(statement).close();
+        verify(connection).close();
+    }
+
+    /**
+     * An empty cursor gives an empty list, never null.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void callForListReturnsEmptyListWhenNoRows() throws SQLException {
+        ResultSet resultSet = mock(ResultSet.class);
+        when(statement.getObject(1, ResultSet.class)).thenReturn(resultSet);
+        when(resultSet.next()).thenReturn(false);
+
+        assertEquals(List.of(), dao.names(1));
+    }
+
+    /**
+     * A function that returns a number gives that number, and a call without
+     * parameters has empty brackets.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void callForIntReturnsTheValue() throws SQLException {
+        when(statement.getInt(1)).thenReturn(7);
+
+        assertEquals(7, dao.count());
+        verify(connection).prepareCall("{? = call fn_count()}");
+    }
+
+    /**
+     * A function that returns a text gives that text.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void callForStringReturnsTheText() throws SQLException {
+        when(statement.getString(1)).thenReturn("ok");
+
+        assertEquals("ok", dao.label());
+    }
+
+    /**
+     * An error in the database becomes a {@link DaoException} and the connection is still closed.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void sqlErrorBecomesDaoExceptionAndConnectionIsClosed() throws SQLException {
+        when(statement.execute()).thenThrow(new SQLException("ORA-20001"));
+
+        assertThrows(DaoException.class, dao::count);
+        verify(connection).close();
+    }
 }
