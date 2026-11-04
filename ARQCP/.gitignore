@@ -1,0 +1,5 @@
+# Build output (NFR12)
+build/
+*.o
+*.elf
+.gdbinit
