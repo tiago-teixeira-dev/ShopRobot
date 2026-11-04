@@ -4,7 +4,7 @@
 **Parent:** #201 – NFR12 - Set up the RISC-V assembly build and C unit tests
 **Participants:** Carlos Pires, João Teixeira
 **Date:** 04/11/2026
-**Status:** Draft – to be confirmed in the session
+**Status:** Draft – Confirmed in the pair session, to be reviewed by QA
 
 The setup follows the environment, the Makefile and the unit tests used in the ARQCP lab classes, so that every member can build and test the twelve NFR12 functions (statement §6.2.7) in the same way.
 
