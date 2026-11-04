@@ -84,7 +84,7 @@ One Makefile in `ARQCP/`, based on the ARQCP class Makefile:
 | Sub-issue | Owner |
 | :--- | :--- |
 | #222 ARQCP folder and Makefile | Carlos Pires |
-| #223 Unity harness, sample test and doc/NFR12/readme.md | Carlos Pires |
+| #223 Unity harness, sample test and doc/NFR12/readme.md | João Teixeira (after #222) |
 | #224 Pair session and first test run in the class VM | Carlos Pires, João Teixeira |
 | #225 QA review: build and run the sample test on another computer | Gonçalo Leite |
 
