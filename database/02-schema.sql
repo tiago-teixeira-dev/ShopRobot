@@ -1,8 +1,4 @@
--- NFR06 (#208) - Creates the ShopRobot tables on Oracle XE.
--- Source: doc/USBD05/create.sql. It has no identity columns, because the base data
--- and JdbcShoppingImportDao insert the ids themselves.
--- Run as SHOPROBOT, from the repository folder: @database/02-schema.sql
--- Warning: removes the 23 tables first, so all their data is lost.
+-- Creates the ShopRobot tables on Oracle XE.
 
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 

@@ -1,7 +1,4 @@
--- NFR06 (#208) - Inserts the base data of ShopRobot on Oracle XE.
--- Source: doc/USBD05/insert.sql, plus the merchant 0 needed by the GeoJSON import.
--- Run as SHOPROBOT, after 02-schema.sql: @database/03-base-data.sql
-
+-- Inserts the base data of ShopRobot on Oracle XE.
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 
 -- Placeholder merchant of the shops imported from the GeoJSON (JdbcShoppingImportDao).
