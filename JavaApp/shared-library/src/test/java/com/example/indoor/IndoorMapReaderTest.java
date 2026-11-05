@@ -16,10 +16,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Acceptance tests of the map reader {@link IndoorMapReader} (USEI06, AC1 to AC3).
  *
- * <p>Written first (TDD). They stay disabled in main until the reader (#165) and the
- * point on surface (#166) are implemented.</p>
+ * <p>Written first (TDD). The test of the U-shaped room stays disabled until the
+ * point on surface (#166) is implemented.</p>
  */
-@Disabled("USEI06 in progress: enabled with the map reader (#165) and the point on surface (#166)")
 class IndoorMapReaderTest {
 
     private static final double DELTA = 1e-9;
@@ -202,6 +201,7 @@ class IndoorMapReaderTest {
     }
 
     @Test
+    @Disabled("USEI06 in progress: enabled with the point on surface (#166)")
     @DisplayName("AC2 - the location is inside the area, even for a U-shaped room")
     void theLocationIsInsideAUShapedRoom() throws Exception {
         // A "U": its centroid falls in the empty middle, outside the room.
