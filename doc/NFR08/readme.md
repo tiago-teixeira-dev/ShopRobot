@@ -1,0 +1,215 @@
+# [NFR08] PL/SQL API for all database operations and base of the DAOs
+
+* **Area:** BDDAD
+* **Sprint:** Sprint 2
+* **Issue:** sub-issues #212 to #217
+* **Module / Component:** `database/`, `shared-library` (`com.example.dao`)
+* **Status:** In progress
+
+---
+
+## 👤 Description
+
+Technical task (no persona). Traces to NFR08 (§6.2.3) and builds the base for NFR09 to NFR11.
+
+All database operations go through PL/SQL functions (no stored procedures, no Oracle collections or records), called from Java by DAOs that open a connection, call the function and close it. This task sets the conventions, the Java helper, Mockito with example tests and the anonymous-block test template. It also migrates the Sprint 1 data access: levels and shops of USLP04, GeoJSON import of USLP06.
+
+---
+
+## 🚦 Definition of Ready (DoR) for this task
+
+* [x] **Goal and "Done when" written** in the parent issue.
+* [x] **Upstream work done:** Oracle XE shared by all applications (NFR06).
+* [x] **Work split into sub-issues** with one owner each (#212 to #217).
+* [ ] **Conventions agreed in pair** (#212).
+
+---
+
+## ✅ Acceptance Criteria
+
+Copied from the "Done when" list of the parent issue.
+
+* [ ] **AC1:** Conventions written in `doc/NFR08/readme.md`.
+* [x] **AC2:** DAO helper with Mockito tests, Mockito in the Maven build (#213).
+* [ ] **AC3:** USLP04 and USLP06 data access migrated to PL/SQL functions, each tested with an anonymous block (#214, #215). Java side done; functions and anonymous blocks: `TODO (SQL)`.
+* [ ] **AC4:** USLP04 and USLP06 still work from the menus on Oracle XE.
+
+---
+
+## 🧭 Decisions
+
+| ID | Decision | Reason |
+| :--- | :--- | :--- |
+| **D1** | Every DAO extends `PlsqlDao`, which opens the connection, calls the function with a `CallableStatement`, reads the result and closes everything. | One place for the JDBC code; the DAOs only say which function to call and how to read a row. |
+| **D2** | Only functions, called as `{? = call fn_name(?, ...)}`. The return value is parameter 1; the inputs start at 2. | NFR09 forbids stored procedures. |
+| **D3** | Lists are returned as `SYS_REFCURSOR`. Inserts return the new id as `NUMBER`. | A cursor is not an Oracle collection or record (NFR09), and it is read in Java as a normal `ResultSet`. `TODO (SQL)`: confirm in #212. |
+| **D4** | Several calls that must succeed together run in `inTransaction(...)`: commit at the end, rollback if one fails. **The functions never commit.** | The Java side controls the transaction, for example one shop of the GeoJSON import. |
+| **D5** | The polygon of an area is saved with one `fn_add_vertex` call per corner. | Without collections (NFR09) the whole polygon cannot be passed in one call. |
+| **D6** | Every `SQLException` is wrapped in a `DaoException` with a description of the operation, and the original error as its cause. | The callers do not depend on JDBC, and the `ORA-` code is kept. |
+| **D7** | The DAO unit tests use Mockito; the rules inside the functions are tested with anonymous blocks. | H2 cannot run PL/SQL, and the tests and the nightly build must run without Oracle XE (NFR11). |
+
+---
+
+## 📜 Conventions
+
+### Function names and parameters
+
+* Functions: `fn_<verb>_<thing>`, for example `fn_get_levels`, `fn_import_shop_area`.
+* Parameters: `p_<name>`, for example `p_level_number`.
+* Errors: `RAISE_APPLICATION_ERROR(-20xxx, '<message>')`. `TODO (SQL)`: list of codes.
+* Files: one function per file in `database/functions/<function name>.sql`; tests in `database/tests/`. `TODO (SQL)`: confirm in #212.
+
+### Functions used by the Java side (contract)
+
+The names, the order of the parameters and the names of the columns must be exactly these, or the call fails only when the application runs on Oracle XE.
+
+| Function | Parameters | Returns | Used by |
+| :--- | :--- | :--- | :--- |
+| `fn_get_levels` | — | `SYS_REFCURSOR`: `level_number`, `name`, ordered by `level_number` | `JdbcLevelDao.findAll` (USLP04) |
+| `fn_get_shops_by_level` | `p_level_number NUMBER` | `SYS_REFCURSOR`: `shop_id`, `shop_name`, `description`, `active`, `area_id`, `area_name`, `level_number`, `level_name`; active shops only, ordered by `shop_name`, one row per area | `JdbcShopDao.findByLevel` (USLP04) |
+| `fn_import_shop_area` | `p_location_id NUMBER`, `p_shop_name VARCHAR2`, `p_shop_type VARCHAR2`, `p_level_number NUMBER` | `NUMBER`: id of the new area. Finds or creates the level, the category `shop`, the area type and the shop (active, merchant 0), then creates the area. No commit. | `JdbcShoppingImportDao.saveShop` (USLP06) |
+| `fn_add_vertex` | `p_area_id NUMBER`, `p_sequence_number NUMBER`, `p_latitude NUMBER`, `p_longitude NUMBER` | `NUMBER`: id of the new vertex. No commit. | `JdbcShoppingImportDao.saveShop` (USLP06) |
+
+### Java: the `PlsqlDao` helper
+
+| Method | Use |
+| :--- | :--- |
+| `callForList(function, mapper, params...)` | Function that returns a `SYS_REFCURSOR`; each row is turned into an object by the mapper. |
+| `callForInt(function, params...)` | Function that returns a `NUMBER`, in its own connection. |
+| `callForString(function, params...)` | Function that returns a `VARCHAR2`. |
+| `inTransaction(description, work)` | Several calls in one transaction, each with `callForInt(connection, function, params...)`. |
+
+### Java: writing a new DAO
+
+```java
+public class JdbcLevelDao extends PlsqlDao implements LevelDao {
+
+    public JdbcLevelDao(DataSource dataSource) {
+        super(dataSource);
+    }
+
+    @Override
+    public List<Level> findAll() {
+        return callForList("fn_get_levels",
+                rs -> new Level(rs.getInt("level_number"), rs.getString("name")));
+    }
+}
+```
+
+For several calls in one transaction (from `JdbcShoppingImportDao`):
+
+```java
+inTransaction("Could not save shop " + shopName, con -> {
+    int areaId = callForInt(con, "fn_import_shop_area", locationId, shopName, shopType, levelNumber);
+    for (int i = 0; i < polygon.size(); i++) {
+        callForInt(con, "fn_add_vertex", areaId, i + 1, polygon.get(i)[0], polygon.get(i)[1]);
+    }
+});
+```
+
+### Java: Mockito test template
+
+Mock the `DataSource`, the `Connection`, the `CallableStatement` and, for lists, the `ResultSet`; then check the call and the mapping.
+
+```java
+@BeforeEach
+void setUp() throws SQLException {
+    DataSource dataSource = mock(DataSource.class);
+    connection = mock(Connection.class);
+    statement = mock(CallableStatement.class);
+    resultSet = mock(ResultSet.class);
+    when(dataSource.getConnection()).thenReturn(connection);
+    when(connection.prepareCall(anyString())).thenReturn(statement);
+    when(statement.getObject(1, ResultSet.class)).thenReturn(resultSet);
+    dao = new JdbcLevelDao(dataSource);
+}
+
+@Test
+void findAllMapsEveryLevelFromTheFunction() throws SQLException {
+    when(resultSet.next()).thenReturn(true, false);
+    when(resultSet.getInt("level_number")).thenReturn(0);
+    when(resultSet.getString("name")).thenReturn("Food court");
+
+    List<Level> levels = dao.findAll();
+
+    verify(connection).prepareCall("{? = call fn_get_levels()}");
+    assertEquals(1, levels.size());
+}
+```
+
+Each DAO test checks at least: the call syntax and parameters, the mapping of the rows, an empty result, and that a `SQLException` becomes a `DaoException`.
+
+### SQL: anonymous-block test template
+
+`TODO (SQL)`: template of the anonymous block used to test each function (setup, call, check with `RAISE_APPLICATION_ERROR` when the result is wrong, `ROLLBACK` at the end).
+
+---
+
+## 🧪 How to run
+
+* **Java unit tests** (no Oracle XE needed), from `JavaApp`: `mvn clean verify`
+* **Functions:** `TODO (SQL)`: order of the files to run after `02-schema.sql` and `03-base-data.sql`.
+* **Anonymous-block tests:** `TODO (SQL)`.
+* **Applications:** as in `doc/NFR06/readme.md`, after the functions are created.
+
+---
+
+## 🧪 Validation
+
+| Check | Result |
+| :--- | :--- |
+| `PlsqlDaoTest` (lists, number, text, error, commit, rollback) | 7 tests, 0 failures |
+| `JdbcLevelDaoTest` (call, mapping, empty, error) | 3 tests, 0 failures |
+| `JdbcShopDaoTest` (call with the level, mapping, empty, error) | 3 tests, 0 failures |
+| `JdbcShoppingImportDaoTest` (area and vertices in one transaction, vertex order, empty polygon, rollback) | 4 tests, 0 failures |
+| `mvn clean verify` | BUILD SUCCESS |
+| Anonymous-block tests of the four functions | `TODO (SQL)` |
+| USLP04 and USLP06 from the menus on Oracle XE (AC4) | `TODO` after the functions are created |
+
+---
+
+## 🚧 Known Limitations
+
+* **The applications need the functions:** until the four functions are created in Oracle XE, the Shopping app does not list stores and the GeoJSON import saves nothing.
+* **The rules moved to the functions:** reusing levels, types and shops, active shops only and merchant 0 are no longer tested in Java; they must be covered by the anonymous-block tests.
+* **One call per vertex:** a shop with many corners makes many calls in its transaction (D5). Enough for the GeoJSON of the project (192 areas).
+* **Repeated import duplicates areas** (from NFR06): not changed by this task.
+* **Mockito warning:** on Java 21 the build shows "A Java agent has been loaded dynamically". It does not affect the tests.
+
+---
+
+## 🔗 Dependencies
+
+* **Upstream:** NFR06.
+* **Downstream:** NFR09, NFR10, NFR11, USLP07 to USLP12, Bug USLP04.
+
+---
+
+## 🧩 Related Modules & Classes
+
+* **Code:** `PlsqlDao`, `DaoException`, `JdbcLevelDao`, `JdbcShopDao`, `JdbcShoppingImportDao`
+* **Tests:** `PlsqlDaoTest`, `JdbcLevelDaoTest`, `JdbcShopDaoTest`, `JdbcShoppingImportDaoTest`
+* **Functions:** `TODO (SQL)`: links to the files in `database/functions/`
+* **Build:** `mockito-core` in `shared-library/pom.xml` (test scope)
+
+---
+
+## 🧪 QA & Test Documentation
+
+QA is sub-issue #217 (João Teixeira), registered in `qa-readme.md`.
+
+---
+
+## 🤖 Generative AI Use
+
+* **Tool:** Claude.
+* **Purpose:** Support for development and documentation.
+
+---
+
+## 🏁 Definition of Done (DoD)
+
+* [ ] **Verified by someone other than the author** (QA sub-issue #217).
+* [x] **Unit tests passing** (`mvn clean verify`), no failing tests in `main`.
+* [ ] **No stored procedures and no collections or records** (NFR09). Java side: yes; functions: `TODO (SQL)`.
+* [ ] **`doc/NFR08/readme.md` complete.**
