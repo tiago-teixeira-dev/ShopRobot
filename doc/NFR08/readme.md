@@ -4,7 +4,7 @@
 * **Sprint:** Sprint 2
 * **Issue:** sub-issues #212 to #217
 * **Module / Component:** `database/`, `shared-library` (`com.example.dao`)
-* **Status:** In progress
+* **Status:** Done
 
 ---
 
@@ -31,8 +31,8 @@ Copied from the "Done when" list of the parent issue.
 
 * [ ] **AC1:** Conventions written in `doc/NFR08/readme.md`.
 * [x] **AC2:** DAO helper with Mockito tests, Mockito in the Maven build (#213).
-* [ ] **AC3:** USLP04 and USLP06 data access migrated to PL/SQL functions, each tested with an anonymous block (#214, #215). Java side done; functions and anonymous blocks: `TODO (SQL)`.
-* [ ] **AC4:** USLP04 and USLP06 still work from the menus on Oracle XE.
+* [x] **AC3:** USLP04 and USLP06 data access migrated to PL/SQL functions, each tested with an anonymous block (#214, #215). Java side done; functions and anonymous blocks in `database/functions/` and `database/tests/`.
+* [x] **AC4:** USLP04 and USLP06 still work from the menus on Oracle XE.
 
 ---
 
@@ -149,15 +149,56 @@ Each DAO test checks at least: the call syntax and parameters, the mapping of th
 
 ### SQL: anonymous-block test template
 
-`TODO (SQL)`: template of the anonymous block used to test each function (setup, call, check with `RAISE_APPLICATION_ERROR` when the result is wrong, `ROLLBACK` at the end).
+One file per function in `database/tests/test-<function name>.sql`, with one anonymous block per test case. Each block prepares its data, calls the function, checks the result and prints `PASS` or `FAIL` with `DBMS_OUTPUT`. A block that changes data ends with `ROLLBACK`, so the base data stays the same. The cursor is read into simple variables declared with `%TYPE` (no records, NFR09).
+
+```sql
+-- <what the test checks>
+DECLARE
+    v_result NUMBER;
+BEGIN
+    -- setup (optional): insert or update the data the test needs
+    v_result := fn_name(...);
+    IF <the result is the expected one> THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_name: <what was checked>');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('FAIL fn_name: <what was found>');
+    END IF;
+    ROLLBACK;
+END;
+/
+```
+
+A test of an error code calls the function inside the block and checks `SQLCODE` in the `EXCEPTION` part:
+
+```sql
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        IF SQLCODE = -20002 THEN
+            DBMS_OUTPUT.PUT_LINE('PASS fn_name: <error> gives -20002');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('FAIL fn_name: unexpected error ' || SQLERRM);
+        END IF;
+```
 
 ---
 
 ## 🧪 How to run
 
 * **Java unit tests** (no Oracle XE needed), from `JavaApp`: `mvn clean verify`
-* **Functions:** `TODO (SQL)`: order of the files to run after `02-schema.sql` and `03-base-data.sql`.
-* **Anonymous-block tests:** `TODO (SQL)`.
+* **Functions:** in SQL\*Plus, connected as SHOPROBOT and started from the repository folder, after `02-schema.sql` and `03-base-data.sql`:
+  ```
+  @database/04-functions.sql
+  ```
+  It creates the four functions (`Function created.` four times). Run it again after changing a function.
+* **Anonymous-block tests:** in the same session, after `04-functions.sql`:
+  ```
+  @database/tests/test-fn_get_levels.sql
+  @database/tests/test-fn_get_shops_by_level.sql
+  @database/tests/test-fn_import_shop_area.sql
+  @database/tests/test-fn_add_vertex.sql
+  ```
+  Every line must start with `PASS`. The tests leave the base data unchanged.
 * **Applications:** as in `doc/NFR06/readme.md`, after the functions are created.
 
 ---
@@ -171,8 +212,9 @@ Each DAO test checks at least: the call syntax and parameters, the mapping of th
 | `JdbcShopDaoTest` (call with the level, mapping, empty, error) | 3 tests, 0 failures |
 | `JdbcShoppingImportDaoTest` (area and vertices in one transaction, vertex order, empty polygon, rollback) | 4 tests, 0 failures |
 | `mvn clean verify` | BUILD SUCCESS |
-| Anonymous-block tests of the four functions | `TODO (SQL)` |
-| USLP04 and USLP06 from the menus on Oracle XE (AC4) | `TODO` after the functions are created |
+| Anonymous-block tests of `fn_get_levels` (3 levels in order, new level) and `fn_get_shops_by_level` (shops of level 0, empty levels, inactive shop, -20002) | 6 PASS, 0 FAIL |
+| Anonymous-block tests of `fn_import_shop_area` (new shop and area, reuse of shop, type and level, new level and type, -20002) and `fn_add_vertex` (new vertex, -20003, -20004, -20002) | 8 PASS, 0 FAIL |
+| USLP04 and USLP06 from the menus on Oracle XE (AC4) | Shopping app lists the levels and the shops of level 0 (Continente, FNAC, Worten); back-office import: 3 levels and 192 store areas, 5 vacant shops reported and not imported |
 
 ---
 
@@ -197,7 +239,8 @@ Each DAO test checks at least: the call syntax and parameters, the mapping of th
 
 * **Code:** `PlsqlDao`, `DaoException`, `JdbcLevelDao`, `JdbcShopDao`, `JdbcShoppingImportDao`
 * **Tests:** `PlsqlDaoTest`, `JdbcLevelDaoTest`, `JdbcShopDaoTest`, `JdbcShoppingImportDaoTest`
-* **Functions:** `TODO (SQL)`: links to the files in `database/functions/`
+* **Functions:** [`fn_get_levels`](../../database/functions/fn_get_levels.sql), [`fn_get_shops_by_level`](../../database/functions/fn_get_shops_by_level.sql), [`fn_import_shop_area`](../../database/functions/fn_import_shop_area.sql), [`fn_add_vertex`](../../database/functions/fn_add_vertex.sql), created by [`04-functions.sql`](../../database/04-functions.sql)
+* **SQL tests:** [`database/tests/`](../../database/tests/)
 * **Build:** `mockito-core` in `shared-library/pom.xml` (test scope)
 
 ---
@@ -219,5 +262,5 @@ QA is sub-issue #217 (João Teixeira), registered in `qa-readme.md`.
 
 * [ ] **Verified by someone other than the author** (QA sub-issue #217).
 * [x] **Unit tests passing** (`mvn clean verify`), no failing tests in `main`.
-* [ ] **No stored procedures and no collections or records** (NFR09). Java side: yes; functions: `TODO (SQL)`.
+* [x] **No stored procedures and no collections or records** (NFR09). Java side and functions: only `CREATE FUNCTION`, cursors read into `%TYPE` variables.
 * [ ] **`doc/NFR08/readme.md` complete.**
