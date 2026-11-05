@@ -21,7 +21,7 @@ All database operations go through PL/SQL functions (no stored procedures, no Or
 * [x] **Goal and "Done when" written** in the parent issue.
 * [x] **Upstream work done:** Oracle XE shared by all applications (NFR06).
 * [x] **Work split into sub-issues** with one owner each (#212 to #217).
-* [ ] **Conventions agreed in pair** (#212).
+* [x] **Conventions agreed in pair** (#212).
 
 ---
 
@@ -42,7 +42,7 @@ Copied from the "Done when" list of the parent issue.
 | :--- | :--- | :--- |
 | **D1** | Every DAO extends `PlsqlDao`, which opens the connection, calls the function with a `CallableStatement`, reads the result and closes everything. | One place for the JDBC code; the DAOs only say which function to call and how to read a row. |
 | **D2** | Only functions, called as `{? = call fn_name(?, ...)}`. The return value is parameter 1; the inputs start at 2. | NFR09 forbids stored procedures. |
-| **D3** | Lists are returned as `SYS_REFCURSOR`. Inserts return the new id as `NUMBER`. | A cursor is not an Oracle collection or record (NFR09), and it is read in Java as a normal `ResultSet`. `TODO (SQL)`: confirm in #212. |
+| **D3** | Lists are returned as `SYS_REFCURSOR`. Inserts return the new id as `NUMBER`. | A cursor is not an Oracle collection or record (NFR09), and it is read in Java as a normal `ResultSet`. Agreed in #212. |
 | **D4** | Several calls that must succeed together run in `inTransaction(...)`: commit at the end, rollback if one fails. **The functions never commit.** | The Java side controls the transaction, for example one shop of the GeoJSON import. |
 | **D5** | The polygon of an area is saved with one `fn_add_vertex` call per corner. | Without collections (NFR09) the whole polygon cannot be passed in one call. |
 | **D6** | Every `SQLException` is wrapped in a `DaoException` with a description of the operation, and the original error as its cause. | The callers do not depend on JDBC, and the `ORA-` code is kept. |
@@ -56,8 +56,16 @@ Copied from the "Done when" list of the parent issue.
 
 * Functions: `fn_<verb>_<thing>`, for example `fn_get_levels`, `fn_import_shop_area`.
 * Parameters: `p_<name>`, for example `p_level_number`.
-* Errors: `RAISE_APPLICATION_ERROR(-20xxx, '<message>')`. `TODO (SQL)`: list of codes.
-* Files: one function per file in `database/functions/<function name>.sql`; tests in `database/tests/`. `TODO (SQL)`: confirm in #212.
+* Errors: `RAISE_APPLICATION_ERROR(-20xxx, '<message>')`, with these codes (agreed in #212):
+
+  | Code | Meaning |
+  | :--- | :--- |
+  | `-20001` | The level does not exist |
+  | `-20002` | A required parameter is missing or blank |
+  | `-20003` | The area does not exist (`fn_add_vertex`) |
+  | `-20004` | A value is out of range (for example, latitude or longitude) |
+
+* Files: one function per file in `database/functions/<function name>.sql`, all created by `database/04-functions.sql`; tests in `database/tests/`. Agreed in #212.
 
 ### Functions used by the Java side (contract)
 
