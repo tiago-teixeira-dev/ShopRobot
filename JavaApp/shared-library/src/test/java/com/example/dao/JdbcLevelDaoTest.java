@@ -65,7 +65,7 @@ class JdbcLevelDaoTest {
     void findAllMapsEveryLevelFromTheFunction() throws SQLException {
         when(resultSet.next()).thenReturn(true, true, false);
         when(resultSet.getInt("level_number")).thenReturn(0, 1);
-        when(resultSet.getString("name")).thenReturn("Food court", null);
+        when(resultSet.getString("name")).thenReturn("Food court", (String) null);
 
         List<Level> levels = dao.findAll();
 

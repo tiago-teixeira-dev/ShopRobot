@@ -14,6 +14,7 @@ import java.util.List;
  * <p>
  * Each call opens a connection, calls the function with a {@link CallableStatement},
  * reads the returned value and closes everything with try-with-resources.
+ * Several calls can also run in one transaction with {@link #inTransaction}.
  * Any {@link SQLException} is wrapped in a {@link DaoException}, so the callers
  * do not depend on JDBC.
  */
@@ -35,6 +36,21 @@ public abstract class PlsqlDao {
          * @throws SQLException if a column cannot be read
          */
         T map(ResultSet rs) throws SQLException;
+    }
+
+    /**
+     * Work done with one connection, inside a transaction.
+     */
+    @FunctionalInterface
+    public interface TransactionWork {
+
+        /**
+         * Runs the calls of the transaction.
+         *
+         * @param connection connection of the transaction, with auto-commit off
+         * @throws SQLException if a call fails, which rolls back the transaction
+         */
+        void run(Connection connection) throws SQLException;
     }
 
     private final DataSource dataSource;
@@ -77,7 +93,8 @@ public abstract class PlsqlDao {
     }
 
     /**
-     * Calls a function that returns a {@code NUMBER}, such as a count or a new id.
+     * Calls a function that returns a {@code NUMBER}, such as a count or a new id,
+     * in its own connection.
      *
      * @param function name of the PL/SQL function
      * @param params   input parameters of the function, in order
@@ -85,14 +102,29 @@ public abstract class PlsqlDao {
      * @throws DaoException if the call fails
      */
     protected int callForInt(String function, Object... params) {
-        try (Connection con = dataSource.getConnection();
-             CallableStatement cs = con.prepareCall(callSql(function, params.length))) {
+        try (Connection con = dataSource.getConnection()) {
+            return callForInt(con, function, params);
+        } catch (SQLException e) {
+            throw new DaoException("Error calling " + function, e);
+        }
+    }
+
+    /**
+     * Calls a function that returns a {@code NUMBER} on a connection that is already open,
+     * for example inside {@link #inTransaction}.
+     *
+     * @param con      open connection
+     * @param function name of the PL/SQL function
+     * @param params   input parameters of the function, in order
+     * @return the value returned by the function
+     * @throws SQLException if the call fails
+     */
+    protected int callForInt(Connection con, String function, Object... params) throws SQLException {
+        try (CallableStatement cs = con.prepareCall(callSql(function, params.length))) {
             cs.registerOutParameter(1, Types.INTEGER);
             bind(cs, params);
             cs.execute();
             return cs.getInt(1);
-        } catch (SQLException e) {
-            throw new DaoException("Error calling " + function, e);
         }
     }
 
@@ -113,6 +145,29 @@ public abstract class PlsqlDao {
             return cs.getString(1);
         } catch (SQLException e) {
             throw new DaoException("Error calling " + function, e);
+        }
+    }
+
+    /**
+     * Runs several calls in one transaction: commits if all succeed,
+     * rolls back if one fails. The PL/SQL functions must not commit.
+     *
+     * @param description what the transaction does, used in the error message
+     * @param work        the calls to run with the transaction's connection
+     * @throws DaoException if a call fails (after the rollback)
+     */
+    protected void inTransaction(String description, TransactionWork work) {
+        try (Connection con = dataSource.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                work.run(con);
+                con.commit();
+            } catch (SQLException | RuntimeException e) {
+                con.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new DaoException(description, e);
         }
     }
 

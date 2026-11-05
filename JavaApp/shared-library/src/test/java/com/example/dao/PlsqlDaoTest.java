@@ -16,6 +16,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
 
 /**
  * Unit tests of {@link PlsqlDao}, with the JDBC objects mocked by Mockito,
@@ -61,6 +62,19 @@ class PlsqlDaoTest {
          */
         String label() {
             return callForString("fn_label");
+        }
+        /**
+         * Calls two functions in one transaction; the second uses the id returned by the first.
+         *
+         * @return the value returned by the second function
+         */
+        int saveTwo() {
+            int[] ids = new int[2];
+            inTransaction("Could not save", con -> {
+                ids[0] = callForInt(con, "fn_a");
+                ids[1] = callForInt(con, "fn_b", ids[0]);
+            });
+            return ids[1];
         }
     }
 
@@ -159,6 +173,40 @@ class PlsqlDaoTest {
         when(statement.execute()).thenThrow(new SQLException("ORA-20001"));
 
         assertThrows(DaoException.class, dao::count);
+        verify(connection).close();
+    }
+    /**
+     * Two calls in one transaction use the same connection, with auto-commit off,
+     * and are committed once at the end.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void inTransactionCommitsWhenEveryCallSucceeds() throws SQLException {
+        when(statement.getInt(1)).thenReturn(5, 6);
+
+        assertEquals(6, dao.saveTwo());
+        verify(connection).setAutoCommit(false);
+        verify(connection).prepareCall("{? = call fn_b(?)}");
+        verify(statement).setObject(2, 5);
+        verify(connection).commit();
+        verify(connection, never()).rollback();
+        verify(connection).close();
+    }
+
+    /**
+     * If one call fails, the transaction is rolled back, nothing is committed,
+     * the error becomes a {@link DaoException} and the connection is closed.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void inTransactionRollsBackWhenOneCallFails() throws SQLException {
+        when(statement.execute()).thenReturn(true).thenThrow(new SQLException("ORA-00001"));
+
+        assertThrows(DaoException.class, dao::saveTwo);
+        verify(connection).rollback();
+        verify(connection, never()).commit();
         verify(connection).close();
     }
 }
