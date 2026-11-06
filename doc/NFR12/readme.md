@@ -4,7 +4,7 @@
 * **Sprint:** Sprint 2
 * **Issue:** #201 (sub-issues #222 to #225). This readme and the harness are sub-issue #223.
 * **Module / Component:** `ARQCP/`
-* **Status:** In progress. Written, but not yet built or run (see "Validation").
+* **Status:** Done (#201 and #223 closed). Built and run in the class VM; the QA review (#225) is still open.
 
 ---
 
@@ -14,7 +14,11 @@ Technical task (no persona). Traces to NFR12 (statement §6.2.7).
 
 The twelve NFR12 functions are written in RISC-V assembly and tested with C unit tests, in the same way as in the ARQCP lab classes. This task adds the unit-test harness to the `ARQCP/` folder created in #222: the Unity framework, `callfunc.s` (which checks the register convention), `tests/main.c` and one sample test, so that every member adds the test of a function in the same way. It follows the decisions of the [pair session #224](./pair-session-224.md).
 
-**Acceptance criteria:** they are in issue #223. They are not copied here, because the text of the issue was not available when this readme was written.
+**Acceptance criteria** ("Done when" of issue #201):
+
+* `ARQCP` folder with a `Makefile` that builds the assembly functions and the C tests for RV32IM.
+* One sample test runs with a clear result on the class environment.
+* `doc/NFR12/readme.md` explains how to build and run.
 
 ---
 
@@ -38,12 +42,18 @@ ARQCP/
 ├── Makefile
 ├── asm.h                    prototypes (not changed by this task)
 ├── src/
-│   └── example_sum.s        sample function
+│   ├── example_sum.s        sample function
+│   ├── get_step_event.s     AC06 (#204)
+│   ├── insert_step_event.s  AC05 (#204)
+│   └── format_command.s     AC08 (#204)
 └── tests/
     ├── unity.c, unity.h, unity_internals.h    Unity 2.6.1 (D1)
     ├── callfunc.s                              register convention check (D2)
     ├── main.c                                  setUp, tearDown, RUN_TEST of every test
-    └── test_example_sum.c                      the sample tests
+    ├── test_example_sum.c                      the sample tests
+    ├── test_get_step_event.c                   AC06 tests (#204)
+    ├── test_insert_step_event.c                AC05 tests (#204)
+    └── test_format_command.c                   AC08 tests (#204)
 ```
 
 Where the harness files come from, with the size and CRC32 checked after copying:
@@ -59,7 +69,7 @@ Where the harness files come from, with the size and CRC32 checked after copying
 
 ## 🛠️ Build, run and debug
 
-In the ARQCP class virtual machine (antiX), in the `ARQCP/` folder of the repository (through the shared folder, `/media/sf_partilha/...`):
+In the ARQCP class virtual machine (antiX), in the `ARQCP/` folder of the repository, through the VirtualBox shared folder (`/media/sf_<shared folder name>/...`, for example `/media/sf_repo/ARQCP`):
 
 | Command | What it does |
 | :--- | :--- |
@@ -79,7 +89,7 @@ tests/main.c:23:test_example_sum_overflow_wraps:PASS
 OK
 ```
 
-The numbers are the lines of the `RUN_TEST` calls in `tests/main.c`.
+The numbers are the lines of the `RUN_TEST` calls in `tests/main.c`, so they change when tests are added. Each new test adds one `PASS` line and the summary grows; with the functions of #204 (AC05, AC06 and AC08) it is `10 Tests 0 Failures 0 Ignored`.
 
 ### How to read a failure
 
@@ -116,7 +126,7 @@ The numbers are the lines of the `RUN_TEST` calls in `tests/main.c`.
 
 ## 🧪 Validation
 
-Written on Windows, where there is no `riscv32-linux-gcc`, `qemu-riscv32` or `make`. **Nothing was compiled or run.**
+The harness was written on Windows and then built and run in the class VM (06/11/2026).
 
 | Check | Result |
 | :--- | :--- |
@@ -124,7 +134,7 @@ Written on Windows, where there is no `riscv32-linux-gcc`, `qemu-riscv32` or `ma
 | `unity.c` calls `setUp` and `tearDown` without defining them | Confirmed in the source; they are defined in `tests/main.c` (D4) |
 | The file in the Unity messages is the one of `UNITY_BEGIN` | Confirmed in the source (`Unity.TestFile`), it is `tests/main.c` |
 | The `Makefile` compiles the new files without changes | Checked by reading it: `wildcard tests/*.c` and `tests/*.s`, `-I . -I tests` |
-| Build, link and run with `riscv32-linux-gcc` and QEMU | **Not tested** |
+| Build, link and run with `riscv32-linux-gcc` and QEMU | Done in the class VM with `make run`: the two sample tests pass, together with the tests of #204 (`10 Tests 0 Failures 0 Ignored`) |
 | Warnings of `-Wall -Wextra -fanalyzer` in the Unity files | **Not tested** (the `Makefile` has no `-Werror`, so warnings do not stop the build) |
 | Behaviour of `callfunc.s` when a function breaks the convention | **Not tested** |
 
@@ -158,14 +168,13 @@ make run          # expected: 2 Tests 0 Failures 0 Ignored
 * **At most 7 arguments:** `callfunc` does not support more. The functions of `asm.h` have at most 5.
 * **Flags:** the statement asks for RV32IM and the class flags are `rv32imd` and `ilp32d` (pair session §2).
 * **`unity.h` has one line that the official file does not have**, `UNITY_SUPPORT_64`, as in the class file (D1).
-* **Not run yet:** see "Validation".
 
 ---
 
 ## 🔗 Dependencies
 
 * **Upstream:** #222 (`ARQCP/` folder and `Makefile`, done).
-* **Downstream:** #224 (first run in the class VM), #225 (QA), and the twelve functions AC01 to AC12.
+* **Downstream:** #224 (first run in the class VM, done), #225 (QA), and the twelve functions AC01 to AC12 (AC05, AC06 and AC08 done in #204).
 
 ---
 
@@ -193,6 +202,97 @@ QA is sub-issue #225 (Gonçalo Leite): build and run the sample tests on another
 
 * [x] **Unity, `callfunc.s`, `tests/main.c` and the sample tests** are in `ARQCP/tests/`.
 * [x] **`doc/NFR12/readme.md` complete:** build, run, debug, how to add a test and the rule.
-* [ ] **Built and run in the class VM** with `2 Tests 0 Failures 0 Ignored` (#224).
+* [x] **Built and run in the class VM:** the sample tests pass (#224).
 * [ ] **Verified by someone other than the author** on another computer (QA sub-issue #225).
-* [ ] **Sub-issue #223 closed.**
+* [x] **Sub-issue #223 closed.**
+
+---
+
+# [NFR12] Step event and command byte functions (AC05, AC06, AC08)
+
+* **Issue:** #204 (sub-issues #236, #237, #238 and #239; QA #240)
+* **Author:** Carlos Pires
+* **Statement:** §6.2.7 (NFR12AC05, AC06 and AC08), §5.2.6.3 (step events) and §5.2.5.1 (command byte)
+* **Status:** Done, waiting for QA (#240)
+
+## 👤 Description
+
+Three functions in RISC-V assembly, to be used by the Robot Control App in Sprint 3:
+
+| AC | Function | File | Tests |
+| :--- | :--- | :--- | :---: |
+| AC05 | `int insert_step_event(int *steps, int n, int *index, short int tindex, short int penalty)` | `src/insert_step_event.s` | 3 |
+| AC06 | `int get_step_event(int *steps, int n, int index, short int *tindex, short int *penalty)` | `src/get_step_event.s` | 2 |
+| AC08 | `char format_command(char *op, int arg)` | `src/format_command.s` | 3 |
+
+The tests are in `tests/test_<function>.c` and are registered in `tests/main.c`, following the rule of this readme.
+
+## 🔢 How they work
+
+### Step event (§5.2.6.3)
+
+Each entry of a step event array is one 32-bit `int` with two 16-bit values:
+
+```
+ bits 31 ............ 16 | 15 ............. 0
+ [   tindex (event)    ] [      penalty      ]
+```
+
+* **insert_step_event** shifts `tindex` 16 bits to the left and clears the 16 upper bits of `penalty` before joining both halves with `or`. A negative `short` arrives sign-extended (-1 is `0xFFFFFFFF`), so without this step it would overwrite `tindex`. The value is stored in `steps[*index]` and `*index` moves to the next free entry.
+* **get_step_event** reads `steps[index]` and moves the upper half down (`srai 16`) for `tindex`. `penalty` needs no operation: `sh` stores only the 16 lower bits, so the sign is kept (`0xFFFE` is -2).
+
+### Command byte (§5.2.5.1)
+
+```
+ bits 7 6 | 5 4 3 2 1 0
+ [ cmd  ] [ arguments  ]
+```
+
+* `"gth"` is `01` and has no arguments: `0x40`.
+* `"sli"` is `10` and the six lower bits are the LEDs: `0x80 | arg`.
+* The string is compared character by character (`lbu`), including the final `\0`.
+
+## 🧭 Decisions
+
+| ID | Decision | Reason |
+| :--- | :--- | :--- |
+| **D7** | A negative `*index` (AC05) or `index` (AC06) is invalid: the function returns 0, and `get_step_event` also sets `tindex` and `penalty` to 0. | The statement only defines the "no room" and "invalid index" cases. A negative index would write or read outside the array. |
+| **D8** | `format_command` only accepts the exact strings `"gth"` and `"sli"` (case-sensitive). Any other string, a longer one such as `"gthx"`, or a null pointer returns 0. | They are the only two commands of §5.2.5.1. |
+| **D9** | `gth` ignores `arg`. For `sli`, `arg` must be between 0 and 63; otherwise the function returns 0. | `gth` takes no arguments, and the arguments have six bits (§5.2.5.1). |
+| **D10** | AC08 says the byte is formatted "as described in Subsection 3.3.1", but the command format is in §5.2.5.1, so that section is used. | Section 3.3.1 does not exist in the statement. Forum question pending. |
+| **D11** | Only the registers `t0` to `t6` and `a0` to `a7` are used, so nothing is saved on the stack. | RISC-V calling convention, checked by `callfunc.s`. |
+
+## 🧪 Tests
+
+| Test | What it checks |
+| :--- | :--- |
+| `test_insert_step_event_packs_tindex_and_penalty` | 3 and 7 give `0x00030007`, it returns 1 and `*index` becomes 1 |
+| `test_insert_step_event_keeps_a_negative_penalty_in_16_bits` | 1 and -1 give `0x0001FFFF` (the upper bits of `penalty` are cleared) |
+| `test_insert_step_event_returns_0_when_full` | With `*index` at 16 it returns 0 and `*index` does not change |
+| `test_get_step_event_unpacks_both_values` | `0x0005FFFE` gives `tindex` 5 and `penalty` -2, and it returns 1 |
+| `test_get_step_event_invalid_index_sets_both_to_0` | Index 16 returns 0 and sets both values to 0 |
+| `test_format_command_gth` | `"gth"` gives `0x40` |
+| `test_format_command_sli_with_arguments` | `"sli"` with 5 gives `0x85` |
+| `test_format_command_invalid_op_or_arg_returns_0` | `"abc"`, `"gt"`, `"gthx"`, and `"sli"` with 64 or -1 return 0 |
+
+## ✅ Validation
+
+Run in the class VM (antiX), in the `ARQCP/` folder:
+
+| Check | Result |
+| :--- | :--- |
+| Tests written before each function (Red) | `make run` without the function gave `undefined reference` to it |
+| `make run` with the three functions (Green) | `10 Tests 0 Failures 0 Ignored` (2 of `example_sum` and 8 of these functions) |
+| Register convention (`callfunc.s`) | No "Please respect the correct register usage" message |
+
+## 🤖 Generative AI Use
+
+* **Tool:** Claude (Anthropic).
+* **Purpose:** support for the assembly functions, the tests and this section. The author ran the tests in the class VM and corrected the code.
+
+## 🏁 Definition of Done (#204)
+
+* [x] RISC-V RV32IM assembly following the statement signature and calling convention
+* [x] C unit tests written first and passing, including failure cases
+* [ ] Verified by someone other than the author (QA sub-issue #240)
+* [x] `doc/NFR12/readme.md` updated (#239)
