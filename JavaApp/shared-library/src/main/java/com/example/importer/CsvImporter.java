@@ -8,13 +8,15 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
 /**
  * Utility class responsible for importing system data from CSV files.
- * Each import method validates the file extension and aborts the entire
- * operation if any data line is malformed, leaving no partial state.
+ * Each import method validates the file extension. A bad line is reported with an
+ * {@code [ERROR]} message and does not stop the import: a bad station or robot line is
+ * skipped, and an order with a bad line is cancelled (none of its items are loaded).
  *
  * <p><strong>Import order requirement:</strong> {@link #loadStations} must be called
  * before {@link #loadRobots} so that station capacity can be validated during robot import.</p>
@@ -48,10 +50,11 @@ public class CsvImporter {
      * (i.e. physically parked) count towards the station's {@code maxCapacity}.
      * BUSY robots are out on delivery and do not occupy a slot.
      * If adding a parked robot would exceed the station's capacity, that robot's line
-     * is rejected and the <strong>entire import is cancelled</strong> (no robots are loaded).</p>
+     * is <strong>skipped</strong> and the other robots are still loaded.</p>
      *
      * <p>Stations must be loaded before calling this method so that capacity
-     * can be validated. If a robot references an unknown station the import is also aborted.</p>
+     * can be validated. A parked robot that references an unknown station is also skipped,
+     * and so is a malformed line.</p>
      *
      * @param filePath   The path to the robots CSV file.
      * @param systemData The in-memory data repository to store the parsed robots.
@@ -75,6 +78,7 @@ public class CsvImporter {
             while ((line = br.readLine()) != null) {
                 lineNumber++;
                 if (lineNumber == 1) continue; // Skip header
+                if (line.isBlank()) continue;  // Skip empty lines
 
                 try {
                     String[] data = line.split(",");
@@ -91,18 +95,16 @@ public class CsvImporter {
                         Station station = systemData.getStations().get(stationId);
                         if (station == null) {
                             System.err.println("[ERROR] Robot '" + id + "' at line " + lineNumber
-                                    + " references unknown station '" + stationId + "'.");
-                            System.err.println("[ERROR] Import aborted. No robots were loaded.");
-                            return;
+                                    + " references unknown station '" + stationId + "'. Line skipped.");
+                            continue;
                         }
                         int currentParked = parkedCountPerStation.getOrDefault(stationId, 0);
                         if (currentParked >= station.getMaxCapacity()) {
                             System.err.println("[ERROR] Robot '" + id + "' at line " + lineNumber
                                     + " exceeds capacity of station '" + stationId
                                     + "' (max=" + station.getMaxCapacity()
-                                    + ", parked=" + currentParked + ").");
-                            System.err.println("[ERROR] Import aborted. No robots were loaded.");
-                            return;
+                                    + ", parked=" + currentParked + "). Line skipped.");
+                            continue;
                         }
                         parkedCountPerStation.put(stationId, currentParked + 1);
                     }
@@ -110,9 +112,8 @@ public class CsvImporter {
 
                     temp.put(id, new Robot(id, maxWeight, maxVolume, hasCooling, battery, status, stationId));
                 } catch (Exception e) {
-                    System.err.println("[ERROR] Failed to parse Robot at line " + lineNumber + ": " + e.getMessage());
-                    System.err.println("[ERROR] Import aborted. No robots were loaded.");
-                    return;
+                    System.err.println("[ERROR] Failed to parse Robot at line " + lineNumber + ": "
+                            + e.getMessage() + ". Line skipped.");
                 }
             }
 
@@ -125,8 +126,8 @@ public class CsvImporter {
 
     /**
      * Loads station data from a specified CSV file and stores it in the system memory.
-     * If the file does not have a .csv extension, or if any data line is malformed,
-     * the operation is fully cancelled and no stations are added to the system.
+     * If the file does not have a .csv extension, nothing is loaded.
+     * A malformed line is reported and skipped; the other stations are loaded.
      *
      * @param filePath   The path to the stations CSV file.
      * @param systemData The in-memory data repository to store the parsed stations.
@@ -147,6 +148,7 @@ public class CsvImporter {
             while ((line = br.readLine()) != null) {
                 lineNumber++;
                 if (lineNumber == 1) continue; // Skip header
+                if (line.isBlank()) continue;  // Skip empty lines
 
                 try {
                     String[] data = line.split(",");
@@ -158,9 +160,8 @@ public class CsvImporter {
 
                     temp.put(id, new Station(id, name, capacity, posX, posY));
                 } catch (Exception e) {
-                    System.err.println("[ERROR] Failed to parse Station at line " + lineNumber + ": " + e.getMessage());
-                    System.err.println("[ERROR] Import aborted. No stations were loaded.");
-                    return;
+                    System.err.println("[ERROR] Failed to parse Station at line " + lineNumber + ": "
+                            + e.getMessage() + ". Line skipped.");
                 }
             }
 
@@ -174,8 +175,10 @@ public class CsvImporter {
     /**
      * Loads order data from a specified CSV file.
      * Groups multiple lines referring to the same order ID into a single Order object.
-     * If the file does not have a .csv extension, or if any data line is malformed,
-     * the operation is fully cancelled and no orders are added to the system.
+     * If the file does not have a .csv extension, nothing is loaded.
+     * If a line of an order is malformed, the <strong>whole order is cancelled</strong>:
+     * none of its items are loaded, not even the good lines before or after the bad one.
+     * The other orders are loaded. A malformed line without an order id is just skipped.
      *
      * @param filePath   The path to the orders CSV file.
      * @param systemData The in-memory data repository to store the parsed orders.
@@ -194,14 +197,26 @@ public class CsvImporter {
             String line;
             int lineNumber = 0;
             java.util.Map<String, Order> temp = new java.util.HashMap<>();
+            // Orders with at least one bad line: none of their items are loaded
+            Set<String> cancelled = new HashSet<>();
 
             while ((line = br.readLine()) != null) {
                 lineNumber++;
                 if (lineNumber == 1) continue; // Skip header
+                if (line.isBlank()) continue;  // Skip empty lines
+
+                String[] data = line.split(",");
+                String orderId = data[0].trim();
+                if (cancelled.contains(orderId)) {
+                    System.err.println("[ERROR] Line " + lineNumber + " skipped: order '" + orderId
+                            + "' was cancelled.");
+                    continue;
+                }
 
                 try {
-                    String[] data = line.split(",");
-                    String orderId = data[0].trim();
+                    if (orderId.isEmpty()) {
+                        throw new IllegalArgumentException("missing order id");
+                    }
                     String customerId = data[1].trim();
                     String itemName = data[2].trim();
                     String storeName = data[3].trim();
@@ -220,8 +235,13 @@ public class CsvImporter {
 
                 } catch (Exception e) {
                     System.err.println("[ERROR] Failed to parse Order at line " + lineNumber + ": " + e.getMessage());
-                    System.err.println("[ERROR] Import aborted. No orders were loaded.");
-                    return;
+                    if (orderId.isEmpty()) {
+                        System.err.println("[ERROR] Line " + lineNumber + " has no order id. Line skipped.");
+                    } else {
+                        cancelled.add(orderId);
+                        temp.remove(orderId);
+                        System.err.println("[ERROR] Order '" + orderId + "' cancelled: none of its items were loaded.");
+                    }
                 }
             }
 

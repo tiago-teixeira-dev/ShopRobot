@@ -92,13 +92,16 @@ public class CsvImporterTest {
     }
 
     // -----------------------------------------------------------------------
-    // Abort on malformed line
+    // Malformed lines: skip the line (stations, robots) or cancel the order
     // -----------------------------------------------------------------------
 
+    private static final String ORDERS_HEADER =
+            "order_id,customer_id,item_name,store_name,weight_kg,volume_l,needs_cooling,delivery_time\n";
+
     @Test
-    public void testMalformedRobotImportAbortsAll() throws IOException {
+    public void testMalformedRobotLineIsSkipped() throws IOException {
         addStation("S004", 10);
-        // R0001 has "cem" instead of a number → parse error → abort → R0002 must NOT be loaded
+        // R0001 has "cem" instead of a number → only that line is skipped → R0002 is loaded
         File f = writeTempCsv("malformed_robots",
                 "robot_id,max_weight_kg,max_volume_l,has_cooling,battery_pct,status,station_id\n" +
                 "R0001,60.0,220.0,false,cem,READY,S004\n" +
@@ -106,8 +109,98 @@ public class CsvImporterTest {
 
         CsvImporter.loadRobots(f.getAbsolutePath(), systemData);
 
-        assertTrue(systemData.getRobots().isEmpty(),
-                "Import must be fully cancelled when any line is malformed");
+        assertEquals(1, systemData.getRobots().size());
+        assertFalse(systemData.getRobots().containsKey("R0001"), "The malformed robot must be skipped");
+        assertTrue(systemData.getRobots().containsKey("R0002"), "The other robots must still be loaded");
+    }
+
+    @Test
+    public void testMalformedStationLineIsSkipped() throws IOException {
+        // S002 has "cinco" instead of a capacity and S003 is missing a column → both skipped
+        File f = writeTempCsv("malformed_stations",
+                "station_id,name,max_capacity,pos_x,pos_y\n" +
+                "S001,North,5,10.0,20.0\n" +
+                "S002,South,cinco,10.0,20.0\n" +
+                "S003,East,5,10.0\n" +
+                "S004,West,3,0.0,0.0\n");
+
+        CsvImporter.loadStations(f.getAbsolutePath(), systemData);
+
+        assertEquals(2, systemData.getStations().size());
+        assertTrue(systemData.getStations().containsKey("S001"));
+        assertTrue(systemData.getStations().containsKey("S004"));
+    }
+
+    @Test
+    public void testEmptyLinesAreIgnored() throws IOException {
+        File f = writeTempCsv("empty_lines",
+                "station_id,name,max_capacity,pos_x,pos_y\n" +
+                "S001,North,5,10.0,20.0\n" +
+                "\n" +
+                "   \n" +
+                "S002,South,4,10.0,20.0\n");
+
+        CsvImporter.loadStations(f.getAbsolutePath(), systemData);
+
+        assertEquals(2, systemData.getStations().size());
+    }
+
+    @Test
+    public void testValidOrderImportGroupsTheItems() throws IOException {
+        File f = writeTempCsv("valid_orders", ORDERS_HEADER +
+                "O001,C001,Livros,Worten,3.2,5.0,false,2026-10-06 18:30\n" +
+                "O001,C001,Queijo,FNAC,0.45,0.7,true,2026-10-06 18:30\n" +
+                "O002,C002,Casaco,Zara,1.0,12.0,false,2026-10-06 19:00\n");
+
+        CsvImporter.loadOrders(f.getAbsolutePath(), systemData);
+
+        assertEquals(2, systemData.getOrders().size());
+        assertEquals(2, systemData.getOrders().get("O001").getItems().size());
+        assertEquals(1, systemData.getOrders().get("O002").getItems().size());
+    }
+
+    @Test
+    public void testOrderWithABadLineIsCancelledAndTheOthersAreLoaded() throws IOException {
+        // O002 has a good line, a bad weight ("abc") and another good line → whole O002 cancelled
+        File f = writeTempCsv("bad_order", ORDERS_HEADER +
+                "O001,C001,Livros,Worten,3.2,5.0,false,2026-10-06 18:30\n" +
+                "O002,C002,Casaco,Zara,1.0,12.0,false,2026-10-06 19:00\n" +
+                "O002,C002,Queijo,FNAC,abc,0.7,true,2026-10-06 19:00\n" +
+                "O003,C003,Gelado,Celeiro,0.8,1.6,true,2026-10-06 20:00\n" +
+                "O002,C002,Livros,Worten,3.2,5.0,false,2026-10-06 19:00\n");
+
+        CsvImporter.loadOrders(f.getAbsolutePath(), systemData);
+
+        assertEquals(2, systemData.getOrders().size());
+        assertTrue(systemData.getOrders().containsKey("O001"));
+        assertTrue(systemData.getOrders().containsKey("O003"));
+        assertFalse(systemData.getOrders().containsKey("O002"),
+                "An order with a bad line must be cancelled, also its good lines before and after it");
+    }
+
+    @Test
+    public void testOrderWithAnInvalidDateOrMissingColumnIsCancelled() throws IOException {
+        File f = writeTempCsv("bad_orders", ORDERS_HEADER +
+                "O001,C001,Livros,Worten,3.2,5.0,false,06/10/2026\n" +
+                "O002,C002,Casaco,Zara,1.0\n" +
+                "O003,C003,Gelado,Celeiro,0.8,1.6,true,2026-10-06 20:00\n");
+
+        CsvImporter.loadOrders(f.getAbsolutePath(), systemData);
+
+        assertEquals(1, systemData.getOrders().size());
+        assertTrue(systemData.getOrders().containsKey("O003"));
+    }
+
+    @Test
+    public void testBadLineWithoutOrderIdIsSkipped() throws IOException {
+        File f = writeTempCsv("no_order_id", ORDERS_HEADER +
+                ",C001,Livros,Worten,3.2,5.0,false,2026-10-06 18:30\n" +
+                "O001,C001,Livros,Worten,3.2,5.0,false,2026-10-06 18:30\n");
+
+        CsvImporter.loadOrders(f.getAbsolutePath(), systemData);
+
+        assertEquals(1, systemData.getOrders().size());
+        assertTrue(systemData.getOrders().containsKey("O001"));
     }
 
     @Test
@@ -168,12 +261,12 @@ public class CsvImporterTest {
     }
 
     // -----------------------------------------------------------------------
-    // Station capacity – rejection / abort cases
+    // Station capacity – rejected robots are skipped
     // -----------------------------------------------------------------------
 
     @Test
-    public void testCapacityExceededAbortsImport() throws IOException {
-        // capacity=1, 2 READY → second robot exceeds limit → full abort
+    public void testRobotOverCapacityIsSkipped() throws IOException {
+        // capacity=1, 2 READY → the second robot exceeds the limit → only it is skipped
         addStation("S003", 1);
         File f = writeTempCsv("over_capacity",
                 "robot_id,max_weight_kg,max_volume_l,has_cooling,battery_pct,status,station_id\n" +
@@ -182,21 +275,40 @@ public class CsvImporterTest {
 
         CsvImporter.loadRobots(f.getAbsolutePath(), systemData);
 
-        assertTrue(systemData.getRobots().isEmpty(),
-                "Import must be fully cancelled when station capacity is exceeded");
+        assertEquals(1, systemData.getRobots().size());
+        assertTrue(systemData.getRobots().containsKey("R001"));
+        assertFalse(systemData.getRobots().containsKey("R002"),
+                "The robot that exceeds the station capacity must be skipped");
     }
 
     @Test
-    public void testUnknownStationAbortsImport() throws IOException {
-        // S_UNKNOWN is not in systemData → abort
-        File f = writeTempCsv("unknown_station",
+    public void testSkippedRobotDoesNotUseASpot() throws IOException {
+        // capacity=1: R001 is malformed (skipped), so R002 still fits in the station
+        addStation("S003", 1);
+        File f = writeTempCsv("skipped_spot",
                 "robot_id,max_weight_kg,max_volume_l,has_cooling,battery_pct,status,station_id\n" +
-                "R001,50.0,100.0,false,90,READY,S_UNKNOWN\n");
+                "R001,50.0,100.0,false,noventa,READY,S003\n" +
+                "R002,50.0,100.0,false,85,READY,S003\n");
 
         CsvImporter.loadRobots(f.getAbsolutePath(), systemData);
 
-        assertTrue(systemData.getRobots().isEmpty(),
-                "Import must be aborted when the referenced station does not exist");
+        assertEquals(1, systemData.getRobots().size());
+        assertTrue(systemData.getRobots().containsKey("R002"));
+    }
+
+    @Test
+    public void testRobotWithUnknownStationIsSkipped() throws IOException {
+        // S_UNKNOWN is not in systemData → only R001 is skipped
+        addStation("S001", 5);
+        File f = writeTempCsv("unknown_station",
+                "robot_id,max_weight_kg,max_volume_l,has_cooling,battery_pct,status,station_id\n" +
+                "R001,50.0,100.0,false,90,READY,S_UNKNOWN\n" +
+                "R002,50.0,100.0,false,80,READY,S001\n");
+
+        CsvImporter.loadRobots(f.getAbsolutePath(), systemData);
+
+        assertEquals(1, systemData.getRobots().size());
+        assertTrue(systemData.getRobots().containsKey("R002"));
     }
 
     @Test
