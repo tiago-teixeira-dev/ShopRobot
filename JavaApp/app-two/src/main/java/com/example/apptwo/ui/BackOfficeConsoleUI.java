@@ -212,9 +212,12 @@ public class BackOfficeConsoleUI {
         //R0001 | READY | 95%
     }
 
-    /** Shows the imported stores grouped by level, then the  errors. */
+    /** Shows every imported level with its stores (also the levels without stores), then the errors. */
     private void printResult(ImportResult result) {
         Map<Integer, SortedSet<String>> storesByLevel = new TreeMap<>();
+        for (int level : result.levels()) {
+            storesByLevel.put(level, new TreeSet<>());
+        }
         for (ImportedShop shop : result.shops()) {
             storesByLevel.computeIfAbsent(shop.levelNumber(), level -> new TreeSet<>()).add(shop.name());
         }

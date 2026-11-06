@@ -128,4 +128,24 @@ class GeoJsonParserTest {
         assertEquals(1, result.shops().size());
         assertEquals(1, result.errors().size());
     }
+    /** A level with only corridors, toilets or vacant shops is still a level of the shopping. */
+    @Test
+    void readsLevelsWithoutShops() throws Exception {
+        ImportResult result = parser.parse(collection(
+                feature("\"shop\":\"clothes\",\"name\":\"Zara\",\"level\":\"0\"", SQUARE),
+                feature("\"indoor\":\"corridor\",\"level\":\"-1\"", SQUARE),
+                feature("\"@id\":\"way/9\",\"shop\":\"vacant\",\"level\":\"2\"", SQUARE)));
+
+        assertEquals(Set.of(-1, 0, 2), result.levels());
+        assertEquals(1, result.shops().size());
+    }
+    /** An element on several levels ("0;1") adds each level, even if it is not imported as a shop. */
+    @Test
+    void readsEveryLevelOfAMultiLevelElement() throws Exception {
+        ImportResult result = parser.parse(collection(
+                feature("\"highway\":\"elevator\",\"level\":\"0;1\"", SQUARE)));
+
+        assertEquals(Set.of(0, 1), result.levels());
+        assertTrue(result.shops().isEmpty());
+    }
 }

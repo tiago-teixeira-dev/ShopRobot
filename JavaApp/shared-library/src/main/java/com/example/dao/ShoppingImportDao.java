@@ -8,6 +8,16 @@ import java.util.List;
 public interface ShoppingImportDao {
 
     /**
+     * Saves a level of the shopping location, if it does not exist yet.
+     * Used for every level of the file, also for the levels without shops.
+     *
+     * @param locationId  shopping location the level belongs to
+     * @param levelNumber number of the level
+     * @throws DaoException if the level cannot be saved
+     */
+    void saveLevel(int locationId, int levelNumber);
+
+    /**
      * Saves one shop area with everything it needs, in a single transaction:
      * the level, the area category and type, the shop, the area and its vertices.
      * Levels, types and shops that already exist are reused.

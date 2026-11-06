@@ -6,6 +6,7 @@ import com.example.domain.OrderItem;
 import com.example.domain.Robot;
 import com.example.domain.Station;
 import com.example.domain.SystemData;
+import com.example.dao.ShoppingImportDao;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,8 +26,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BackOfficeConsoleUITest {
 
     /** Importer that saves nothing, so that these tests need no database (none in the nightly build). */
-    private static final ShoppingImporter NO_DATABASE =
-            new ShoppingImporter((locationId, shopName, shopType, levelNumber, polygon) -> { });
+    private static final ShoppingImporter NO_DATABASE = new ShoppingImporter(new ShoppingImportDao() {
+        @Override
+        public void saveLevel(int locationId, int levelNumber) {
+        }
+
+        @Override
+        public void saveShop(int locationId, String shopName, String shopType, int levelNumber,
+                             List<double[]> polygon) {
+        }
+    });
 
     /** Runs the menu with the given typed lines and returns what was printed. */
     private String run(String typed) {

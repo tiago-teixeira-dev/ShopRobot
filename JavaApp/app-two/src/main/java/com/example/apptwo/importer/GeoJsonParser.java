@@ -10,9 +10,10 @@ import java.util.TreeSet;
 /**
  * Turns the content of a GeoJSON file into the levels and shops to import.
  *
- * <p>Only the elements with a "shop" property are shops. Every other element
- * (corridors, toilets, parking...) is ignored without an error. A shop that
- * cannot be imported is skipped and one message is added to the errors.</p>
+ * <p>The levels are read from every element with a "level" property (shops,
+ * corridors, toilets...), so a level without shops is imported too. Only the
+ * elements with a "shop" property are shops. A shop that cannot be imported
+ * is skipped and one message is added to the errors.</p>
  *
  * <p>This class does not use the database: saving is done by the import (USLP06).</p>
  */
@@ -39,6 +40,7 @@ public class GeoJsonParser {
 
         for (JsonNode feature : features) {
             JsonNode properties = feature.path("properties");
+            addLevels(properties.path("level").asText(""), levels);
             if (!properties.has("shop")) {
                 continue;
             }
@@ -72,10 +74,25 @@ public class GeoJsonParser {
                 continue;
             }
 
-            levels.add(level);
             shops.add(new ImportedShop(sourceId, name, type, level, polygon));
         }
         return new ImportResult(levels, shops, errors);
+    }
+
+    /**
+     * Adds the levels of a "level" property to the set. An element on several
+     * levels ("0;1") adds each of them; a value that is not a whole number is ignored.
+     *
+     * @param text   value of the property, for example "0", "-2" or "0;1"
+     * @param levels set where the levels are added
+     */
+    private void addLevels(String text, SortedSet<Integer> levels) {
+        for (String part : text.split(";")) {
+            Integer level = parseLevel(part);
+            if (level != null) {
+                levels.add(level);
+            }
+        }
     }
 
     /**

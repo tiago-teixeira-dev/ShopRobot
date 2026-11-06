@@ -12,9 +12,9 @@ import java.util.TreeSet;
 /**
  * Imports the levels and shops of a shopping location from a GeoJSON file (USLP06).
  *
- * <p>Reads the file, turns it into shops and saves each shop. A shop that
- * cannot be read or saved is skipped and reported in the errors; the others
- * are still imported.</p>
+ * <p>Reads the file, saves every level found (also the levels without shops)
+ * and then each shop. A level or shop that cannot be read or saved is skipped
+ * and reported in the errors; the others are still imported.</p>
  */
 public class ShoppingImporter {
 
@@ -48,10 +48,18 @@ public class ShoppingImporter {
         List<ImportedShop> saved = new ArrayList<>();
         List<String> errors = new ArrayList<>(parsed.errors());
 
+        for (int level : parsed.levels()) {
+            try {
+                dao.saveLevel(locationId, level);
+                levels.add(level);
+            } catch (DaoException e) {
+                errors.add("Level " + level + ": could not be saved in the database.");
+            }
+        }
+
         for (ImportedShop shop : parsed.shops()) {
             try {
                 dao.saveShop(locationId, shop.name(), shop.type(), shop.levelNumber(), toArrays(shop.polygon()));
-                levels.add(shop.levelNumber());
                 saved.add(shop);
             } catch (DaoException e) {
                 errors.add(shop.sourceId() + " (" + shop.name() + "): could not be saved in the database.");
