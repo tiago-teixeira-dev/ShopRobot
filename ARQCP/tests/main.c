@@ -17,6 +17,11 @@ void test_insert_step_event_packs_tindex_and_penalty(void);
 void test_insert_step_event_keeps_a_negative_penalty_in_16_bits(void);
 void test_insert_step_event_returns_0_when_full(void);
 
+// test_format_command.c
+void test_format_command_gth(void);
+void test_format_command_sli_with_arguments(void);
+void test_format_command_invalid_op_or_arg_returns_0(void);
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -33,6 +38,11 @@ int main(void)
     RUN_TEST(test_insert_step_event_packs_tindex_and_penalty);
     RUN_TEST(test_insert_step_event_keeps_a_negative_penalty_in_16_bits);
     RUN_TEST(test_insert_step_event_returns_0_when_full);
+
+    // test_format_command.c
+    RUN_TEST(test_format_command_gth);
+    RUN_TEST(test_format_command_sli_with_arguments);
+    RUN_TEST(test_format_command_invalid_op_or_arg_returns_0);
 
     return UNITY_END();
 }
