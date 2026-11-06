@@ -4,7 +4,7 @@
 **Parent:** #201 – NFR12 - Set up the RISC-V assembly build and C unit tests
 **Participants:** Carlos Pires, João Teixeira
 **Date:** 04/11/2026
-**Status:** Draft – Confirmed in the pair session, to be reviewed by QA
+**Status:** Confirmed in the pair session. First run done in the class VM on 06/11/2026 (#224 closed)
 
 The setup follows the environment, the Makefile and the unit tests used in the ARQCP lab classes, so that every member can build and test the twelve NFR12 functions (statement §6.2.7) in the same way.
 
@@ -100,14 +100,19 @@ Function groups after the setup (Sprint Planning #110):
 ## 9. Open points
 
 - FQ25 on the forum: folder and test framework for NFR12.
-- NFR12 AC08 refers to "Subsection 3.3.1", but the command format is described in §5.2.5.1. To confirm on the forum.
+- NFR12 AC08 refers to "Subsection 3.3.1", but the command format is described in §5.2.5.1. To confirm on the forum. Until then, §5.2.5.1 is used (decision D10 in [readme.md](./readme.md)).
 
 ## 10. Result of the first run
 
-To fill in after running `make run` in the class VM:
+Run with `make clean` and `make run` in the `ARQCP/` folder of the class VM.
 
 | Item | Result |
 | :--- | :--- |
-| Machine | |
-| `make run` output | |
-| Tests | __ Tests __ Failures __ Ignored |
+| Machine | ARQCP class VM (antiX on VirtualBox), on Carlos Pires's computer, 06/11/2026 |
+| First function tested | `get_step_event` (AC06, #237), with the harness of #223 |
+| Without the function (Red) | `make run` stops with `undefined reference to 'get_step_event'` |
+| With the function (Green) | `example_sum` (2) and `get_step_event` (2) tests pass |
+| Tests | 4 Tests 0 Failures 0 Ignored, `OK` |
+| Register convention | No "Please respect the correct register usage" message |
+
+The harness works as planned: a new function only needs its `.s`, its `test_<function>.c` and its `RUN_TEST` lines in `tests/main.c`, with no change to the `Makefile`. After AC05 (#236) and AC08 (#238), the same run gives `10 Tests 0 Failures 0 Ignored`.
