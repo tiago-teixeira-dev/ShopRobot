@@ -22,8 +22,8 @@ import static org.mockito.Mockito.when;
  * mocked by Mockito, so no database is needed (NFR08, NFR11).
  *
  * <p>The rules of the import (reuse the level, type and shop; active shop with
- * merchant 0; one level per number) are done by {@code fn_import_shop_area}
- * and are tested by its anonymous-block test, not here.</p>
+ * merchant 0; one level per number) are done by {@code fn_import_level} and
+ * {@code fn_import_shop_area} and are tested by their anonymous-block tests, not here.</p>
  */
 class JdbcShoppingImportDaoTest {
 
@@ -31,6 +31,9 @@ class JdbcShoppingImportDaoTest {
     private static final List<double[]> SQUARE = List.of(
             new double[]{41.1, -8.1}, new double[]{41.1, -8.2},
             new double[]{41.2, -8.2}, new double[]{41.2, -8.1});
+
+    /** Call syntax of the function that creates the level. */
+    private static final String LEVEL_CALL = "{? = call fn_import_level(?, ?)}";
 
     /** Call syntax of the function that creates the area. */
     private static final String AREA_CALL = "{? = call fn_import_shop_area(?, ?, ?, ?)}";
@@ -62,6 +65,33 @@ class JdbcShoppingImportDaoTest {
         when(connection.prepareCall(anyString())).thenReturn(statement);
         when(statement.getInt(1)).thenReturn(42);
         dao = new JdbcShoppingImportDao(dataSource);
+    }
+
+    /**
+     * Tests that a level is saved through {@code fn_import_level} with the location and the number.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void savesLevelThroughTheFunction() throws SQLException {
+        dao.saveLevel(1, -1);
+
+        verify(connection).prepareCall(LEVEL_CALL);
+        verify(statement).setObject(2, 1);
+        verify(statement).setObject(3, -1);
+        verify(connection).close();
+    }
+
+    /**
+     * Tests that a database error while saving a level becomes a {@link DaoException}.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void failedLevelThrowsDaoException() throws SQLException {
+        when(statement.execute()).thenThrow(new SQLException("ORA-06550"));
+
+        assertThrows(DaoException.class, () -> dao.saveLevel(1, -1));
     }
 
     /**
