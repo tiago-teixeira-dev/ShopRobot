@@ -24,8 +24,8 @@ import java.util.Set;
  * cannot be read (repeated id, invalid level, invalid polygon) is left out and one message
  * is added to the errors.</p>
  *
- * <p>The levels are normalised by {@link LevelParser}. The location is a point that
- * represents the polygon, in the file order [longitude, latitude].</p>
+ * <p>The levels are normalised by {@link LevelParser}. The location is the point on surface
+ * of the polygon ({@link PointOnSurface}), in the file order [longitude, latitude].</p>
  */
 public class IndoorMapReader {
 
@@ -106,15 +106,15 @@ public class IndoorMapReader {
                 continue;
             }
 
-            double[][] ring = outerRing(feature.path("geometry"));
-            if (ring == null) {
+            List<List<double[][]>> polygons = polygons(feature.path("geometry"));
+            if (polygons == null) {
                 errors.add(id + ": the polygon is not valid (at least 3 corners), not loaded.");
                 continue;
             }
 
             features.add(new IndoorFeature(id, indoor, text(properties, "name"), levels,
                     text(properties, "amenity"), text(properties, "shop"),
-                    representativePoint(ring), allProperties(properties)));
+                    PointOnSurface.ofPolygons(polygons), allProperties(properties)));
         }
         return new MapReadResult(features, errors);
     }
@@ -168,19 +168,48 @@ public class IndoorMapReader {
     }
 
     /**
-     * Reads the outer ring of the polygon. For a MultiPolygon, the first polygon is used.
-     * GeoJSON writes each corner as [longitude, latitude]; that order is kept.
+     * Reads every polygon of the geometry: one for a Polygon, one or more for a MultiPolygon.
      *
      * @param geometry the "geometry" node of the feature
-     * @return the corners of the outer ring, each as {longitude, latitude}, or null if
-     *         the ring has less than 3 different corners or a corner is not a pair of numbers
+     * @return each polygon as its rings (first the border, then the holes),
+     *         or null if there is no polygon or one ring is not valid
      */
-    private static double[][] outerRing(JsonNode geometry) {
-        JsonNode polygon = geometry.path("coordinates");
+    private static List<List<double[][]>> polygons(JsonNode geometry) {
+        JsonNode coordinates = geometry.path("coordinates");
+        List<JsonNode> polygonNodes = new ArrayList<>();
         if ("MultiPolygon".equals(geometry.path("type").asText())) {
-            polygon = polygon.path(0);
+            coordinates.forEach(polygonNodes::add);
+        } else {
+            polygonNodes.add(coordinates);
         }
-        JsonNode ring = polygon.path(0);
+
+        List<List<double[][]>> polygons = new ArrayList<>();
+        for (JsonNode polygonNode : polygonNodes) {
+            if (!polygonNode.isArray() || polygonNode.isEmpty()) {
+                return null;
+            }
+            List<double[][]> rings = new ArrayList<>();
+            for (JsonNode ringNode : polygonNode) {
+                double[][] ring = ring(ringNode);
+                if (ring == null) {
+                    return null;
+                }
+                rings.add(ring);
+            }
+            polygons.add(rings);
+        }
+        return polygons.isEmpty() ? null : polygons;
+    }
+
+    /**
+     * Reads one ring (the border or a hole) of a polygon.
+     * GeoJSON writes each corner as [longitude, latitude]; that order is kept.
+     *
+     * @param ring the list of corners of the ring
+     * @return the corners, each as {longitude, latitude}, or null if the ring has less
+     *         than 3 different corners or a corner is not a pair of numbers
+     */
+    private static double[][] ring(JsonNode ring) {
         if (!ring.isArray()) {
             return null;
         }
@@ -200,28 +229,5 @@ public class IndoorMapReader {
             }
         }
         return corners.size() >= 3 ? corners.toArray(new double[0][]) : null;
-    }
-
-    /**
-     * A point that represents the polygon.
-     *
-     * <p>For now the centre of its bounding box: it is not always inside the polygon
-     * (for example in a U-shaped room). It is replaced by the point on surface in #166.</p>
-     *
-     * @param ring the corners of the outer ring, each as {longitude, latitude}
-     * @return the point [longitude, latitude]
-     */
-    private static GeoPoint representativePoint(double[][] ring) {
-        double minX = Double.POSITIVE_INFINITY;
-        double minY = Double.POSITIVE_INFINITY;
-        double maxX = Double.NEGATIVE_INFINITY;
-        double maxY = Double.NEGATIVE_INFINITY;
-        for (double[] corner : ring) {
-            minX = Math.min(minX, corner[0]);
-            maxX = Math.max(maxX, corner[0]);
-            minY = Math.min(minY, corner[1]);
-            maxY = Math.max(maxY, corner[1]);
-        }
-        return new GeoPoint((minX + maxX) / 2, (minY + maxY) / 2);
     }
 }

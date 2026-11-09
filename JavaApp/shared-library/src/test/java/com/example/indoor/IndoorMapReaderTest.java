@@ -1,6 +1,7 @@
 package com.example.indoor;
 
-import org.junit.jupiter.api.Disabled;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -9,15 +10,16 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Acceptance tests of the map reader {@link IndoorMapReader} (USEI06, AC1 to AC3).
  *
- * <p>Written first (TDD). The test of the U-shaped room stays disabled until the
- * point on surface (#166) is implemented.</p>
+ * <p>Written first (TDD), before the map reader (#165) and the point on surface (#166).</p>
  */
 class IndoorMapReaderTest {
 
@@ -201,7 +203,6 @@ class IndoorMapReaderTest {
     }
 
     @Test
-    @Disabled("USEI06 in progress: enabled with the point on surface (#166)")
     @DisplayName("AC2 - the location is inside the area, even for a U-shaped room")
     void theLocationIsInsideAUShapedRoom() throws Exception {
         // A "U": its centroid falls in the empty middle, outside the room.
@@ -219,12 +220,28 @@ class IndoorMapReaderTest {
     }
 
     @Test
-    @DisplayName("AC2 - every place of the real map has a valid location")
-    void everyRealPlaceHasALocation() throws Exception {
-        for (IndoorFeature f : reader.read(realMapFile()).features()) {
-            assertNotNull(f.getLocation(), f.getId());
-            assertTrue(Double.isFinite(f.getLocation().longitude()), f.getId());
-            assertTrue(Double.isFinite(f.getLocation().latitude()), f.getId());
+    @DisplayName("AC2 - every place of the real map has its location inside its own polygon")
+    void everyRealLocationIsInsideItsPolygon() throws Exception {
+        // the polygons are read here directly from the file, to check the reader's result
+        Map<String, double[][]> borders = new HashMap<>();
+        for (JsonNode feature : new ObjectMapper().readTree(realMapFile().toFile()).get("features")) {
+            if (!"Polygon".equals(feature.path("geometry").path("type").asText())) {
+                continue; // the eligible places of this map are all Polygons
+            }
+            JsonNode ring = feature.path("geometry").path("coordinates").path(0);
+            double[][] corners = new double[ring.size()][];
+            for (int i = 0; i < ring.size(); i++) {
+                corners[i] = new double[]{ring.get(i).get(0).asDouble(), ring.get(i).get(1).asDouble()};
+            }
+            borders.put(feature.path("id").asText(), corners);
+        }
+
+        List<IndoorFeature> features = reader.read(realMapFile()).features();
+
+        assertEquals(296, features.size());
+        for (IndoorFeature f : features) {
+            assertTrue(inside(f.getLocation(), borders.get(f.getId())),
+                    f.getId() + " has its location outside its polygon: " + f.getLocation());
         }
     }
 
