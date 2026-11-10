@@ -74,7 +74,7 @@
 
 ## 🔗 Dependencies
 
-- **Upstream:** USEI06 reader (`IndoorMapReader`, `IndoorFeature`, `MapReadResult`), done. The point on surface is still the bounding-box centre until #166 (Gonçalo): the tests of USEI09 build the places by hand, so they do not break when #166 arrives. The real file only changes which places fall inside a region.
+- **Upstream:** USEI06 reader (`IndoorMapReader`, `IndoorFeature`, `MapReadResult`), done. The point on surface (#166, Gonçalo) is merged: `IndoorFeature.getLocation()` is a point always inside the polygon (`PointOnSurface`), no longer the bounding-box centre. The tests of USEI09 build the places by hand, so they do not depend on it; the real file only changes which places fall inside a region.
 - **Downstream:** **USEI10** (Tiago) reuses the tree and the projection for the nearest search. So the tree is general (all establishments) and the **type filter is outside the tree** (see the plan). Agree with Tiago the class names and `inRegion` before the pair session.
 
 ---
