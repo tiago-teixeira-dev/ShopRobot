@@ -241,6 +241,7 @@ CREATE TABLE ROBOT_STATION (
 
 CREATE TABLE ROBOT (
                        robot_id VARCHAR2(5) NOT NULL,
+                       name VARCHAR2(50),
                        max_volume NUMBER(10,3) NOT NULL CHECK (max_volume > 0),
                        max_weight NUMBER(10,3) NOT NULL CHECK (max_weight > 0),
                        refrigerated NUMBER(1) NOT NULL CHECK (refrigerated IN (0,1)),

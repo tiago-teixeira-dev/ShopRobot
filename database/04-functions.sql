@@ -4,6 +4,8 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 @database/functions/fn_get_shops_by_level.sql
 @database/functions/fn_import_shop_area.sql
 @database/functions/fn_add_vertex.sql
+@database/functions/fn_import_robot.sql
+@database/functions/fn_get_fleet_robots.sql
 
 SHOW ERRORS
 

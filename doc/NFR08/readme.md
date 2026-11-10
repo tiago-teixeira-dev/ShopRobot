@@ -77,6 +77,8 @@ The names, the order of the parameters and the names of the columns must be exac
 | `fn_get_shops_by_level` | `p_level_number NUMBER` | `SYS_REFCURSOR`: `shop_id`, `shop_name`, `description`, `active`, `area_id`, `area_name`, `level_number`, `level_name`; active shops only, ordered by `shop_name`, one row per area | `JdbcShopDao.findByLevel` (USLP04) |
 | `fn_import_shop_area` | `p_location_id NUMBER`, `p_shop_name VARCHAR2`, `p_shop_type VARCHAR2`, `p_level_number NUMBER` | `NUMBER`: id of the new area. Finds or creates the level, the category `shop`, the area type and the shop (active, merchant 0), then creates the area. No commit. | `JdbcShoppingImportDao.saveShop` (USLP06) |
 | `fn_add_vertex` | `p_area_id NUMBER`, `p_sequence_number NUMBER`, `p_latitude NUMBER`, `p_longitude NUMBER` | `NUMBER`: id of the new vertex. No commit. | `JdbcShoppingImportDao.saveShop` (USLP06) |
+| `fn_import_robot` | `p_robot_id VARCHAR2`, `p_name VARCHAR2`, `p_max_weight NUMBER`, `p_max_volume NUMBER`, `p_refrigerated NUMBER` (0/1), `p_battery_level NUMBER`, `p_robot_state VARCHAR2` | `NUMBER`: 1 if the robot was created, 0 if it existed and was updated (station removed). `-20002` missing value, `-20004` over 30 kg or 80 l. No commit. | `JdbcRobotDao.save` (USLP08) |
+| `fn_get_fleet_robots` | — | `SYS_REFCURSOR`: `robot_id`, `name`, `max_weight`, `max_volume`, `refrigerated`, `battery_level`, `robot_state`; robots with a name, regular first, then by id | `JdbcRobotDao.findFleet` (USLP08) |
 
 ### Java: the `PlsqlDao` helper
 
