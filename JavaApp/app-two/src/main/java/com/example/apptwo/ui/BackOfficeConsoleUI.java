@@ -10,6 +10,7 @@ import com.example.domain.Robot;
 import com.example.domain.StationService;
 import com.example.domain.StationStatus;
 import com.example.domain.SystemData;
+import com.example.importer.ProductCatalogueImporter;
 import com.example.planning.PendingOrderQueue;
 
 import java.io.InputStream;
@@ -34,6 +35,9 @@ public class BackOfficeConsoleUI {
     /** Feature flag of the import of stores and levels (USLP06). Enabled by default. */
     public static final String IMPORT_FLAG = "feature.importStores";
 
+    /** Feature flag of the import of a test product catalogue (USLP09). Enabled by default. */
+    public static final String PRODUCTS_FLAG = "feature.importProducts";
+
     /** File proposed when the user presses Enter without typing a path. */
     static final String DEFAULT_FILE = "data/export-norteshopping.geojson";
 
@@ -50,6 +54,8 @@ public class BackOfficeConsoleUI {
     private final StationService stationService;
     private final PendingOrdersUI pendingOrders;
     private final OrderAssignmentUI orderAssignment;
+    /** Importer of option 6 (USLP09); {@code null} when the option is not available. */
+    private final ProductCatalogueImporter catalogueImporter;
 
     /**
      * Creates the UI using the keyboard, the console, the application database
@@ -95,6 +101,21 @@ public class BackOfficeConsoleUI {
      */
     public BackOfficeConsoleUI(InputStream in, PrintStream out,
                                ShoppingImporter importer, SystemData systemData) {
+        this(in, out, importer, systemData, null);
+    }
+
+    /**
+     * Creates the UI with the given input, output, importers and loaded data.
+     *
+     * @param in                where the user's choices are read from
+     * @param out               where the menu and messages are written to
+     * @param importer          the importer used by option 1
+     * @param systemData        the stations, robots and orders used by options 2 to 5
+     * @param catalogueImporter the importer used by option 6 (USLP09), or {@code null}
+     *                          if the option is not available
+     */
+    public BackOfficeConsoleUI(InputStream in, PrintStream out, ShoppingImporter importer,
+                               SystemData systemData, ProductCatalogueImporter catalogueImporter) {
         this.in = new Scanner(in);
         this.out = out;
         this.importer = importer;
@@ -102,6 +123,7 @@ public class BackOfficeConsoleUI {
         PendingOrderQueue queue = PendingOrderQueue.from(systemData);
         this.pendingOrders = new PendingOrdersUI(this.in, out, queue);
         this.orderAssignment = new OrderAssignmentUI(this.in, out, systemData, queue);
+        this.catalogueImporter = catalogueImporter;
     }
 
     /**
