@@ -141,6 +141,18 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
+    void robotImportIsHiddenWhenFlagIsOff() {
+        System.setProperty(BackOfficeConsoleUI.ROBOTS_FLAG, "false");
+        try {
+            String output = run("7\n0\n");
+            assertTrue(output.contains("7 - Import the robot fleet (CSV)"));
+            assertTrue(output.contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty(BackOfficeConsoleUI.ROBOTS_FLAG);
+        }
+    }
+
+    @Test
     void endOfInputStopsTheMenu() {
         // Must return instead of waiting forever when there is no more input.
         assertTrue(run("").contains("Option: "));

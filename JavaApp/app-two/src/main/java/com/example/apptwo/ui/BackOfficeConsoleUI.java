@@ -3,8 +3,10 @@ package com.example.apptwo.ui;
 import com.example.apptwo.importer.ImportResult;
 import com.example.apptwo.importer.ImportedShop;
 import com.example.apptwo.importer.JsonReadException;
+import com.example.apptwo.importer.RobotCsvReader;
 import com.example.apptwo.importer.ShoppingImporter;
 import com.example.dao.DatabaseConfig;
+import com.example.dao.JdbcRobotDao;
 import com.example.dao.JdbcShoppingImportDao;
 import com.example.domain.Robot;
 import com.example.domain.StationService;
@@ -37,6 +39,9 @@ public class BackOfficeConsoleUI {
 
     /** Feature flag of the import of a test product catalogue (USLP09). Enabled by default. */
     public static final String PRODUCTS_FLAG = "feature.importProducts";
+
+    /** Feature flag of the import of the robot fleet (USLP08). Enabled by default. */
+    public static final String ROBOTS_FLAG = "feature.importRobots";
 
     /** File proposed when the user presses Enter without typing a path. */
     static final String DEFAULT_FILE = "data/export-norteshopping.geojson";
@@ -143,6 +148,7 @@ public class BackOfficeConsoleUI {
                 case "3" -> pendingOrders.run();
                 case "4" -> orderAssignment.assignToOneRobot();
                 case "5" -> orderAssignment.splitAcrossRobots();
+                case "7" -> importRobots();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -161,6 +167,7 @@ public class BackOfficeConsoleUI {
         out.println("3 - Pending orders queue");
         out.println("4 - Assign an order to one robot");
         out.println("5 - Split an order across robots");
+        out.println("7 - Import the robot fleet (CSV)");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -186,6 +193,19 @@ public class BackOfficeConsoleUI {
             return;
         }
         printResult(result);
+    }
+
+    /**
+     * Imports the robot fleet from robots.csv (USLP08). The DAO is created only here,
+     * so the other options and their tests do not need the database.
+     */
+    private void importRobots() {
+        if ("false".equalsIgnoreCase(System.getProperty(ROBOTS_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new RobotImportUI(in, out, new RobotCsvReader(),
+                new JdbcRobotDao(DatabaseConfig.getDataSource())).run();
     }
 
     /**
