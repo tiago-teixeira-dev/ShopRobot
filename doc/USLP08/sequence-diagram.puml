@@ -1,0 +1,42 @@
+@startuml
+title USLP08 - Import the initial robot fleet from robots.csv
+
+actor "Retailer Administrator" as RA
+participant "BackOfficeConsoleUI" as UI
+participant "RobotImportUI" as RUI
+participant "RobotCsvReader" as CSV
+participant "JdbcRobotDao" as DAO
+database "Oracle XE" as DB
+
+RA -> UI : option 7
+UI -> RUI : run()
+activate RUI
+RUI --> RA : ask for the robots file
+RA -> RUI : file path (Enter = data/robots.csv)
+RUI -> CSV : read(file)
+alt file cannot be read
+  CSV --> RUI : IOException
+  RUI --> RA : "Error: could not read the file ..."
+else file read
+  CSV --> RUI : RobotImportResult (robots, ignored, errors)
+  loop for each robot within 30 kg and 80 l
+    RUI -> DAO : save(robot)
+    DAO -> DB : fn_import_robot(id, name, weight, volume, refrigerated, battery, state)
+    alt saved
+      DB --> DAO : 1 (created) or 0 (updated)
+    else SQL error
+      DB --> DAO : ORA error
+      DAO --> RUI : DaoException
+      RUI -> RUI : add the error
+    end
+  end
+  RUI --> RA : "Imported N robot(s); M ignored"
+  RUI -> DAO : findFleet()
+  DAO -> DB : fn_get_fleet_robots()
+  DB --> DAO : cursor (regular first)
+  DAO --> RUI : List<FleetRobot>
+  RUI --> RA : regular robots, refrigerated robots
+  RUI --> RA : problems found (file and database)
+end
+deactivate RUI
+@enduml
