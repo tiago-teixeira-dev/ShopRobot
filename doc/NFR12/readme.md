@@ -1,4 +1,4 @@
-# [NFR12] Set up the RISC-V assembly build and C unit tests: the Unity harness
+3# [NFR12] Set up the RISC-V assembly build and C unit tests: the Unity harness
 
 * **Area:** ARQCP
 * **Sprint:** Sprint 2
@@ -296,3 +296,101 @@ Run in the class VM (antiX), in the `ARQCP/` folder:
 * [x] C unit tests written first and passing, including failure cases
 * [ ] Verified by someone other than the author (QA sub-issue #240)
 * [x] `doc/NFR12/readme.md` updated (#239)
+
+---
+
+# [NFR12] String functions (AC01, AC02, AC12)
+
+* **Issue:** #202 (sub-issues #226, #227, #228 and #229; QA #230)
+* **Author:** Tiago Teixeira
+* **Statement:** §6.2.7 (NFR12AC01, AC02 and AC12)
+* **Status:** Done, waiting for QA (#230)
+
+## 👤 Description
+
+Three functions in RISC-V assembly, to be used by the UI and File components in Sprint 3:
+
+| AC | Function | File | Tests |
+| :--- | :--- | :--- | :---: |
+| AC01 | `int encrypt_data(char* in, unsigned int key, char *out)` | `src/encrypt_data.s` | 6 |
+| AC02 | `int decrypt_data(char* in, unsigned int key, char *out)` | `src/decrypt_data.s` | 5 |
+| AC12 | `int trim_string(char *str)` | `src/trim_string.s` | 5 |
+
+The tests are in `tests/test_<function>.c` and are registered in `tests/main.c`, following the rule of this readme.
+
+## 🔢 How they work
+
+### Caesar cipher on "!" (33) to "z" (122)
+
+The range has 90 characters. Each character `c` is moved to a position from 0 to 89, shifted by the key, and moved back to a character:
+
+```
+ encrypt:  c' = 33 + ((c - 33 + key) mod 90)
+ decrypt:  c' = 33 + ((c - 33 - key) mod 90)
+```
+
+* The key is reduced once, before the loop: `remu t5, a1, t4` with `t4 = 90`. After that the position is always between 0 and 178 (encrypt) or between -89 and 89 (decrypt), so one subtraction or one addition of 90 is enough to wrap around.
+* The loop reads each byte of `in` with `lbu`, checks that it is between 33 and 122, ciphers it and writes it to `out` with `sb`. It ends at the `\0` and writes a `\0` at the end of `out`.
+* Example: `"xyz"` with key 5 gives `"#$%"`, and `decrypt_data` gives `"xyz"` back.
+
+### Trim (AC12)
+
+`trim_string` changes the string in place with two pointers: one reads every character, the other writes only the ones that stay.
+
+* Spaces before the first word are never written.
+* After a word, a space is only written when the next word starts, so several spaces become one and the spaces at the end are dropped.
+* Each space read is counted, and the one that is kept between two words is taken off the count. The function returns that count.
+* Example: `"  hello   world  "` becomes `"hello world"` and returns 6.
+
+## 🧭 Decisions
+
+| ID | Decision | Reason |
+| :--- | :--- | :--- |
+| **D12** | The key is used as `key mod 90`. | Moving 90 positions in a 90-character range is a full turn; any `unsigned int` key works. |
+| **D13** | `encrypt_data` and `decrypt_data` return 0 when `in` is NULL, `out` is NULL or a character is outside 33–122 (for example a space or `~`). `out` is then set to an empty string, if it is not NULL. | The statement asks to return 0 and set `out` to an empty string on failure. |
+| **D14** | An empty input string is a success: both functions return 1 and `out` is an empty string. | There is nothing invalid to cipher. |
+| **D15** | `trim_string` only removes the space character (`' '`, 32), not tabs or new lines. A NULL `str` returns 0. | The statement only mentions spaces. |
+| **D16** | Only the registers `t0` to `t6` and `a0` to `a7` are used, so nothing is saved on the stack. | RISC-V calling convention, checked by `callfunc.s`. |
+
+## 🧪 Tests
+
+| Test | What it checks |
+| :--- | :--- |
+| `test_encrypt_data_shifts_each_character` | `"abc"` with key 3 gives `"def"` and returns 1 |
+| `test_encrypt_data_wraps_after_z` | `"z"` with 1 gives `"!"`; `"xyz"` with 5 gives `"#$%"` |
+| `test_encrypt_data_uses_the_key_mod_90` | Key 93 works as 3; key 4294967295 works as 75 (`"!z"` gives `"lk"`) |
+| `test_encrypt_data_empty_string_succeeds` | `""` returns 1 and `out` is `""` |
+| `test_encrypt_data_character_out_of_range_returns_0` | `"ab c"` and `"ab~"` return 0 and `out` is `""` |
+| `test_encrypt_data_null_string_returns_0` | NULL `in` returns 0 and `out` is `""`; NULL `out` returns 0 |
+| `test_decrypt_data_shifts_each_character_back` | `"def"` with key 3 gives `"abc"` |
+| `test_decrypt_data_wraps_before_exclamation_mark` | `"!"` with 1 gives `"z"`; `"#$%"` with 5 gives `"xyz"` |
+| `test_decrypt_data_reverses_encrypt_data` | Encrypting and decrypting `"HelloWorld!z09"` with key 1000 gives the same string |
+| `test_decrypt_data_character_out_of_range_returns_0` | `"ab~"` returns 0 and `out` is `""` |
+| `test_decrypt_data_null_string_returns_0` | NULL `in` or NULL `out` return 0 |
+| `test_trim_string_removes_spaces_at_both_ends_and_between_words` | `"  hello   world  "` gives `"hello world"` and returns 6 |
+| `test_trim_string_without_extra_spaces_removes_nothing` | `"one two"` stays the same and returns 0 |
+| `test_trim_string_only_spaces_becomes_empty` | `"   "` gives `""` and returns 3 |
+| `test_trim_string_empty_string_removes_nothing` | `""` returns 0 |
+| `test_trim_string_null_returns_0` | NULL returns 0 |
+
+## ✅ Validation
+
+Run on Linux Mint with the class toolchain (`riscv32-linux-gcc` and `qemu-riscv32` in `~/bin/bootlin`), in the `ARQCP/` folder:
+
+| Check | Result |
+| :--- | :--- |
+| Tests written before each function (Red) | `make run` without the function gave `undefined reference` to it |
+| `make run` with the three functions (Green) | `26 Tests 0 Failures 0 Ignored` (10 before these functions and 16 of them) |
+| Register convention (`callfunc.s`) | No "Please respect the correct register usage" message |
+
+## 🤖 Generative AI Use
+
+* **Tool:** Claude (Anthropic).
+* **Purpose:** support to learn RISC-V assembly step by step while writing `encrypt_data`, and for `decrypt_data`, `trim_string`, the tests and this section. The author ran the tests and checked the results.
+
+## 🏁 Definition of Done (#202)
+
+* [x] RISC-V RV32IM assembly following the statement signature and calling convention
+* [x] C unit tests written first and passing, including failure cases
+* [ ] Verified by someone other than the author (QA sub-issue #230)
+* [x] `doc/NFR12/readme.md` updated (#229)
