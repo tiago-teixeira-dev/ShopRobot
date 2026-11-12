@@ -16,8 +16,14 @@ public record IndoorPoint(double x, double y, double z, IndoorFeature feature) {
      *
      * @param axis 0 for x, 1 for y, 2 for z
      * @return the coordinate on that axis
+     * @throws IllegalArgumentException if the axis is not 0, 1 or 2
      */
     public double coordinate(int axis) {
-        throw new UnsupportedOperationException("Not implemented yet: USEI09 (#187)");
+        return switch (axis) {
+            case 0 -> x;
+            case 1 -> y;
+            case 2 -> z;
+            default -> throw new IllegalArgumentException("The axis must be 0 (x), 1 (y) or 2 (z), not " + axis + ".");
+        };
     }
 }

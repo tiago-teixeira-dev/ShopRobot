@@ -15,10 +15,10 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Acceptance tests of the balanced 3D tree of establishments {@link IndoorKdTree} (USEI09, AC1 to AC4).
  *
- * <p>Written first (TDD). They stay disabled until the tree (#187) and the region search (#188)
- * are implemented. They build the places by hand, so they do not depend on the map reader.</p>
+ * <p>Written first (TDD). The build tests (AC1, AC2) run since the tree (#187); the region
+ * search tests (AC3, AC4) stay disabled until #188. They build the places by hand, so they do
+ * not depend on the map reader.</p>
  */
-@Disabled("USEI09 in progress, #187/#188")
 class IndoorKdTreeTest {
 
     private static final double LON0 = -8.656;
@@ -65,8 +65,9 @@ class IndoorKdTreeTest {
         return 32 - Integer.numberOfLeadingZeros(n);
     }
 
+    /** Every point of the tree, read without the region search. */
     private static List<IndoorPoint> everything(IndoorKdTree tree) {
-        return tree.inRegion(new double[]{-BIG, -BIG, -BIG}, new double[]{BIG, BIG, BIG});
+        return tree.points();
     }
 
     // ---------------------------------------------------------------- AC1
@@ -154,9 +155,19 @@ class IndoorKdTreeTest {
         assertEquals(List.of("way/1", "way/2"), ids(everything(tree)));
     }
 
+    // ---------------------------------------------------------------- NFR01
+
+    @Test
+    @DisplayName("NFR01 - a null list of places or a null projection throws IllegalArgumentException")
+    void nullArgumentsAreRejected() {
+        assertThrows(IllegalArgumentException.class, () -> IndoorKdTree.build(null, projection));
+        assertThrows(IllegalArgumentException.class, () -> IndoorKdTree.build(shops(3), null));
+    }
+
     // ---------------------------------------------------------------- AC3
 
     @Test
+    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC3 - a region from z = 0 to z = 5 returns the places of level 0 and level 1")
     void regionOverTwoLevels() {
         List<IndoorFeature> places = List.of(
@@ -174,6 +185,7 @@ class IndoorKdTreeTest {
     // ---------------------------------------------------------------- AC4
 
     @Test
+    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC4 - a point inside the region is found")
     void pointInsideIsFound() {
         IndoorKdTree tree = IndoorKdTree.build(shops(9), projection);
@@ -187,6 +199,7 @@ class IndoorKdTreeTest {
     }
 
     @Test
+    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC4 - a point on each limit of the region (x, y, z min and max) is found")
     void pointOnEachLimitIsFound() {
         IndoorFeature cafe = place("way/1", "cafe", null, LON0 + STEP, LAT0 + STEP, List.of(1.0));
@@ -206,6 +219,7 @@ class IndoorKdTreeTest {
     }
 
     @Test
+    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC4 - a point just outside the region on each axis is not found")
     void pointJustOutsideIsNotFound() {
         IndoorFeature cafe = place("way/1", "cafe", null, LON0 + STEP, LAT0 + STEP, List.of(1.0));
@@ -225,6 +239,7 @@ class IndoorKdTreeTest {
     }
 
     @Test
+    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC4 - the search skips the branches outside the region")
     void searchSkipsBranches() {
         List<IndoorFeature> places = shops(100);
