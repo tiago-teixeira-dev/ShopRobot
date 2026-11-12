@@ -1,0 +1,65 @@
+@startuml
+title NFR08 - Data access through the PL/SQL functions
+
+actor "Customer" as C
+participant "ShoppingConsoleUI /\nListShopsUI" as SUI
+participant "JdbcLevelDao /\nJdbcShopDao" as RDAO
+actor "Retailer Administrator" as RA
+participant "BackOfficeConsoleUI" as BUI
+participant "ShoppingImporter" as SI
+participant "JdbcShoppingImportDao" as IDAO
+participant "PlsqlDao" as PD
+database "Oracle XE" as DB
+
+== List the stores of a level (USLP04) ==
+C -> SUI : option 1 (View Stores)
+SUI -> RDAO : findAll()
+RDAO -> PD : callForList("fn_get_levels", mapper)
+PD -> DB : {? = call fn_get_levels()}
+alt function called
+  DB --> PD : SYS_REFCURSOR
+  PD --> RDAO : List<Level>
+  RDAO --> SUI : levels
+  SUI --> C : list of levels
+  C -> SUI : level number
+  SUI -> RDAO : findByLevel(level)
+  RDAO -> PD : callForList("fn_get_shops_by_level", mapper, level)
+  PD -> DB : {? = call fn_get_shops_by_level(?)}
+  DB --> PD : SYS_REFCURSOR
+  PD --> RDAO : List<Shop>
+  RDAO --> SUI : shops
+  SUI --> C : names of the stores
+else SQLException
+  PD --> SUI : DaoException
+  SUI --> C : "Error: could not read the stores from the database."
+end
+
+== Import the GeoJSON file (USLP06) ==
+RA -> BUI : option 1 (Import stores and levels)
+BUI --> RA : ask for the GeoJSON file
+RA -> BUI : file path (Enter = default)
+BUI -> SI : importFile(file, locationId)
+loop for each shop
+  SI -> IDAO : saveShop(locationId, name, type, level, polygon)
+  IDAO -> PD : inTransaction("Could not save shop ...", work)
+  activate PD
+  PD -> DB : setAutoCommit(false)
+  PD -> DB : {? = call fn_import_shop_area(?, ?, ?, ?)}
+  DB --> PD : area_id
+  loop for each corner
+    PD -> DB : {? = call fn_add_vertex(?, ?, ?, ?)}
+    DB --> PD : vertex_id
+  end
+  alt every call succeeded
+    PD -> DB : commit
+  else SQLException
+    PD -> DB : rollback
+    PD --> SI : DaoException
+    SI -> SI : add error message
+  end
+  deactivate PD
+end
+SI --> BUI : ImportResult
+BUI --> RA : imported stores by level and problems found
+
+@enduml
