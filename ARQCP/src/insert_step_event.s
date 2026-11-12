@@ -3,24 +3,24 @@
     .globl insert_step_event
 
 insert_step_event:
-    lw      t0, 0(a2)           # t0 = *index
-    blt     t0, zero, full      # invalid index
-    bge     t0, a1, full        # no room left
+    lw      t0, 0(a2)           # t0 = *index;
+    blt     t0, zero, full      # if (t0 < 0) goto full;
+    bge     t0, a1, full        # if (t0 >= n) goto full;
 
-    slli    t1, a3, 16          # tindex in the upper 16 bits
-    slli    t2, a4, 16          # clear the sign bits of penalty
-    srli    t2, t2, 16
-    or      t1, t1, t2
+    slli    t1, a3, 16          # t1 = tindex << 16;
+    slli    t2, a4, 16          # t2 = penalty << 16;
+    srli    t2, t2, 16          # t2 = (unsigned) t2 >> 16;
+    or      t1, t1, t2          # t1 = t1 | t2;
 
-    slli    t3, t0, 2           # address of steps[index]
-    add     t3, a0, t3
-    sw      t1, 0(t3)
+    slli    t3, t0, 2           # t3 = t0 << 2;
+    add     t3, a0, t3          # t3 = &steps[t0];
+    sw      t1, 0(t3)           # steps[t0] = t1;
 
-    addi    t0, t0, 1           # *index = next free entry
-    sw      t0, 0(a2)
-    li      a0, 1
-    ret
+    addi    t0, t0, 1           # t0 = t0 + 1;
+    sw      t0, 0(a2)           # *index = t0;
+    li      a0, 1               # result = 1;
+    ret                         # return result;
 
 full:
-    li      a0, 0
-    ret
+    li      a0, 0               # result = 0;
+    ret                         # return result;
