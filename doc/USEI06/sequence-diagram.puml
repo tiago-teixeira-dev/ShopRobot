@@ -1,0 +1,80 @@
+@startuml
+title USEI06 - Load the map places into a balanced BST and search by id
+
+actor "Retailer Administrator" as RA
+participant "BackOfficeConsoleUI" as BO
+participant "IndoorPlacesUI" as UI
+participant "IndoorMapReader" as MR
+participant "LevelParser" as LP
+participant "PointOnSurface" as POS
+participant "IndoorFeatureTree" as T
+
+RA -> BO : option 8
+activate BO
+note right of BO : feature.indoorPlaces = false\n-> "This feature is not available yet."
+BO -> UI : run()
+activate UI
+UI --> RA : Map file [data/export-norteshopping.geojson]?
+RA -> UI : Enter / path
+
+UI -> MR : read(file)
+activate MR
+note right of MR
+  Jackson reads the whole file.
+  File missing or not JSON -> MapReadException
+  -> "Error: ..." and back to the menu
+end note
+
+loop each feature of "features"
+  note right of MR
+    eligible? indoor = room or area,
+    Polygon or MultiPolygon, non-empty id (D2)
+    -> otherwise left out, no error
+    repeated id -> error (D3)
+  end note
+  MR -> LP : parse(level)
+  activate LP
+  LP --> MR : levels, sorted, without repetitions
+  deactivate LP
+  note right of MR : invalid level -> error, left out (D5)
+  note right of MR : read every polygon and ring\n[longitude, latitude]
+  MR -> POS : ofPolygons(polygons)
+  activate POS
+  note right of POS : scan line, crossings sorted,\nwidest inside part, its middle (D7)
+  POS --> MR : location : GeoPoint
+  deactivate POS
+  note right of MR : new IndoorFeature(id, indoor, name, levels,\namenity, shop, location, properties)
+end
+MR --> UI : MapReadResult(features, errors)
+deactivate MR
+
+UI -> T : build(features)
+activate T
+note right of T
+  copy, sort by id, refuse repeated ids,
+  middle place as root of each subtree (D9)
+end note
+T --> UI : tree
+deactivate T
+UI -> T : size(), height()
+UI --> RA : Loaded 296 place(s) ... height 9.\nand the problems, if any
+
+loop until Enter
+  UI --> RA : Place id to search?
+  RA -> UI : id
+  UI -> T : findById(id)
+  activate T
+  note right of T : from the root: left if smaller,\nright if bigger, at most h nodes
+  T --> UI : Optional<IndoorFeature>
+  deactivate T
+  alt found
+    UI --> RA : id, indoor, name, levels, main level,\namenity, shop, [longitude, latitude, altitude],\nevery property
+  else not found
+    UI --> RA : Place not found: id
+  end
+end
+
+UI --> BO : back to the menu
+deactivate UI
+deactivate BO
+@enduml

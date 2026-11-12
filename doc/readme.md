@@ -54,6 +54,7 @@ USBD02 is the same deliverable as USLP02, and USBD03 the same as USLP01, so they
 | Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Carlos Pires** | [USLP08](./USLP08/readme.md) | — | — | [NFR12 AC05, AC06, AC08](./NFR12/readme.md) | — |
+| **Gonçalo Leite** | [USLP09](./USLP09/readme.md) | — | [USEI06](./USEI06/readme.md) | — | — |
 
 **QA**
 
