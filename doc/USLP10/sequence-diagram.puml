@@ -1,0 +1,107 @@
+@startuml
+title USLP10 - Customer registration and identification by email
+
+actor "Customer" as C
+participant "ShoppingConsoleUI" as SC
+participant "IdentificationUI" as UI
+participant "CustomerService" as CS
+participant "Customer" as CU
+participant "JdbcCustomerDao\n(PlsqlDao)" as DAO
+database "Oracle XE" as DB
+
+C -> SC : open the Shopping application
+activate SC
+SC --> C : banner
+SC -> UI : identify()
+activate UI
+
+loop until identified, registered or left
+  UI --> C : "Email (Enter to exit): "
+  C -> UI : email
+  alt empty email
+    UI --> SC : Optional.empty()
+  else email typed
+    UI -> CS : identify(email)
+    activate CS
+    CS -> CU : normaliseEmail(email), isValidEmail(email)
+    alt invalid email
+      CS --> UI : IllegalArgumentException("Invalid email.")
+      UI --> C : "Invalid email."
+    else valid email
+      CS -> DAO : findByEmail(email)
+      activate DAO
+      DAO -> DB : fn_find_customer_by_email(email)
+      DB --> DAO : cursor (0 or 1 row)
+      DAO --> CS : Optional<Customer>
+      deactivate DAO
+      CS --> UI : Optional<Customer>
+      deactivate CS
+
+      alt registered (AC3)
+        UI --> C : "Welcome, Ana Silva (ana@mail.com)."
+        UI --> SC : Optional.of(customer)
+      else not registered (AC4)
+        UI --> C : "Email not registered. Do you want to register? (y/n)"
+        C -> UI : answer
+        alt answer is not "y"
+          UI -> UI : back to the email
+        else "y"
+          UI --> C : "First name: ", "Last name: "
+          C -> UI : first name, last name
+          UI -> CS : register(email, firstName, lastName)
+          activate CS
+          CS -> CU : register(email, firstName, lastName)
+          alt name missing or too long (AC2)
+            CU --> CS : IllegalArgumentException
+            CS --> UI : IllegalArgumentException
+            UI --> C : "First name is required." / "Last name is required."
+          else valid
+            CU --> CS : customer (no id)
+            CS -> DAO : findByEmail(email)
+            DAO -> DB : fn_find_customer_by_email(email)
+            DB --> DAO : cursor
+            DAO --> CS : Optional<Customer>
+            alt email already registered (AC1)
+              CS --> UI : IllegalArgumentException("This email is already registered.")
+              UI --> C : "This email is already registered."
+            else free
+              CS -> DAO : register(customer)
+              activate DAO
+              DAO -> DB : fn_register_customer(email, name)
+              alt saved
+                DB --> DAO : customer_id ("C0176")
+                DAO --> CS : customer_id
+                CS -> CU : fromDatabase(customerId, email, name)
+                CS --> UI : customer
+                UI --> C : "Welcome, Ana Silva (ana@mail.com)."
+                UI --> SC : Optional.of(customer)
+              else ORA-20005
+                DB --> DAO : SQLException 20005
+                DAO --> CS : DaoException("This email is already registered.")
+                CS --> UI : DaoException (see below)
+              end
+              deactivate DAO
+            end
+          end
+          deactivate CS
+        end
+      end
+    end
+  end
+end
+
+opt DaoException (database not available, or ORA-20005)
+  UI --> C : "Error: ..." and "The application will close."
+  UI --> SC : Optional.empty()
+end
+deactivate UI
+
+alt customer identified
+  SC -> SC : customer = identified customer (session)
+  SC --> C : main menu
+else no customer
+  SC --> C : "Thank you for using ShopRobot. See you soon!"
+end
+deactivate SC
+
+@enduml
