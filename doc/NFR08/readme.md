@@ -29,7 +29,7 @@ All database operations go through PL/SQL functions (no stored procedures, no Or
 
 Copied from the "Done when" list of the parent issue.
 
-* [ ] **AC1:** Conventions written in `doc/NFR08/readme.md`.
+* [x] **AC1:** Conventions written in `doc/NFR08/readme.md`.
 * [x] **AC2:** DAO helper with Mockito tests, Mockito in the Maven build (#213).
 * [x] **AC3:** USLP04 and USLP06 data access migrated to PL/SQL functions, each tested with an anonymous block (#214, #215). Java side done; functions and anonymous blocks in `database/functions/` and `database/tests/`.
 * [x] **AC4:** USLP04 and USLP06 still work from the menus on Oracle XE.
@@ -64,6 +64,7 @@ Copied from the "Done when" list of the parent issue.
   | `-20002` | A required parameter is missing or blank |
   | `-20003` | The area does not exist (`fn_add_vertex`) |
   | `-20004` | A value is out of range (for example, latitude or longitude) |
+  | `-20005` | The email is already registered (`fn_register_customer`, USLP10) |
 
 * Files: one function per file in `database/functions/<function name>.sql`, all created by `database/04-functions.sql`; tests in `database/tests/`. Agreed in #212.
 
@@ -75,10 +76,13 @@ The names, the order of the parameters and the names of the columns must be exac
 | :--- | :--- | :--- | :--- |
 | `fn_get_levels` | — | `SYS_REFCURSOR`: `level_number`, `name`, ordered by `level_number` | `JdbcLevelDao.findAll` (USLP04) |
 | `fn_get_shops_by_level` | `p_level_number NUMBER` | `SYS_REFCURSOR`: `shop_id`, `shop_name`, `description`, `active`, `area_id`, `area_name`, `level_number`, `level_name`; active shops only, ordered by `shop_name`, one row per area | `JdbcShopDao.findByLevel` (USLP04) |
+| `fn_import_level` | `p_location_id NUMBER`, `p_level_number NUMBER` | `NUMBER`: id of the level. Finds the level of the location or creates it with no name, so the levels without shops are also saved (bugfix #277). `-20002` missing value. No commit. | `JdbcShoppingImportDao.saveLevel` (USLP06) |
 | `fn_import_shop_area` | `p_location_id NUMBER`, `p_shop_name VARCHAR2`, `p_shop_type VARCHAR2`, `p_level_number NUMBER` | `NUMBER`: id of the new area. Finds or creates the level, the category `shop`, the area type and the shop (active, merchant 0), then creates the area. No commit. | `JdbcShoppingImportDao.saveShop` (USLP06) |
 | `fn_add_vertex` | `p_area_id NUMBER`, `p_sequence_number NUMBER`, `p_latitude NUMBER`, `p_longitude NUMBER` | `NUMBER`: id of the new vertex. No commit. | `JdbcShoppingImportDao.saveShop` (USLP06) |
 | `fn_import_robot` | `p_robot_id VARCHAR2`, `p_name VARCHAR2`, `p_max_weight NUMBER`, `p_max_volume NUMBER`, `p_refrigerated NUMBER` (0/1), `p_battery_level NUMBER`, `p_robot_state VARCHAR2` | `NUMBER`: 1 if the robot was created, 0 if it existed and was updated (station removed). `-20002` missing value, `-20004` over 30 kg or 80 l. No commit. | `JdbcRobotDao.save` (USLP08) |
 | `fn_get_fleet_robots` | — | `SYS_REFCURSOR`: `robot_id`, `name`, `max_weight`, `max_volume`, `refrigerated`, `battery_level`, `robot_state`; robots with a name, regular first, then by id | `JdbcRobotDao.findFleet` (USLP08) |
+| `fn_find_customer_by_email` | `p_email VARCHAR2` | `SYS_REFCURSOR`: `customer_id`, `email`, `name`; no row if not registered. `-20002` missing email. | `JdbcCustomerDao.findByEmail` (USLP10) |
+| `fn_register_customer` | `p_email VARCHAR2`, `p_name VARCHAR2` | `VARCHAR2`: new `customer_id`. `-20005` email already registered, `-20002` missing email or name. No commit. | `JdbcCustomerDao.register` (USLP10) |
 
 ### Java: the `PlsqlDao` helper
 
@@ -192,11 +196,12 @@ EXCEPTION
   ```
   @database/04-functions.sql
   ```
-  It creates the four functions (`Function created.` four times). Run it again after changing a function.
+  It creates every function of the table above (one `Function created.` per function). Run it again after changing a function.
 * **Anonymous-block tests:** in the same session, after `04-functions.sql`:
   ```
   @database/tests/test-fn_get_levels.sql
   @database/tests/test-fn_get_shops_by_level.sql
+  @database/tests/test-fn_import_level.sql
   @database/tests/test-fn_import_shop_area.sql
   @database/tests/test-fn_add_vertex.sql
   ```
@@ -222,7 +227,7 @@ EXCEPTION
 
 ## 🚧 Known Limitations
 
-* **The applications need the functions:** until the four functions are created in Oracle XE, the Shopping app does not list stores and the GeoJSON import saves nothing.
+* **The applications need the functions:** until the functions are created in Oracle XE, the Shopping app does not list stores and the GeoJSON import saves nothing.
 * **The rules moved to the functions:** reusing levels, types and shops, active shops only and merchant 0 are no longer tested in Java; they must be covered by the anonymous-block tests.
 * **One call per vertex:** a shop with many corners makes many calls in its transaction (D5). Enough for the GeoJSON of the project (192 areas).
 * **Repeated import duplicates areas** (from NFR06): not changed by this task.
@@ -241,7 +246,7 @@ EXCEPTION
 
 * **Code:** `PlsqlDao`, `DaoException`, `JdbcLevelDao`, `JdbcShopDao`, `JdbcShoppingImportDao`
 * **Tests:** `PlsqlDaoTest`, `JdbcLevelDaoTest`, `JdbcShopDaoTest`, `JdbcShoppingImportDaoTest`
-* **Functions:** [`fn_get_levels`](../../database/functions/fn_get_levels.sql), [`fn_get_shops_by_level`](../../database/functions/fn_get_shops_by_level.sql), [`fn_import_shop_area`](../../database/functions/fn_import_shop_area.sql), [`fn_add_vertex`](../../database/functions/fn_add_vertex.sql), created by [`04-functions.sql`](../../database/04-functions.sql)
+* **Functions:** [`fn_get_levels`](../../database/functions/fn_get_levels.sql), [`fn_get_shops_by_level`](../../database/functions/fn_get_shops_by_level.sql), [`fn_import_level`](../../database/functions/fn_import_level.sql), [`fn_import_shop_area`](../../database/functions/fn_import_shop_area.sql), [`fn_add_vertex`](../../database/functions/fn_add_vertex.sql), created by [`04-functions.sql`](../../database/04-functions.sql)
 * **SQL tests:** [`database/tests/`](../../database/tests/)
 * **Build:** `mockito-core` in `shared-library/pom.xml` (test scope)
 
@@ -265,4 +270,4 @@ QA is sub-issue #217 (João Teixeira), registered in `qa-readme.md`.
 * [ ] **Verified by someone other than the author** (QA sub-issue #217).
 * [x] **Unit tests passing** (`mvn clean verify`), no failing tests in `main`.
 * [x] **No stored procedures and no collections or records** (NFR09). Java side and functions: only `CREATE FUNCTION`, cursors read into `%TYPE` variables.
-* [ ] **`doc/NFR08/readme.md` complete.**
+* [x] **`doc/NFR08/readme.md` complete.**
