@@ -3,13 +3,17 @@ package com.example.apptwo.ui;
 import com.example.apptwo.importer.ImportResult;
 import com.example.apptwo.importer.ImportedShop;
 import com.example.apptwo.importer.JsonReadException;
+import com.example.apptwo.importer.RobotCsvReader;
 import com.example.apptwo.importer.ShoppingImporter;
 import com.example.dao.DatabaseConfig;
+import com.example.dao.JdbcRobotDao;
 import com.example.dao.JdbcShoppingImportDao;
 import com.example.domain.Robot;
 import com.example.domain.StationService;
 import com.example.domain.StationStatus;
 import com.example.domain.SystemData;
+import com.example.importer.ProductCatalogueImporter;
+import com.example.indoor.IndoorMapReader;
 import com.example.planning.PendingOrderQueue;
 
 import java.io.InputStream;
@@ -34,6 +38,15 @@ public class BackOfficeConsoleUI {
     /** Feature flag of the import of stores and levels (USLP06). Enabled by default. */
     public static final String IMPORT_FLAG = "feature.importStores";
 
+    /** Feature flag of the import of a test product catalogue (USLP09). Enabled by default. */
+    public static final String PRODUCTS_FLAG = "feature.importProducts";
+
+    /** Feature flag of the import of the robot fleet (USLP08). Enabled by default. */
+    public static final String ROBOTS_FLAG = "feature.importRobots";
+
+    /** Feature flag of the map places in a balanced BST, searched by id (USEI06). Enabled by default. */
+    public static final String PLACES_FLAG = "feature.indoorPlaces";
+
     /** File proposed when the user presses Enter without typing a path. */
     static final String DEFAULT_FILE = "data/export-norteshopping.geojson";
 
@@ -50,6 +63,10 @@ public class BackOfficeConsoleUI {
     private final StationService stationService;
     private final PendingOrdersUI pendingOrders;
     private final OrderAssignmentUI orderAssignment;
+    /** Importer of option 6 (USLP09); {@code null} when the option is not available. */
+    private final ProductCatalogueImporter catalogueImporter;
+    /** Option 8 (USEI06): keeps the tree of places, also for the options of USEI07 and USEI08. */
+    private final IndoorPlacesUI indoorPlaces;
 
     /**
      * Creates the UI using the keyboard, the console, the application database
@@ -95,6 +112,21 @@ public class BackOfficeConsoleUI {
      */
     public BackOfficeConsoleUI(InputStream in, PrintStream out,
                                ShoppingImporter importer, SystemData systemData) {
+        this(in, out, importer, systemData, null);
+    }
+
+    /**
+     * Creates the UI with the given input, output, importers and loaded data.
+     *
+     * @param in                where the user's choices are read from
+     * @param out               where the menu and messages are written to
+     * @param importer          the importer used by option 1
+     * @param systemData        the stations, robots and orders used by options 2 to 5
+     * @param catalogueImporter the importer used by option 6 (USLP09), or {@code null}
+     *                          if the option is not available
+     */
+    public BackOfficeConsoleUI(InputStream in, PrintStream out, ShoppingImporter importer,
+                               SystemData systemData, ProductCatalogueImporter catalogueImporter) {
         this.in = new Scanner(in);
         this.out = out;
         this.importer = importer;
@@ -102,6 +134,8 @@ public class BackOfficeConsoleUI {
         PendingOrderQueue queue = PendingOrderQueue.from(systemData);
         this.pendingOrders = new PendingOrdersUI(this.in, out, queue);
         this.orderAssignment = new OrderAssignmentUI(this.in, out, systemData, queue);
+        this.catalogueImporter = catalogueImporter;
+        this.indoorPlaces = new IndoorPlacesUI(this.in, out, new IndoorMapReader());
     }
 
     /**
@@ -121,6 +155,8 @@ public class BackOfficeConsoleUI {
                 case "3" -> pendingOrders.run();
                 case "4" -> orderAssignment.assignToOneRobot();
                 case "5" -> orderAssignment.splitAcrossRobots();
+                case "7" -> importRobots();
+                case "8" -> searchPlaces();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -139,6 +175,8 @@ public class BackOfficeConsoleUI {
         out.println("3 - Pending orders queue");
         out.println("4 - Assign an order to one robot");
         out.println("5 - Split an order across robots");
+        out.println("7 - Import the robot fleet (CSV)");
+        out.println("8 - Load the map places and search by id (BST)");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -164,6 +202,31 @@ public class BackOfficeConsoleUI {
             return;
         }
         printResult(result);
+    }
+
+    /**
+     * Loads the rooms and areas of the map into the balanced BST and searches them by id (USEI06).
+     * It needs no database.
+     */
+    private void searchPlaces() {
+        if ("false".equalsIgnoreCase(System.getProperty(PLACES_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        indoorPlaces.run();
+    }
+
+    /**
+     * Imports the robot fleet from robots.csv (USLP08). The DAO is created only here,
+     * so the other options and their tests do not need the database.
+     */
+    private void importRobots() {
+        if ("false".equalsIgnoreCase(System.getProperty(ROBOTS_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new RobotImportUI(in, out, new RobotCsvReader(),
+                new JdbcRobotDao(DatabaseConfig.getDataSource())).run();
     }
 
     /**

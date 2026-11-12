@@ -8,6 +8,6 @@ public record FleetRobot(String id, String name, double maxWeight, double maxVol
 
     /** Builds the robot name from its id: "R0002" gives "ShopRobot 2" (AC3). */
     public static String nameFor(String robotId) {
-        throw new UnsupportedOperationException("Not implemented yet: USLP08 (#130)");
+        return "ShopRobot " + Integer.parseInt(robotId.substring(1));
     }
 }

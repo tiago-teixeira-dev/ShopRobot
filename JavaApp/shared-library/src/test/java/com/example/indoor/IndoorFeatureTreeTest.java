@@ -1,9 +1,10 @@
 package com.example.indoor;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -16,10 +17,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Acceptance tests of the balanced tree of places {@link IndoorFeatureTree} (USEI06, AC4 and AC5).
  *
- * <p>Written first (TDD). They stay disabled in main until the tree (#167) is implemented.
- * They build the places by hand, so they do not depend on the map reader.</p>
+ * <p>Written first (TDD), before the tree (#167). They build the places by hand, so they do
+ * not depend on the map reader, except the last test, which loads the real map.</p>
  */
-@Disabled("USEI06 in progress: enabled with the balanced BST (#167)")
 class IndoorFeatureTreeTest {
 
     private static IndoorFeature place(String id, String name) {
@@ -152,5 +152,29 @@ class IndoorFeatureTreeTest {
         assertEquals(0, tree.height());
         assertTrue(tree.findById("id-000").isEmpty());
         assertTrue(tree.inOrder().isEmpty());
+    }
+
+    @Test
+    @DisplayName("AC4 - two places with the same id are refused")
+    void refusesRepeatedIds() {
+        List<IndoorFeature> places = places(5);
+        places.add(place("id-002", "Copy"));
+
+        assertThrows(IllegalArgumentException.class, () -> IndoorFeatureTree.build(places));
+    }
+
+    @Test
+    @DisplayName("AC4/AC5 - the real map: 296 places in a balanced tree, Worten found by its id")
+    void buildsTheTreeOfTheRealMap() throws Exception {
+        Path file = Files.isRegularFile(Path.of("..", "data", "export-norteshopping.geojson"))
+                ? Path.of("..", "data", "export-norteshopping.geojson")
+                : Path.of("data", "export-norteshopping.geojson");
+
+        IndoorFeatureTree tree = IndoorFeatureTree.build(new IndoorMapReader().read(file).features());
+
+        assertEquals(296, tree.size());
+        assertTrue(tree.isBalanced());
+        assertEquals(minimumHeight(296), tree.height());
+        assertEquals("Worten", tree.findById("way/1368168053").orElseThrow().getName());
     }
 }

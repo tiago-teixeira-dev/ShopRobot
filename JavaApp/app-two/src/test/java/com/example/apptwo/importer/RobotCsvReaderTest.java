@@ -1,7 +1,6 @@
 package com.example.apptwo.importer;
 
 import com.example.domain.FleetRobot;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -13,7 +12,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Disabled("USLP08 in progress: enabled with the robots file reader (#130)")
 class RobotCsvReaderTest {
 
     private static final String HEADER =

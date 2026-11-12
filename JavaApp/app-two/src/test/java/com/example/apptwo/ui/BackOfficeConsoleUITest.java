@@ -6,18 +6,29 @@ import com.example.domain.OrderItem;
 import com.example.domain.Robot;
 import com.example.domain.Station;
 import com.example.domain.SystemData;
+import com.example.dao.ProductCatalogueDao;
 import com.example.dao.ShoppingImportDao;
+import com.example.domain.CatalogueProduct;
+import com.example.importer.ProductCatalogueImporter;
+import com.example.importer.ProductCatalogueReader;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -37,6 +48,32 @@ class BackOfficeConsoleUITest {
         }
     });
 
+    /**
+     * Fake DAO of the product catalogue (app-two has no Mockito): only the shop Worten exists
+     * (id 1) and every product is "saved" as new. No database is needed.
+     */
+    private static final ProductCatalogueDao FAKE_CATALOGUE_DAO = new ProductCatalogueDao() {
+        @Override
+        public int findShopId(String shopName) {
+            return "Worten".equalsIgnoreCase(shopName) ? 1 : 0;
+        }
+
+        @Override
+        public int saveCatalogue(int shopId, List<CatalogueProduct> products, double price, int stock) {
+            return products.size();
+        }
+    };
+
+    /** Folder of the small orders files of the USLP09 tests. */
+    @TempDir
+    Path tempDir;
+
+    /** Clears the flag of option 6, so that one test does not change the others. */
+    @AfterEach
+    void clearProductsFlag() {
+        System.clearProperty(BackOfficeConsoleUI.PRODUCTS_FLAG);
+    }
+
     /** Runs the menu with the given typed lines and returns what was printed. */
     private String run(String typed) {
         return run(typed, new SystemData());
@@ -51,6 +88,29 @@ class BackOfficeConsoleUITest {
                 NO_DATABASE, data);
         ui.start();
         return buffer.toString(StandardCharsets.UTF_8);
+    }
+
+    /** Runs the menu with option 6 available (5-parameter constructor and the fake DAO). */
+    private String runWithCatalogue(String typed) {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        BackOfficeConsoleUI ui = new BackOfficeConsoleUI(
+                new ByteArrayInputStream(typed.getBytes(StandardCharsets.UTF_8)),
+                new PrintStream(buffer, true, StandardCharsets.UTF_8),
+                NO_DATABASE, new SystemData(),
+                new ProductCatalogueImporter(FAKE_CATALOGUE_DAO, new ProductCatalogueReader()));
+        ui.start();
+        return buffer.toString(StandardCharsets.UTF_8);
+    }
+
+    /** Writes a small orders file with two products of Worten and one of Zara. */
+    private Path wortenOrdersFile() throws IOException {
+        Path file = tempDir.resolve("orders.csv");
+        Files.writeString(file,
+                "order_id,customer_id,item_name,store_name,weight_kg,volume_l,needs_cooling,delivery_time\n"
+                        + "O00001,C0001,Livros,Worten,3.2,5.0,false,2026-10-06 18:30\n"
+                        + "O00002,C0001,Queijo,Worten,0.45,0.7,true,2026-10-06 18:30\n"
+                        + "O00003,C0002,Casaco,Zara,1.0,12.0,false,2026-10-06 18:30\n");
+        return file;
     }
 
     @Test
@@ -78,6 +138,41 @@ class BackOfficeConsoleUITest {
         } finally {
             System.clearProperty(BackOfficeConsoleUI.IMPORT_FLAG);
         }
+    }
+
+    @Test
+    void robotImportIsHiddenWhenFlagIsOff() {
+        System.setProperty(BackOfficeConsoleUI.ROBOTS_FLAG, "false");
+        try {
+            String output = run("7\n0\n");
+            assertTrue(output.contains("7 - Import the robot fleet (CSV)"));
+            assertTrue(output.contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty(BackOfficeConsoleUI.ROBOTS_FLAG);
+        }
+    }
+
+    @Test
+    @DisplayName("USEI06 - option 8 is hidden when its flag is off")
+    void placesAreHiddenWhenFlagIsOff() {
+        System.setProperty(BackOfficeConsoleUI.PLACES_FLAG, "false");
+        try {
+            String output = run("8\n0\n");
+            assertTrue(output.contains("8 - Load the map places and search by id (BST)"));
+            assertTrue(output.contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty(BackOfficeConsoleUI.PLACES_FLAG);
+        }
+    }
+
+    @Test
+    @DisplayName("USEI06 - option 8 loads the map and finds a place by id, with no database")
+    void option8LoadsTheMapAndFindsAPlace() {
+        String output = run("8\n../data/export-norteshopping.geojson\nway/1368168053\n\n0\n");
+
+        assertTrue(output.contains("Loaded 296 place(s)"), output);
+        assertTrue(output.contains("Name:       Worten"), output);
+        assertTrue(output.contains("Goodbye!"));
     }
 
     @Test
@@ -115,5 +210,61 @@ class BackOfficeConsoleUITest {
         assertTrue(output.contains("Order O00001 assigned to robot R0001"));
         assertTrue(output.contains("No pending orders."));
         assertTrue(output.contains("S001 - North | capacity 5 | occupied 0 | free 5"));
+    }
+
+    // ---------- USLP09: option 6, import a test product catalogue ----------
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 AC1 - the menu shows option 6")
+    void menuShowsOption6() {
+        assertTrue(runWithCatalogue("0\n").contains("6 - Import a test product catalogue"));
+    }
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 AC1/AC3 - option 6 imports the products of the chosen shop")
+    void option6ImportsTheCatalogue() throws IOException {
+        Path file = wortenOrdersFile();
+
+        String output = runWithCatalogue("6\nWorten\n" + file + "\n0\n");
+
+        assertTrue(output.contains("imported"), output);
+        assertTrue(output.contains("Livros"), output);
+        assertTrue(output.contains("Queijo"), output);
+        assertFalse(output.contains("Casaco"), output);
+    }
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 - a shop that is not in the database gives Shop not found")
+    void option6ShopNotFound() {
+        assertTrue(runWithCatalogue("6\nNope\n\n0\n").contains("Shop not found: Nope"));
+    }
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 - an empty shop name gives a message and goes back to the menu")
+    void option6EmptyName() {
+        String output = runWithCatalogue("6\n\n0\n");
+
+        assertTrue(output.contains("No shop name given."), output);
+        assertTrue(output.contains("Goodbye!"), output);
+    }
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 DoD - option 6 is hidden when the feature flag is off")
+    void option6HiddenByTheFlag() {
+        System.setProperty(BackOfficeConsoleUI.PRODUCTS_FLAG, "false");
+
+        assertTrue(runWithCatalogue("6\n0\n").contains("This feature is not available yet."));
+    }
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 - without a catalogue importer (4-parameter constructor) option 6 is not available")
+    void option6NotAvailableWithoutImporter() {
+        assertTrue(run("6\n0\n").contains("This feature is not available yet."));
     }
 }

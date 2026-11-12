@@ -4,7 +4,6 @@ import com.example.apptwo.importer.RobotCsvReader;
 import com.example.dao.DaoException;
 import com.example.dao.RobotDao;
 import com.example.domain.FleetRobot;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -21,7 +20,6 @@ import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Disabled("USLP08 in progress: enabled with the back-office option (#133)")
 class RobotImportUITest {
 
     private static final String HEADER =
