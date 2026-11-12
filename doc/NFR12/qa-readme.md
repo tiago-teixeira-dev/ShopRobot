@@ -5,6 +5,7 @@ This file has one section per group of functions reviewed by QA. The harness of 
 | Group | Functions | QA sub-issue | DEV | QA status |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | AC05 `insert_step_event`, AC06 `get_step_event`, AC08 `format_command` | #240 | Carlos Pires | 🟡 PASS WITH REMARKS (AC08 open, sign-off pending) |
+| 2 | AC01 `encrypt_data`, AC02 `decrypt_data`, AC12 `trim_string` | #230 | Tiago Teixeira | 🟡 PASS WITH REMARKS (sign-off pending) |
 
 ---
 
@@ -265,3 +266,178 @@ The last three groups depend on the statement: the DEV's tests already cover `"g
 - [ ] **QA Sign-off Approved**
 - **Signed By:** João Teixeira
 - **Date:** 10/11
+
+---
+
+## 🧪 Group 2: String functions (AC01, AC02, AC12)
+
+- **Requirement Reference:** [NFR12: string functions](./readme.md) (issue #202, sub-issues #226, #227, #228 and #229; QA #230)
+- **Author (DEV):** Tiago Teixeira
+- **QA Lead / Owner:** Carlos Pires
+- **Target Environment:** static review of the sources, and `make clean` and `make run` run by the QA owner in the ARQCP class VM (antiX, `riscv32-linux-gcc`, `qemu-riscv32`), in the repository through the VM shared folder (`/media/sf_repo/ARQCP`)
+- **Build / Release Version:** Sprint 2, `main` at commit `8f518f7` (the files of this group have not changed since `1228450`)
+- **QA Status:** 🟡 **PASS WITH REMARKS.** The three functions meet their criteria and the 26 tests pass in the VM (2026-11-12). The remarks are about the header comments, the layout of one file, a few missing tests and two assembler warnings.
+
+### 🎯 QA Strategy & Scope
+
+**In-Scope**
+- Each function against its acceptance criterion, as written in the "Original statement" of issue #202, and against `ARQCP/asm.h` (prototypes unchanged).
+- RISC-V calling convention: arguments in `a0` to `a7`, result in `a0`, `ra` and any used `s0` to `s11` saved and restored, no stack misuse.
+- Conventions of the pair session §6: one `.s` per function with a header comment, one `tests/test_<function>.c` per function, test names `test_<function>_<case>`, one `RUN_TEST` per test in `tests/main.c`.
+- Coverage of the C unit tests: success case, every failure case of the criterion, edge cases.
+
+**Out-of-Scope**
+- The Unity harness and `callfunc.s` (#223, QA #225) and the other NFR12 functions (Group 1).
+- Changing any code or test: this review only reads.
+
+### 🛠️ Test Environment & Setup
+
+- **Sources read:** `ARQCP/src/encrypt_data.s`, `decrypt_data.s` and `trim_string.s`, `ARQCP/tests/test_encrypt_data.c`, `test_decrypt_data.c` and `test_trim_string.c`, `ARQCP/tests/main.c`, `ARQCP/asm.h` and `doc/NFR12/readme.md`.
+- **Criteria read:** "Original statement" of issue #202 (NFR12AC01, AC02 and AC12).
+- **VM run:** done by the QA owner on 2026-11-12 in the ARQCP class VM, in `/media/sf_repo/ARQCP`.
+
+**Commands used in the ARQCP class VM**
+
+```bash
+cd /media/sf_repo/ARQCP
+make clean
+make run 2>&1 | tee qa-run-output.txt
+echo "make exit code: ${PIPESTATUS[0]}" | tee -a qa-run-output.txt
+```
+
+**Result of the VM run**
+
+| Item | Result |
+| :--- | :--- |
+| Machine and date | QA owner's ARQCP class VM (antiX), 2026-11-12 |
+| Build | 7 functions, 8 test files, `unity.c` and `callfunc.s` assembled or compiled and linked into `tests.elf`, with no error |
+| Warnings in the files of this group | Two, from the assembler: `src/decrypt_data.s: Warning: end of file not at end of a line; newline inserted` and the same for `src/trim_string.s` (QA-04) |
+| Tests | `26 Tests 0 Failures 0 Ignored`, `OK` |
+| Message about the register convention | None |
+| Exit code of `make run` | 0 |
+
+Output of the tests of this group, as shown (the 10 tests of the sample and of Group 1 also pass, lines 52 to 67):
+
+```text
+tests/main.c:70:test_encrypt_data_shifts_each_character:PASS
+tests/main.c:71:test_encrypt_data_wraps_after_z:PASS
+tests/main.c:72:test_encrypt_data_uses_the_key_mod_90:PASS
+tests/main.c:73:test_encrypt_data_empty_string_succeeds:PASS
+tests/main.c:74:test_encrypt_data_character_out_of_range_returns_0:PASS
+tests/main.c:75:test_encrypt_data_null_string_returns_0:PASS
+tests/main.c:78:test_decrypt_data_shifts_each_character_back:PASS
+tests/main.c:79:test_decrypt_data_wraps_before_exclamation_mark:PASS
+tests/main.c:80:test_decrypt_data_reverses_encrypt_data:PASS
+tests/main.c:81:test_decrypt_data_character_out_of_range_returns_0:PASS
+tests/main.c:82:test_decrypt_data_null_string_returns_0:PASS
+tests/main.c:85:test_trim_string_removes_spaces_at_both_ends_and_between_words:PASS
+tests/main.c:86:test_trim_string_without_extra_spaces_removes_nothing:PASS
+tests/main.c:87:test_trim_string_only_spaces_becomes_empty:PASS
+tests/main.c:88:test_trim_string_empty_string_removes_nothing:PASS
+tests/main.c:89:test_trim_string_null_returns_0:PASS
+
+-----------------------
+26 Tests 0 Failures 0 Ignored 
+OK
+make exit code: 0
+```
+
+### 📋 Test Matrix
+
+| Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| **TC-01** (AC01) | `encrypt_data` against its criterion | Code Review | — | 1. Read `src/encrypt_data.s` 2. Compare with the text of AC01 | Each character from 33 to 122 is shifted by the key inside that range; returns 1; returns 0 and `out = ""` on failure | 🟢 OK (static) | 2026-11-12 | None |
+| **TC-02** (AC02) | `decrypt_data` against its criterion | Code Review | — | 1. Read `src/decrypt_data.s` 2. Compare with the text of AC02 | The inverse of `encrypt_data` with the same key; returns 1; returns 0 and `out = ""` on failure | 🟢 OK (static) | 2026-11-12 | None |
+| **TC-03** (AC12) | `trim_string` against its criterion | Code Review | — | 1. Read `src/trim_string.s` 2. Compare with the text of AC12 | Removes the spaces at the beginning and at the end, leaves one space between words, returns the number of spaces removed | 🟢 OK (static) | 2026-11-12 | None |
+| **TC-04** | Prototypes in `asm.h` | Code Review | — | 1. Compare `asm.h:9,10,20` with the three criteria 2. `git log` of `ARQCP/asm.h` | Same signatures as the statement; file not changed since the pair session commit `b4ea8ea` | 🟢 OK (static) | 2026-11-12 | None |
+| **TC-05** | RISC-V calling convention | Code Review | — | 1. Search the three files for `s0`–`s11`, `sp`, `ra`, `gp`, `tp`, `jal`, `call` | Only `a0`–`a2` and `t0`–`t6` are used; no stack, no call, `ra` untouched; result in `a0` | 🟢 OK (static) | 2026-11-12 | None |
+| **TC-06** | One `.s` per function, header comment and layout | Code Review | — | 1. Check the file names, `.globl` and the first lines | Three files named after the functions, each with `.globl`; no header comment; labels of `encrypt_data.s` indented | 🟡 REMARKS (static) | 2026-11-12 | QA-01, QA-02 |
+| **TC-07** | Test files, names and `RUN_TEST` | Code Review | — | 1. Check `tests/test_<function>.c` 2. Check the names 3. Check `tests/main.c` | One file per function; all 16 names follow `test_<function>_<case>`; 16 prototypes and 16 `RUN_TEST` (26 in total) | 🟢 OK (static) | 2026-11-12 | None |
+| **TC-08** (AC01) | Coverage of the AC01 tests | Code Review | — | 1. List the cases of `test_encrypt_data.c` | Success, wrap after `z`, key above 90, empty string, character below 33 and above 122, null `in` and `out` | 🟢 OK (static) | 2026-11-12 | None |
+| **TC-09** (AC02) | Coverage of the AC02 tests | Code Review | — | 1. List the cases of `test_decrypt_data.c` | Success, wrap before `!`, round trip with `encrypt_data`, characters out of range, null `in` and `out` | 🟡 REMARKS (static) | 2026-11-12 | QA-03 |
+| **TC-10** (AC12) | Coverage of the AC12 tests | Code Review | — | 1. List the cases of `test_trim_string.c` | Both ends and between words, nothing to remove, only spaces, empty string, null | 🟡 REMARKS (static) | 2026-11-12 | QA-03 |
+| **TC-11** | Build in the class VM | Manual | VM | 1. `make clean` 2. `make run` | No compilation or link error and no warning | 🟡 REMARKS (VM) | 2026-11-12 | QA-04 |
+| **TC-12** (AC01, AC02, AC12) | Unit tests in the class VM | Manual | TC-11 | 1. Read the output of `make run` | The 16 `PASS` lines above and `26 Tests 0 Failures 0 Ignored` | 🟢 PASS (VM) | 2026-11-12 | None |
+| **TC-13** | Register convention in the class VM | Manual | TC-11 | 1. Check that the message of `callfunc.s` does not appear | No message, the Unity summary is printed | 🟢 PASS (VM) | 2026-11-12 | None |
+
+### Execution Log
+
+- **TC-01 (AC01, static):**
+  Line 5 returns 0 if `out` is null (nothing is written). Line 6 goes to `fail` if `in` is null, which sets `out` to an empty string and returns 0. Lines 8 and 9 reduce the key modulo 90 with `remu` (unsigned, as `key` is `unsigned int`); 90 is the number of characters from 33 to 122. Lines 17 to 20 go to `fail` for a character below 33 or above 122. Lines 22 to 27 compute `(c - 33 + key % 90) % 90 + 33` with one subtraction, which is enough because both terms are below 90. Line 35 ends `out` with `\0` and line 36 returns 1. If a character is invalid in the middle of the string, `out[0] = '\0'` (line 40), so `out` is an empty string as the criterion asks.
+- **TC-02 (AC02, static):**
+  Same structure as `encrypt_data`. Lines 22 to 25 compute `c - 33 - key % 90` and add 90 if the result is negative, so `decrypt_data(encrypt_data(s, k), k) = s` for every valid string and every key.
+- **TC-03 (AC12, static):**
+  The string is changed in place with a read pointer (`t0`) and a write pointer (`t1`). Every space adds 1 to the counter `t2` (line 18). Spaces before the first word are skipped (line 19). After a word, a space only marks a pending space (`t3`, line 20); it is written only if another word follows (lines 24 to 28), and then 1 is taken from the counter. So the spaces at the beginning and at the end are removed, a sequence of spaces between words becomes one, and `a0` is the number of spaces removed (line 37). A null `str` returns 0 (lines 5 and 41).
+- **TC-04:** `asm.h` lines 9, 10 and 20 are `int encrypt_data(char* in, unsigned int key, char *out);`, `int decrypt_data(char* in, unsigned int key, char *out);` and `int trim_string(char *str);`, the signatures of the criteria. The last commit that changed `ARQCP/asm.h` is `b4ea8ea` (pair session #224).
+- **TC-05:** the three files use only `a0` to `a2` and `t0` to `t6`. There is no `s` register, no `sp`, no `jal` and no use of `ra`, so they are leaf functions with nothing to save.
+- **TC-06:** the first lines are `.section .text` and `.globl <function>`; there is no comment with the signature, the acceptance criterion and the author (QA-01). In `encrypt_data.s` the labels `loop`, `store` and `done` (lines 13, 26 and 34) are indented and the code under them has 8 spaces, unlike `decrypt_data.s` and the other files (QA-02).
+- **TC-07:** 6 tests in `test_encrypt_data.c`, 5 in `test_decrypt_data.c` and 5 in `test_trim_string.c`, declared and run in `tests/main.c` (lines 70 to 89). Every test goes through `callfunc` with the signature of its function.
+- **TC-08 to TC-10 (coverage):** the expected values of the tests were checked by hand: `"!z"` with key 4294967295 (75 mod 90) gives `"lk"`, `"xyz"` with key 5 gives `"#$%"`, and `"  hello   world  "` removes 2 + 2 + 2 = 6 spaces. The missing cases are in "Missing test cases" below.
+- **TC-11 to TC-13 (VM run, 2026-11-12):** the build had no error but the assembler printed two warnings, because `src/decrypt_data.s` and `src/trim_string.s` do not end with a newline (QA-04). The 26 tests passed, `26 Tests 0 Failures 0 Ignored` and `OK`, the exit code of `make run` was 0 and the message of `callfunc.s` about the register convention did not appear, which agrees with TC-05.
+
+### 🔎 Missing test cases
+
+None of these is needed to pass what is already written; they are cases of the criteria that no test covers (QA-03). Expected values come from reading the code.
+
+| Function | Case | Setup | Expected |
+| :--- | :--- | :--- | :--- |
+| `decrypt_data` | Character below 33 | `"ab c"`, key 3 | returns 0, `out = ""` (the same case exists for `encrypt_data`) |
+| `decrypt_data` | Key above 90 | `"d"`, key 93 | returns 1, `out = "a"` |
+| `trim_string` | Spaces only at the beginning | `"   abc"` | returns 3, `"abc"` |
+| `trim_string` | Spaces only at the end | `"abc   "` | returns 3, `"abc"` |
+| `trim_string` | One word with no spaces | `"abc"` | returns 0, `"abc"` |
+| `encrypt_data` | Same buffer for `in` and `out` | `char s[] = "abc"`, key 3, `in = out = s` | returns 1, `s = "def"` |
+
+### 🐞 Defect & Bug Tracking
+
+| Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **QA-01** | The three `.s` files have no header comment. Pair session §6 asks for the signature, the NFR12 acceptance criterion and the author. Files: `src/encrypt_data.s:1`, `src/decrypt_data.s:1`, `src/trim_string.s:1`. | Low | P3 | Open | — | — |
+| **QA-02** | In `src/encrypt_data.s` the labels `loop`, `store` and `done` (lines 13, 26 and 34) are indented and the instructions under them have 8 spaces, unlike the other `.s` files. Layout only. | Low | P3 | Open | — | — |
+| **QA-03** | Missing tests: `decrypt_data` with a character below 33 and with a key above 90; `trim_string` with spaces only at the beginning, only at the end and with one word; `encrypt_data` with the same buffer for `in` and `out`. Files: `tests/test_decrypt_data.c`, `tests/test_trim_string.c`, `tests/test_encrypt_data.c`. See "Missing test cases". | Low | P3 | Open | — | — |
+| **QA-04** | `src/decrypt_data.s` and `src/trim_string.s` do not end with a newline, so the assembler prints `Warning: end of file not at end of a line; newline inserted` on every build. Fix: add a newline after the last `ret` of both files. | Low | P3 | Open | — | — |
+
+**Not verified:** the cases of "Missing test cases" were not run, because those tests do not exist yet.
+
+### 🤖 Unit Tests
+
+- **Related App:** `ARQCP` (RISC-V assembly)
+- **Related Code:** `src/encrypt_data.s`, `src/decrypt_data.s`, `src/trim_string.s`
+- **Automated Tests:** `tests/test_encrypt_data.c` (6), `tests/test_decrypt_data.c` (5), `tests/test_trim_string.c` (5); 26 in `tests/main.c` with the sample and Group 1
+- **Execution:** `make clean` and `make run` in the class VM
+- **QA result:** `26 Tests 0 Failures 0 Ignored`, `OK`, exit code 0, no message about the register convention, two assembler warnings (QA-04) (VM run of 2026-11-12)
+
+### 📊 Summary & QA Sign-Off
+
+**Execution Results**
+- **Total test cases:** 13
+- **Static review:** 10 (TC-01 to TC-10): 7 OK, 3 with remarks
+- **VM run:** 3 (TC-11 to TC-13): 2 passed, 1 with remarks (warnings)
+- **Failed:** 0
+
+**Verdict per acceptance criterion**
+
+| AC | Function | Verdict | Remarks |
+| :--- | :--- | :--- | :--- |
+| AC01 | `encrypt_data` | 🟡 Pass with remarks: meets the criterion (code review) and its 6 tests pass in the VM | QA-01, QA-02 |
+| AC02 | `decrypt_data` | 🟡 Pass with remarks: meets the criterion (code review) and its 5 tests pass in the VM | QA-01, QA-03, QA-04 |
+| AC12 | `trim_string` | 🟡 Pass with remarks: meets the criterion (code review) and its 5 tests pass in the VM | QA-01, QA-03, QA-04 |
+
+**Code Review**
+
+- [x] Prototypes of `asm.h` unchanged and equal to the criteria
+- [x] Calling convention: only `a0`–`a2` and `t0`–`t6`, no stack, no call, result in `a0`
+- [x] One `.s` per function, one `test_<function>.c` per function, names `test_<function>_<case>`, `RUN_TEST` in `tests/main.c`
+- [ ] Header comment with signature, AC and author in the `.s` files (QA-01)
+- [ ] Same layout as the other `.s` files (QA-02)
+- [ ] Tests cover the success case, the failure cases and the edge cases (QA-03)
+- [ ] Build with no warning (QA-04)
+- [x] `make clean` and `make run` in the class VM: 26 tests, 0 failures, no message about the register convention (TC-12, TC-13)
+
+**Final QA Recommendation**
+
+> 🟡 **Pass with remarks.** By reading the code, the three functions meet their criteria: the cipher stays inside the range 33 to 122 and uses the key modulo 90, `decrypt_data` reverses `encrypt_data`, the failure cases return 0 with an empty `out`, and `trim_string` removes the spaces at both ends and the extra spaces between words and returns how many it removed. The functions respect the calling convention and the 26 tests pass in the class VM. The remarks are small: the header comments (QA-01), the layout of `encrypt_data.s` (QA-02), some missing tests (QA-03) and the missing final newline that makes the assembler print two warnings (QA-04). The sign-off can be given once the DEV fixes QA-04 and QA-01 and the build is run again with no warning.
+
+- [ ] **QA Sign-off Approved**
+- **Signed By:** Carlos Pires
+- **Date:** 12/11
