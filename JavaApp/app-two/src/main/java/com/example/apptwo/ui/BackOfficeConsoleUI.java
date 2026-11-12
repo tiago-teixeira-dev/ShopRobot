@@ -13,6 +13,7 @@ import com.example.domain.StationService;
 import com.example.domain.StationStatus;
 import com.example.domain.SystemData;
 import com.example.importer.ProductCatalogueImporter;
+import com.example.indoor.IndoorMapReader;
 import com.example.planning.PendingOrderQueue;
 
 import java.io.InputStream;
@@ -43,6 +44,9 @@ public class BackOfficeConsoleUI {
     /** Feature flag of the import of the robot fleet (USLP08). Enabled by default. */
     public static final String ROBOTS_FLAG = "feature.importRobots";
 
+    /** Feature flag of the map places in a balanced BST, searched by id (USEI06). Enabled by default. */
+    public static final String PLACES_FLAG = "feature.indoorPlaces";
+
     /** File proposed when the user presses Enter without typing a path. */
     static final String DEFAULT_FILE = "data/export-norteshopping.geojson";
 
@@ -61,6 +65,8 @@ public class BackOfficeConsoleUI {
     private final OrderAssignmentUI orderAssignment;
     /** Importer of option 6 (USLP09); {@code null} when the option is not available. */
     private final ProductCatalogueImporter catalogueImporter;
+    /** Option 8 (USEI06): keeps the tree of places, also for the options of USEI07 and USEI08. */
+    private final IndoorPlacesUI indoorPlaces;
 
     /**
      * Creates the UI using the keyboard, the console, the application database
@@ -129,6 +135,7 @@ public class BackOfficeConsoleUI {
         this.pendingOrders = new PendingOrdersUI(this.in, out, queue);
         this.orderAssignment = new OrderAssignmentUI(this.in, out, systemData, queue);
         this.catalogueImporter = catalogueImporter;
+        this.indoorPlaces = new IndoorPlacesUI(this.in, out, new IndoorMapReader());
     }
 
     /**
@@ -149,6 +156,7 @@ public class BackOfficeConsoleUI {
                 case "4" -> orderAssignment.assignToOneRobot();
                 case "5" -> orderAssignment.splitAcrossRobots();
                 case "7" -> importRobots();
+                case "8" -> searchPlaces();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -168,6 +176,7 @@ public class BackOfficeConsoleUI {
         out.println("4 - Assign an order to one robot");
         out.println("5 - Split an order across robots");
         out.println("7 - Import the robot fleet (CSV)");
+        out.println("8 - Load the map places and search by id (BST)");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -193,6 +202,18 @@ public class BackOfficeConsoleUI {
             return;
         }
         printResult(result);
+    }
+
+    /**
+     * Loads the rooms and areas of the map into the balanced BST and searches them by id (USEI06).
+     * It needs no database.
+     */
+    private void searchPlaces() {
+        if ("false".equalsIgnoreCase(System.getProperty(PLACES_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        indoorPlaces.run();
     }
 
     /**
