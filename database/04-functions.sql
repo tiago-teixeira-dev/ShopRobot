@@ -7,6 +7,8 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 @database/functions/fn_add_vertex.sql
 @database/functions/fn_import_robot.sql
 @database/functions/fn_get_fleet_robots.sql
+@database/functions/fn_find_customer_by_email.sql
+@database/functions/fn_register_customer.sql
 
 SHOW ERRORS
 
