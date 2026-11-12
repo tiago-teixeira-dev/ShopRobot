@@ -1,75 +1,159 @@
 package com.example.dao;
 
 import com.example.domain.Customer;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import javax.sql.DataSource;
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 /**
- * JDBC implementation of {@link CustomerDao}.
+ * Tests {@link JdbcCustomerDao} with the JDBC objects mocked by Mockito,
+ * so no database is needed (USLP10, NFR08).
  *
- * <p>Reads and saves the customers through the PL/SQL functions
- * {@code fn_find_customer_by_email} and {@code fn_register_customer} (NFR08, USLP10).</p>
+ * <p>The search by email and the new id are done by the PL/SQL functions
+ * and are tested by their anonymous-block tests, not here.</p>
  */
-public class JdbcCustomerDao extends PlsqlDao implements CustomerDao {
+class JdbcCustomerDaoTest {
+
+    /** Mocked statement, to control what the functions return. */
+    private CallableStatement statement;
+
+    /** Mocked cursor returned by {@code fn_find_customer_by_email}. */
+    private ResultSet resultSet;
+
+    /** Mocked connection, to check the call. */
+    private Connection connection;
+
+    /** DAO under test. */
+    private JdbcCustomerDao dao;
 
     /**
-     * Error code raised by {@code fn_register_customer} when the email is already registered (ORA-20005).
-     */
-    static final int EMAIL_ALREADY_REGISTERED = 20005;
-
-    /**
-     * Message of the {@link DaoException} thrown when the email is already registered.
-     */
-    static final String EMAIL_ALREADY_REGISTERED_MESSAGE = "This email is already registered.";
-
-    /**
-     * Creates a DAO that gets its connections from the given data source.
+     * Mocks the data source, the connection, the statement and the cursor before each test.
      *
-     * @param dataSource the source of database connections
+     * @throws SQLException never, the objects are mocks
      */
-    public JdbcCustomerDao(DataSource dataSource) {
-        super(dataSource);
+    @BeforeEach
+    void setUp() throws SQLException {
+        DataSource dataSource = mock(DataSource.class);
+        connection = mock(Connection.class);
+        statement = mock(CallableStatement.class);
+        resultSet = mock(ResultSet.class);
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(connection.prepareCall(anyString())).thenReturn(statement);
+        when(statement.getObject(1, ResultSet.class)).thenReturn(resultSet);
+        dao = new JdbcCustomerDao(dataSource);
     }
 
     /**
-     * Finds the customer with the given email through {@code fn_find_customer_by_email}.
+     * Tests that {@code fn_find_customer_by_email} is called with the email
+     * and that the row becomes the customer.
      *
-     * @param email normalised email
-     * @return the customer, or empty if the function returns no rows
-     * @throws DaoException if the function cannot be called
+     * @throws SQLException never, the objects are mocks
      */
-    @Override
-    public Optional<Customer> findByEmail(String email) {
-        List<Customer> found = callForList("fn_find_customer_by_email",
-                rs -> Customer.fromDatabase(
-                        rs.getString("customer_id"),
-                        rs.getString("email"),
-                        rs.getString("name")),
-                email);
-        return found.stream().findFirst();
+    @Test
+    void findByEmailReturnsTheCustomer() throws SQLException {
+        when(resultSet.next()).thenReturn(true, false);
+        when(resultSet.getString("customer_id")).thenReturn("C0001");
+        when(resultSet.getString("email")).thenReturn("ana@mail.com");
+        when(resultSet.getString("name")).thenReturn("Ana Silva");
+
+        Optional<Customer> found = dao.findByEmail("ana@mail.com");
+
+        verify(connection).prepareCall("{? = call fn_find_customer_by_email(?)}");
+        verify(statement).setObject(2, "ana@mail.com");
+        assertTrue(found.isPresent());
+        assertEquals("C0001", found.get().getCustomerId());
+        assertEquals("ana@mail.com", found.get().getEmail());
+        assertEquals("Ana Silva", found.get().getName());
     }
 
     /**
-     * Saves a new customer through {@code fn_register_customer}.
+     * Tests that an empty cursor means that the email is not registered.
      *
-     * @param customer customer created by {@link Customer#register}, without an id
-     * @return the id given by the database, for example "C0176"
-     * @throws DaoException with the message {@value #EMAIL_ALREADY_REGISTERED_MESSAGE}
-     *                      if the email is already registered (ORA-20005),
-     *                      or with the original error if the call fails for another reason
+     * @throws SQLException never, the objects are mocks
      */
-    @Override
-    public String register(Customer customer) {
-        try {
-            return callForString("fn_register_customer", customer.getEmail(), customer.getName());
-        } catch (DaoException e) {
-            if (e.getCause() instanceof SQLException sql && sql.getErrorCode() == EMAIL_ALREADY_REGISTERED) {
-                throw new DaoException(EMAIL_ALREADY_REGISTERED_MESSAGE, sql);
-            }
-            throw e;
-        }
+    @Test
+    void findByEmailReturnsEmptyWhenTheEmailIsNotRegistered() throws SQLException {
+        when(resultSet.next()).thenReturn(false);
+
+        assertTrue(dao.findByEmail("new@mail.com").isEmpty());
+    }
+
+    /**
+     * Tests that a database error in the search becomes a {@link DaoException}.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void findByEmailThrowsDaoExceptionWhenTheCallFails() throws SQLException {
+        when(statement.execute()).thenThrow(new SQLException("ORA-06550"));
+
+        assertThrows(DaoException.class, () -> dao.findByEmail("ana@mail.com"));
+    }
+
+    /**
+     * Tests that {@code fn_register_customer} is called with the email and the full name
+     * and that the id it returns is given back.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void registerReturnsTheNewId() throws SQLException {
+        when(statement.getString(1)).thenReturn("C0176");
+
+        String id = dao.register(Customer.register("ana@mail.com", "Ana", "Silva"));
+
+        verify(connection).prepareCall("{? = call fn_register_customer(?, ?)}");
+        verify(statement).setObject(2, "ana@mail.com");
+        verify(statement).setObject(3, "Ana Silva");
+        assertEquals("C0176", id);
+    }
+
+    /**
+     * Tests that ORA-20005 becomes a {@link DaoException} with a clear message,
+     * keeping the original error as the cause.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void registerWithEmailAlreadyRegisteredThrowsClearMessage() throws SQLException {
+        SQLException oracleError = new SQLException("ORA-20005: email already registered", "72000", 20005);
+        when(statement.execute()).thenThrow(oracleError);
+
+        DaoException e = assertThrows(DaoException.class,
+                () -> dao.register(Customer.register("ana@mail.com", "Ana", "Silva")));
+
+        assertEquals("This email is already registered.", e.getMessage());
+        assertSame(oracleError, e.getCause());
+    }
+
+    /**
+     * Tests that any other database error keeps the generic message.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void registerWithOtherErrorKeepsTheGenericMessage() throws SQLException {
+        when(statement.execute()).thenThrow(new SQLException("ORA-01017", "72000", 1017));
+
+        DaoException e = assertThrows(DaoException.class,
+                () -> dao.register(Customer.register("ana@mail.com", "Ana", "Silva")));
+
+        assertNotEquals("This email is already registered.", e.getMessage());
     }
 }
