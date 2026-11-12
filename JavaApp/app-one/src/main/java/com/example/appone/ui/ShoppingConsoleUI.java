@@ -1,16 +1,22 @@
 package com.example.appone.ui;
 
+import java.util.Optional;
 import java.util.Scanner;
+
 import com.example.dao.DaoException;
 import com.example.dao.DatabaseConfig;
+import com.example.dao.JdbcCustomerDao;
 import com.example.dao.JdbcLevelDao;
 import com.example.dao.JdbcShopDao;
+import com.example.domain.Customer;
+import com.example.domain.CustomerService;
 
 /**
  * Text-based user interface for the ShopRobot application.
  *
  * <p>Provides a simple console menu for users to interact with the system.
- * Implements the requirements for USLP03 (Shopping Front-Office).</p>
+ * Implements the requirements for USLP03 (Shopping Front-Office).
+ * Before the menu, the customer is identified by the email (USLP10).</p>
  */
 public class ShoppingConsoleUI {
 
@@ -20,9 +26,23 @@ public class ShoppingConsoleUI {
      */
     private static final boolean LIST_SHOPS_ENABLED =
             Boolean.parseBoolean(System.getProperty("feature.listShops", "true"));
+
+    /**
+     * Name of the feature flag for USLP10 (identify the customer before the menu).
+     * Can be disabled with {@code -Dfeature.registerCustomer=false}; the menu then opens
+     * at once, as in Sprint 1.
+     */
+    static final String REGISTER_CUSTOMER_FLAG = "feature.registerCustomer";
+
+    /**
+     * Customer identified at the start, kept for the session (used by USLP11 and USLP12).
+     */
+    private Customer customer;
+
     /**
      * Starts the interactive console loop.
-     * Displays the main menu and processes user input until the exit option (0) is chosen.
+     * Identifies the customer, then displays the main menu and processes user input
+     * until the exit option (0) is chosen.
      */
     public void start() {
         Scanner scanner = new Scanner(System.in);
@@ -31,6 +51,16 @@ public class ShoppingConsoleUI {
         System.out.println("=========================================");
         System.out.println("       WELCOME TO SHOPROBOT            ");
         System.out.println("=========================================");
+
+        if (isRegisterCustomerEnabled()) {
+            Optional<Customer> identified = identifyCustomer(scanner);
+            if (identified.isEmpty()) {
+                System.out.println("\nThank you for using ShopRobot. See you soon!");
+                scanner.close();
+                return;
+            }
+            customer = identified.get();
+        }
 
         while (option != 0) {
             System.out.println("\n--- Main Menu ---");
@@ -46,8 +76,44 @@ public class ShoppingConsoleUI {
                 System.out.println("Error: Please enter a valid number.");
             }
         }
-        
+
         scanner.close();
+    }
+
+    /**
+     * Returns the customer identified at the start.
+     *
+     * @return the customer, or null if the identification is disabled
+     */
+    Customer getCustomer() {
+        return customer;
+    }
+
+    /**
+     * Reads the USLP10 flag when the application starts, so it can be changed by the tests.
+     *
+     * @return true unless {@code -Dfeature.registerCustomer=false}
+     */
+    private static boolean isRegisterCustomerEnabled() {
+        return Boolean.parseBoolean(System.getProperty(REGISTER_CUSTOMER_FLAG, "true"));
+    }
+
+    /**
+     * Identifies the customer by the email (USLP10).
+     *
+     * @param scanner the scanner used to read the user input
+     * @return the customer, or empty if the customer left or the database cannot be used
+     */
+    private Optional<Customer> identifyCustomer(Scanner scanner) {
+        try {
+            CustomerService service =
+                    new CustomerService(new JdbcCustomerDao(DatabaseConfig.getDataSource()));
+            return new IdentificationUI(service, scanner, System.out).identify();
+        } catch (DaoException e) {
+            System.out.println("Error: " + e.getMessage());
+            System.out.println("The application will close.");
+            return Optional.empty();
+        }
     }
 
     /**
@@ -76,6 +142,7 @@ public class ShoppingConsoleUI {
                 System.out.println("\nInvalid option! Please try again.");
         }
     }
+
     /**
      * Shows the levels and the shops of the chosen level (USLP04).
      *

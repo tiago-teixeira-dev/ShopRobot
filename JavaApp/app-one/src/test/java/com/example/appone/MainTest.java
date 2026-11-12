@@ -15,6 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class MainTest {
 
+    /**
+     * Tests that the application starts the menu and exits with option 0.
+     * The identification of USLP10 is disabled, because it needs the database.
+     */
     @Test
     void startsShoppingMenuAndExits() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -22,11 +26,13 @@ class MainTest {
         InputStream originalIn = System.in;
 
         try {
+            System.setProperty("feature.registerCustomer", "false");
             // Types "0" so the menu exits by itself instead of waiting for the keyboard.
             System.setIn(new ByteArrayInputStream("0\n".getBytes(StandardCharsets.UTF_8)));
             System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
             Main.main(new String[0]);
         } finally {
+            System.clearProperty("feature.registerCustomer");
             System.setIn(originalIn);
             System.setOut(originalOut);
         }
