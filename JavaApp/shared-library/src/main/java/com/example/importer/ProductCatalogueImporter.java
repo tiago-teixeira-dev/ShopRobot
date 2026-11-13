@@ -1,27 +1,60 @@
 package com.example.importer;
 
 import com.example.dao.ProductCatalogueDao;
+import com.example.domain.MallShop;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 
-/** Imports the test catalogue of a shop from the orders file (USLP09). */
+/**
+ * Imports the test catalogue of a shop from the orders file (USLP09).
+ *
+ * <p>The Merchant chooses the shop that gets the catalogue (one of the shops with that name) and,
+ * apart, the store name that filters the lines of the file; it may be another shop (forum, 11/11).
+ * A store name that is not a shop of the mall is ignored (forum, 30/10).</p>
+ */
 public class ProductCatalogueImporter {
 
-    /** Price of every imported product, in euros (AC5). */
+    /** Price of every new product, in euros (AC5). */
     public static final double DEFAULT_PRICE = 10.0;
-    /** Stock of every imported product, in units (AC5). */
+    /** Stock of every new product, in units (AC5). */
     public static final int DEFAULT_STOCK = 5;
 
     private final ProductCatalogueDao dao;
     private final ProductCatalogueReader reader;
 
+    /**
+     * Creates the importer.
+     *
+     * @param dao    finds the shops and saves the products
+     * @param reader reads the products from the file
+     */
     public ProductCatalogueImporter(ProductCatalogueDao dao, ProductCatalogueReader reader) {
         this.dao = dao;
         this.reader = reader;
     }
 
-    public CatalogueImportResult importCatalogue(String shopName, Path ordersFile) throws IOException {
+    /**
+     * The shops of the mall with that name, for the Merchant to choose one (AC1).
+     *
+     * @param shopName the name typed by the Merchant (surrounding spaces are ignored)
+     * @return the shops with that name; empty if there is none
+     */
+    public List<MallShop> findShops(String shopName) {
+        throw new UnsupportedOperationException("USLP09: implemented in #140");
+    }
+
+    /**
+     * Imports into the chosen shop the products of a store of the orders file.
+     *
+     * @param shopId     id of the chosen shop, that gets the catalogue
+     * @param storeName  the store name that filters the lines of the file (AC2)
+     * @param ordersFile the orders file
+     * @return the products, how many were new or updated, the problems and the warnings
+     * @throws IOException if the file cannot be read
+     */
+    public CatalogueImportResult importCatalogue(int shopId, String storeName, Path ordersFile) throws IOException {
         throw new UnsupportedOperationException("USLP09: implemented in #140");
     }
 }

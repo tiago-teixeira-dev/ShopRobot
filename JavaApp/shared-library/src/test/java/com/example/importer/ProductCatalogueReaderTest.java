@@ -1,7 +1,6 @@
 package com.example.importer;
 
 import com.example.domain.CatalogueProduct;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,10 +14,10 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Acceptance tests of {@link ProductCatalogueReader} (USLP09): the distinct products of one shop
- * read from {@code orders.csv}.
+ * Acceptance tests of {@link ProductCatalogueReader} (USLP09): the distinct products of one store
+ * read from {@code orders.csv}. A product with different values keeps the worst case and gives
+ * a warning (client's answer in the forum, 30/10).
  */
-@Disabled("USLP09 in progress: enabled with the reader (#137)")
 class ProductCatalogueReaderTest {
 
     private static final double DELTA = 1e-9;
@@ -72,20 +71,24 @@ class ProductCatalogueReaderTest {
     }
 
     @Test
-    @DisplayName("AC3/AC4 - the real file gives the 20 products of Worten with their values")
+    @DisplayName("AC3/AC4 - the real file gives the 20 products of Worten, with the worst case of each")
     void readsTheWortenCatalogueFromTheRealFile() throws IOException {
         CatalogueReadResult result = reader.read(realOrdersFile(), "Worten");
 
         assertEquals(20, result.products().size());
         assertTrue(result.errors().isEmpty());
+        // Televisor 55 appears with 18 kg / 145 l and 36 kg / 280 l
         CatalogueProduct tv = product(result, "Televisor 55");
-        assertEquals(18.0, tv.weight(), DELTA);
-        assertEquals(145.0, tv.volume(), DELTA);
+        assertEquals(36.0, tv.weight(), DELTA);
+        assertEquals(280.0, tv.volume(), DELTA);
         assertFalse(tv.refrigerated());
+        // Queijo appears with 0.45 kg / 0.7 l and 0.9 kg / 1.4 l
         CatalogueProduct cheese = product(result, "Queijo");
-        assertEquals(0.45, cheese.weight(), DELTA);
-        assertEquals(0.7, cheese.volume(), DELTA);
+        assertEquals(0.9, cheese.weight(), DELTA);
+        assertEquals(1.4, cheese.volume(), DELTA);
         assertTrue(cheese.refrigerated());
+        // 8 of the 20 products of Worten have different values in the file
+        assertEquals(8, result.warnings().size(), String.valueOf(result.warnings()));
     }
 
     @Test
@@ -100,7 +103,7 @@ class ProductCatalogueReaderTest {
     }
 
     @Test
-    @DisplayName("AC3 - a product in several lines is imported once, with the lightest line (A1)")
+    @DisplayName("AC3 - a product in several lines is imported once, with the highest weight (forum 30/10)")
     void importsARepeatedProductOnce() throws IOException {
         Path file = ordersFile(
                 line("Worten", "Livros", "6.4", "10.0", "false"),
@@ -110,26 +113,55 @@ class ProductCatalogueReaderTest {
         CatalogueReadResult result = reader.read(file, "Worten");
 
         assertEquals(1, result.products().size());
-        assertEquals(3.2, result.products().get(0).weight(), DELTA);
+        assertEquals(9.6, result.products().get(0).weight(), DELTA);
+        assertEquals(15.0, result.products().get(0).volume(), DELTA);
     }
 
     @Test
-    @DisplayName("A1 - the volume is the one of the lightest line")
-    void keepsTheVolumeOfTheLightestLine() throws IOException {
+    @DisplayName("forum 30/10 - worst case: the highest weight and the highest volume, also from different lines")
+    void keepsTheHighestWeightAndVolumeEvenFromDifferentLines() throws IOException {
         Path file = ordersFile(
-                line("Worten", "Livros", "6.4", "10.0", "false"),
-                line("Worten", "Livros", "3.2", "5.0", "false"));
+                line("Worten", "Livros", "6.4", "5.0", "false"),
+                line("Worten", "Livros", "3.2", "10.0", "false"));
 
         CatalogueReadResult result = reader.read(file, "Worten");
 
         assertEquals(1, result.products().size());
         CatalogueProduct books = result.products().get(0);
-        assertEquals(3.2, books.weight(), DELTA);
-        assertEquals(5.0, books.volume(), DELTA);
+        assertEquals(6.4, books.weight(), DELTA);
+        assertEquals(10.0, books.volume(), DELTA);
     }
 
     @Test
-    @DisplayName("AC4/A2 - a product is refrigerated if any of its lines needs cooling")
+    @DisplayName("forum 30/10 - a product with different values in the file is shown as a warning")
+    void warnsAboutAProductWithDifferentValues() throws IOException {
+        Path file = ordersFile(
+                line("Worten", "Livros", "3.2", "5.0", "false"),
+                line("Worten", "Livros", "6.4", "10.0", "false"),
+                line("Worten", "Gelado", "0.8", "1.6", "true"));
+
+        CatalogueReadResult result = reader.read(file, "Worten");
+
+        assertEquals(1, result.warnings().size(), String.valueOf(result.warnings()));
+        assertTrue(result.warnings().get(0).contains("Livros"), result.warnings().get(0));
+        assertTrue(result.errors().isEmpty(), "a different value is a warning, not an error");
+    }
+
+    @Test
+    @DisplayName("forum 30/10 - a product repeated with the same values gives no warning")
+    void noWarningForRepeatedLinesWithTheSameValues() throws IOException {
+        Path file = ordersFile(
+                line("Worten", "Livros", "3.2", "5.0", "false"),
+                line("Worten", "Livros", "3.2", "5.0", "false"));
+
+        CatalogueReadResult result = reader.read(file, "Worten");
+
+        assertEquals(1, result.products().size());
+        assertTrue(result.warnings().isEmpty(), String.valueOf(result.warnings()));
+    }
+
+    @Test
+    @DisplayName("AC4/forum 30/10 - a product is refrigerated if any of its lines needs cooling, with a warning")
     void refrigeratedIfAnyLineNeedsCooling() throws IOException {
         Path file = ordersFile(
                 line("Celeiro", "Artigo sobredimensionado", "110.0", "390.0", "false"),
@@ -139,6 +171,7 @@ class ProductCatalogueReaderTest {
 
         assertEquals(1, result.products().size());
         assertTrue(result.products().get(0).refrigerated());
+        assertEquals(1, result.warnings().size());
     }
 
     @Test
@@ -162,12 +195,13 @@ class ProductCatalogueReaderTest {
     }
 
     @Test
-    @DisplayName("a shop that is not in the file gives no products and no problems")
+    @DisplayName("a store that is not in the file gives no products, no problems and no warnings")
     void unknownShopGivesNoProductsAndNoProblems() throws IOException {
         CatalogueReadResult result = reader.read(realOrdersFile(), "Nope");
 
         assertTrue(result.products().isEmpty());
         assertTrue(result.errors().isEmpty());
+        assertTrue(result.warnings().isEmpty());
     }
 
     @Test
