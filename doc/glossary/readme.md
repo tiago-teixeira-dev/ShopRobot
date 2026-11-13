@@ -9,7 +9,7 @@ It is kept in sync with the [domain model](../domain-model/domain-model.svg): ev
 ### A - C
 
 * **Area**
-  * **Definition:** A delimited space on a level of a shopping location, such as a shop, a corridor, a toilet or a parking. It is drawn as a polygon of at least three vertices and has an area type. Areas are also where orders are delivered and where the stops of a delivery take place.
+  * **Definition:** A delimited space on a level of a shopping location, such as a shop, a corridor, a toilet or a parking. It is drawn as a polygon of at least three vertices, has an area type and is located by its point on surface. Areas are also where orders are delivered and where the stops of a delivery take place.
 
 * **Area Category**
   * **Definition:** A group of area types used to classify the spaces of a shopping location, such as amenity, indoor or shop.
@@ -22,7 +22,7 @@ It is kept in sync with the [domain model](../domain-model/domain-model.svg): ev
 
 * **Customer**
   * **Also called:** User
-  * **Definition:** A person who uses the shopping application to browse the stores and products and to order products to be delivered by a robot inside the shopping location. A customer has at most one shopping cart and can place any number of orders.
+  * **Definition:** A person who uses the shopping application to browse the stores and products and to order products to be delivered by a robot inside the shopping location. A customer registers with a first and a last name and an email that no other customer uses, and is identified by that email before doing anything in the application. A customer has at most one shopping cart and can place any number of orders.
 
 ### E - L
 
@@ -55,8 +55,11 @@ It is kept in sync with the [domain model](../domain-model/domain-model.svg): ev
 * **Order Status**
   * **Definition:** The stage of an order: PENDING (placed, waiting for robots), ASSIGNED (robots assigned), IN_DELIVERY (being collected and delivered), DELIVERED (handed to the customer) and CANCELLED (will not be delivered).
 
+* **Point on Surface**
+  * **Definition:** The point that represents the location of an area, such as a shop, an amenity or an elevator. It is always inside the polygon of the area, even when the area has an irregular shape, so the area can be shown on a map and distances can be calculated from one point. It is calculated when the areas of the GeoJSON file are imported.
+
 * **Product**
-  * **Definition:** An item that a shop makes available to order through ShopRobot. Its weight, volume and need for refrigeration determine which robots can carry it, and it can be marked as unavailable.
+  * **Definition:** An item that a shop makes available to order through ShopRobot. Its weight, volume and need for refrigeration determine which robots can carry it, and it can be marked as unavailable. It has a price and a **stock**, the number of units the shop has available to order. The products of a shop form its **product catalogue**; the test catalogue of a shop is imported from the orders file, with a price of 10 euros and a stock of 5 units.
 
 ### R
 
@@ -67,7 +70,7 @@ It is kept in sync with the [domain model](../domain-model/domain-model.svg): ev
   * **Definition:** The company that owns shopping locations (it may own several) and has at least one retailer administrator.
 
 * **Robot**
-  * **Definition:** An autonomous electric unit that collects the products of an order in the shops and delivers them to the customer inside the shopping location. Each robot has a unique identification, a maximum volume and weight it can carry, whether it is a refrigerated unit, a battery level and a state. A robot belongs to one shopping location and, when not in use, can be parked at a robot station.
+  * **Definition:** An autonomous electric unit that collects the products of an order in the shops and delivers them to the customer inside the shopping location. Each robot has a unique identification, a name (for example "ShopRobot 2" for the robot R0002, given when the fleet is imported), a maximum volume and weight it can carry, whether it is a refrigerated unit, a battery level and a state. A robot belongs to one shopping location and, when not in use, can be parked at a robot station.
 
 * **Robot State**
   * **Definition:** What a robot is doing: READY (idle at a robot station, available for an order), BUSY (in use, delivering an order), CHARGING (charging its battery at a robot station) and MAINTENANCE (under maintenance, not available).

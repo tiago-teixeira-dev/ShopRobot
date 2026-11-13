@@ -91,6 +91,12 @@ class Vertex {
   longitude
 }
 
+' PointOnSurface is the point inside the area that represents its location
+class PointOnSurface {
+  latitude
+  longitude
+}
+
 class Elevator {
   elevatorId {unique}
   name [0..1]
@@ -113,6 +119,7 @@ class Product {
   volume
   refrigerated
   available
+  stock
 }
 
 ' ShoppingCart is the cart that the customer uses to add products to order online
@@ -162,6 +169,7 @@ enum OrderStatus {
 
 class Robot {
   robotId {unique}
+  name [0..1]
   maxVolume
   maxWeight
   refrigerated
@@ -205,6 +213,7 @@ Level "1" *-- "0..*" Area
 AreaCategory "1" -- "0..*" AreaType
 AreaType "1" -- "0..*" Area
 Area "1" *-- "3..*" Vertex
+Area "1" *-- "0..1" PointOnSurface
 ShoppingLocation "1" *-- "0..*" Elevator
 Elevator "0..1" -- "2..*" Area
 Area "1..*" -- "0..1" Shop
