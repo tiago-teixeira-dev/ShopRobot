@@ -1,0 +1,79 @@
+@startuml
+title USEI09 - Find amenities and shops of a type in a 3D region
+
+actor "Retailer Administrator" as RA
+participant "BackOfficeConsoleUI" as BO
+participant "RegionSearchUI" as UI
+participant "IndoorMapReader" as MR
+participant "IndoorRegionSearch" as S
+participant "LocalProjection" as P
+participant "IndoorKdTree" as T
+
+RA -> BO : option 9
+activate BO
+note right of BO : feature.regionSearch = false\n-> "This feature is not available yet."
+BO -> UI : run()
+activate UI
+UI --> RA : Map file [data/export-norteshopping.geojson]?
+RA -> UI : Enter / path
+
+UI -> MR : read(file)
+activate MR
+note right of MR : USEI06: rooms and areas with their levels\nand point on surface. Missing file ->\nMapReadException -> "Error: ..." and back
+MR --> UI : MapReadResult(features, errors)
+deactivate MR
+
+UI -> S : new IndoorRegionSearch(features)
+activate S
+S -> P : of(features)
+activate P
+note right of P : reference = lowest longitude\nand lowest latitude (D4)
+P --> S : projection
+deactivate P
+S -> T : build(features, projection)
+activate T
+note right of T
+  one point per establishment and level:
+  x(lon), y(lat), z = altitudeAt(level) (D2, D3)
+  sort by (x, y, z, id), equal coordinates -> one node (D10)
+  balanced build: sort the range by the axis of the depth,
+  middle node, left and right sides (D7)
+end note
+T --> S : tree
+deactivate T
+S --> UI : search
+deactivate S
+UI -> T : size(), nodeCount(), height()
+UI --> RA : Loaded 278 establishment point(s) in 278 node(s)\n... height 9. Corners: longitude latitude altitude (m)
+
+loop until Enter
+  UI --> RA : Type? Corner A? Corner B?
+  RA -> UI : restaurant, lon lat alt, lon lat alt
+  note right of UI : not 3 numbers -> "Invalid corner: ..."\nand a new type is asked
+  UI -> S : findPoints(type, cornerA, cornerB)
+  activate S
+  note right of S : blank type, corner without 3 values,\nNaN or infinite -> IllegalArgumentException (NFR01)
+  S -> P : x(lon), y(lat) of both corners
+  note right of S : min / max per axis (D8)
+  S -> T : inRegion(min, max)
+  activate T
+  note right of T
+    node inside the box -> all its points
+    left if min[axis] <= v, right if max[axis] >= v (D11)
+  end note
+  T --> S : points inside
+  deactivate T
+  note right of S : keep amenity or shop equal to the type (D9)\nsort by id, then altitude
+  S --> UI : List<IndoorPoint>
+  deactivate S
+  alt points found
+    UI --> RA : one line per place: id | name | amenity | shop |\n[lon, lat, altitude m] per level inside (D12)\nN place(s) found.
+  else none
+    UI --> RA : No places of type '...' found in the region.
+  end
+end
+
+UI --> BO : back to the menu
+deactivate UI
+deactivate BO
+@enduml

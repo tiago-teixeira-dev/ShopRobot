@@ -2,8 +2,9 @@
 
 - **Priority:** P0
 - **Size:** L (18 h in sub-issues: DEV 16 h, QA 2 h)
+- **Issue:** #120 (sub-issues #185 to #190)
 - **Module / Component:** `ESINF` (`shared-library`, package `com.example.indoor`; menu in `app-two`)
-- **Status:** In progress (readme written before the code)
+- **Status:** In QA
 - **DEV:** João Teixeira (pair with the USEI10 developer, Tiago Teixeira, for the tree build) · **QA:** Carlos Pires
 
 ---
@@ -20,9 +21,9 @@
 
 - [x] **Clear User Story** and **Acceptance Criteria** AC1 to AC5 written in Given / When / Then (copied from the issue).
 - [x] **Upstream work available:** the map reader of USEI06 is in `main` (`IndoorMapReader`, #165). It gives the list of places with their levels and location.
-- [x] **Gaps in the statement decided:** conversion to metres, altitude, type matching, region corners and duplicates are decisions D1 to D9 below.
+- [x] **Gaps in the statement decided:** conversion to metres, altitude, type matching, region corners, duplicates, equal coordinates and the coordinates shown are decisions D1 to D12 below.
 - [x] **Work split** in sub-issues with hours (see the plan).
-- [ ] **Open with the forum:** FQ13 (own KD-Tree), FQ14 (report in Sprint 2), FQ16 (altitude = 5 × level), FQ18 (conversion to x, y). Until answered, the decisions below hold.
+- [x] **Forum:** FQ13, FQ16 and FQ18 answered; FQ14 answered in part (see Open Points). The client answers of 9-10/11 are in D3, D10, D11 and D12.
 
 ---
 
@@ -34,15 +35,24 @@
 - Longitude and latitude are first converted to **metres** (x, y). The tree is a **KD-Tree with 3 dimensions** [x, y, z], built **height-balanced**.
 - The search must **skip the branches** that cannot be inside the region. Results: no duplicates, empty collection when nothing matches.
 
+### Clarifications (ESINF forum, client answers of 9-10/11)
+
+1. **Equal coordinates:** one 3D-Tree node per **distinct** coordinate (x, y, z), holding the collection of all the establishments at that coordinate. The balanced tree is built over the distinct coordinates (D10).
+2. **Ties on the splitting axis:** equal values may appear on both sides of the median node; the search keeps `<=` / `>=` pruning (D11).
+3. **Type filter:** `amenity` **or** `shop`, case-sensitive; an establishment that matches on both is returned once (D9).
+4. **Corners:** `[longitude, latitude, altitude]` in degrees, degrees and metres. The reference point and the formula are free, but must be documented and justified (D4, D5). Altitude = 5 × level, decimal levels allowed (0.5 → 2.5 m).
+5. **Report:** complexity analysis of each user story, like in Sprint 1. An empirical study is **not** confirmed (FQ14 stays open).
+6. **Coordinates shown in the result:** not answered yet. Until then, the original `[longitude, latitude, altitude]` of each place (D12).
+
 ---
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - 3D tree of establishments:** Given I am a Retailer Administrator and the places loaded in USEI06, When the 3D search tree is built, Then it is balanced and holds only the rooms and areas with an amenity or a shop, each at its location point and the altitude of its level.
-- [ ] **AC2 - Several levels and shared points:** Given I am a Retailer Administrator and places on several levels or places with the same coordinates, When the 3D search tree is built, Then each place is represented at each of its levels and keeps a link to its original place.
-- [ ] **AC3 - Region over several levels:** Given I am a Retailer Administrator, When I give a type and two opposite corners [longitude, latitude, altitude], Then the region they define can include several levels.
-- [ ] **AC4 - Only places inside the region:** Given I am a Retailer Administrator and a region, When I search, Then I get only the places of that type whose location point is inside the region, limits included, even if part of their area crosses it.
-- [ ] **AC5 - Results without duplicates:** Given I am a Retailer Administrator, When the search ends, Then I get every matching place once, or an empty result when nothing matches.
+- [x] **AC1 - 3D tree of establishments:** Given I am a Retailer Administrator and the places loaded in USEI06, When the 3D search tree is built, Then it is balanced and holds only the rooms and areas with an amenity or a shop, each at its location point and the altitude of its level.
+- [x] **AC2 - Several levels and shared points:** Given I am a Retailer Administrator and places on several levels or places with the same coordinates, When the 3D search tree is built, Then each place is represented at each of its levels and keeps a link to its original place.
+- [x] **AC3 - Region over several levels:** Given I am a Retailer Administrator, When I give a type and two opposite corners [longitude, latitude, altitude], Then the region they define can include several levels.
+- [x] **AC4 - Only places inside the region:** Given I am a Retailer Administrator and a region, When I search, Then I get only the places of that type whose location point is inside the region, limits included, even if part of their area crosses it.
+- [x] **AC5 - Results without duplicates:** Given I am a Retailer Administrator, When the search ends, Then I get every matching place once, or an empty result when nothing matches.
 
 ---
 
@@ -50,32 +60,35 @@
 
 | ID | Decision | Reason |
 | :--- | :--- | :--- |
-| **D1** | The input is the list `MapReadResult.features()` of `IndoorMapReader`. The tree of USEI06 (`IndoorFeatureTree`, #167) is **not needed**: the altitude comes from `IndoorFeature.altitudeAt(level)` (5 m per level, FQ16). | USEI09 must not wait for #167. The altitude rule already exists in one place. |
+| **D1** | The input is the list `MapReadResult.features()` of `IndoorMapReader`. The tree of USEI06 (`IndoorFeatureTree`) is **not needed**: the altitude comes from `IndoorFeature.altitudeAt(level)` (5 m per level, FQ16). | USEI09 does not depend on the BST of USEI06. The altitude rule exists in one place. |
 | **D2** | Only places where `isEstablishment()` is true (shop or amenity) are indexed. | AC1. |
-| **D3** | **One tree point per place and per level.** A place with levels `[0, 1]` gives 2 points with the same x, y and z = 0 m and z = 5 m. Each point keeps the original `IndoorFeature`. | AC2. |
-| **D4** | Conversion to metres (equirectangular, flat-earth): `x = R · cos(lat0) · (lon − lon0)`, `y = R · (lat − lat0)`, angles in radians, `R = 6,371,000 m`. The reference point `(lon0, lat0)` is the **lowest longitude and lowest latitude of the places loaded**. The **same projection** converts the places and the corners of the region. | Simple, and the error is a few centimetres in a 400 m × 450 m centre. FQ18 asks the forum. |
-| **D5** | The altitude of the corners is in **metres** (level 0 = 0 m, level 1 = 5 m, level −1 = −5 m). The menu tells the user. | The tree and USEI10 use metres. The statement says "altitude". |
-| **D6** | **Own KD-Tree** (no library), axes in the order x, y, z by depth. | The JCF has no KD-Tree (FQ13). |
-| **D7** | **Balanced build:** sort the points by the axis of the level, take the middle point (`n / 2`) as the node, build the left side with the points before it and the right side with the points after it. The two sides never differ by more than one point, so the heights of the two subtrees never differ by more than one. | AC1 ("height-balanced"). |
+| **D3** | **One point per place and per level** (`IndoorPoint`). A place with levels `[0, 1]` gives 2 points with the same x, y and z = 0 m and z = 5 m. Each point keeps the original `IndoorFeature`. Points with the same x, y and z share one node (D10). | AC2. |
+| **D4** | Conversion to metres (equirectangular, flat-earth): `x = R · cos(lat0) · (lon − lon0)`, `y = R · (lat − lat0)`, angles in radians, `R = 6,371,000 m`. The reference point `(lon0, lat0)` is the **lowest longitude and lowest latitude of the places loaded** (they can come from different places), so the places have x ≥ 0 and y ≥ 0. The **same projection** converts the places and the corners of the region. | Forum (FQ18): free, but documented. Over a centre of about 400 m × 450 m, the error of the flat-earth formula is a few centimetres, far below the size of a shop. |
+| **D5** | The altitude of the corners is in **metres**: altitude = 5 × level (level 0 = 0 m, level 1 = 5 m, level −1 = −5 m, level 0.5 = 2.5 m). The menu tells the user. | Forum (FQ16 and answer 4). |
+| **D6** | **Own KD-Tree** (no library), axes in the order x, y, z by depth. | The JCF has no KD-Tree (FQ13 answered: own structure). |
+| **D7** | **Balanced build:** sort the nodes by the axis of the depth, take the middle one (`d / 2`) as the node, build the left side with the nodes before it and the right side with the nodes after it. The two sides never differ by more than one node, so the heights of the two subtrees never differ by more than one. The order by axis breaks ties with the two other axes, so the tree is the same whatever the order of the input. | AC1 ("height-balanced"). |
 | **D8** | **Inclusive region:** the two corners are normalised per axis (`min`, `max`), whatever their order. A point is inside if `min ≤ c ≤ max` on the three axes. | AC3, AC4. |
-| **D9** | The type must be **equal** (upper and lower case count) to the `amenity` **or** the `shop` value of the place. A place is returned **once**, with its points on several levels merged by `id`, **sorted by id**. An empty list, never `null`, when nothing matches. | AC4, AC5. Same case rule as USEI10 (FQ17). |
+| **D9** | The type must be **equal** (upper and lower case count) to the `amenity` **or** the `shop` value of the place. A place is returned **once** (also when its amenity and shop both match, or when it is found at several levels), **sorted by id**. An empty list, never `null`, when nothing matches. | AC4, AC5; forum answer 3. Same case rule as USEI10 (FQ17). |
+| **D10** | **One node per distinct coordinate (x, y, z).** The points are sorted once by (x, y, z, id) and the consecutive points with the same coordinate become one node, with the list of its points sorted by id. The balance, `height()` and `nodeCount()` count nodes; `size()` counts points (one per establishment and level). | Forum answer 1. Two shops at the same point never make the tree deeper. |
+| **D11** | **Equal values on the splitting axis can be on both sides of a node.** The search goes left if `min[axis] ≤ v` and right if `max[axis] ≥ v` (not `<` / `>`). | Forum answer 2. With `<` / `>` a point equal to `v` on the other side would be missed. |
+| **D12** | **Coordinates shown:** each place is shown once, with its **original** longitude and latitude (point on surface, degrees) and the altitude, in metres, of **each of its levels inside the region**, for example `[-8.6551510, 41.1806916, 5 m]`. | Forum answer 6 (not answered yet). The original coordinates are the ones the user typed the corners in; the metres are an internal detail. |
 
 ---
 
 ## 🔒 Non-Functional Requirements
 
-- **Own structure, no heap, no library for the tree** (D6). Check the data-structure rules of §7.2.2 of the statement before the PR.
-- **Validation (NFR01):** null or empty type, null corner or a corner without 3 values, `NaN` or infinite values → `IllegalArgumentException` with a clear message.
+- **Own structure, no heap, no library for the tree** (D6): `IndoorKdTree` with its own nodes; `List.sort` with a `Comparator`, `ArrayList`, `TreeMap`. No `PriorityQueue`.
+- **Validation (NFR01):** null or blank type, null corner or a corner without 3 values, `NaN` or infinite values → `IllegalArgumentException` with a clear message. Null places or projection in `IndoorKdTree.build` and a box without 3 values in `inRegion` → `IllegalArgumentException`.
 - **Javadoc** on every public class and method; **CamelCase**; no business logic in the UI; **text UI only**.
-- Behind a **feature flag** until it works (same pattern as `IMPORT_FLAG` in `BackOfficeConsoleUI`).
-- Figures in **SVG** (`.puml` + `.svg`, `./generate-diagrams.sh`). Declare any AI use in `doc/ai-usage-log.md` (§3.6).
+- **Feature flag** `feature.regionSearch` (enabled by default, same pattern as `IMPORT_FLAG` in `BackOfficeConsoleUI`).
+- Figures in **SVG** (`.puml` + `.svg`, `./generate-diagrams.sh`).
 
 ---
 
 ## 🔗 Dependencies
 
 - **Upstream:** USEI06 reader (`IndoorMapReader`, `IndoorFeature`, `MapReadResult`), done. The point on surface (#166, Gonçalo) is merged: `IndoorFeature.getLocation()` is a point always inside the polygon (`PointOnSurface`), no longer the bounding-box centre. The tests of USEI09 build the places by hand, so they do not depend on it; the real file only changes which places fall inside a region.
-- **Downstream:** **USEI10** (Tiago) reuses the tree and the projection for the nearest search. So the tree is general (all establishments) and the **type filter is outside the tree** (see the plan). Agree with Tiago the class names and `inRegion` before the pair session.
+- **Downstream:** **USEI10** (Tiago) reuses the tree and the projection for the nearest search. The tree is general (all establishments) and the **type filter is outside the tree**. With D10, a node holds a list of points: `inRegion` still returns `List<IndoorPoint>` (one per establishment and level), so the USEI10 API (`nearest(...)` → `List<IndoorPoint>`) does not change, but its code must read every point of a node.
 
 ---
 
@@ -91,157 +104,220 @@
 ### Outputs
 | Field | Type | Destination | Description |
 | :--- | :--- | :--- | :--- |
-| places found | `List<IndoorFeature>` | menu | each once, sorted by id; empty if none |
+| places found | `List<IndoorFeature>` (`find`) | callers | each once, sorted by id; empty if none |
+| points found | `List<IndoorPoint>` (`findPoints`) | menu | one per place and level inside the region, sorted by id and altitude; empty if none |
+
+### The provided map
+
+`data/export-norteshopping.geojson`: 296 places, **278 establishments**, each on one level, so 278 points at 278 distinct coordinates: **278 nodes, height 9** (the minimum, ⌈log2(279)⌉), balanced. A box of 20 m × 20 m around Pizza Hut (level 1) finds 1 point and visits **28 of the 278 nodes**. A search of `restaurant` over the whole centre (−10 m to 10 m) finds **36 places**.
+
+### Console example (option 9)
+
+```
+Map file [data/export-norteshopping.geojson]:
+
+Loaded 278 establishment point(s) in 278 node(s) of a balanced 3D tree of height 9.
+Corners are: longitude latitude altitude, with the altitude in metres (level 0 = 0 m, level 1 = 5 m, level -1 = -5 m).
+
+Type (amenity or shop, for example restaurant; Enter to go back): restaurant
+Corner A (longitude latitude altitude): -8.6600 41.1750 -10
+Corner B (longitude latitude altitude): -8.6500 41.1850 10
+  way/1368406561 | Vitaminas | amenity restaurant | shop - | [-8.6545603, 41.1802384, 5 m]
+  way/1368423116 | Bubbles & Pearls | amenity restaurant | shop - | [-8.6556750, 41.1809135, 5 m]
+  ...
+  way/1368472349 | Guacamole | amenity restaurant | shop - | [-8.6542863, 41.1798261, 2.5 m]
+  ...
+36 place(s) found.
+
+Type (amenity or shop, for example restaurant; Enter to go back): restaurant
+Corner A (longitude latitude altitude): -8.6600 41.1750 0
+Corner B (longitude latitude altitude): -8.6500 41.1850 0
+No places of type 'restaurant' found in the region.
+
+Type (amenity or shop, for example restaurant; Enter to go back): abc
+Corner A (longitude latitude altitude): -8.66 41.17
+Invalid corner: '-8.66 41.17'. Type 3 numbers: longitude latitude altitude, for example -8.6560 41.1800 0.
+```
 
 ---
 
 ## 🛠️ Step-by-step Plan (TDD: red → green → refactor)
 
-Work on a short branch. After every step run `mvn clean verify`. Red tests exist only locally; before a commit reaches `main`, disable what is not done with `@Disabled("USEI09 ...")`. Put the AC id in each test name or `@DisplayName` (e.g. `AC4 - the limits are included`).
-
-### Step 1 · Write the tests first (3 h)
-
-Create the tests below. They fail (or are disabled) until the step that makes them pass. Build the places **by hand** with `new IndoorFeature(...)` (see `IndoorFeatureTreeTest`), not from the map file.
-
-| File | Tests (AC) |
-| :--- | :--- |
-| `LocalProjectionTest` | the reference point is `(0, 0)`; +0.001° of longitude at latitude 41.18 ≈ 83.69 m on x and 0 on y; +0.001° of latitude ≈ 111.19 m on y and 0 on x (tolerance 0.01 m); a point south-west of the reference gives negative values. |
-| `IndoorKdTreeTest` | **AC1** only establishments are indexed (a room without shop or amenity is not); `size` is right; `isBalanced()` is true for 0, 1, 2, 3, 7, 8 and 100 points, also with the places in random order. **AC2** a place with levels `[0, 1]` gives 2 points (z = 0 and z = 5) that point to the same place; two places with the same coordinates are both kept. |
-| `IndoorKdTreeTest` (region) | **AC3** corners in any order give the same points; a region from z = 0 to z = 5 returns places of level 0 and level 1. **AC4** a point inside is found; a point **on** each limit (x, y, z min and max) is found; a point just outside on each axis is not. The search **skips branches**: with 100 points and a small region, `visitedNodes()` is lower than 100. |
-| `IndoorRegionSearchTest` | **AC4** only the given type; the type matches the amenity or the shop value; `Restaurant` does not match `restaurant`; a place whose polygon crosses the region but whose location is outside is not returned. **AC5** a place on 2 levels, both inside, is returned once; the result is sorted by id; nothing matches → empty list; empty map → empty list. Invalid arguments → `IllegalArgumentException`. |
-| `RegionSearchUITest` (`app-two`) | the menu reads a type and two corners, prints the places found, prints a message when there are none, and prints a clear message for a wrong number or a missing file. Same style as `OrderAssignmentUITest`. |
-
-### Step 2 · Convert longitude and latitude to metres (2 h)
-
-`LocalProjection` (shared-library, `com.example.indoor`):
-1. Constructor `LocalProjection(double refLongitude, double refLatitude)`.
-2. Factory `LocalProjection.of(List<IndoorFeature> places)` → the reference is the lowest longitude and lowest latitude (D4). Empty list → reference `(0, 0)`.
-3. `double x(double longitude)` and `double y(double latitude)` with the formula of D4. `Math.toRadians`, `R` as a constant.
-4. Keep this class to the two formulas; it knows nothing about places or the tree.
-
-Done when `LocalProjectionTest` is green.
-
-### Step 3 · Build the balanced 3D tree (4.5 h, pair with Tiago)
-
-1. `IndoorPoint` (record or small class): `x`, `y`, `z` and the `IndoorFeature`. Method `coordinate(int axis)` returns x, y or z (0, 1, 2). It lets the tree code treat the three axes the same way.
-2. `IndoorKdTree.build(List<IndoorFeature> places, LocalProjection projection)`:
-   - for each establishment and each level of it, create one `IndoorPoint(projection.x(lon), projection.y(lat), IndoorFeature.altitudeAt(level), place)` (D2, D3);
-   - build recursively (D7): `build(points, depth)` → axis = `depth % 3`; sort the sub-list by that axis; the middle point is the node; recurse on the left and right parts with `depth + 1`. Break ties by the feature id so the result is always the same.
-3. Methods needed by the tests: `size()`, `height()`, `isBalanced()`. Same meaning as in `IndoorFeatureTree` (height 0 when empty).
-4. A private `Node` class (`point`, `axis`, `left`, `right`). The recursion is shallow: the height is about log2 n.
-
-Done when the AC1 and AC2 tests are green.
-
-### Step 4 · Search the region and skip branches (3 h)
-
-1. `IndoorKdTree.inRegion(double[] min, double[] max)` → `List<IndoorPoint>`. Recursive:
-   - if the node is null, return;
-   - if the node's point is inside the box (`min[i] ≤ c[i] ≤ max[i]` for the three axes), add it;
-   - let `v` = node's coordinate on its axis: visit the **left** only if `min[axis] ≤ v`; visit the **right** only if `max[axis] ≥ v`.
-   - Use `≤` and `≥`, not `<` and `>`: after the sort, points equal to `v` can be on both sides, and the limits are inclusive (D8).
-   - Count the visited nodes in a field for the pruning test (`visitedNodes()`, package-private).
-2. `IndoorRegionSearch` (new class, the one the menu calls):
-   - constructor `IndoorRegionSearch(List<IndoorFeature> places)`: builds the projection and the tree (D4, D7);
-   - `List<IndoorFeature> find(String type, double[] cornerA, double[] cornerB)`: validate (NFR01) → convert the corners with the **same projection** → `min`/`max` per axis (D8) → `inRegion` → keep the points whose place has `amenity` or `shop` equal to `type` (D9) → collect the places in a `TreeMap<String, IndoorFeature>` by id (no duplicates, sorted) → return its values as a list.
-   - getters `getTree()` and `getProjection()` for USEI10.
-
-Done when all the tests of Step 1 except the UI one are green.
-
-### Step 5 · Back-office menu option (1.5 h)
-
-1. `RegionSearchUI` in `app-two/.../ui` (injected `Scanner`/`PrintStream`, like `OrderAssignmentUI`):
-   - asks the map file (Enter = `data/export-norteshopping.geojson`, same as `DEFAULT_FILE`), reads it with `IndoorMapReader`, builds `IndoorRegionSearch`;
-   - asks the **type**, then corner A and corner B as three numbers each (`longitude latitude altitude`), and says that the altitude is in metres: level 0 = 0 m, level 1 = 5 m;
-   - prints one line per place (`IndoorFeature.toString()` already has id, name, levels and location) and the total, or "No places found".
-2. `BackOfficeConsoleUI`: add the next free number of the menu (today 1 to 5 are used; **check `main` and the USEI06 to USEI08 options before choosing**), text "Find amenities and shops in a 3D region", behind a feature flag `feature.regionSearch`.
-3. Wrong input (not a number, missing file, invalid type) → a clear message, the menu goes on.
-
-### Step 6 · Documentation (2 h)
-
-1. Update this readme: status, tests table with the real test names, final complexity and the real result of a search on the NorteShopping file.
-2. `sequence-diagram.puml` + `.svg` (`./generate-diagrams.sh`): `RegionSearchUI → IndoorMapReader → IndoorRegionSearch → LocalProjection / IndoorKdTree.inRegion`. Only calls that exist in the code.
-3. Add USEI09 to the **Assigned Work table** in `doc/readme.md` (DEV João, QA Carlos) and the row in `doc/ai-usage-log.md`.
-4. Copy `qa-readme.md` from `doc/USEI04` for Carlos (empty template).
-
-### Step 7 · Closing
-
-`mvn clean verify` green · PR linked to the issue, reviewed, squash merge · QA by Carlos (`qa-readme.md`) · hours registered, sub-issues closed, Status = Done.
+| Step | Sub-issue | What | Status |
+| :--- | :--- | :--- | :---: |
+| 1 | #185 | Acceptance tests first, the tree and search ones disabled; signature-only stubs | Done |
+| 2 | #186 | `LocalProjection` (D4) | Done |
+| 3 | #187 | `IndoorKdTree.build`, `size`, `height`, `isBalanced`; then one node per distinct coordinate (D10) | Done |
+| 4 | #188 | `IndoorKdTree.inRegion` with pruning (D11); `IndoorRegionSearch.find` / `findPoints` | Done |
+| 5 | #189 | `RegionSearchUI`, back-office option 9, flag `feature.regionSearch` | Done |
+| 6 | #190 | This readme, the sequence diagram, `qa-readme.md` template, Assigned Work table | Done |
+| 7 | QA | Verification by Carlos Pires (`qa-readme.md`) | To do |
 
 ---
 
 ## ⚠️ Edge Cases
 
 - A point **exactly on a limit** of the region is inside (all six faces).
-- Corners given in the wrong order (A above and to the right of B) work the same.
+- Corners given in any order (A above and to the right of B, or the values mixed between A and B) give the same region.
 - A region with the same altitude on both corners is a flat slice: it returns the places at that altitude.
-- A place on levels `0;1` with only one of its two points in the region is returned once.
+- A place on levels `0;1` with only one of its two points in the region is returned once, with only that level's altitude shown.
 - A place whose polygon crosses the region but whose point on surface is outside is **not** returned (statement).
 - Level 0.5 is at 2.5 m, negative levels are below 0 (FQ16).
-- Two places at the same point: both returned, ordered by id.
-- No establishments in the file, or nothing of that type → empty list.
-- Many points with the same value on one axis (e.g. the same x): they can sit on both sides of a node, which is why the search uses `≤` and `≥`.
+- Two places at the same coordinate: one node, both returned, ordered by id (D10).
+- Many points with the same value on one axis: they can sit on both sides of a node, which is why the search uses `≤` and `≥` (D11).
+- No establishments in the file, or nothing of that type → empty list and "No places of type '...' found in the region.".
+- A corner that is not 3 numbers → "Invalid corner: ..." and the option asks a new type; `NaN` or an infinite value → "Error: Corner A has an invalid value: NaN.".
 
 ---
 
 ## 🧪 Functional Tests / Validation
 
-Filled in at the end of Step 6 with the real test names. Each AC has at least one test (Step 1 table).
-
 | Scenario | Test | Expected result |
 | :--- | :--- | :--- |
-| **TC-01** (AC1) | `IndoorKdTreeTest` | Only establishments indexed; balanced for any size and order. |
-| **TC-02** (AC2) | `IndoorKdTreeTest` | One point per level, same place; equal coordinates kept. |
-| **TC-03** (AC3) | `IndoorKdTreeTest`, `IndoorRegionSearchTest` | Corners in any order; region over several levels. |
-| **TC-04** (AC4) | `IndoorKdTreeTest`, `IndoorRegionSearchTest` | Limits included; outside excluded; exact type; location point only; branches skipped. |
-| **TC-05** (AC5) | `IndoorRegionSearchTest` | Each place once, sorted by id; empty list when nothing matches. |
-| **TC-06** | `RegionSearchUITest` | Input, output and error messages of the menu. |
+| **TC-01** (D4) | `LocalProjectionTest` (7) | Reference at (0, 0); +0.001° of longitude at 41.18° ≈ 83.69 m; +0.001° of latitude ≈ 111.19 m; south-west negative; `of(places)` uses the lowest longitude and latitude; a single place is at (0, 0); empty list → (0, 0). |
+| **TC-02** (AC1) | `IndoorKdTreeTest`: `onlyEstablishmentsAreIndexed`, `pointIsAtTheLocationAndAltitude`, `isBalancedForAnySizeAndOrder`, `balanceIsCountedInNodes` | Only establishments; point at the projected location and the level altitude; balanced with the minimum height for 0, 1, 2, 3, 7, 8 and 100 points in sorted, reversed and shuffled order; 100 establishments at 34 coordinates → 34 nodes, height 6. |
+| **TC-03** (AC2) | `IndoorKdTreeTest`: `placeOnTwoLevelsGivesTwoPoints`, `placesWithTheSameCoordinatesAreBothKept`, `sameCoordinateIsOneNode`, `samePlaceOnTwoLevelsIsTwoNodes` | One point per level (z = 0 and 5) linked to the same place; two establishments at the same coordinate are one node with both. |
+| **TC-04** (AC3) | `IndoorKdTreeTest.regionOverTwoLevels`; `IndoorRegionSearchTest`: `cornersInAnyOrder`, `regionOverSeveralLevels`, `decimalLevelAltitude` | Region from 0 m to 5 m gives levels 0 and 1; corners in any order; level 0.5 at 2.5 m. |
+| **TC-05** (AC4) | `IndoorKdTreeTest`: `pointInsideIsFound`, `pointOnEachLimitIsFound`, `pointJustOutsideIsNotFound`, `searchSkipsBranches`, `nodeInsideGivesEveryEstablishment`, `sameResultAsCheckingEveryPoint`; `IndoorRegionSearchTest`: `onlyTheGivenType`, `typeMatchesAmenityOrShop`, `typeIsCaseSensitive`, `locationOutsideIsNotReturned`, `findPointsGivesTheLevelsFound` | Limits included on the six faces; just outside not found; fewer than 100 nodes visited for a small box; same result as checking every point with many equal values (50 random boxes); exact type, amenity or shop; location point only. |
+| **TC-06** (AC5) | `IndoorRegionSearchTest`: `placeOnTwoLevelsIsReturnedOnce`, `amenityAndShopBothMatchingIsReturnedOnce`, `resultIsSortedById`, `nothingMatchesGivesEmptyList`, `emptyMapGivesEmptyList` | Each place once, sorted by id; empty list (not `null`). |
+| **TC-07** (NFR01) | `IndoorKdTreeTest`: `nullArgumentsAreRejected`, `invalidBoxIsRejected`; `IndoorRegionSearchTest.invalidArgumentsAreRejected` | `IllegalArgumentException` with a clear message. |
+| **TC-08** (AC1 to AC5) | `RegionSearchUITest` (9), `BackOfficeConsoleUITest` (2 for option 9) | Option 9 loads the map, shows each place with its coordinates, only the levels inside, "No places ... found", several searches, invalid corner, `NaN`, missing file, real map; hidden by `feature.regionSearch=false`. |
+| **TC-09** | Back-office, option 9, Enter, `restaurant`, `-8.66 41.175 -10`, `-8.65 41.185 10`, Enter | 36 restaurants with their coordinates, then back to the menu. |
+
+### How to run
+
+From `JavaApp`, with JDK 21:
+
+```bash
+mvn -B clean verify
+mvn -pl app-two -am compile exec:java -Dexec.mainClass=com.example.apptwo.Main
+```
+
+The back-office needs Oracle XE (NFR06) to start, even though option 9 does not use it.
 
 ---
 
-## 📊 Operations and Complexity (to confirm after the code)
+# 🧪 QA & Test Documentation
 
-n = points in the tree (one per establishment and level; the NorteShopping file has a few hundred), m = points inside the region, k = 3 dimensions.
-
-| Operation | Time | Space | Notes |
-| :--- | :---: | :---: | :--- |
-| Projection of one coordinate | O(1) | O(1) | Two multiplications. |
-| `build` | O(n log² n) | O(n) | A sort of O(n log n) at each of the log n levels. A median-selection build would give O(n log n); not needed for this size. |
-| `isBalanced`, `height`, `size` | O(n) | O(log n) | One traversal (`size` can be a stored counter, O(1)). |
-| `inRegion` | O(n^(1−1/k) + m) = O(n^(2/3) + m) worst case | O(log n) | Branches outside the region are skipped. Typical small region: close to O(log n + m). |
-| `find` (type filter, dedup by id) | O(n^(2/3) + m log m) | O(m) | The `TreeMap` adds the log m. |
-
-**Data-structure choices (for the report):**
-- **KD-Tree (own class):** a region search is a range query on three coordinates at the same time. A list needs O(n) for every search; a `TreeMap` indexes one coordinate only. The JCF has no KD-Tree.
-- **`TreeMap<String, IndoorFeature>` for the result:** removes duplicates and sorts by id in one step.
-- **`ArrayList` for the sorted sub-lists in the build:** only read and sorted; `List.sort` with a `Comparator` is enough.
-
-The full report (empirical study with the medium and large datasets) is written **only if the forum confirms it for Sprint 2 (FQ14)**; the operations and complexity above are required in any case.
+See [QA & Test Documentation: USEI09](./qa-readme.md) (QA: Carlos Pires).
 
 ---
 
 ## 🧩 Related Modules & Classes
 
-- **Existing:** `IndoorMapReader`, `IndoorFeature` (`isEstablishment`, `getLevels`, `altitudeAt`, `getLocation`), `MapReadResult`, `GeoPoint` (`shared-library`, `com.example.indoor`); `BackOfficeConsoleUI`, `OrderAssignmentUI` (style to follow).
-- **New:** `LocalProjection`, `IndoorPoint`, `IndoorKdTree`, `IndoorRegionSearch` (`shared-library`); `RegionSearchUI` (`app-two`).
-- **Tests:** `LocalProjectionTest`, `IndoorKdTreeTest`, `IndoorRegionSearchTest` (`shared-library`); `RegionSearchUITest` (`app-two`).
+- **`shared-library`, `com.example.indoor`:** `LocalProjection`, `IndoorPoint`, `IndoorKdTree`, `IndoorRegionSearch` (new); `IndoorMapReader`, `IndoorFeature`, `MapReadResult`, `GeoPoint` (USEI06, not changed).
+- **`app-two`, `com.example.apptwo.ui`:** `RegionSearchUI` (new), `BackOfficeConsoleUI` (option 9, `REGION_SEARCH_FLAG`).
+- **Tests:** `LocalProjectionTest` (7), `IndoorKdTreeTest` (17), `IndoorRegionSearchTest` (14), `RegionSearchUITest` (9), `BackOfficeConsoleUITest` (2 for option 9).
 - **Data:** `JavaApp/data/export-norteshopping.geojson`.
 
 ---
 
 ## 🔄 Sequence Diagram
 
-To add in Step 6: `sequence-diagram.svg` (source `sequence-diagram.puml`).
+Every arrow is a call in the current code, for option 9: loading the map, building the projection and the tree, and one search.
+
+![USEI09 sequence diagram](./sequence-diagram.svg)
+
+Source: [`sequence-diagram.puml`](./sequence-diagram.puml).
 
 ---
 
-# 🧪 QA & Test Documentation
+## 📊 Report: Operations, Data Structures and Complexity
 
-See [QA & Test Documentation: USEI09](./qa-readme.md) (to create in Step 6, QA: Carlos Pires).
+### 1. Operations and Data Structures Justification
+
+**Operations**
+* `LocalProjection.of(places)`: one pass for the lowest longitude and latitude; `x()` and `y()` are two subtractions and multiplications each (D4).
+* `IndoorKdTree.build(places, projection)`: one point per establishment and level (D2, D3); sort the points by (x, y, z, id) and join equal coordinates in one node (D10); build the balanced tree over the nodes (D7).
+* `IndoorKdTree.inRegion(min, max)`: from the root, add the points of every node inside the box, go left if `min[axis] ≤ v` and right if `max[axis] ≥ v` (D11). It counts the visited nodes.
+* `IndoorRegionSearch.findPoints(type, a, b)`: validate, convert the corners with the same projection, `min`/`max` per axis (D8), `inRegion`, keep the type (D9), sort by id and altitude.
+* `IndoorRegionSearch.find(type, a, b)`: `findPoints`, then one place per id in a `TreeMap`.
+* `size`, `nodeCount`: kept; `height`, `isBalanced`: one traversal each.
+
+**Data structures**
+* **3D KD-Tree (`IndoorKdTree`, own nodes):** a region search is a range query on three coordinates at the same time. A list needs O(n) for every search; a `TreeMap` or a BST orders by one key only, so it could only cut one axis. The KD-Tree cuts x, y and z in turn and skips every branch that cannot have a point in the box (28 of 278 nodes for a 20 m box on the real map). The JCF has no KD-Tree (FQ13).
+* **Node with a `List<IndoorPoint>` (D10):** the establishments at the same coordinate are in one node, sorted by id, so equal coordinates never make the tree deeper and the balance is counted in distinct coordinates.
+* **`ArrayList<IndoorPoint>` / `ArrayList<Node>` for the build:** only added, sorted with `List.sort` and a `Comparator`, and read by index. The build sorts each sub-range in place (`subList(from, to).sort`), so there is no copy of the list per level.
+* **`TreeMap<String, IndoorFeature>` for the result of `find`:** removes the repeated places and sorts by id in one step (D9).
+* No `PriorityQueue` or other heap.
+
+### 2. Theoretical Complexity Analysis
+
+P = places in the map, n = points (one per establishment and level), d = nodes = distinct coordinates (d ≤ n), h = height of the tree = ⌈log2(d + 1)⌉, k = points inside the box (all types), m = points of the type inside the box (m ≤ k).
+
+| Operation | Time | Extra space | Notes |
+| :--- | :---: | :---: | :--- |
+| `LocalProjection.of` | O(P) | O(1) | One pass |
+| `x()`, `y()` | O(1) | O(1) | `R·cos(lat0)` computed once in the constructor |
+| Create the points | O(P + n) | O(n) | One per establishment and level |
+| Group by coordinate | O(n log n) | O(n) | One sort by (x, y, z, id) and one pass |
+| Build the balanced tree | O(d log² d) | O(d) + O(h) stack | At each of the h levels the sub-ranges are sorted, O(d log d) per level. A build with median selection would give O(d log d); not needed for this size (278 nodes). |
+| `IndoorKdTree.build` (total) | **O(P + n log n + d log² d)** | O(n) | |
+| `size`, `nodeCount` | O(1) | O(1) | Kept |
+| `height`, `isBalanced` | O(d) | O(h) | One traversal; `isBalanced` returns −1 as soon as a subtree is unbalanced |
+| `inRegion` | **O(d^(2/3) + k)** worst case | O(k) + O(h) stack | The known bound of a balanced 3D KD-Tree: the box's faces cross at most O(d^(1−1/3)) nodes; every node inside adds its points. A small box is close to O(log d + k). |
+| `findPoints` | **O(d^(2/3) + k + m log m)** | O(k) | Type filter O(k), sort O(m log m) |
+| `find` | **O(d^(2/3) + k + m log m)** | O(m) | `TreeMap` of at most m places, O(m log m) |
+| Option 9, load | O(file) + build | O(n) | Reads the map (USEI06) and builds once; then each search as `findPoints` |
+
+### 3. Empirical Study
+
+The forum asks for the complexity analysis of each user story, like in Sprint 1, and has **not** confirmed the empirical study for Sprint 2 (FQ14 open). No timing benchmark was done. The real-map measurement above (278 nodes, height 9; 28 nodes visited for a small box) is the only one, and it shows the pruning.
+
+---
+
+## 🚧 Known Limitations
+
+- **The tree does not change after it is built:** no insert or remove. To load another map, build a new tree (option 9 does it every time).
+- **Flat-earth projection:** correct for a shopping centre (error of centimetres); not for large areas.
+- **Corners converted with the projection of the places:** a corner far from the centre still works (large or negative metres).
+- **`visitedNodes` is a field of the tree:** the last search's count; the tree is not meant to be searched by two threads at the same time.
+- **Coordinates shown (D12)** wait for the forum; changing them only changes `RegionSearchUI`.
 
 ---
 
 ## ❓ Open Points
 
-- FQ13, FQ14, FQ16, FQ18 on the forum (see DoR). If an answer changes D4, D5, D6 or the report, change this readme and the code in the same PR.
-- Menu option number: depends on which USEI06 to USEI08 options are in `main` when Step 5 starts.
-- The statement §7.2.2 data-structure rules: read them before the PR and tick the box in the DoD.
+- **FQ13 (own KD-Tree):** answered: own structure (D6).
+- **FQ16 (altitude):** answered: 5 × level, decimal levels allowed (D5).
+- **FQ18 (conversion to x, y):** answered: reference point and formula free, but documented and justified (D4).
+- **FQ14 (report in Sprint 2):** answered in part: complexity analysis yes; empirical study not confirmed.
+- **Coordinates shown in the result list:** not answered; D12 holds until then.
+- **Menu option number:** 9 (1 to 8 used in `main`; 6 is USLP09). USEI07 also takes "the next free number": the one that reaches `main` second must take the next one.
+- **Statement §7.2.2 data-structure rules:** not in the repository; the DoD box stays open until the team checks them.
+
+---
+
+## 🤖 Generative AI Use
+
+* **Tool:** Claude Code.
+* **Purpose:** Support for the tests, the code and this documentation (see [`doc/ai-usage-log.md`](../ai-usage-log.md)).
+
+---
+
+## 🏁 Definition of Done (DoD) for this US
+
+### Functionality and QA
+- [ ] AC1 to AC5 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md).
+- [x] Each AC covered by automated tests with the AC id in its `@DisplayName`.
+- [x] Real map checked: 278 establishments, 278 nodes, height 9, balanced; 36 restaurants in the whole centre.
+
+### Code quality
+- [x] Own 3D KD-Tree, balanced, one node per distinct coordinate; no heap, no library.
+- [ ] Data-structure rules of the Sprint 2 statement followed (§7.2.2).
+- [x] Javadoc on every public class and method; complexity in this readme.
+- [x] Unit tests written following TDD (#185) and passing (`mvn clean verify`, JDK 21).
+- [x] Feature flag `feature.regionSearch`; no failing or disabled USEI09 tests in `main`.
+
+### Report
+- [x] Operations, data structures and their justification.
+- [x] Time complexity.
+- [ ] Empirical study, only if the forum confirms it for Sprint 2 (FQ14).
+
+### Integration and documentation
+- [x] Available from the back-office menu (option 9).
+- [x] `doc/USEI09/readme.md` with the sequence diagram (`.puml` + `.svg`).
+- [x] `doc/USEI09/qa-readme.md` template for QA.
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA).
+- [ ] Generative AI use declared (§3.6) in [`doc/ai-usage-log.md`](../ai-usage-log.md).
+- [ ] Hours registered, sub-issues closed, Status set to Done and issue closed.
