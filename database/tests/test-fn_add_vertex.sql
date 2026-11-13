@@ -36,7 +36,7 @@ BEGIN
 EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
-        IF SQLCODE = -20003 THEN
+        IF SQLERRM LIKE 'ORA-20003%' THEN
             DBMS_OUTPUT.PUT_LINE('PASS fn_add_vertex: unknown area gives -20003');
         ELSE
             DBMS_OUTPUT.PUT_LINE('FAIL fn_add_vertex: unexpected error ' || SQLERRM);
@@ -54,7 +54,7 @@ BEGIN
 EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
-        IF SQLCODE = -20004 THEN
+        IF SQLERRM LIKE 'ORA-20004%' THEN
             DBMS_OUTPUT.PUT_LINE('PASS fn_add_vertex: latitude out of range gives -20004');
         ELSE
             DBMS_OUTPUT.PUT_LINE('FAIL fn_add_vertex: unexpected error ' || SQLERRM);
@@ -72,7 +72,7 @@ BEGIN
 EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
-        IF SQLCODE = -20002 THEN
+        IF SQLERRM LIKE 'ORA-20002%' THEN
             DBMS_OUTPUT.PUT_LINE('PASS fn_add_vertex: null latitude gives -20002');
         ELSE
             DBMS_OUTPUT.PUT_LINE('FAIL fn_add_vertex: unexpected error ' || SQLERRM);

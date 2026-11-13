@@ -96,7 +96,7 @@ BEGIN
 EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
-        IF SQLCODE = -20002 THEN
+        IF SQLERRM LIKE 'ORA-20002%' THEN
             DBMS_OUTPUT.PUT_LINE('PASS fn_import_shop_area: blank shop name gives -20002');
         ELSE
             DBMS_OUTPUT.PUT_LINE('FAIL fn_import_shop_area: unexpected error ' || SQLERRM);

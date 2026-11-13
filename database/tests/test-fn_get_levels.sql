@@ -26,8 +26,11 @@ BEGIN
     IF v_count = 3 AND v_ordered THEN
         DBMS_OUTPUT.PUT_LINE('PASS fn_get_levels: 3 levels, ordered by level number');
     ELSE
-        DBMS_OUTPUT.PUT_LINE('FAIL fn_get_levels: ' || v_count || ' levels, ordered = '
-                             || CASE WHEN v_ordered THEN 'yes' ELSE 'no' END);
+        IF v_ordered THEN
+            DBMS_OUTPUT.PUT_LINE('FAIL fn_get_levels: ' || v_count || ' levels, ordered = yes');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('FAIL fn_get_levels: ' || v_count || ' levels, ordered = no');
+        END IF;
     END IF;
 END;
 /

@@ -50,7 +50,7 @@ BEGIN
 EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
-        IF SQLCODE = -20004 THEN
+        IF SQLERRM LIKE 'ORA-20004%' THEN
             DBMS_OUTPUT.PUT_LINE('PASS fn_import_robot: robot over the limits gives -20004');
         ELSE
             DBMS_OUTPUT.PUT_LINE('FAIL fn_import_robot: unexpected error ' || SQLERRM);
@@ -78,7 +78,11 @@ BEGIN
     LOOP
         FETCH v_robots INTO v_id, v_name, v_weight, v_volume, v_refrigerated, v_battery, v_state;
         EXIT WHEN v_robots%NOTFOUND;
-        v_ids := v_ids || CASE WHEN v_ids IS NULL THEN '' ELSE ',' END || v_id;
+        IF v_ids IS NULL THEN
+            v_ids := v_id;
+        ELSE
+            v_ids := v_ids || ',' || v_id;
+        END IF;
     END LOOP;
     CLOSE v_robots;
 

@@ -20,7 +20,11 @@ BEGIN
         FETCH v_shops INTO v_shop_id, v_shop_name, v_description, v_active,
                            v_area_id, v_area_name, v_level_number, v_level_name;
         EXIT WHEN v_shops%NOTFOUND;
-        v_names := v_names || CASE WHEN v_names IS NULL THEN '' ELSE ',' END || v_shop_name;
+        IF v_names IS NULL THEN
+            v_names := v_shop_name;
+        ELSE
+            v_names := v_names || ',' || v_shop_name;
+        END IF;
     END LOOP;
     CLOSE v_shops;
 
@@ -114,7 +118,7 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('FAIL fn_get_shops_by_level: no error for a null level');
 EXCEPTION
     WHEN OTHERS THEN
-        IF SQLCODE = -20002 THEN
+        IF SQLERRM LIKE 'ORA-20002%' THEN
             DBMS_OUTPUT.PUT_LINE('PASS fn_get_shops_by_level: null level gives -20002');
         ELSE
             DBMS_OUTPUT.PUT_LINE('FAIL fn_get_shops_by_level: unexpected error ' || SQLERRM);

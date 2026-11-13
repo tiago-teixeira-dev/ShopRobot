@@ -174,13 +174,13 @@ END;
 /
 ```
 
-A test of an error code calls the function inside the block and checks `SQLCODE` in the `EXCEPTION` part:
+A test of an error code calls the function inside the block and checks `SQLERRM` in the `EXCEPTION` part (it starts with `ORA-` and the error number, as in the BDDAD TP08 examples):
 
 ```sql
 EXCEPTION
     WHEN OTHERS THEN
         ROLLBACK;
-        IF SQLCODE = -20002 THEN
+        IF SQLERRM LIKE 'ORA-20002%' THEN
             DBMS_OUTPUT.PUT_LINE('PASS fn_name: <error> gives -20002');
         ELSE
             DBMS_OUTPUT.PUT_LINE('FAIL fn_name: unexpected error ' || SQLERRM);
