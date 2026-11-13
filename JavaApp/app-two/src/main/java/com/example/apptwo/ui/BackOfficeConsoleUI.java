@@ -47,6 +47,9 @@ public class BackOfficeConsoleUI {
     /** Feature flag of the map places in a balanced BST, searched by id (USEI06). Enabled by default. */
     public static final String PLACES_FLAG = "feature.indoorPlaces";
 
+    /** Feature flag of the search of amenities and shops in a 3D region (USEI09). Enabled by default. */
+    public static final String REGION_SEARCH_FLAG = "feature.regionSearch";
+
     /** File proposed when the user presses Enter without typing a path. */
     static final String DEFAULT_FILE = "data/export-norteshopping.geojson";
 
@@ -67,6 +70,8 @@ public class BackOfficeConsoleUI {
     private final ProductCatalogueImporter catalogueImporter;
     /** Option 8 (USEI06): keeps the tree of places, also for the options of USEI07 and USEI08. */
     private final IndoorPlacesUI indoorPlaces;
+    /** Option 9 (USEI09): amenities and shops of a type in a 3D region. */
+    private final RegionSearchUI regionSearch;
 
     /**
      * Creates the UI using the keyboard, the console, the application database
@@ -136,6 +141,7 @@ public class BackOfficeConsoleUI {
         this.orderAssignment = new OrderAssignmentUI(this.in, out, systemData, queue);
         this.catalogueImporter = catalogueImporter;
         this.indoorPlaces = new IndoorPlacesUI(this.in, out, new IndoorMapReader());
+        this.regionSearch = new RegionSearchUI(this.in, out, new IndoorMapReader());
     }
 
     /**
@@ -157,6 +163,7 @@ public class BackOfficeConsoleUI {
                 case "5" -> orderAssignment.splitAcrossRobots();
                 case "7" -> importRobots();
                 case "8" -> searchPlaces();
+                case "9" -> searchRegion();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -177,6 +184,7 @@ public class BackOfficeConsoleUI {
         out.println("5 - Split an order across robots");
         out.println("7 - Import the robot fleet (CSV)");
         out.println("8 - Load the map places and search by id (BST)");
+        out.println("9 - Find amenities and shops in a 3D region (KD-Tree)");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -214,6 +222,18 @@ public class BackOfficeConsoleUI {
             return;
         }
         indoorPlaces.run();
+    }
+
+    /**
+     * Finds the amenities and shops of a type inside a 3D region of the map (USEI09).
+     * It needs no database.
+     */
+    private void searchRegion() {
+        if ("false".equalsIgnoreCase(System.getProperty(REGION_SEARCH_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        regionSearch.run();
     }
 
     /**

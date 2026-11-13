@@ -122,7 +122,7 @@ class BackOfficeConsoleUITest {
 
     @Test
     void invalidNumberShowsError() {
-        assertTrue(run("9\n0\n").contains("Invalid option! Please try again."));
+        assertTrue(run("99\n0\n").contains("Invalid option! Please try again."));
     }
 
     @Test
@@ -172,6 +172,30 @@ class BackOfficeConsoleUITest {
 
         assertTrue(output.contains("Loaded 296 place(s)"), output);
         assertTrue(output.contains("Name:       Worten"), output);
+        assertTrue(output.contains("Goodbye!"));
+    }
+
+    @Test
+    @DisplayName("USEI09 - option 9 is hidden when its flag is off")
+    void regionSearchIsHiddenWhenFlagIsOff() {
+        System.setProperty(BackOfficeConsoleUI.REGION_SEARCH_FLAG, "false");
+        try {
+            String output = run("9\n0\n");
+            assertTrue(output.contains("9 - Find amenities and shops in a 3D region (KD-Tree)"));
+            assertTrue(output.contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty(BackOfficeConsoleUI.REGION_SEARCH_FLAG);
+        }
+    }
+
+    @Test
+    @DisplayName("USEI09 - option 9 loads the map and finds the restaurants of a region, with no database")
+    void option9FindsPlacesInARegion() {
+        String output = run("9\n../data/export-norteshopping.geojson\nrestaurant\n"
+                + "-8.6600 41.1750 -10\n-8.6500 41.1850 10\n\n0\n");
+
+        assertTrue(output.contains("establishment point(s)"), output);
+        assertTrue(output.contains("place(s) found."), output);
         assertTrue(output.contains("Goodbye!"));
     }
 
