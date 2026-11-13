@@ -7,16 +7,19 @@ import java.util.List;
 /**
  * The result of importing the test catalogue of a shop (USLP09).
  *
- * @param shopFound true if the shop exists in the database
- * @param products  the distinct products of the shop in the file
- * @param saved     how many of them were new in the catalogue
- * @param errors    the problems found in the file
+ * @param storeInMall false if the store name of the filter is not a shop of the mall: its lines are
+ *                    ignored and the file is not read (forum, 30/10)
+ * @param products    the distinct products of that store in the file
+ * @param created     how many of them were new in the catalogue
+ * @param updated     how many of them were already in the catalogue and were updated
+ * @param errors      the problems found in the file
+ * @param warnings    the products with different values in the file (worst case kept)
  */
-public record CatalogueImportResult(boolean shopFound, List<CatalogueProduct> products, int saved,
-                                    List<String> errors) {
+public record CatalogueImportResult(boolean storeInMall, List<CatalogueProduct> products,
+                                    int created, int updated, List<String> errors, List<String> warnings) {
 
-    /** @return the result for a shop that is not in the database */
-    public static CatalogueImportResult shopNotFound() {
-        return new CatalogueImportResult(false, List.of(), 0, List.of());
+    /** @return the result for a store name that is not a shop of the mall */
+    public static CatalogueImportResult storeNotInMall() {
+        return new CatalogueImportResult(false, List.of(), 0, 0, List.of(), List.of());
     }
 }

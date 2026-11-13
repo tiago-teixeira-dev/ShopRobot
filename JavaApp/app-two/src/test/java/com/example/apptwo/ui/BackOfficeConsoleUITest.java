@@ -6,7 +6,9 @@ import com.example.domain.OrderItem;
 import com.example.domain.Robot;
 import com.example.domain.Station;
 import com.example.domain.SystemData;
+import com.example.dao.CatalogueSaveResult;
 import com.example.dao.ProductCatalogueDao;
+import com.example.domain.MallShop;
 import com.example.dao.ShoppingImportDao;
 import com.example.domain.CatalogueProduct;
 import com.example.importer.ProductCatalogueImporter;
@@ -49,18 +51,27 @@ class BackOfficeConsoleUITest {
     });
 
     /**
-     * Fake DAO of the product catalogue (app-two has no Mockito): only the shop Worten exists
-     * (id 1) and every product is "saved" as new. No database is needed.
+     * Fake DAO of the product catalogue (app-two has no Mockito). The mall has the two Worten shops
+     * of level 0 (ids 1 and 2) and one FNAC (id 3); every product is "saved" as new.
+     * No database is needed.
      */
     private static final ProductCatalogueDao FAKE_CATALOGUE_DAO = new ProductCatalogueDao() {
         @Override
-        public int findShopId(String shopName) {
-            return "Worten".equalsIgnoreCase(shopName) ? 1 : 0;
+        public List<MallShop> findShopsByName(String shopName) {
+            if ("Worten".equalsIgnoreCase(shopName)) {
+                return List.of(new MallShop(1, "Worten", 0.0, "way/1368168053"),
+                        new MallShop(2, "Worten", 0.0, "way/1368388223"));
+            }
+            if ("FNAC".equalsIgnoreCase(shopName)) {
+                return List.of(new MallShop(3, "FNAC", 0.0, "way/1368109300"));
+            }
+            return List.of();
         }
 
         @Override
-        public int saveCatalogue(int shopId, List<CatalogueProduct> products, double price, int stock) {
-            return products.size();
+        public CatalogueSaveResult saveCatalogue(int shopId, List<CatalogueProduct> products,
+                                                 double price, int stock) {
+            return new CatalogueSaveResult(products.size(), 0);
         }
     };
 
@@ -102,12 +113,16 @@ class BackOfficeConsoleUITest {
         return buffer.toString(StandardCharsets.UTF_8);
     }
 
-    /** Writes a small orders file with two products of Worten and one of Zara. */
+    /**
+     * Writes a small orders file with two products of Worten and one of Zara.
+     * Livros appears twice with different values, so the import shows one warning.
+     */
     private Path wortenOrdersFile() throws IOException {
         Path file = tempDir.resolve("orders.csv");
         Files.writeString(file,
                 "order_id,customer_id,item_name,store_name,weight_kg,volume_l,needs_cooling,delivery_time\n"
                         + "O00001,C0001,Livros,Worten,3.2,5.0,false,2026-10-06 18:30\n"
+                        + "O00004,C0003,Livros,Worten,6.4,10.0,false,2026-10-06 18:30\n"
                         + "O00002,C0001,Queijo,Worten,0.45,0.7,true,2026-10-06 18:30\n"
                         + "O00003,C0002,Casaco,Zara,1.0,12.0,false,2026-10-06 18:30\n");
         return file;
@@ -247,13 +262,27 @@ class BackOfficeConsoleUITest {
 
     @Test
     @Disabled("USLP09 in progress: enabled with option 6 (#140)")
-    @DisplayName("USLP09 AC1/AC3 - option 6 imports the products of the chosen shop")
+    @DisplayName("USLP09 AC1/forum 02/11 - two shops with the same name are listed with their level and map id")
+    void option6ListsTheShopsWithTheSameName() {
+        // Worten, then an invalid choice: back to the menu
+        String output = runWithCatalogue("6\nWorten\n9\n0\n");
+
+        assertTrue(output.contains("1 - Worten | level 0 | way/1368168053"), output);
+        assertTrue(output.contains("2 - Worten | level 0 | way/1368388223"), output);
+        assertTrue(output.contains("Invalid choice."), output);
+    }
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 AC1/AC3 - option 6 imports the products into the chosen shop")
     void option6ImportsTheCatalogue() throws IOException {
         Path file = wortenOrdersFile();
 
-        String output = runWithCatalogue("6\nWorten\n" + file + "\n0\n");
+        // shop Worten, the second one (Loja 515), filter Enter = Worten, the file
+        String output = runWithCatalogue("6\nWorten\n2\n\n" + file + "\n0\n");
 
-        assertTrue(output.contains("imported"), output);
+        assertTrue(output.contains("way/1368388223"), output);
+        assertTrue(output.contains("2 new, 0 updated"), output);
         assertTrue(output.contains("Livros"), output);
         assertTrue(output.contains("Queijo"), output);
         assertFalse(output.contains("Casaco"), output);
@@ -261,9 +290,46 @@ class BackOfficeConsoleUITest {
 
     @Test
     @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 forum 30/10 - the products with different values are shown as warnings")
+    void option6ShowsTheWarnings() throws IOException {
+        Path file = wortenOrdersFile();
+
+        String output = runWithCatalogue("6\nWorten\n1\n\n" + file + "\n0\n");
+
+        assertTrue(output.contains("Warning:"), output);
+        assertTrue(output.contains("Livros"), output);
+    }
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 forum 11/11 - the store of the filter can be another shop than the chosen one")
+    void option6FilterCanBeAnotherShop() throws IOException {
+        Path file = wortenOrdersFile();
+
+        // FNAC has only one shop, so there is no choice; the filter is Worten
+        String output = runWithCatalogue("6\nFNAC\nWorten\n" + file + "\n0\n");
+
+        assertTrue(output.contains("FNAC"), output);
+        assertTrue(output.contains("Livros"), output);
+        assertFalse(output.contains("Casaco"), output);
+    }
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
+    @DisplayName("USLP09 forum 30/10 - a store of orders.csv that is not a shop of the mall is ignored")
+    void option6StoreNotInTheMallIsIgnored() throws IOException {
+        Path file = wortenOrdersFile();
+
+        String output = runWithCatalogue("6\nFNAC\nPingo Doce\n" + file + "\n0\n");
+
+        assertTrue(output.contains("Pingo Doce is not a shop of the mall: its lines are ignored."), output);
+    }
+
+    @Test
+    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 - a shop that is not in the database gives Shop not found")
     void option6ShopNotFound() {
-        assertTrue(runWithCatalogue("6\nNope\n\n0\n").contains("Shop not found: Nope"));
+        assertTrue(runWithCatalogue("6\nNope\n0\n").contains("Shop not found: Nope"));
     }
 
     @Test
