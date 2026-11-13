@@ -1,7 +1,6 @@
 package com.example.importer;
 
 import com.example.domain.CatalogueProduct;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -19,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * read from {@code orders.csv}. A product with different values keeps the worst case and gives
  * a warning (client's answer in the forum, 30/10).
  */
-@Disabled("USLP09 in progress: enabled with the reader (#137)")
 class ProductCatalogueReaderTest {
 
     private static final double DELTA = 1e-9;
