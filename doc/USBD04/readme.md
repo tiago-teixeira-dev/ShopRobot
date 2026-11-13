@@ -151,7 +151,7 @@ Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, 
 | AREA_CATEGORY | category_id | | name |
 | AREA_TYPE | area_type_id | category_id | (name, category_id) |
 | AREA | area_id | level_id, area_type_id, elevator_id (optional), shop_id (optional) | |
-| VERTEX | vertex_id | area_id | (area_id, sequence_number) |
+| VERTEX | vertex_id | area_id | (area_id, sequence_number, ring_number) |
 | MERCHANT | merchant_id | | tax_number, email |
 | SHOP | shop_id | merchant_id | |
 | PRODUCT | product_id | shop_id | |
@@ -163,7 +163,7 @@ Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, 
 | ORDER_ITEM | order_item_id | order_id, product_id, sub_order_id (optional) | (order_id, product_id) |
 | STOP | stop_id | sub_order_id, area_id | (sub_order_id, sequence_number) |
 | ROBOT_STATION | station_id | level_id | |
-| ROBOT | robot_id | shopping_location_id, station_id (optional) | |
+| ROBOT | robot_id | station_id (optional) | |
 | STATION_MOVEMENT | movement_id | robot_id, station_id | |
 
 ---
@@ -200,6 +200,20 @@ To be done in PL/SQL (NFR02) or with triggers:
 * Each area has at least 3 vertices.
 * Each order has at least one item and one sub-order.
 * The sub-orders of one order use different robots.
+
+---
+
+## Sprint 2 changes (NFR07)
+
+In Sprint 2 the model is created in a local Oracle XE by [`database/02-schema.sql`](../../database/02-schema.sql) (NFR06). This model ([`ddl.sql`](./ddl.sql) and the ER diagram) is kept equal to it. Changes to the Sprint 1 model:
+
+| Table | Change | Reason | Source | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| ROBOT | New column `name VARCHAR2(50)`, optional | Robot name "ShopRobot n" given when the fleet is imported | [USLP08](../USLP08/readme.md), issue #131 | Done |
+| PRODUCT | New column `stock` (required, default 0, never negative) and a unique index on (`shop_id`, name in upper case) | Initial stock of 5 units; no repeated product in a shop | [USLP09](../USLP09/readme.md) | Waiting for USLP09 in `02-schema.sql` |
+| AREA | Point on surface of each area (latitude and longitude) | Location of every area simplified to a point | USLP07 | Waiting for USLP07 in `02-schema.sql` |
+| SHOPPING_LEVEL | No change: `level_number` is already `NUMBER(4,2)` | Decimal levels such as 0.5 and 1.5 | USLP07 | Done |
+| CUSTOMER | No change: first and last name saved together in `name`; `email` already unique | Registration and identification by email | [USLP10](../USLP10/readme.md) (D3, D4) | Done |
 
 ---
 
