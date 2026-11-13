@@ -1,6 +1,5 @@
 package com.example.indoor;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -14,11 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * Acceptance tests of the search of amenities and shops in a 3D region {@link IndoorRegionSearch}
  * (USEI09, AC3 to AC5).
  *
- * <p>Written first (TDD). They stay disabled until the region search (#188) is implemented.
- * They build the places by hand, so they do not depend on the map reader. The corners are
+ * <p>Written first (TDD), before the region search (#188). They build the places by hand, so they do not depend on the map reader. The corners are
  * [longitude, latitude, altitude in metres] (D5).</p>
  */
-@Disabled("USEI09 in progress, #187/#188")
 class IndoorRegionSearchTest {
 
     private static final double LON0 = -8.656;
@@ -153,6 +150,42 @@ class IndoorRegionSearchTest {
                 restaurant("way/3", 0, 0, 0), restaurant("way/1", 2, 2, 0), restaurant("way/2", 1, 1, 0)));
 
         assertEquals(List.of("way/1", "way/2", "way/3"), ids(search.find("restaurant", low(0), high(0))));
+    }
+
+    @Test
+    @DisplayName("AC5 - a place whose amenity and shop both match the type is returned once")
+    void amenityAndShopBothMatchingIsReturnedOnce() {
+        IndoorFeature iceCream = place("way/1", "ice_cream", "ice_cream", LON0 + STEP, LAT0 + STEP, List.of(0.0));
+        IndoorRegionSearch search = new IndoorRegionSearch(List.of(iceCream));
+
+        assertEquals(List.of("way/1"), ids(search.find("ice_cream", low(0), high(0))));
+    }
+
+    @Test
+    @DisplayName("AC3 - a decimal level is at 5 m per level: level 0.5 is at 2.5 m")
+    void decimalLevelAltitude() {
+        IndoorRegionSearch search = new IndoorRegionSearch(List.of(
+                restaurant("way/1", 1, 1, 0.5), restaurant("way/2", 1, 1, 1)));
+
+        assertEquals(List.of("way/1"), ids(search.find("restaurant", low(2.5), high(2.5))));
+        assertEquals(List.of("way/1"), ids(search.find("restaurant", low(1), high(4))));
+    }
+
+    @Test
+    @DisplayName("AC4 - findPoints gives one point per level found, with its altitude, sorted by id and altitude")
+    void findPointsGivesTheLevelsFound() {
+        IndoorFeature foodCourt = place("way/2", "restaurant", null, LON0 + STEP, LAT0 + STEP, List.of(0.0, 1.0, 2.0));
+        IndoorFeature other = restaurant("way/1", 1, 2, 1);
+        IndoorRegionSearch search = new IndoorRegionSearch(List.of(foodCourt, other));
+
+        List<IndoorPoint> points = search.findPoints("restaurant", low(0), high(5));
+
+        assertEquals(3, points.size());
+        assertSame(other, points.get(0).feature());
+        assertSame(foodCourt, points.get(1).feature());
+        assertEquals(0.0, points.get(1).z(), 1e-9);
+        assertSame(foodCourt, points.get(2).feature());
+        assertEquals(5.0, points.get(2).z(), 1e-9);
     }
 
     @Test

@@ -1,6 +1,5 @@
 package com.example.indoor;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Acceptance tests of the balanced 3D tree of establishments {@link IndoorKdTree} (USEI09, AC1 to AC4).
  *
- * <p>Written first (TDD). The build tests (AC1, AC2) run since the tree (#187); the region
- * search tests (AC3, AC4) stay disabled until #188. They build the places by hand, so they do
- * not depend on the map reader.</p>
+ * <p>Written first (TDD): the build tests (AC1, AC2) with the tree (#187), the region search tests
+ * (AC3, AC4) with #188. They build the places by hand, so they do not depend on the map reader.
+ * The tree has one node per distinct coordinate (D10), so the balance is counted in nodes.</p>
  */
 class IndoorKdTreeTest {
 
@@ -155,6 +154,55 @@ class IndoorKdTreeTest {
         assertEquals(List.of("way/1", "way/2"), ids(everything(tree)));
     }
 
+    @Test
+    @DisplayName("AC2 - two establishments at the same coordinate are one node with two features")
+    void sameCoordinateIsOneNode() {
+        IndoorFeature cafe = place("way/1", "cafe", null, LON0, LAT0, List.of(0.0));
+        IndoorFeature bakery = place("way/2", null, "bakery", LON0, LAT0, List.of(0.0));
+        IndoorFeature other = place("way/3", "cafe", null, LON0 + STEP, LAT0, List.of(0.0));
+
+        IndoorKdTree tree = IndoorKdTree.build(List.of(other, bakery, cafe), projection);
+
+        assertEquals(3, tree.size());
+        assertEquals(2, tree.nodeCount());
+        assertEquals(2, tree.height());
+        assertEquals(List.of("way/1", "way/2", "way/3"), ids(everything(tree)));
+    }
+
+    @Test
+    @DisplayName("AC2 - the same place on two levels is two nodes (z = 0 and z = 5)")
+    void samePlaceOnTwoLevelsIsTwoNodes() {
+        IndoorFeature cinema = place("way/1", "cinema", null, LON0, LAT0, List.of(0.0, 1.0));
+
+        IndoorKdTree tree = IndoorKdTree.build(List.of(cinema), projection);
+
+        assertEquals(2, tree.size());
+        assertEquals(2, tree.nodeCount());
+    }
+
+    @Test
+    @DisplayName("AC1 - the balance is counted in nodes: 100 establishments at 34 coordinates, in any order")
+    void balanceIsCountedInNodes() {
+        // 3 establishments per coordinate (the last coordinate has only one): 34 distinct coordinates
+        List<IndoorFeature> sorted = new ArrayList<>();
+        for (int k = 0; k < 100; k++) {
+            int cell = k / 3;
+            sorted.add(shop(String.format("id-%03d", k), cell % 10, cell / 10));
+        }
+        List<IndoorFeature> shuffled = new ArrayList<>(sorted);
+        Collections.shuffle(shuffled, new Random(7));
+
+        for (List<IndoorFeature> order : List.of(sorted, shuffled)) {
+            IndoorKdTree tree = IndoorKdTree.build(order, projection);
+
+            assertEquals(100, tree.size());
+            assertEquals(34, tree.nodeCount());
+            assertTrue(tree.isBalanced());
+            assertEquals(minimumHeight(34), tree.height());
+            assertEquals(100, everything(tree).size());
+        }
+    }
+
     // ---------------------------------------------------------------- NFR01
 
     @Test
@@ -167,7 +215,6 @@ class IndoorKdTreeTest {
     // ---------------------------------------------------------------- AC3
 
     @Test
-    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC3 - a region from z = 0 to z = 5 returns the places of level 0 and level 1")
     void regionOverTwoLevels() {
         List<IndoorFeature> places = List.of(
@@ -185,7 +232,6 @@ class IndoorKdTreeTest {
     // ---------------------------------------------------------------- AC4
 
     @Test
-    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC4 - a point inside the region is found")
     void pointInsideIsFound() {
         IndoorKdTree tree = IndoorKdTree.build(shops(9), projection);
@@ -199,7 +245,6 @@ class IndoorKdTreeTest {
     }
 
     @Test
-    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC4 - a point on each limit of the region (x, y, z min and max) is found")
     void pointOnEachLimitIsFound() {
         IndoorFeature cafe = place("way/1", "cafe", null, LON0 + STEP, LAT0 + STEP, List.of(1.0));
@@ -219,7 +264,6 @@ class IndoorKdTreeTest {
     }
 
     @Test
-    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC4 - a point just outside the region on each axis is not found")
     void pointJustOutsideIsNotFound() {
         IndoorFeature cafe = place("way/1", "cafe", null, LON0 + STEP, LAT0 + STEP, List.of(1.0));
@@ -239,7 +283,6 @@ class IndoorKdTreeTest {
     }
 
     @Test
-    @Disabled("USEI09 in progress, #188")
     @DisplayName("AC4 - the search skips the branches outside the region")
     void searchSkipsBranches() {
         List<IndoorFeature> places = shops(100);
@@ -252,5 +295,66 @@ class IndoorKdTreeTest {
 
         assertEquals(List.of(corner.getId()), ids(found));
         assertTrue(tree.visitedNodes() < 100, "visited " + tree.visitedNodes() + " of 100 nodes");
+    }
+
+    @Test
+    @DisplayName("AC4 - a node inside the region gives every establishment at its coordinate")
+    void nodeInsideGivesEveryEstablishment() {
+        List<IndoorFeature> places = List.of(
+                place("way/1", "cafe", null, LON0, LAT0, List.of(0.0)),
+                place("way/2", null, "bakery", LON0, LAT0, List.of(0.0)),
+                place("way/3", "cafe", null, LON0 + 5 * STEP, LAT0, List.of(0.0)));
+        IndoorKdTree tree = IndoorKdTree.build(places, projection);
+
+        List<IndoorPoint> found = tree.inRegion(new double[]{-1, -1, 0}, new double[]{1, 1, 0});
+
+        assertEquals(List.of("way/1", "way/2"), ids(found));
+    }
+
+    @Test
+    @DisplayName("AC4 - with many equal values on the axes, the search gives the same points as checking every point")
+    void sameResultAsCheckingEveryPoint() {
+        // 200 places on a 5 x 5 grid and 3 levels: many equal x, y and z values (D11)
+        Random random = new Random(11);
+        List<IndoorFeature> places = new ArrayList<>();
+        for (int k = 0; k < 200; k++) {
+            places.add(place(String.format("id-%03d", k), "cafe", null,
+                    LON0 + random.nextInt(5) * STEP, LAT0 + random.nextInt(5) * STEP,
+                    List.of((double) random.nextInt(3))));
+        }
+        IndoorKdTree tree = IndoorKdTree.build(places, projection);
+
+        for (int query = 0; query < 50; query++) {
+            double[] a = {random.nextInt(5) * 8.0, random.nextInt(5) * 11.0, random.nextInt(3) * 5.0};
+            double[] b = {random.nextInt(5) * 8.0, random.nextInt(5) * 11.0, random.nextInt(3) * 5.0};
+            double[] min = {Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2])};
+            double[] max = {Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.max(a[2], b[2])};
+
+            List<String> expected = new ArrayList<>();
+            for (IndoorPoint p : everything(tree)) {
+                boolean inside = true;
+                for (int axis = 0; axis < 3; axis++) {
+                    inside &= min[axis] <= p.coordinate(axis) && p.coordinate(axis) <= max[axis];
+                }
+                if (inside) {
+                    expected.add(p.feature().getId());
+                }
+            }
+            Collections.sort(expected);
+
+            assertEquals(expected, ids(tree.inRegion(min, max)), "query " + query);
+        }
+    }
+
+    @Test
+    @DisplayName("NFR01 - a null corner or a corner without 3 values throws IllegalArgumentException")
+    void invalidBoxIsRejected() {
+        IndoorKdTree tree = IndoorKdTree.build(shops(3), projection);
+        double[] ok = {0, 0, 0};
+
+        assertThrows(IllegalArgumentException.class, () -> tree.inRegion(null, ok));
+        assertThrows(IllegalArgumentException.class, () -> tree.inRegion(ok, null));
+        assertThrows(IllegalArgumentException.class, () -> tree.inRegion(new double[]{0, 0}, ok));
+        assertThrows(IllegalArgumentException.class, () -> tree.inRegion(ok, new double[]{0, 0, 0, 0}));
     }
 }
