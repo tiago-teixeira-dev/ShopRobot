@@ -6,6 +6,7 @@ This file has one section per group of functions reviewed by QA. The harness of 
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | AC05 `insert_step_event`, AC06 `get_step_event`, AC08 `format_command` | #240 | Carlos Pires | 🟡 PASS WITH REMARKS (AC08 open, sign-off pending) |
 | 2 | AC01 `encrypt_data`, AC02 `decrypt_data`, AC12 `trim_string` | #230 | Tiago Teixeira | 🟡 PASS WITH REMARKS (sign-off pending) |
+| Harness | `Makefile`, Unity, `callfunc.s`, sample test `example_sum` (#201, #222, #223) | #225 | João Teixeira, Carlos Pires | 🟡 PASS WITH REMARKS (sign-off pending) |
 
 ---
 
@@ -441,3 +442,216 @@ None of these is needed to pass what is already written; they are cases of the c
 - [ ] **QA Sign-off Approved**
 - **Signed By:** Carlos Pires
 - **Date:** 12/11
+
+---
+
+## 🧪 Harness: RISC-V build and C unit tests (#201, QA #225)
+
+- **Requirement Reference:** [NFR12: the Unity harness](./readme.md) (issue #201, sub-issues #222, #223 and #224; QA #225)
+- **Author (DEV):** João Teixeira (#223, harness and readme), Carlos Pires (#222, folder and `Makefile`)
+- **QA Lead / Owner:** Gonçalo Leite
+- **Target Environment:** static review of the sources on macOS (no RISC-V toolchain on that computer), and the checks in the QA owner's ARQCP class VM (`ARQCP Linux`, antiX in UTM on a Mac, `riscv32-linux-gcc` 14.2.0, `qemu-riscv32` 7.2.19), a computer different from the authors'
+- **Build / Release Version:** Sprint 2, `main` at commit `4c8e77e` (the harness files have not changed since `859d219`)
+- **QA Status:** 🟡 **PASS WITH REMARKS.** The three "Done when" points are met: the harness builds and the sample tests pass on another computer (26 tests, 0 failures). The remarks are documented differences, an out-of-date expected output, and one claim of the readme that is not true: `callfunc.s` does not check `s0` (QA-07).
+
+### 🎯 QA Strategy & Scope
+
+**In-Scope**
+- The three "Done when" points of issue #201:
+  1. `ARQCP` folder with a `Makefile` that builds the assembly functions and the C tests for RV32IM;
+  2. one sample test runs with a clear result on the class environment;
+  3. `doc/NFR12/readme.md` explains how to build and run.
+- The harness of #223: Unity 2.6.1, `callfunc.s`, `tests/main.c` with `setUp` and `tearDown`, the sample function `example_sum` and its two tests.
+- The decisions D1 to D6 of the readme and the rules of the pair session (§5 `Makefile`, §6 conventions, §7 sample test).
+- The two checks that the readme lists as **not tested**: the warnings of `-Wall -Wextra -fanalyzer` and the behaviour of `callfunc.s` when a function breaks the register convention.
+- Building and running on a computer different from the authors' (sub-issue #225).
+
+**Out-of-Scope**
+- The twelve NFR12 functions and their tests (Groups 1 and 2, QA #240 and #230): they are built and run together with the harness, but their results are not reviewed here.
+- Changing any file of the repository: this review only reads, and the checks that change a file (TC-11, TC-12) are done on a copy in the VM.
+- `make debug` with gdb.
+
+### 🛠️ Test Environment & Setup
+
+- **Sources read:** `ARQCP/Makefile`, `ARQCP/asm.h`, `ARQCP/.gitattributes`, `ARQCP/.gitignore`, `ARQCP/src/example_sum.s`, `ARQCP/tests/main.c`, `ARQCP/tests/test_example_sum.c`, `ARQCP/tests/callfunc.s`, `doc/NFR12/readme.md` and `doc/NFR12/pair-session-224.md`.
+- **Criteria read:** "Done when" and Definition of Done of issue #201.
+- **Static review:** on macOS. Size and CRC32 of the Unity files and `callfunc.s` computed with Python `zlib.crc32`; line endings and final newlines checked byte by byte; history with `git log`.
+- **Fingerprint of the `ARQCP/` folder** at `4c8e77e` (24 files, the ones tracked by `git`): one SHA256 of the sorted list of the SHA256 of every file:
+
+  ```
+  59489f865876bfd9f63ce99ad70a60ae219fd63d1a2f0d5dc047c4b7aeeda387
+  ```
+
+**Commands to run in the ARQCP class VM**
+
+On a **copy** of the folder, so that TC-11 and TC-12 do not change the repository:
+
+```bash
+cp -r <ARQCP folder of the repository> ~/qa-225
+cd ~/qa-225
+find . -type f ! -path './build/*' ! -name tests.elf ! -name .gdbinit ! -name 'qa-*' | LC_ALL=C sort | xargs sha256sum | sha256sum
+make clean
+make run 2>&1 | tee qa-run-output.txt
+echo "make exit code: ${PIPESTATUS[0]}" | tee -a qa-run-output.txt
+```
+
+**Expected:** the fingerprint above; no compilation or link error; the two sample tests `PASS` and the summary `26 Tests 0 Failures 0 Ignored`, `OK`; exit code 0.
+
+**How the commands were run:** on 2026-11-16, as the user `guest` of the VM (the toolchain is in `/home/guest/bin/bootlin/bin`), from the Mac with UTM's command-line tool `utmctl` (`exec`, `file push` and `file pull`), in one script with the commands above. The folder was sent with `git archive HEAD ARQCP` (the 24 tracked files) and extracted in `/home/guest/qa-225`, so the repository was not changed. The script was prepared with Claude Code; the output below is the one saved by the script in the VM.
+
+Then the Red check (TC-11), the register convention check (TC-12) and the targets `make` and `make clean` (TC-13):
+
+```bash
+# TC-11: without the function, the tests do not link
+mv src/example_sum.s /tmp/example_sum.s
+make clean; make run 2>&1 | tail -5
+mv /tmp/example_sum.s src/example_sum.s
+
+# TC-12: a function that changes s0 is stopped by callfunc.s
+cp src/example_sum.s /tmp/example_sum.s
+sed -i 's/^    ret/    li      s0, 7\n    ret/' src/example_sum.s
+make clean; make run 2>&1 | tail -5
+cp /tmp/example_sum.s src/example_sum.s
+
+# TC-13: make builds only src/, make clean removes everything
+make clean; make; ls build/src build/tests tests.elf
+make clean; ls build tests.elf .gdbinit
+```
+
+### Result of the VM run
+
+| Item | Result |
+| :--- | :--- |
+| Machine and date | QA owner's ARQCP class VM (antiX `5.10.188-antix.1-amd64-smp`, in UTM on a Mac), 2026-11-16 17:35 |
+| Toolchain | `riscv32-linux-gcc` (Buildroot) 14.2.0, `qemu-riscv32` 7.2.19 |
+| Fingerprint of the copy | `59489f86...aeeda387`, equal to the repository, before and after the checks (24 files) |
+| Build | 7 functions, 8 test files, `unity.c` and `callfunc.s` assembled or compiled and linked into `tests.elf`, with no error |
+| Warnings | None in the harness files. Two from the assembler in files of Group 2: `src/decrypt_data.s` and `src/trim_string.s`, `end of file not at end of a line; newline inserted` (QA-04 of #230) |
+| Sample tests | `tests/main.c:52:test_example_sum_positive:PASS` and `tests/main.c:53:test_example_sum_overflow_wraps:PASS` |
+| Summary | **26 Tests 0 Failures 0 Ignored**, `OK` |
+| Exit code of `make run` | 0 |
+| Without `example_sum.s` (TC-11) | `undefined reference to 'example_sum'`, `make` error, exit code 2 |
+| `example_sum` changes `s0` (TC-12) | **Not detected:** 26 tests pass, exit code 0 (QA-07) |
+| `example_sum` changes `s1` (TC-12) | Detected: `Please respect the correct register usage on the RISC-V processors!`, no Unity summary, exit code 33 |
+
+Output of the sample tests and the summary, as saved (the compilation lines and the other 24 `PASS` lines are omitted):
+
+```
+qemu-riscv32 -L /home/guest/bin/bootlin/riscv32-buildroot-linux-gnu/sysroot ./tests.elf
+tests/main.c:52:test_example_sum_positive:PASS
+tests/main.c:53:test_example_sum_overflow_wraps:PASS
+...
+tests/main.c:89:test_trim_string_null_returns_0:PASS
+
+-----------------------
+26 Tests 0 Failures 0 Ignored 
+OK
+make exit code: 0
+```
+
+### 📋 Test Matrix
+
+Status key: 🟢 OK (static) = checked by reading the files; 🟡 REMARKS (static) = checked, with findings; 🟢 PASS (VM) = confirmed in the class VM; ⏳ PENDING = to run in the class VM.
+
+| Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| **TC-01** (Done 1) | `Makefile` builds the functions and the tests for RV32IM | Code Review | — | 1. Read `ARQCP/Makefile` 2. Compare with "Done when" 1 and pair session §2 and §5 | `src/*.s`, `tests/*.c` and `tests/*.s` compiled with `riscv32-linux-gcc` for RV32IM and linked into `tests.elf` | 🟡 REMARKS (static) | 2026-11-16 | QA-01, QA-02 |
+| **TC-02** (D1, D2) | Unity and `callfunc.s` are the class files | Code Review | — | 1. Size and CRC32 of `unity.c`, `unity.h`, `unity_internals.h`, `callfunc.s` 2. Compare with the table of the readme | The four values equal to the readme | 🟢 OK (static) | 2026-11-16 | QA-06 |
+| **TC-03** (D4, D5) | `setUp`, `tearDown` and new test files without changing the `Makefile` | Code Review | — | 1. Read `tests/main.c` 2. Read the wildcards and `-I` of the `Makefile` | `setUp` and `tearDown` defined in `tests/main.c`; every `tests/*.c` and `tests/*.s` compiled with `-I . -I tests` | 🟢 OK (static) | 2026-11-16 | None |
+| **TC-04** (D6) | Sample function and its tests | Code Review | — | 1. `asm.h`, `src/example_sum.s`, `tests/test_example_sum.c` 2. `RUN_TEST` in `tests/main.c` | Prototype in `asm.h`; leaf function with `a0` and `a1`; two tests through `callfunc` (success and overflow); `RUN_TEST` in lines 52 and 53 | 🟢 OK (static) | 2026-11-16 | None |
+| **TC-05** | Line endings and build output | Code Review | — | 1. Line endings of the harness files 2. `.gitattributes` and `.gitignore` | LF in every file (`* text eol=lf`); `build/`, `*.o`, `*.elf`, `.gdbinit` ignored | 🟡 REMARKS (static) | 2026-11-16 | QA-04 |
+| **TC-06** (Done 3) | The readme explains how to build and run | Code Review | — | 1. Read "Build, run and debug", "Expected output", "How to add the test of a new function", "Validation" | `make`, `make run`, `make debug`, `make clean`, the expected output and how to read a failure are explained | 🟡 REMARKS (static) | 2026-11-16 | QA-03 |
+| **TC-07** | Same files in the VM as in the repository | Manual | VM | 1. Copy `ARQCP/` to `~/qa-225` 2. Fingerprint command | The fingerprint of the Test Environment | 🟢 PASS (VM) | 2026-11-16 | None |
+| **TC-08** (Done 1) | Build on another computer | Manual | TC-07 | 1. `make clean` 2. `make run` | No compilation or link error | 🟢 PASS (VM) | 2026-11-16 | None |
+| **TC-09** (Done 2) | Sample test with a clear result | Manual | TC-08 | 1. Read the output of `make run` | `test_example_sum_positive:PASS`, `test_example_sum_overflow_wraps:PASS`, `26 Tests 0 Failures 0 Ignored`, `OK`, exit code 0 | 🟢 PASS (VM) | 2026-11-16 | None |
+| **TC-10** | Warnings of `-Wall -Wextra -fanalyzer` | Manual | TC-08 | 1. Look for `warning` (any case) in `qa-run-output.txt` | No warning in the harness files (`unity.c`, `main.c`, `test_example_sum.c`, `callfunc.s`, `example_sum.s`) | 🟢 PASS (VM) | 2026-11-16 | None |
+| **TC-11** | Red: the test needs the function | Manual | TC-08 | 1. Remove `src/example_sum.s` 2. `make clean; make run` 3. Put it back | Link error `undefined reference to 'example_sum'` | 🟢 PASS (VM) | 2026-11-16 | None |
+| **TC-12** (D2) | `callfunc.s` stops a function that breaks the convention | Manual | TC-08 | 1. Add `li s0, 7` before `ret` in the copy of `example_sum.s` 2. `make clean; make run` 3. The same with `li s1, 7` 4. Put it back | `Please respect the correct register usage on the RISC-V processors!`, no Unity summary, `qemu-riscv32` ends with code 33, for `s0` and for `s1` | 🟡 REMARKS (VM): detected for `s1`, **not for `s0`** | 2026-11-16 | QA-07 |
+| **TC-13** | `make` and `make clean` | Manual | TC-08 | 1. `make clean; make` 2. `make clean` | `make` creates only `build/src/*.o` (as documented, QA-02); `make clean` removes `build/`, `tests.elf` and `.gdbinit` | 🟢 PASS (VM) | 2026-11-16 | QA-02 |
+
+### Execution Log
+
+- **TC-01 (static):**
+  `Makefile:1` uses `riscv32-linux-gcc` and `:3` the flags `-march=rv32imd -mabi=ilp32d`. Lines 6 to 8 take every `src/*.s`, `tests/*.c` and `tests/*.s`, and `tests.elf` (line 13) links them all. So the functions and the tests are built, but the architecture is RV32IM**D** with the double float ABI, not the RV32IM of "Done when" 1. They are the flags of the class, recorded in pair session §2 and in "Known Limitations" of the readme (QA-01). The target `all` (line 11, `make`) builds only `$(SRC_OBJS)`; pair session §5 says that `make` builds every function and every test into `tests.elf` (QA-02, also in "Known Limitations").
+- **TC-02 (static):**
+  `unity.c` 80,805 bytes, CRC32 `bfad72b5`; `unity.h` 94,252, `d98406e2`; `unity_internals.h` 97,587, `496c1700`; `callfunc.s` 3,912, `0eec1eae`. The four are equal to the table of the readme. The class files (`utests.zip`) and the official Unity 2.6.1 were not compared directly (QA-06).
+- **TC-03 (static):**
+  `tests/main.c:4` and `:5` define `setUp` and `tearDown` empty (D4). `Makefile:7-8` uses `wildcard tests/*.c` and `tests/*.s` and lines 22 and 26 compile them with `-I . -I tests`, so a new `test_<function>.c` is built with no change to the `Makefile` (D5). `git log` shows that `Makefile` and `asm.h` have not changed since `859d219` and `b4ea8ea`.
+- **TC-04 (static):**
+  `asm.h:7` declares `int example_sum(int a, int b);`. `src/example_sum.s` is a leaf function (`add a0, a0, a1` and `ret`, no `s` register, no stack). `tests/test_example_sum.c` declares `callfunc` with the signature of `example_sum` and has two tests: `2 + 3 = 5` and `INT_MAX + 1 = INT_MIN` (the RV32 `add` does not trap). `tests/main.c` declares them and runs them in lines 52 and 53.
+- **TC-05 (static):**
+  every harness file is LF, as asked by `ARQCP/.gitattributes` (`* text eol=lf`). `ARQCP/.gitignore` ignores `build/`, `*.o`, `*.elf` and `.gdbinit`. `tests/main.c` has no newline at the end of the file (the other harness files have one), the same kind of finding as the assembler warnings of Group 2 (QA-04).
+- **TC-06 (static):**
+  the readme explains the four targets, how to read a failure, how to add the test of a new function and how to see the tests fail first, so "Done when" 3 is met. The section "Expected output of the sample tests" and the "Validation" show `tests/main.c:22` and `:23` and `2 Tests 0 Failures 0 Ignored`; with the functions added since, the lines are 52 and 53 and the summary is `26 Tests` (QA-03).
+- **TC-07 (VM):**
+  the fingerprint of the copy in `/home/guest/qa-225/ARQCP` is `59489f865876bfd9f63ce99ad70a60ae219fd63d1a2f0d5dc047c4b7aeeda387`, the same as the repository, with 24 files. It is the same again at the end, after TC-11 and TC-12 put `src/example_sum.s` back.
+- **TC-08 to TC-10 (VM):**
+  `make clean` and `make run` compiled the 7 functions, the 8 test files, `unity.c` and `callfunc.s` and linked `tests.elf` with no error. `qemu-riscv32` printed 26 `PASS` lines, the sample tests in lines 52 and 53 of `tests/main.c`, then `26 Tests 0 Failures 0 Ignored` and `OK`, exit code 0. So the sample test has a clear result on the class environment ("Done when" 2). The only warnings are the two of the assembler in `src/decrypt_data.s` and `src/trim_string.s` (Group 2, QA-04 of #230). There is no warning in the harness files: `unity.c` with `-fanalyzer` is clean, and the missing final newline of `tests/main.c` gives no warning with this compiler (QA-04).
+- **TC-11 (VM):**
+  without `src/example_sum.s`, the link stops with `undefined reference to 'example_sum'` in `tests/test_example_sum.c:19` and `:25`, and `make` ends with `Error 1` (exit code 2). The tests depend on the function, as the readme says.
+- **TC-12 (VM):**
+  with `li s0, 7` added before `ret`, the program **was not stopped**: the 26 tests passed and `qemu-riscv32` ended with 0. With `li s1, 7`, it printed `Please respect the correct register usage on the RISC-V processors!`, no Unity summary, and ended with code 33. The reason is in `tests/callfunc.s`: it saves `s0` to `s11`, `gp` and `tp`, but it only puts markers in and checks `s1` to `s11`, `gp` and `tp` (lines 34 to 46 and 59 to 72); `s0` is its own frame pointer (line 32) and is restored from the stack, and `sp` is not compared either. The file is the class file, unchanged (D2), so this is how the check works; but the readme says that it stops the program if the function changes "`sp`, `s0` to `s11`, `gp` or `tp`" (QA-07).
+- **TC-13 (VM):**
+  `make` alone created only the 7 objects of `build/src/`, no `build/tests` and no `tests.elf`, as documented (QA-02). `make clean` removed `build/`, `tests.elf` and `.gdbinit`.
+
+### 🐞 Defect & Bug Tracking
+
+| Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **QA-01** | "Done when" 1 asks for RV32IM, and `Makefile:3` uses `-march=rv32imd -mabi=ilp32d` (RV32IM plus the D extension). They are the flags of the class (pair session §2) and the readme lists them in "Known Limitations", so this is a documented difference, not a bug. Suggestion: write the reason in a comment next to `ARCHFLAGS`. | Low | P3 | Open | — | — |
+| **QA-02** | `make` (target `all`, `Makefile:11`) builds only the functions of `src/`. Pair session §5 says that `make` builds every function and every test into `tests.elf`. Only `make run` and `make debug` build the tests. Documented in "Known Limitations" of the readme. Suggestion: `all: tests.elf`, or update the table of pair session §5. | Low | P3 | Open | — | — |
+| **QA-03** | The readme is out of date in two places: "Expected output of the sample tests" (`tests/main.c:22` and `:23`, and the text "with the functions of #204 ... `10 Tests`") and "Validation" ("Expected: ... `2 Tests 0 Failures 0 Ignored`"). Today the `RUN_TEST` of the sample tests are in lines 52 and 53 and `make run` gives `26 Tests`. The text says that the numbers change, but a reader following the steps sees a different result. Suggestion: show only the two `example_sum` lines and say that the total is the number of `RUN_TEST` in `tests/main.c`. | Low | P3 | Open | — | — |
+| **QA-04** | `tests/main.c` has no newline at the end of the file. The other harness files have one. TC-10: it gives no warning with `riscv32-linux-gcc` 14.2.0 (in Group 2 the same problem in two `.s` files gives assembler warnings). Only a consistency point. | Low | P4 | Open | — | — |
+| **QA-05** | Information, not a defect: the "Validation" of the readme lists two checks as **not tested**, the warnings of `-Wall -Wextra -fanalyzer` and the behaviour of `callfunc.s` with a function that breaks the register convention. This review ran them (TC-10, TC-12); the readme can update its table with the results. | Info | — | Noted | — | — |
+| **QA-06** | Information, not a defect: the Unity files and `callfunc.s` were compared with the sizes and CRC32 written in the readme, not with the class `utests.zip` or the official Unity 2.6.1, which QA did not download. Their origin is the one stated by the DEV. | Info | — | Noted | — | — |
+| **QA-07** | D2 of `doc/NFR12/readme.md` (and "How to read a failure") says that `callfunc.s` stops the program if the function changes "`sp`, `s0` to `s11`, `gp` or `tp`". In the class VM a function that changes `s0` passes every test (exit code 0); one that changes `s1` is stopped (code 33). `tests/callfunc.s` checks only `s1` to `s11`, `gp` and `tp` (lines 59 to 72): `s0` is its frame pointer and is restored from the stack, and `sp` is not compared. So a function that breaks the convention on `s0` is not caught by the tests. The file is the unchanged class file (D2), so the fix is in the readme: list the registers that are really checked, and say that `s0` and `sp` must be checked by reading the code (as the QA of Groups 1 and 2 did in TC-05 and TC-03). | Medium | P2 | Open | — | — |
+
+**Known limitations:** `make` does not build the tests and the flags are `rv32imd` / `ilp32d` (both documented in the readme, QA-01 and QA-02).
+
+**Not verified:** `make debug` with gdb (out of scope).
+
+### 🤖 Unit Tests
+
+- **Related App:** `ARQCP` (RISC-V assembly and C)
+- **Related Code:** `Makefile`, `tests/callfunc.s`, `tests/main.c`, `tests/unity.c`, `src/example_sum.s`
+- **Automated Tests:** `tests/test_example_sum.c` (2), run with the tests of Groups 1 and 2: 26 in `tests/main.c`
+- **Execution:** `make clean` and `make run` in the class VM
+- **Author result (readme and pair session §10):** the two sample tests pass in the class VM (06/11/2026)
+- **QA result:** `26 Tests 0 Failures 0 Ignored`, `OK`, exit code 0, the two sample tests `PASS`, no warning in the harness files (class VM, 2026-11-16)
+
+### 📊 Summary & QA Sign-Off
+
+**Execution Results**
+- **Total test cases:** 13
+- **Static review:** 6 (TC-01 to TC-06): 3 OK, 3 with remarks
+- **VM run:** 7 (TC-07 to TC-13): 6 passed, 1 with remarks (TC-12, `s0` not checked)
+- **Failed:** 0
+
+**Verdict per "Done when" of #201**
+
+| Done when | Verdict | Remarks |
+| :--- | :--- | :--- |
+| 1. `Makefile` for the functions and the C tests for RV32IM | 🟡 Met with remarks: builds and links everything on another computer; flags `rv32imd`, and `make` alone does not build the tests (both documented) | QA-01, QA-02 |
+| 2. One sample test runs with a clear result on the class environment | 🟢 Met: the two sample tests `PASS`, `26 Tests 0 Failures 0 Ignored`, `OK` | — |
+| 3. The readme explains how to build and run | 🟡 Met with remarks: the expected output is out of date and D2 says that `s0` and `sp` are checked | QA-03, QA-07 |
+
+**Code Review**
+
+- [x] Unity and `callfunc.s` equal to the values of the readme (size and CRC32)
+- [x] `setUp` and `tearDown` defined; new test files built with no change to the `Makefile`
+- [x] Sample function and its two tests registered in `tests/main.c`
+- [x] LF line endings and build output ignored by `git`
+- [ ] RV32IM flags as in "Done when" 1 (QA-01, documented difference)
+- [ ] `make` builds the tests as in pair session §5 (QA-02, documented)
+- [ ] Expected output of the readme up to date (QA-03)
+- [ ] Final newline in `tests/main.c` (QA-04)
+- [x] Build, run and Red check on another computer (TC-07 to TC-11, TC-13)
+- [ ] Register convention: `callfunc.s` checks what the readme says (QA-07: `s0` and `sp` are not checked)
+
+**Final QA Recommendation**
+
+> 🟡 **Pass with remarks.** On a computer different from the authors' (the QA owner's class VM, in UTM on a Mac), the same 24 files build with no error and no warning in the harness, the two sample tests pass with a clear summary (`26 Tests 0 Failures 0 Ignored`, `OK`), the tests fail to link without their function, and `make` and `make clean` behave as documented. The Unity files and `callfunc.s` have the documented size and CRC32. The three "Done when" points of #201 are met. The remarks: the readme says that `callfunc.s` checks `s0` and `sp`, and it does not (QA-07, the most relevant, to fix in the readme); the expected output of the readme is out of date (QA-03); and two documented differences, the `rv32imd` flags and `make` not building the tests (QA-01, QA-02). The sign-off can be given once the DEV corrects D2 and the expected output of the readme.
+
+- [ ] **QA Sign-off Approved**
+- **Signed By:** Gonçalo Leite
+- **Date:** 16-11-2026
