@@ -166,6 +166,7 @@ CREATE TABLE PRODUCT (
                          volume NUMBER(10,3) NOT NULL CHECK (volume >= 0),
                          refrigerated NUMBER(1) NOT NULL CHECK (refrigerated IN (0,1)),
                          available NUMBER(1) NOT NULL CHECK (available IN (0,1)),
+                         stock NUMBER(5) DEFAULT 0 NOT NULL CHECK (stock >= 0),
                          shop_id NUMBER(10) NOT NULL,
                          PRIMARY KEY (product_id)
 );
@@ -278,6 +279,10 @@ CREATE UNIQUE INDEX CART_ITEM
 
 CREATE UNIQUE INDEX STOP
     ON STOP (sub_order_id, sequence_number);
+
+-- USLP09: a shop cannot have two products with the same name (ignoring case)
+CREATE UNIQUE INDEX PRODUCT
+    ON PRODUCT (shop_id, UPPER(name));
 
 -- ===== 4. Foreign keys =====
 

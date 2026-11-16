@@ -11,7 +11,7 @@ CREATE TABLE MAINTENANCE_OPERATOR (operator_id number(10) GENERATED AS IDENTITY,
 CREATE TABLE MERCHANT (merchant_id number(10) GENERATED AS IDENTITY, name varchar2(100) NOT NULL, tax_number varchar2(20) NOT NULL UNIQUE, email varchar2(150) UNIQUE, phone varchar2(20), PRIMARY KEY (merchant_id));
 CREATE TABLE CUSTOMER (customer_id varchar2(10) NOT NULL, name varchar2(100) NOT NULL, email varchar2(150) UNIQUE, phone varchar2(20), address varchar2(200), PRIMARY KEY (customer_id));
 CREATE TABLE SHOP (shop_id number(10) GENERATED AS IDENTITY, name varchar2(100) NOT NULL, description varchar2(500), active number(1) NOT NULL CHECK(active IN (0,1)), merchant_id number(10) NOT NULL, PRIMARY KEY (shop_id));
-CREATE TABLE PRODUCT (product_id number(10) GENERATED AS IDENTITY, name varchar2(100) NOT NULL, description varchar2(500), price number(10, 2) NOT NULL CHECK(price >= 0), weight number(10, 3) NOT NULL CHECK(weight >= 0), volume number(10, 3) NOT NULL CHECK(volume >= 0), refrigerated number(1) NOT NULL CHECK(refrigerated IN (0,1)), available number(1) NOT NULL CHECK(available IN (0,1)), shop_id number(10) NOT NULL, PRIMARY KEY (product_id));
+CREATE TABLE PRODUCT (product_id number(10) GENERATED AS IDENTITY, name varchar2(100) NOT NULL, description varchar2(500), price number(10, 2) NOT NULL CHECK(price >= 0), weight number(10, 3) NOT NULL CHECK(weight >= 0), volume number(10, 3) NOT NULL CHECK(volume >= 0), refrigerated number(1) NOT NULL CHECK(refrigerated IN (0,1)), available number(1) NOT NULL CHECK(available IN (0,1)), stock number(5) DEFAULT 0 NOT NULL CHECK(stock >= 0), shop_id number(10) NOT NULL, PRIMARY KEY (product_id));
 CREATE TABLE CART_ITEM (cart_item_id number(10) GENERATED AS IDENTITY, quantity number(5) NOT NULL CHECK(quantity > 0), cart_id number(10) NOT NULL, product_id number(10) NOT NULL, PRIMARY KEY (cart_item_id));
 CREATE TABLE SHOPPING_CART (cart_id number(10) GENERATED AS IDENTITY, created_at timestamp(0) NOT NULL, updated_at timestamp(0) NOT NULL, customer_id varchar2(10) NOT NULL UNIQUE, PRIMARY KEY (cart_id));
 CREATE TABLE CUSTOMER_ORDER (order_id varchar2(10) NOT NULL, created_at timestamp(0) NOT NULL, delivery_time timestamp(0) NOT NULL, delivered_at timestamp(0), order_status varchar2(20) NOT NULL CHECK(order_status IN ('PENDING','ASSIGNED','IN_DELIVERY','DELIVERED','CANCELLED')), area_id number(10) NOT NULL, customer_id varchar2(10) NOT NULL, PRIMARY KEY (order_id), CONSTRAINT "created than delivered" CHECK (delivered_at >= created_at), CONSTRAINT "created than time" CHECK (delivery_time >= created_at));
@@ -26,6 +26,7 @@ CREATE UNIQUE INDEX VERTEX ON VERTEX (area_id, sequence_number, ring_number);
 CREATE UNIQUE INDEX AREA_TYPE ON AREA_TYPE (name, category_id);
 CREATE UNIQUE INDEX CART_ITEM ON CART_ITEM (cart_id, product_id);
 CREATE UNIQUE INDEX STOP ON STOP (sub_order_id, sequence_number);
+CREATE UNIQUE INDEX PRODUCT ON PRODUCT (shop_id, UPPER(name));
 ALTER TABLE SHOPPING_LEVEL ADD CONSTRAINT FK_SHOPPING_LEVEL_SHOPPING_LOCATION FOREIGN KEY (location_id) REFERENCES SHOPPING_LOCATION (shopping_location_id);
 ALTER TABLE ELEVATOR ADD CONSTRAINT FK_ELEVATOR_SHOPPING_LOCATION FOREIGN KEY (shopping_location_id) REFERENCES SHOPPING_LOCATION (shopping_location_id);
 ALTER TABLE AREA ADD CONSTRAINT FK_AREA_SHOPPING_LEVEL FOREIGN KEY (level_id) REFERENCES SHOPPING_LEVEL (level_id);

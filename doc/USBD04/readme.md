@@ -210,7 +210,7 @@ In Sprint 2 the model is created in a local Oracle XE by [`database/02-schema.sq
 | Table | Change | Reason | Source | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | ROBOT | New column `name VARCHAR2(50)`, optional | Robot name "ShopRobot n" given when the fleet is imported | [USLP08](../USLP08/readme.md), issue #131 | Done |
-| PRODUCT | New column `stock` (required, default 0, never negative) and a unique index on (`shop_id`, name in upper case) | Initial stock of 5 units; no repeated product in a shop | [USLP09](../USLP09/readme.md) | Waiting for USLP09 in `02-schema.sql` |
+| PRODUCT | New column `stock` (required, default 0, never negative) and a unique index on (`shop_id`, name in upper case) | Initial stock of 5 units; no repeated product in a shop | [USLP09](../USLP09/readme.md), issue #138 | Done in `02-schema.sql` and `ddl.sql`; ER diagram still to update |
 | AREA | Point on surface of each area (latitude and longitude) | Location of every area simplified to a point | USLP07 | Waiting for USLP07 in `02-schema.sql` |
 | SHOPPING_LEVEL | No change: `level_number` is already `NUMBER(4,2)` | Decimal levels such as 0.5 and 1.5 | USLP07 | Done |
 | CUSTOMER | No change: first and last name saved together in `name`; `email` already unique | Registration and identification by email | [USLP10](../USLP10/readme.md) (D3, D4) | Done |

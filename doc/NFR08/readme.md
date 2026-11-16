@@ -65,6 +65,7 @@ Copied from the "Done when" list of the parent issue.
   | `-20003` | The area does not exist (`fn_add_vertex`) |
   | `-20004` | A value is out of range (for example, latitude or longitude) |
   | `-20005` | The email is already registered (`fn_register_customer`, USLP10) |
+  | `-20006` | The shop does not exist (`fn_save_product`, USLP09) |
 
 * Files: one function per file in `database/functions/<function name>.sql`, all created by `database/04-functions.sql`; tests in `database/tests/`. Agreed in #212.
 
@@ -83,6 +84,8 @@ The names, the order of the parameters and the names of the columns must be exac
 | `fn_get_fleet_robots` | — | `SYS_REFCURSOR`: `robot_id`, `name`, `max_weight`, `max_volume`, `refrigerated`, `battery_level`, `robot_state`; robots with a name, regular first, then by id | `JdbcRobotDao.findFleet` (USLP08) |
 | `fn_find_customer_by_email` | `p_email VARCHAR2` | `SYS_REFCURSOR`: `customer_id`, `email`, `name`; no row if not registered. `-20002` missing email. | `JdbcCustomerDao.findByEmail` (USLP10) |
 | `fn_register_customer` | `p_email VARCHAR2`, `p_name VARCHAR2` | `VARCHAR2`: new `customer_id`. `-20005` email already registered, `-20002` missing email or name. No commit. | `JdbcCustomerDao.register` (USLP10) |
+| `fn_find_shops_by_name` | `p_shop_name VARCHAR2` | `SYS_REFCURSOR`: `shop_id`, `shop_name`, `level_number`, `source_id`; the active shops with that name (ignoring case and spaces), one row per shop, ordered by `level_number`, then `source_id`; no row if none. `-20002` missing name. | `JdbcProductCatalogueDao.findShopsByName` (USLP09) |
+| `fn_save_product` | `p_shop_id NUMBER`, `p_name VARCHAR2`, `p_weight NUMBER`, `p_volume NUMBER`, `p_refrigerated NUMBER` (0/1), `p_price NUMBER`, `p_stock NUMBER` | `NUMBER`: 1 if the product was created with the price and stock, 0 if the shop already had a product with that name (ignoring case) and its weight, volume and cooling were updated (price and stock kept). `-20002` missing value, `-20004` value out of range, `-20006` shop does not exist. No commit. | `JdbcProductCatalogueDao.saveCatalogue` (USLP09) |
 
 ### Java: the `PlsqlDao` helper
 
