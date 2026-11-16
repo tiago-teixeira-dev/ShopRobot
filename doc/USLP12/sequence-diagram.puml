@@ -1,0 +1,58 @@
+@startuml
+title USLP12 - View the cart, remove a product and empty the cart
+
+actor Customer
+participant "ShoppingConsoleUI" as Menu
+participant "CartUI" as UI
+participant "CartService" as Service
+participant "CartDao\n(JdbcCartDao)" as CartDao
+participant "RobotDao\n(JdbcRobotDao)" as RobotDao
+participant "RobotEstimator" as Robots
+participant "DeliveryTimeRules" as Time
+database "Oracle XE" as DB
+
+Customer -> Menu : choose "View cart"
+Menu -> UI : run(customer)
+UI -> Service : view(customerId)
+
+Service -> CartDao : findLines(customerId)
+CartDao -> DB : fn_get_cart_lines
+DB --> CartDao : cursor
+Service -> CartDao : findTotals(customerId)
+CartDao -> DB : fn_get_cart_totals
+DB --> CartDao : cursor (one row)
+Service -> CartDao : findShopLevels(customerId)
+CartDao -> DB : fn_get_cart_shop_levels
+DB --> CartDao : cursor
+Service -> RobotDao : findFleet()
+RobotDao -> DB : fn_get_fleet_robots
+DB --> RobotDao : cursor
+
+Service -> Robots : estimate(lines, totals, fleet)
+Robots --> Service : RobotEstimate (robots, accepted, reason)
+Service -> Time : levelChanges(levels of the shops)
+Time --> Service : level changes
+Service -> Time : minutes(shops, levelChanges)
+Time --> Service : minutes
+Service --> UI : CartView
+
+UI --> Customer : lines, totals, robots, delivery time\n(or "cannot be accepted" with the reason)
+
+alt remove a product
+    Customer -> UI : r + product code
+    UI -> Service : removeItem(customerId, productId)
+    Service -> CartDao : removeItem(customerId, productId)
+    CartDao -> DB : fn_remove_cart_item
+    DB --> CartDao : 1 or 0
+    UI -> Service : view(customerId)
+    UI --> Customer : updated cart
+else empty the cart
+    Customer -> UI : e + y
+    UI -> Service : emptyCart(customerId)
+    Service -> CartDao : emptyCart(customerId)
+    CartDao -> DB : fn_empty_cart
+    DB --> CartDao : lines removed
+    UI --> Customer : "Your cart is empty."
+end
+
+@enduml
