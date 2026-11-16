@@ -3,7 +3,6 @@ package com.example.dao;
 import com.example.domain.CatalogueProduct;
 import com.example.domain.MallShop;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import javax.sql.DataSource;
@@ -21,7 +20,6 @@ import static org.mockito.Mockito.*;
  * Tests {@link JdbcProductCatalogueDao} with the JDBC objects mocked by Mockito,
  * so no database is needed (NFR08, NFR11).
  */
-@Disabled("USLP09 in progress: enabled with the DAO (#139)")
 class JdbcProductCatalogueDaoTest {
 
     /** Two products of Worten: Livros is not refrigerated, Queijo is. */
