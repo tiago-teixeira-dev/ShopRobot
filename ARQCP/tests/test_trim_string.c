@@ -11,6 +11,22 @@ void test_trim_string_removes_spaces_at_both_ends_and_between_words(void)
     TEST_ASSERT_EQUAL_STRING("hello world", str);
 }
 
+void test_trim_string_removes_spaces_only_at_the_start(void)
+{
+    char str[] = "   abc";
+
+    TEST_ASSERT_EQUAL_INT(3, callfunc(trim_string, str));
+    TEST_ASSERT_EQUAL_STRING("abc", str);
+}
+
+void test_trim_string_removes_spaces_only_at_the_end(void)
+{
+    char str[] = "abc   ";
+
+    TEST_ASSERT_EQUAL_INT(3, callfunc(trim_string, str));
+    TEST_ASSERT_EQUAL_STRING("abc", str);
+}
+
 void test_trim_string_without_extra_spaces_removes_nothing(void)
 {
     char str[] = "one two";

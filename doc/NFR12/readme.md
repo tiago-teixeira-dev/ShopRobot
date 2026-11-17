@@ -304,7 +304,7 @@ Run in the class VM (antiX), in the `ARQCP/` folder:
 * **Issue:** #202 (sub-issues #226, #227, #228 and #229; QA #230)
 * **Author:** Tiago Teixeira
 * **Statement:** §6.2.7 (NFR12AC01, AC02 and AC12)
-* **Status:** Done, waiting for QA (#230)
+* **Status:** Done, QA remarks of #230 fixed
 
 ## 👤 Description
 
@@ -313,10 +313,10 @@ Three functions in RISC-V assembly, to be used by the UI and File components in 
 | AC | Function | File | Tests |
 | :--- | :--- | :--- | :---: |
 | AC01 | `int encrypt_data(char* in, unsigned int key, char *out)` | `src/encrypt_data.s` | 6 |
-| AC02 | `int decrypt_data(char* in, unsigned int key, char *out)` | `src/decrypt_data.s` | 5 |
-| AC12 | `int trim_string(char *str)` | `src/trim_string.s` | 5 |
+| AC02 | `int decrypt_data(char* in, unsigned int key, char *out)` | `src/decrypt_data.s` | 7 |
+| AC12 | `int trim_string(char *str)` | `src/trim_string.s` | 7 |
 
-The tests are in `tests/test_<function>.c` and are registered in `tests/main.c`, following the rule of this readme.
+Each `.s` file starts with a header comment with the signature, the AC and the author. The tests are in `tests/test_<function>.c` and are registered in `tests/main.c`, following the rule of this readme.
 
 ## 🔢 How they work
 
@@ -364,10 +364,14 @@ The range has 90 characters. Each character `c` is moved to a position from 0 to
 | `test_encrypt_data_null_string_returns_0` | NULL `in` returns 0 and `out` is `""`; NULL `out` returns 0 |
 | `test_decrypt_data_shifts_each_character_back` | `"def"` with key 3 gives `"abc"` |
 | `test_decrypt_data_wraps_before_exclamation_mark` | `"!"` with 1 gives `"z"`; `"#$%"` with 5 gives `"xyz"` |
+| `test_decrypt_data_uses_the_key_mod_90` | `"def"` with key 93 works as 3 and gives `"abc"` |
 | `test_decrypt_data_reverses_encrypt_data` | Encrypting and decrypting `"HelloWorld!z09"` with key 1000 gives the same string |
 | `test_decrypt_data_character_out_of_range_returns_0` | `"ab~"` returns 0 and `out` is `""` |
+| `test_decrypt_data_character_below_33_returns_0` | `"ab c"` returns 0 and `out` is `""` |
 | `test_decrypt_data_null_string_returns_0` | NULL `in` or NULL `out` return 0 |
 | `test_trim_string_removes_spaces_at_both_ends_and_between_words` | `"  hello   world  "` gives `"hello world"` and returns 6 |
+| `test_trim_string_removes_spaces_only_at_the_start` | `"   abc"` gives `"abc"` and returns 3 |
+| `test_trim_string_removes_spaces_only_at_the_end` | `"abc   "` gives `"abc"` and returns 3 |
 | `test_trim_string_without_extra_spaces_removes_nothing` | `"one two"` stays the same and returns 0 |
 | `test_trim_string_only_spaces_becomes_empty` | `"   "` gives `""` and returns 3 |
 | `test_trim_string_empty_string_removes_nothing` | `""` returns 0 |
@@ -381,6 +385,7 @@ Run on Linux Mint with the class toolchain (`riscv32-linux-gcc` and `qemu-riscv3
 | :--- | :--- |
 | Tests written before each function (Red) | `make run` without the function gave `undefined reference` to it |
 | `make run` with the three functions (Green) | `26 Tests 0 Failures 0 Ignored` (10 before these functions and 16 of them) |
+| `make run` after the QA remarks of #230 (four new tests) | `30 Tests 0 Failures 0 Ignored` (10 before these functions and 20 of them), no assembler warning |
 | Register convention (`callfunc.s`) | No "Please respect the correct register usage" message |
 
 ## 🤖 Generative AI Use
@@ -392,5 +397,5 @@ Run on Linux Mint with the class toolchain (`riscv32-linux-gcc` and `qemu-riscv3
 
 * [x] RISC-V RV32IM assembly following the statement signature and calling convention
 * [x] C unit tests written first and passing, including failure cases
-* [ ] Verified by someone other than the author (QA sub-issue #230)
+* [x] Verified by someone other than the author (QA sub-issue #230)
 * [x] `doc/NFR12/readme.md` updated (#229)

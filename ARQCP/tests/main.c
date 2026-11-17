@@ -33,12 +33,16 @@ void test_encrypt_data_null_string_returns_0(void);
 // test_decrypt_data.c
 void test_decrypt_data_shifts_each_character_back(void);
 void test_decrypt_data_wraps_before_exclamation_mark(void);
+void test_decrypt_data_uses_the_key_mod_90(void);
 void test_decrypt_data_reverses_encrypt_data(void);
 void test_decrypt_data_character_out_of_range_returns_0(void);
+void test_decrypt_data_character_below_33_returns_0(void);
 void test_decrypt_data_null_string_returns_0(void);
 
 // test_trim_string.c
 void test_trim_string_removes_spaces_at_both_ends_and_between_words(void);
+void test_trim_string_removes_spaces_only_at_the_start(void);
+void test_trim_string_removes_spaces_only_at_the_end(void);
 void test_trim_string_without_extra_spaces_removes_nothing(void);
 void test_trim_string_only_spaces_becomes_empty(void);
 void test_trim_string_empty_string_removes_nothing(void);
@@ -77,12 +81,16 @@ int main(void)
     // test_decrypt_data.c
     RUN_TEST(test_decrypt_data_shifts_each_character_back);
     RUN_TEST(test_decrypt_data_wraps_before_exclamation_mark);
+    RUN_TEST(test_decrypt_data_uses_the_key_mod_90);
     RUN_TEST(test_decrypt_data_reverses_encrypt_data);
     RUN_TEST(test_decrypt_data_character_out_of_range_returns_0);
+    RUN_TEST(test_decrypt_data_character_below_33_returns_0);
     RUN_TEST(test_decrypt_data_null_string_returns_0);
 
     // test_trim_string.c
     RUN_TEST(test_trim_string_removes_spaces_at_both_ends_and_between_words);
+    RUN_TEST(test_trim_string_removes_spaces_only_at_the_start);
+    RUN_TEST(test_trim_string_removes_spaces_only_at_the_end);
     RUN_TEST(test_trim_string_without_extra_spaces_removes_nothing);
     RUN_TEST(test_trim_string_only_spaces_becomes_empty);
     RUN_TEST(test_trim_string_empty_string_removes_nothing);

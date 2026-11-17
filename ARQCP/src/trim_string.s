@@ -1,3 +1,4 @@
+# int trim_string(char *str) - NFR12AC12 - Tiago Teixeira
     .section .text
     .globl trim_string
 

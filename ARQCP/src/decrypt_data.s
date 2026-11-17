@@ -1,7 +1,8 @@
+# int encrypt_data(char* in, unsigned int key, char *out) - NFR12AC01 - Tiago Teixeira
     .section .text
-    .globl decrypt_data
+    .globl encrypt_data
 
-decrypt_data:
+encrypt_data:
     beqz    a2, fail_no_out
     beqz    a0, fail
 
@@ -20,9 +21,9 @@ loop:
     bgt     t2, t3, fail
 
     addi    t2, t2, -33
-    sub     t2, t2, t5
-    bge     t2, zero, store
-    add     t2, t2, t4
+    add     t2, t2, t5
+    blt     t2, t4, store
+    sub     t2, t2, t4
 store:
     addi    t2, t2, 33
 
