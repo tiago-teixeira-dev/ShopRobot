@@ -92,7 +92,6 @@ class ProductBrowserUITest {
 
     // input: shop, filter, product code, ... (0 goes back)
     @Test
-    @Disabled("USLP11: enabled in #151")
     void ac1_showsTheNumberOfProductsBeforeTheFilter() {
         String out = run("1\n\n0\n0\n");
 
@@ -101,7 +100,6 @@ class ProductBrowserUITest {
     }
 
     @Test
-    @Disabled("USLP11: enabled in #151")
     void ac2_emptyFilterListsEveryProduct() {
         String out = run("1\n\n0\n0\n");
 
@@ -110,7 +108,6 @@ class ProductBrowserUITest {
     }
 
     @Test
-    @Disabled("USLP11: enabled in #151")
     void ac2_filterIsTheStartOfTheNameAndIsTrimmed() {
         String out = run("1\n  Li  \n0\n0\n");
 
@@ -119,7 +116,6 @@ class ProductBrowserUITest {
     }
 
     @Test
-    @Disabled("USLP11: enabled in #151")
     void ac3_listShowsTheCodeAndNameOfEachProduct() {
         String out = run("1\nli\n0\n0\n");
 
