@@ -66,6 +66,8 @@ Copied from the "Done when" list of the parent issue.
   | `-20004` | A value is out of range (for example, latitude or longitude) |
   | `-20005` | The email is already registered (`fn_register_customer`, USLP10) |
   | `-20006` | The shop does not exist (`fn_save_product`, USLP09) |
+  | `-20007` | The customer does not exist (`fn_add_to_cart`, USLP11) |
+  | `-20008` | The product does not exist or is not available (`fn_add_to_cart`, USLP11) |
 
 * Files: one function per file in `database/functions/<function name>.sql`, all created by `database/04-functions.sql`; tests in `database/tests/`. Agreed in #212.
 
@@ -86,6 +88,11 @@ The names, the order of the parameters and the names of the columns must be exac
 | `fn_register_customer` | `p_email VARCHAR2`, `p_name VARCHAR2` | `VARCHAR2`: new `customer_id`. `-20005` email already registered, `-20002` missing email or name. No commit. | `JdbcCustomerDao.register` (USLP10) |
 | `fn_find_shops_by_name` | `p_shop_name VARCHAR2` | `SYS_REFCURSOR`: `shop_id`, `shop_name`, `level_number`, `source_id`; the active shops with that name (ignoring case and spaces), one row per shop, ordered by `level_number`, then `source_id`; no row if none. `-20002` missing name. | `JdbcProductCatalogueDao.findShopsByName` (USLP09) |
 | `fn_save_product` | `p_shop_id NUMBER`, `p_name VARCHAR2`, `p_weight NUMBER`, `p_volume NUMBER`, `p_refrigerated NUMBER` (0/1), `p_price NUMBER`, `p_stock NUMBER` | `NUMBER`: 1 if the product was created with the price and stock, 0 if the shop already had a product with that name (ignoring case) and its weight, volume and cooling were updated (price and stock kept). `-20002` missing value, `-20004` value out of range, `-20006` shop does not exist. No commit. | `JdbcProductCatalogueDao.saveCatalogue` (USLP09) |
+| `fn_get_browse_shops` | — | `SYS_REFCURSOR`: `shop_id`, `shop_name`, `level_number`, `source_id`; the active shops, ordered by name. | `JdbcProductDao.findShops` (USLP11) |
+| `fn_count_products` | `p_shop_id NUMBER` | `NUMBER`: number of available products of the shop. `-20002` missing shop, `-20006` shop does not exist. | `JdbcProductDao.countProducts` (USLP11) |
+| `fn_find_products` | `p_shop_id NUMBER`, `p_prefix VARCHAR2` | `SYS_REFCURSOR`: `product_id`, `name`; the available products whose name starts with the prefix (ignoring case and spaces), ordered by name; an empty prefix gives every product. `-20002` missing shop, `-20006` shop does not exist. | `JdbcProductDao.findProducts` (USLP11) |
+| `fn_get_product` | `p_shop_id NUMBER`, `p_product_id NUMBER` | `SYS_REFCURSOR`: `product_id`, `name`, `description`, `price`, `weight`, `volume`, `refrigerated`, `stock`; one row, or no row if the shop has no available product with that code. `-20002` missing value. | `JdbcProductDao.findProduct` (USLP11) |
+| `fn_add_to_cart` | `p_customer_id VARCHAR2`, `p_product_id NUMBER`, `p_quantity NUMBER` | `NUMBER`: quantity of the product now in the cart. Creates the cart on the first product and adds to the line of a product already in it; the stock is not changed. `-20002` missing value, `-20004` quantity not greater than 0 or more than the stock, `-20007` customer does not exist, `-20008` product does not exist or is not available. No commit. | `JdbcProductDao.addToCart` (USLP11) |
 
 ### Java: the `PlsqlDao` helper
 

@@ -11,6 +11,11 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 @database/functions/fn_register_customer.sql
 @database/functions/fn_find_shops_by_name.sql
 @database/functions/fn_save_product.sql
+@database/functions/fn_get_browse_shops.sql
+@database/functions/fn_count_products.sql
+@database/functions/fn_find_products.sql
+@database/functions/fn_get_product.sql
+@database/functions/fn_add_to_cart.sql
 
 SHOW ERRORS
 
