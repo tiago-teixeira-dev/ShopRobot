@@ -6,7 +6,6 @@ import com.example.domain.MallShop;
 import com.example.domain.ProductDetails;
 import com.example.domain.ProductSummary;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -125,7 +124,6 @@ class ProductBrowserUITest {
     }
 
     @Test
-    @Disabled("USLP11: enabled in #152")
     void ac4_productCodeShowsItsDetails() {
         String out = run("1\n\n12\n0\n\n0\n0\n");
 
@@ -138,7 +136,6 @@ class ProductBrowserUITest {
     }
 
     @Test
-    @Disabled("USLP11: enabled in #152")
     void ac4_unknownCodeIsReportedAndTheProcessStartsAgain() {
         String out = run("1\n\n99\n\n0\n0\n");
 
@@ -147,7 +144,6 @@ class ProductBrowserUITest {
     }
 
     @Test
-    @Disabled("USLP11: enabled in #152")
     void ac5_quantityIsAddedToTheCartOfTheCustomer() {
         String out = run("1\n\n12\n2\n\n0\n0\n");
 
@@ -157,7 +153,6 @@ class ProductBrowserUITest {
     }
 
     @Test
-    @Disabled("USLP11: enabled in #152")
     void ac5_zeroGoesBackToTheBeginningWithoutAdding() {
         String out = run("1\n\n12\n0\n\n0\n0\n");
 
@@ -166,7 +161,6 @@ class ProductBrowserUITest {
     }
 
     @Test
-    @Disabled("USLP11: enabled in #152")
     void ac5_invalidQuantityOrMoreThanTheStockIsAskedAgain() {
         String out = run("1\n\n12\nabc\n9\n0\n\n0\n0\n");
 
