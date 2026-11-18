@@ -7,6 +7,7 @@ import com.example.dao.DaoException;
 import com.example.dao.DatabaseConfig;
 import com.example.dao.JdbcCustomerDao;
 import com.example.dao.JdbcLevelDao;
+import com.example.dao.JdbcProductDao;
 import com.example.dao.JdbcShopDao;
 import com.example.domain.Customer;
 import com.example.domain.CustomerService;
@@ -26,6 +27,10 @@ public class ShoppingConsoleUI {
      */
     private static final boolean LIST_SHOPS_ENABLED =
             Boolean.parseBoolean(System.getProperty("feature.listShops", "true"));
+
+    /** Feature flag for USLP11 (browse products); disabled with -Dfeature.browseProducts=false. */
+    private static final boolean BROWSE_PRODUCTS_ENABLED =
+            Boolean.parseBoolean(System.getProperty("feature.browseProducts", "true"));
 
     /**
      * Name of the feature flag for USLP10 (identify the customer before the menu).
@@ -66,6 +71,7 @@ public class ShoppingConsoleUI {
             System.out.println("\n--- Main Menu ---");
             System.out.println("1. View Stores");
             System.out.println("2. Place Order");
+            System.out.println("3. Browse products");
             System.out.println("0. Exit");
             System.out.print("Choose an option: ");
 
@@ -135,6 +141,13 @@ public class ShoppingConsoleUI {
                 System.out.println("\n[Executing: Place Order...]");
                 // TODO: Chamar o controlador adequado para fazer um pedido
                 break;
+            case 3:
+                if (BROWSE_PRODUCTS_ENABLED) {
+                    browseProducts(scanner);
+                } else {
+                    System.out.println("\nThis feature is not available yet.");
+                }
+                break;
             case 0:
                 System.out.println("\nThank you for using ShopRobot. See you soon!");
                 break;
@@ -156,6 +169,20 @@ public class ShoppingConsoleUI {
             ).run(scanner);
         } catch (DaoException e) {
             System.out.println("\nError: could not read the stores from the database.");
+        }
+    }
+
+    /** Opens the product browser of USLP11 for the identified customer. */
+    private void browseProducts(Scanner scanner) {
+        if (customer == null) {
+            System.out.println("\nIdentify yourself first to add products to the cart.");
+            return;
+        }
+        try {
+            new ProductBrowserUI(new JdbcProductDao(DatabaseConfig.getDataSource()),
+                    customer, scanner, System.out).run();
+        } catch (DaoException e) {
+            System.out.println("\nError: " + e.getMessage());
         }
     }
 }
