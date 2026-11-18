@@ -1,0 +1,86 @@
+@startuml
+title USLP11 - Browse the products of a shop and add them to the cart
+
+actor "Customer" as C
+participant "ShoppingConsoleUI" as SC
+participant "ProductBrowserUI" as UI
+participant "JdbcProductDao\n(PlsqlDao)" as DAO
+database "Oracle XE" as DB
+
+C -> SC : option 3 "Browse products"
+activate SC
+SC -> UI : new ProductBrowserUI(dao, customer, scanner, out).run()
+activate UI
+
+loop until the customer chooses 0
+  UI -> DAO : findShops()
+  DAO -> DB : fn_get_browse_shops()
+  DB --> DAO : cursor (active shops)
+  DAO --> UI : List<MallShop>
+  UI --> C : list of shops
+  C -> UI : shop number
+  alt 0
+    UI --> SC : back to the main menu
+  else shop chosen
+    loop until the customer chooses 0 as product code
+      UI -> DAO : countProducts(shopId)
+      DAO -> DB : fn_count_products(shopId)
+      DB --> DAO : number
+      UI --> C : "<shop> has N products." (AC1)
+      UI --> C : "Start of the product name (Enter for all): "
+      C -> UI : prefix (AC2)
+      UI -> DAO : findProducts(shopId, prefix)
+      DAO -> DB : fn_find_products(shopId, prefix)
+      DB --> DAO : cursor (code, name)
+      DAO --> UI : List<ProductSummary>
+      UI --> C : "N products match." and "code - name" (AC3)
+      UI --> C : "Product code (0 to go back): "
+      C -> UI : code
+      alt 0
+        UI -> UI : back to the shops
+      else not a number
+        UI --> C : "Enter a product code from the list."
+      else code
+        UI -> DAO : findProduct(shopId, code)
+        DAO -> DB : fn_get_product(shopId, code)
+        DB --> DAO : cursor (0 or 1 row)
+        DAO --> UI : Optional<ProductDetails>
+        alt no row
+          UI --> C : "Product N not found."
+        else product
+          UI --> C : description, price, weight, volume,\nrefrigerated, stock (AC4)
+          loop until a valid quantity or 0
+            UI --> C : "Quantity to add (0 to go back): "
+            C -> UI : quantity
+            alt not a number or negative
+              UI --> C : "Enter a whole number greater than 0."
+            else more than the stock
+              UI --> C : "Only N units in stock."
+            end
+          end
+          opt quantity > 0 (AC5)
+            UI -> DAO : addToCart(customerId, productId, quantity)
+            DAO -> DB : fn_add_to_cart(customerId, productId, quantity)
+            alt cart + quantity <= stock
+              DB --> DAO : quantity now in the cart
+              UI --> C : "Added Q x <name> to your cart."
+            else ORA-20004 (cart over the stock)
+              DB --> DAO : SQLException
+              DAO --> UI : DaoException
+              UI --> C : "Could not add: your cart would have more\nthan the N units in stock."
+            end
+          end
+        end
+      end
+    end
+  end
+end
+deactivate UI
+
+opt DaoException (database not available)
+  SC --> C : "Error: ..."
+end
+SC --> C : main menu
+deactivate SC
+
+@enduml
