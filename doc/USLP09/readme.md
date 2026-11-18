@@ -4,7 +4,7 @@
 * **Story Points:** Size M (~13h)
 * **Issue:** #113 (sub-issues #136 to #142)
 * **Module / Component:** Back-office application / `app-two`, `shared-library`, `database/`
-* **Status:** Doing
+* **Status:** Implemented (QA pending, #142)
 
 ---
 
@@ -74,11 +74,13 @@ Rules applied:
 
 ## ✅ Acceptance Criteria
 
-* [ ] **AC1 - Choose the shop by name:** Given I am a Merchant, when I start the import of the test catalogue, then I choose my shop by its name (R3: from a list when several shops have that name).
-* [ ] **AC2 - Shop found whatever the case:** Given the orders file writes the name of my shop with different upper and lower case, when I import the catalogue, then the products of my shop are found.
-* [ ] **AC3 - Distinct products:** Given the same product of my shop appears in several lines of the file, when I import the catalogue, then each distinct product of my shop is imported once (R1, R2).
-* [ ] **AC4 - Weight, volume and cooling:** Given I am a Merchant, when the products of my shop are imported, then each product keeps its weight, its volume and whether it needs cooling (worst case, R1).
-* [ ] **AC5 - Default price and stock:** Given I am a Merchant, when a product is imported, then its price is 10 euros and its stock is 5 units (new products; R5 for the existing ones).
+* [x] **AC1 - Choose the shop by name:** Given I am a Merchant, when I start the import of the test catalogue, then I choose my shop by its name (R3: from a list when several shops have that name).
+* [x] **AC2 - Shop found whatever the case:** Given the orders file writes the name of my shop with different upper and lower case, when I import the catalogue, then the products of my shop are found.
+* [x] **AC3 - Distinct products:** Given the same product of my shop appears in several lines of the file, when I import the catalogue, then each distinct product of my shop is imported once (R1, R2).
+* [x] **AC4 - Weight, volume and cooling:** Given I am a Merchant, when the products of my shop are imported, then each product keeps its weight, its volume and whether it needs cooling (worst case, R1).
+* [x] **AC5 - Default price and stock:** Given I am a Merchant, when a product is imported, then its price is 10 euros and its stock is 5 units (new products; R5 for the existing ones).
+
+> The boxes mean "implemented and covered by automated tests" and checked by the DEV on Oracle XE (see Validation). The verification by someone other than the author is #142.
 
 ---
 
@@ -88,8 +90,8 @@ Rules applied:
 * [x] Work split into sub-issues with estimates (#136 to #142).
 * [x] Input file available (`data/orders.csv`).
 * [x] Questions answered by the client in the forum (R1 to R7).
-* [ ] **Upstream done:** Oracle XE shared by all applications (NFR06) and the `PlsqlDao` helper (NFR08).
-* [ ] **Upstream done:** shops with the same name kept as different shops by the GeoJSON import (USLP06/USLP07), see Dependencies.
+* [x] **Upstream done:** Oracle XE shared by all applications (NFR06) and the `PlsqlDao` helper (NFR08).
+* [ ] **Upstream done:** shops with the same name kept as different shops by the GeoJSON import (USLP06/USLP07), see Dependencies. Not done yet: USLP09 works with the shops that are in the database (Known Limitations).
 
 ---
 
@@ -259,7 +261,8 @@ ProductCatalogueReader   ProductCatalogueDao / JdbcProductCatalogueDao
 | `JdbcProductCatalogueDao` | `com.example.dao` (shared-library) | Calls the two PL/SQL functions through `PlsqlDao` |
 | `CatalogueImportResult` (record) | `com.example.importer` (shared-library) | Store in the mall?, products, new, updated, problems, warnings |
 | `ProductCatalogueImporter` | `com.example.importer` (shared-library) | `findShops` and `importCatalogue`; owns the defaults 10 € and 5 units |
-| `BackOfficeConsoleUI` | `com.example.apptwo.ui` (app-two) | Option **6 - Import a test product catalogue (orders.csv)** |
+| `ProductCatalogueUI` | `com.example.apptwo.ui` (app-two) | The dialogue of option 6: shop, choice, filter and file; shows the warnings, the problems, the summary and the products |
+| `BackOfficeConsoleUI` | `com.example.apptwo.ui` (app-two) | Option **6 - Import a test product catalogue (orders.csv)**, behind the flag; creates the real DAO only in the constructors used by `Main` |
 
 The importer is in `shared-library` (not in `app-two`) because Mockito is only in the build of `shared-library`.
 
@@ -309,12 +312,16 @@ What each step must deliver, not how to write it. At the end of each step, from 
 
 ### Step 1 · #136 · Acceptance tests first (TDD)
 
+**Done:** commit `676988f`.
+
 * Write the test classes listed in [Automated tests](#automated-tests) **before** the code.
 * Create only what the tests need to compile: the records complete, and the classes with empty methods that throw `UnsupportedOperationException`.
 * Each test class (or test, for option 6) gets `@Disabled("USLP09 in progress: enabled in #...")`, so `main` has no failing tests. Each later step removes the `@Disabled` of its tests.
 * **Done when:** the build passes with the new tests shown as *skipped*, and they fail if run without `@Disabled` (Red phase). Updated on 13/11 to the forum answers (R1 to R7).
 
 ### Step 2 · #137 · Read the distinct products of the store
+
+**Done:** commit `853ec78`.
 
 * `ProductCatalogueReader.read(Path ordersFile, String storeName)`:
   1. reads every line of the file and skips the header and empty lines;
@@ -327,6 +334,8 @@ What each step must deliver, not how to write it. At the end of each step, from 
 * **Done when:** `ProductCatalogueReaderTest` passes with the expected Worten catalogue and its 8 warnings.
 
 ### Step 3 · #138 · Database: column, functions and anonymous-block tests
+
+**Done:** commit `9f04080`.
 
 * Apply the [Database changes](#database-changes-nfr07) in `database/02-schema.sql`.
 * One file per function in `database/functions/`, following the [contract](#plsql-functions-contract) and the conventions of `doc/NFR08/readme.md` (`fn_` names, `p_` parameters, `RAISE_APPLICATION_ERROR`, **no commit**). Use `fn_get_shops_by_level.sql` as an example of a function that returns a cursor.
@@ -341,12 +350,16 @@ What each step must deliver, not how to write it. At the end of each step, from 
 
 ### Step 4 · #139 · DAO with Mockito unit tests
 
+**Done:** commit `4c8e77e`.
+
 * `JdbcProductCatalogueDao` extends `PlsqlDao` (see the examples in `doc/NFR08/readme.md`):
   * `findShopsByName` is one `callForList` of `fn_find_shops_by_name`, each row mapped to a `MallShop`;
   * `saveCatalogue` runs **all** the `fn_save_product` calls inside one `inTransaction` (D1); the cooling is passed as 1/0; 1 counts as created, 0 as updated.
 * **Done when:** `JdbcProductCatalogueDaoTest` passes (no Oracle needed).
 
 ### Step 5 · #140 · Importer and back-office option
+
+**Done:** commit `6593a52`.
 
 * `ProductCatalogueImporter`:
   * `findShops(shopName)`: the shops with that name (trimmed), from the DAO (R3);
@@ -358,7 +371,7 @@ What each step must deliver, not how to write it. At the end of each step, from 
 ### Step 6 · #141 · Documentation
 
 * This readme: tick the ACs, update the status and the validation results.
-* `sequence-diagram.puml` (source below) and its SVG with `plantuml` or `./generate-diagrams.sh`.
+* `sequence-diagram.puml` and its SVG with `plantuml` or `./generate-diagrams.sh`.
 * `doc/readme.md` (Assigned Work) and `doc/ai-usage-log.md`.
 
 ---
@@ -394,18 +407,22 @@ Run the back-office from `JavaApp/`, with Oracle XE running and the functions cr
 mvn -pl app-two -am compile exec:java -Dexec.mainClass=com.example.apptwo.Main
 ```
 
-| Scenario ID | Steps | Expected Result |
-| :--- | :--- | :--- |
-| VAL-01 | Option 6, `Worten`, `2`, Enter, Enter | 8 warnings; `20 product(s) in the file, 20 new, 0 updated.`; the table of [Worten](#expected-catalogue-of-worten-for-the-tests) |
-| VAL-02 | VAL-01 again | `0 new, 20 updated.` |
-| VAL-03 | In SQL, change the price of one Worten product, then VAL-01 again | That product keeps the new price (R5) |
-| VAL-04 | Option 6, `Worten`, `9` | `Invalid choice.` |
-| VAL-05 | Option 6, `fnac`, Enter, Enter | No choice asked (D7); 23 products in the FNAC shop |
-| VAL-06 | Option 6, `FNAC`, `Worten`, Enter | The 20 Worten products in the FNAC shop (R7) |
-| VAL-07 | Option 6, `FNAC`, `Pingo Doce`, Enter | `Pingo Doce is not a shop of the mall: its lines are ignored.` |
-| VAL-08 | Option 6, `Nope` / Enter (no name) | `Shop not found: Nope` / `No shop name given.` |
-| VAL-09 | In SQL: `SELECT name, weight, volume, price, stock, refrigerated FROM PRODUCT WHERE shop_id = <Worten> ORDER BY name;` | 20 rows, price 10, stock 5; *Queijo* 0.9 kg, 1.4 l, refrigerated 1 |
-| VAL-10 | Run with `-Dfeature.importProducts=false`, option 6 | `This feature is not available yet.` |
+Run by the DEV on 2026-11-18, on the local Oracle XE (Docker) after `02`, `03` and `04`. In this database Worten is **one** shop (`way/1368168053`, base data), so VAL-01 to VAL-04 have no choice (Known Limitations); the base data already had 2 Worten products (*Televisor 55* with price 0 and stock 0).
+
+| Scenario ID | Steps | Expected Result | Result |
+| :--- | :--- | :--- | :--- |
+| VAL-01 | Option 6, `Worten` (`2` when there are two), Enter, Enter | 8 warnings; `20 product(s) in the file, 20 new, 0 updated.`; the table of [Worten](#expected-catalogue-of-worten-for-the-tests) | 🟢 8 warnings, the 20 products with the values of the table; `18 new, 2 updated` (the 2 of the base data) |
+| VAL-02 | VAL-01 again | `0 new, 20 updated.` | 🟢 `0 new, 20 updated.` and `Updated products: new weight, volume and cooling; price and stock kept.` |
+| VAL-03 | In SQL, change the price of one Worten product, then VAL-01 again | That product keeps the new price (R5) | 🟢 *Livros* set to price 25 and stock 2; after the import it still has 25 and 2 |
+| VAL-04 | Option 6, `Worten`, `9` | `Invalid choice.` | ⏳ Not possible on this database (one Worten); covered by `option6ListsTheShopsWithTheSameName` |
+| VAL-05 | Option 6, `fnac`, Enter, Enter | No choice asked (D7); 23 products in the FNAC shop | 🟢 No choice; `Catalogue of FNAC (way/1368109332): 23 product(s) in the file`; 23 products in shop 3 |
+| VAL-06 | Option 6, `FNAC`, `Worten`, Enter | The 20 Worten products in the FNAC shop (R7) | 🟢 `Catalogue of FNAC ...: 20 product(s) in the file, 0 new, 20 updated.`: the 20 names already existed in FNAC, so they took the values of the Worten lines |
+| VAL-07 | Option 6, `FNAC`, `Pingo Doce`, Enter | `Pingo Doce is not a shop of the mall: its lines are ignored.` | 🟢 Same message |
+| VAL-08 | Option 6, `Nope` / Enter (no name) | `Shop not found: Nope` / `No shop name given.` | 🟢 Both messages |
+| VAL-09 | In SQL: `SELECT name, weight, volume, price, stock, refrigerated FROM PRODUCT WHERE shop_id = <Worten> ORDER BY name;` | 20 rows, price 10, stock 5; *Queijo* 0.9 kg, 1.4 l, refrigerated 1 | 🟢 20 rows; *Queijo* 0.9 kg, 1.4 l, refrigerated 1, price 10, stock 5; *Televisor 55* 36 kg, 280 l, price 0 and stock 0 kept from the base data (R5) |
+| VAL-10 | Run with `-Dfeature.importProducts=false`, option 6 | `This feature is not available yet.` | 🟢 Same message |
+
+The PL/SQL functions were checked with their anonymous blocks on 2026-11-16: 5 `PASS` in `test-fn_find_shops_by_name.sql` and 6 `PASS` in `test-fn_save_product.sql`.
 
 ### Automated tests
 
@@ -470,6 +487,8 @@ mvn -pl app-two -am compile exec:java -Dexec.mainClass=com.example.apptwo.Main
 | `option6HiddenByTheFlag` | `System.setProperty(PRODUCTS_FLAG, "false")` (cleared in `@AfterEach`) | `This feature is not available yet.` |
 | `option6NotAvailableWithoutImporter` | 4-parameter constructor | `This feature is not available yet.` |
 
+**Result (2026-11-18, JDK 21):** `mvn -B clean verify` BUILD SUCCESS, with and without the `DB_` variables: `ProductCatalogueReaderTest` 16, `JdbcProductCatalogueDaoTest` 7, `ProductCatalogueImporterTest` 8 and the 10 option 6 tests of `BackOfficeConsoleUITest` pass; no test is disabled.
+
 ### How to run
 
 From the `JavaApp` folder, with JDK 21:
@@ -490,7 +509,7 @@ See Report at [QA & Test Documentation: USLP09](./qa-readme.md) (sub-issue #142,
 ## 🧩 Related Modules & Classes
 
 * `shared-library`: `CatalogueProduct`, `MallShop`, `ProductCatalogueReader`, `CatalogueReadResult`, `ProductCatalogueImporter`, `CatalogueImportResult`, `ProductCatalogueDao`, `CatalogueSaveResult`, `JdbcProductCatalogueDao`, `PlsqlDao`
-* `app-two`: `BackOfficeConsoleUI`
+* `app-two`: `ProductCatalogueUI`, `BackOfficeConsoleUI`
 * `database/`: `02-schema.sql` (`PRODUCT.stock`, unique index), `04-functions.sql`, `functions/fn_find_shops_by_name.sql`, `functions/fn_save_product.sql`, `tests/test-fn_find_shops_by_name.sql`, `tests/test-fn_save_product.sql`
 * `data/orders.csv`
 
@@ -500,66 +519,9 @@ See Report at [QA & Test Documentation: USLP09](./qa-readme.md) (sub-issue #142,
 
 ![Sequence diagram](sequence-diagram.svg)
 
-(Source: `sequence-diagram.puml`, to be created in #141 from the source below.)
+(Source: `sequence-diagram.puml`)
 
-```plantuml
-@startuml
-title USLP09 - Import a test product catalogue for a shop
-
-actor Merchant
-participant ":BackOfficeConsoleUI" as UI
-participant ":ProductCatalogueImporter" as Importer
-participant ":ProductCatalogueReader" as Reader
-participant ":JdbcProductCatalogueDao" as Dao
-database "Oracle XE" as DB
-
-Merchant -> UI : option 6
-UI --> Merchant : Shop name?
-Merchant -> UI : shopName
-UI -> Importer : findShops(shopName)
-Importer -> Dao : findShopsByName(shopName)
-Dao -> DB : fn_find_shops_by_name(p_shop_name)
-DB --> Dao : cursor (shop_id, shop_name, level_number, source_id)
-Dao --> Importer : shops : List<MallShop>
-Importer --> UI : shops
-
-alt no shop
-  UI --> Merchant : Shop not found: shopName
-else several shops (R3)
-  UI --> Merchant : 1 - Worten | level 0 | way/...\n2 - Worten | level 0 | way/...
-  Merchant -> UI : choice
-end
-
-UI --> Merchant : Store name to filter orders.csv [shop name]?
-Merchant -> UI : Enter / storeName (R7)
-UI --> Merchant : Orders file [data/orders.csv]?
-Merchant -> UI : Enter / path
-UI -> Importer : importCatalogue(shopId, storeName, file)
-Importer -> Dao : findShopsByName(storeName)
-Dao -> DB : fn_find_shops_by_name(p_shop_name)
-
-alt store not in the mall (R4)
-  Importer --> UI : storeNotInMall()
-  UI --> Merchant : storeName is not a shop of the mall: its lines are ignored.
-else store in the mall
-  Importer -> Reader : read(file, storeName)
-  Reader --> Importer : CatalogueReadResult(products, errors, warnings)
-  opt products not empty
-    Importer -> Dao : saveCatalogue(shopId, products, 10.0, 5)
-    group one transaction (D1)
-      loop each product
-        Dao -> DB : fn_save_product(shop, name, weight, volume, cooling, 10, 5)
-        DB --> Dao : 1 created / 0 updated (R5)
-      end
-      Dao -> DB : commit
-    end
-    Dao --> Importer : CatalogueSaveResult(created, updated)
-  end
-  Importer --> UI : CatalogueImportResult
-  UI --> Merchant : warnings, problems, summary and table of products
-end
-@enduml
-```
+Every arrow is a call in the code of option 6, in the order it happens; the notes say what each step checks.
 
 ---
 
@@ -569,28 +531,32 @@ end
 * The file has no quantity column, so the worst case (R1) may take the values of a line with several units (for example *Televisor 55* at Worten: 36 kg, the line with two units). Applied as the client asked.
 * Until the GeoJSON import keeps the two Worten as two shops (USLP06/USLP07), the database has one Worten, and the choice of R3 shows only one.
 * The choice lists the shops by level and map identifier; the shop number ("ref") is not used because only 7 of the 197 shops of the map have it (forum, 02/11).
+* The products of the base data (`03-base-data.sql`) do not set `stock`, so they have 0; an import keeps it (R5), as for any product already in the shop.
+* A filter of another store (R7) updates the products of the chosen shop that have the same name, with the values of the other store (VAL-06).
+* The summary counts new and updated products, but the table does not say which ones were updated.
 
 ---
 
 ## 🤖 Generative AI Use
 
-* **Tool:** Claude.
-* **Purpose:** Analysis of `orders.csv` and of the forum answers, and support for the design, the tests and the documentation of this story.
+* **Tool:** Claude (Claude Code).
+* **Purpose:** Analysis of `orders.csv` and of the forum answers, the design, the code, the tests, the PL/SQL functions, the sequence diagram and this readme, written with Claude Code and explained to the author.
+* **Checked by the author:** every sub-issue run with `mvn clean verify` before its commit, the anonymous blocks run on Oracle XE, and the validation scenarios above run in the back-office. Declared in [`doc/ai-usage-log.md`](../ai-usage-log.md).
 
 ---
 
 ### 🏁 Definition of Done (DoD)
 
 * [ ] **Acceptance Criteria verified** by someone other than the author, and the result registered in `qa-readme.md`.
-* [ ] **Javadoc and unit tests (TDD)** written and passing (`mvn clean verify`).
-* [ ] **Unfinished code behind a feature flag** (`feature.importProducts`), no failing tests in `main`.
-* [ ] **Runs on the local Oracle XE** with no errors; every PL/SQL function tested with an anonymous block (NFR10).
-* [ ] **Java access through DAO and PL/SQL API only:** no stored procedures, no Oracle collections or records (NFR08, NFR09).
-* [ ] **Java unit tests isolate the database with Mockito** (NFR11).
-* [ ] **Data model and data dictionary updated** (NFR07).
-* [ ] **Available from the back-office menu** (option 6).
-* [ ] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG).
-* [ ] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
-* [ ] **Generative AI use declared** (§3.6).
+* [x] **Javadoc and unit tests (TDD)** written and passing (`mvn clean verify`).
+* [x] **Unfinished code behind a feature flag** (`feature.importProducts`), no failing tests in `main`.
+* [x] **Runs on the local Oracle XE** with no errors; every PL/SQL function tested with an anonymous block (NFR10).
+* [x] **Java access through DAO and PL/SQL API only:** no stored procedures, no Oracle collections or records (NFR08, NFR09).
+* [x] **Java unit tests isolate the database with Mockito** (NFR11).
+* [ ] **Data model and data dictionary updated** (NFR07): `02-schema.sql`, `ddl.sql`, USBD04 readme, glossary and domain model done; the ER diagram of USBD04 still to update.
+* [x] **Available from the back-office menu** (option 6).
+* [ ] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG): readme and diagram done (#141); `qa-readme.md` with #142.
+* [ ] **Assigned Work** table in `doc/readme.md` updated (DEV and QA): DEV done; QA when #142 is assigned.
+* [x] **Generative AI use declared** (§3.6).
 * [ ] **Working hours registered** and sub-issues closed.
 * [ ] **Status updated** to *Done* and the issue closed.

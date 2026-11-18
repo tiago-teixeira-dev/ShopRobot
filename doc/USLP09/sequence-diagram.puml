@@ -1,0 +1,72 @@
+@startuml
+title USLP09 - Import a test product catalogue for a shop
+
+actor Merchant
+participant ":BackOfficeConsoleUI" as BO
+participant ":ProductCatalogueUI" as UI
+participant ":ProductCatalogueImporter" as Importer
+participant ":ProductCatalogueReader" as Reader
+participant ":JdbcProductCatalogueDao" as Dao
+database "Oracle XE" as DB
+
+Merchant -> BO : option 6
+note right of BO : feature.importProducts = false, or no importer\n-> "This feature is not available yet."
+BO -> UI : run()
+activate UI
+UI --> Merchant : Shop name?
+Merchant -> UI : shopName
+note right of UI : empty -> "No shop name given."
+UI -> Importer : findShops(shopName)
+Importer -> Dao : findShopsByName(shopName)
+Dao -> DB : fn_find_shops_by_name(p_shop_name)
+DB --> Dao : cursor (shop_id, shop_name, level_number, source_id)
+Dao --> Importer : List<MallShop>
+Importer --> UI : shops
+
+alt no shop
+  UI --> Merchant : Shop not found: shopName
+else one shop (D7)
+  note right of UI : chosen without asking
+else several shops (R3)
+  UI --> Merchant : 1 - Worten | level 0 | way/...\n2 - Worten | level 0 | way/...
+  Merchant -> UI : choice
+  note right of UI : invalid -> "Invalid choice."
+end
+
+UI --> Merchant : Store name to filter orders.csv [shop name]?
+Merchant -> UI : Enter / storeName (R7)
+UI --> Merchant : Orders file [data/orders.csv]?
+Merchant -> UI : Enter / path
+UI -> Importer : importCatalogue(shopId, storeName, file)
+activate Importer
+Importer -> Dao : findShopsByName(storeName)
+Dao -> DB : fn_find_shops_by_name(p_shop_name)
+
+alt store not in the mall (R4, D2)
+  Importer --> UI : storeNotInMall()
+  UI --> Merchant : storeName is not a shop of the mall: its lines are ignored.
+else store in the mall
+  Importer -> Reader : read(file, storeName)
+  note right of Reader
+    distinct products of the store, worst case:
+    highest weight, highest volume, cooling if any line (R1);
+    one warning per product with different values (R2)
+  end note
+  Reader --> Importer : CatalogueReadResult(products, errors, warnings)
+  opt products not empty
+    Importer -> Dao : saveCatalogue(shopId, products, 10.0, 5)
+    group one transaction (D1)
+      loop each product
+        Dao -> DB : fn_save_product(shop, name, weight, volume, cooling, 10, 5)
+        DB --> Dao : 1 created / 0 updated, price and stock kept (R5)
+      end
+      Dao -> DB : commit
+    end
+    Dao --> Importer : CatalogueSaveResult(created, updated)
+  end
+  Importer --> UI : CatalogueImportResult
+  deactivate Importer
+  UI --> Merchant : warnings, problems, summary (new / updated) and table of products
+end
+deactivate UI
+@enduml
