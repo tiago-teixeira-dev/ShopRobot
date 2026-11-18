@@ -1,5 +1,6 @@
 package com.example.appone.ui;
 
+import com.example.dao.DaoException;
 import com.example.dao.ProductDao;
 import com.example.domain.Customer;
 import com.example.domain.MallShop;
@@ -77,6 +78,10 @@ public class ProductBrowserUI {
             if (code == 0) {
                 return;
             }
+            if (code < 0) {
+                out.println("Enter a product code from the list.");
+                continue;
+            }
             openProduct(shop, code);
         }
     }
@@ -92,8 +97,12 @@ public class ProductBrowserUI {
         showDetails(product);
         int quantity = askQuantity(product.stock());
         if (quantity > 0) {
-            productDao.addToCart(customer.getCustomerId(), product.productId(), quantity);
-            out.println("Added " + quantity + " x " + product.name() + " to your cart.");
+            try {
+                productDao.addToCart(customer.getCustomerId(), product.productId(), quantity);
+                out.println("Added " + quantity + " x " + product.name() + " to your cart.");
+            } catch (DaoException e) {
+                out.println("Could not add: your cart would have more than the " + product.stock() + " units in stock.");
+            }
         }
     }
 

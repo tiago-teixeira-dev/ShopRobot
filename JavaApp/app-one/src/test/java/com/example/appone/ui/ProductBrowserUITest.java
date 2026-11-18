@@ -1,5 +1,6 @@
 package com.example.appone.ui;
 
+import com.example.dao.DaoException;
 import com.example.dao.ProductDao;
 import com.example.domain.Customer;
 import com.example.domain.MallShop;
@@ -13,8 +14,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -35,6 +38,8 @@ class ProductBrowserUITest {
         private final List<String> prefixes = new ArrayList<>();
 
         private final List<String> added = new ArrayList<>();
+
+        private final Map<Integer, Integer> cart = new HashMap<>();
 
         @Override
         public List<MallShop> findShops() {
@@ -63,10 +68,16 @@ class ProductBrowserUITest {
             return products.stream().filter(p -> p.productId() == productId).findFirst();
         }
 
+        /** Like fn_add_to_cart: fails when the cart would have more than the stock of 5. */
         @Override
         public int addToCart(String customerId, int productId, int quantity) {
+            int total = cart.getOrDefault(productId, 0) + quantity;
+            if (total > 5) {
+                throw new DaoException("ORA-20004: Only 5 units in stock.", null);
+            }
+            cart.put(productId, total);
             added.add(customerId + "," + productId + "," + quantity);
-            return quantity;
+            return total;
         }
     }
 
@@ -167,5 +178,22 @@ class ProductBrowserUITest {
         assertTrue(out.contains("Enter a whole number greater than 0."));
         assertTrue(out.contains("Only 5 units in stock."));
         assertTrue(dao.added.isEmpty());
+    }
+
+    @Test
+    void ac5_moreThanTheStockWithTheCartIsReportedAndTheProcessContinues() {
+        String out = run("1\n\n12\n2\n\n12\n4\n\n0\n0\n");
+
+        assertEquals(List.of("C0001,12,2"), dao.added);
+        assertTrue(out.contains("Could not add: your cart would have more than the 5 units in stock."));
+        assertEquals(3, count(out, "FNAC has 3 products."));
+    }
+
+    @Test
+    void emptyProductCodeAsksForACodeFromTheList() {
+        String out = run("1\n\n\n\n0\n0\n");
+
+        assertTrue(out.contains("Enter a product code from the list."));
+        assertTrue(!out.contains("not found"));
     }
 }
