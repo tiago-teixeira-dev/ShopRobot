@@ -214,6 +214,37 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
+    @DisplayName("USEI07 - option 10 is hidden when its flag is off")
+    void searchIsHiddenWhenFlagIsOff() {
+        System.setProperty(BackOfficeConsoleUI.SEARCH_FLAG, "false");
+        try {
+            String output = run("10\n0\n");
+            assertTrue(output.contains("10 - Search places by name or type in an id range (BST)"));
+            assertTrue(output.contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty(BackOfficeConsoleUI.SEARCH_FLAG);
+        }
+    }
+
+    @Test
+    @DisplayName("USEI07 - option 10 before option 8 asks to load the map first")
+    void option10WithoutMapAsksToLoadIt() {
+        assertTrue(run("10\n0\n").contains("Load the map first (option 8)."));
+    }
+
+    @Test
+    @DisplayName("USEI07 - option 10 uses the tree of option 8 and finds a place by name, with no database")
+    void option10SearchesTheLoadedMap() {
+        String output = run("8\n../data/export-norteshopping.geojson\n\n"
+                + "10\nway/1368109297\nway/1368109297\n1\nO Boticário\n0\n0\n");
+
+        assertTrue(output.contains("1 place(s) selected."), output);
+        assertTrue(output.contains("1 place(s) found."), output);
+        assertTrue(output.contains("O Boticário"), output);
+        assertTrue(output.contains("Goodbye!"));
+    }
+
+    @Test
     void endOfInputStopsTheMenu() {
         // Must return instead of waiting forever when there is no more input.
         assertTrue(run("").contains("Option: "));

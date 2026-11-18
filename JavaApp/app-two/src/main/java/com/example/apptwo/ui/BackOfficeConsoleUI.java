@@ -52,6 +52,9 @@ public class BackOfficeConsoleUI {
     /** Feature flag of the search of amenities and shops in a 3D region (USEI09). Enabled by default. */
     public static final String REGION_SEARCH_FLAG = "feature.regionSearch";
 
+    /** Feature flag of the search of places by name or type in an id range (USEI07). Enabled by default. */
+    public static final String SEARCH_FLAG = "feature.indoorSearch";
+
     /** File proposed when the user presses Enter without typing a path. */
     static final String DEFAULT_FILE = "data/export-norteshopping.geojson";
 
@@ -179,6 +182,7 @@ public class BackOfficeConsoleUI {
                 case "7" -> importRobots();
                 case "8" -> searchPlaces();
                 case "9" -> searchRegion();
+                case "10" -> searchByNameOrType();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -201,6 +205,7 @@ public class BackOfficeConsoleUI {
         out.println("7 - Import the robot fleet (CSV)");
         out.println("8 - Load the map places and search by id (BST)");
         out.println("9 - Find amenities and shops in a 3D region (KD-Tree)");
+        out.println("10 - Search places by name or type in an id range (BST)");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -263,6 +268,18 @@ public class BackOfficeConsoleUI {
             return;
         }
         regionSearch.run();
+    }
+
+    /**
+     * Selects the places of an id range from the tree of option 8 and searches them by name
+     * or type (USEI07). It needs no database; the map must be loaded first with option 8.
+     */
+    private void searchByNameOrType() {
+        if ("false".equalsIgnoreCase(System.getProperty(SEARCH_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new IndoorSearchUI(in, out, indoorPlaces.places().orElse(null)).run();
     }
 
     /**
