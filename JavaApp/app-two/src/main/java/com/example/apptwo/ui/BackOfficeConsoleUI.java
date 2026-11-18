@@ -6,6 +6,7 @@ import com.example.apptwo.importer.JsonReadException;
 import com.example.apptwo.importer.RobotCsvReader;
 import com.example.apptwo.importer.ShoppingImporter;
 import com.example.dao.DatabaseConfig;
+import com.example.dao.JdbcProductCatalogueDao;
 import com.example.dao.JdbcRobotDao;
 import com.example.dao.JdbcShoppingImportDao;
 import com.example.domain.Robot;
@@ -13,6 +14,7 @@ import com.example.domain.StationService;
 import com.example.domain.StationStatus;
 import com.example.domain.SystemData;
 import com.example.importer.ProductCatalogueImporter;
+import com.example.importer.ProductCatalogueReader;
 import com.example.indoor.IndoorMapReader;
 import com.example.planning.PendingOrderQueue;
 
@@ -82,7 +84,7 @@ public class BackOfficeConsoleUI {
     public BackOfficeConsoleUI(SystemData systemData) {
         this(System.in, System.out,
                 new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
-                systemData);
+                systemData, databaseCatalogueImporter());
     }
 
     /**
@@ -102,7 +104,19 @@ public class BackOfficeConsoleUI {
     public BackOfficeConsoleUI(InputStream in, PrintStream out) {
         this(in, out,
                 new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
-                new SystemData());
+                new SystemData(), databaseCatalogueImporter());
+    }
+
+    /**
+     * The importer of option 6 (USLP09) on the application database. Only the constructors used by
+     * {@code Main} call it: {@code DatabaseConfig.getDataSource()} fails when the {@code DB_} variables
+     * are not set, as in the unit tests and the nightly build.
+     *
+     * @return the importer of the test product catalogue
+     */
+    private static ProductCatalogueImporter databaseCatalogueImporter() {
+        return new ProductCatalogueImporter(new JdbcProductCatalogueDao(DatabaseConfig.getDataSource()),
+                new ProductCatalogueReader());
     }
 
     /**
@@ -161,6 +175,7 @@ public class BackOfficeConsoleUI {
                 case "3" -> pendingOrders.run();
                 case "4" -> orderAssignment.assignToOneRobot();
                 case "5" -> orderAssignment.splitAcrossRobots();
+                case "6" -> importCatalogue();
                 case "7" -> importRobots();
                 case "8" -> searchPlaces();
                 case "9" -> searchRegion();
@@ -182,6 +197,7 @@ public class BackOfficeConsoleUI {
         out.println("3 - Pending orders queue");
         out.println("4 - Assign an order to one robot");
         out.println("5 - Split an order across robots");
+        out.println("6 - Import a test product catalogue (orders.csv)");
         out.println("7 - Import the robot fleet (CSV)");
         out.println("8 - Load the map places and search by id (BST)");
         out.println("9 - Find amenities and shops in a 3D region (KD-Tree)");
@@ -210,6 +226,19 @@ public class BackOfficeConsoleUI {
             return;
         }
         printResult(result);
+    }
+
+    /**
+     * Imports the test product catalogue of a shop from orders.csv (USLP09). Not available when the
+     * flag is off or when the UI was created without a catalogue importer (unit tests).
+     */
+    private void importCatalogue() {
+        if (catalogueImporter == null
+                || "false".equalsIgnoreCase(System.getProperty(PRODUCTS_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new ProductCatalogueUI(in, out, catalogueImporter).run();
     }
 
     /**

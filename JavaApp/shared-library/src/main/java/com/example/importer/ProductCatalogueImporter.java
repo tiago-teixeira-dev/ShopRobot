@@ -1,5 +1,6 @@
 package com.example.importer;
 
+import com.example.dao.CatalogueSaveResult;
 import com.example.dao.ProductCatalogueDao;
 import com.example.domain.MallShop;
 
@@ -42,7 +43,7 @@ public class ProductCatalogueImporter {
      * @return the shops with that name; empty if there is none
      */
     public List<MallShop> findShops(String shopName) {
-        throw new UnsupportedOperationException("USLP09: implemented in #140");
+        return dao.findShopsByName(shopName.trim());
     }
 
     /**
@@ -55,6 +56,18 @@ public class ProductCatalogueImporter {
      * @throws IOException if the file cannot be read
      */
     public CatalogueImportResult importCatalogue(int shopId, String storeName, Path ordersFile) throws IOException {
-        throw new UnsupportedOperationException("USLP09: implemented in #140");
+        String store = storeName.trim();
+        // D2: a store that is not a shop of the mall is ignored before reading the file (forum, 30/10)
+        if (dao.findShopsByName(store).isEmpty()) {
+            return CatalogueImportResult.storeNotInMall();
+        }
+        CatalogueReadResult read = reader.read(ordersFile, store);
+        if (read.products().isEmpty()) {
+            return new CatalogueImportResult(true, read.products(), 0, 0, read.errors(), read.warnings());
+        }
+        // D3: the defaults are used only for the new products; the DAO keeps the price and stock of the others
+        CatalogueSaveResult saved = dao.saveCatalogue(shopId, read.products(), DEFAULT_PRICE, DEFAULT_STOCK);
+        return new CatalogueImportResult(true, read.products(), saved.created(), saved.updated(),
+                read.errors(), read.warnings());
     }
 }

@@ -14,7 +14,6 @@ import com.example.domain.CatalogueProduct;
 import com.example.importer.ProductCatalogueImporter;
 import com.example.importer.ProductCatalogueReader;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -254,14 +253,12 @@ class BackOfficeConsoleUITest {
     // ---------- USLP09: option 6, import a test product catalogue ----------
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 AC1 - the menu shows option 6")
     void menuShowsOption6() {
         assertTrue(runWithCatalogue("0\n").contains("6 - Import a test product catalogue"));
     }
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 AC1/forum 02/11 - two shops with the same name are listed with their level and map id")
     void option6ListsTheShopsWithTheSameName() {
         // Worten, then an invalid choice: back to the menu
@@ -273,7 +270,6 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 AC1/AC3 - option 6 imports the products into the chosen shop")
     void option6ImportsTheCatalogue() throws IOException {
         Path file = wortenOrdersFile();
@@ -289,7 +285,6 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 forum 30/10 - the products with different values are shown as warnings")
     void option6ShowsTheWarnings() throws IOException {
         Path file = wortenOrdersFile();
@@ -301,7 +296,6 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 forum 11/11 - the store of the filter can be another shop than the chosen one")
     void option6FilterCanBeAnotherShop() throws IOException {
         Path file = wortenOrdersFile();
@@ -315,7 +309,6 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 forum 30/10 - a store of orders.csv that is not a shop of the mall is ignored")
     void option6StoreNotInTheMallIsIgnored() throws IOException {
         Path file = wortenOrdersFile();
@@ -326,14 +319,12 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 - a shop that is not in the database gives Shop not found")
     void option6ShopNotFound() {
         assertTrue(runWithCatalogue("6\nNope\n0\n").contains("Shop not found: Nope"));
     }
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 - an empty shop name gives a message and goes back to the menu")
     void option6EmptyName() {
         String output = runWithCatalogue("6\n\n0\n");
@@ -343,7 +334,6 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 DoD - option 6 is hidden when the feature flag is off")
     void option6HiddenByTheFlag() {
         System.setProperty(BackOfficeConsoleUI.PRODUCTS_FLAG, "false");
@@ -352,7 +342,6 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @Disabled("USLP09 in progress: enabled with option 6 (#140)")
     @DisplayName("USLP09 - without a catalogue importer (4-parameter constructor) option 6 is not available")
     void option6NotAvailableWithoutImporter() {
         assertTrue(run("6\n0\n").contains("This feature is not available yet."));

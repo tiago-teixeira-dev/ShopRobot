@@ -4,7 +4,6 @@ import com.example.dao.CatalogueSaveResult;
 import com.example.dao.ProductCatalogueDao;
 import com.example.domain.MallShop;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -19,7 +18,6 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /** Tests {@link ProductCatalogueImporter} with the DAO mocked by Mockito and the real reader. */
-@Disabled("USLP09 in progress: enabled with the importer (#140)")
 class ProductCatalogueImporterTest {
 
     private static final String HEADER =

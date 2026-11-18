@@ -174,10 +174,14 @@ Warning: Livros: different values in the file, kept 6.4 kg, 10.0 l, no cooling
 Warning: Queijo: different values in the file, kept 0.9 kg, 1.4 l, cooling
 ...
 Catalogue of Worten (way/1368388223): 20 product(s) in the file, 20 new, 0 updated.
-Product                   Weight (kg) Volume (L) Cooling Price (€) Stock
-Brinquedo                        5.40      27.00 no          10.00     5
+Product                   Weight (kg) Volume (L) Cooling
+Brinquedo                        5.40      27.00 no
 ...
+Televisor 55                    36.00     280.00 no
+New products: price 10.00 euros, stock 5 units.
 ```
+
+When some products were already in the shop, the summary counts them as updated and a last line says `Updated products: new weight, volume and cooling; price and stock kept.` The table has no price or stock column, because an updated product keeps its own (R5).
 
 | Situation | Message |
 | :--- | :--- |
@@ -192,7 +196,7 @@ Brinquedo                        5.40      27.00 no          10.00     5
 | Database error | `Error: <message of the DaoException>` (nothing is saved) |
 | Option disabled | `This feature is not available yet.` |
 
-The first lines of the table above are fixed by the tests of option 6 (`BackOfficeConsoleUITest`); the table of products is the format proposed for #140.
+The messages of the table above are fixed by the tests of option 6 (`BackOfficeConsoleUITest`). The code of option 6 is `ProductCatalogueUI` (app-two), called by `BackOfficeConsoleUI` (#140).
 
 ### Expected catalogue of Worten (for the tests)
 
