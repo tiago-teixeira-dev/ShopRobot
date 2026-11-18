@@ -177,4 +177,39 @@ class IndoorFeatureTreeTest {
         assertEquals(minimumHeight(296), tree.height());
         assertEquals("Worten", tree.findById("way/1368168053").orElseThrow().getName());
     }
+
+    // ---------------------------------------------------------------- USEI07 AC1
+
+    @Test
+    @DisplayName("USEI07 AC1 - the places of an id range, both limits included, in id order")
+    void AC1_rangeIncludesBothLimits() {
+        IndoorFeatureTree tree = IndoorFeatureTree.build(places(20));
+
+        List<IndoorFeature> selected = tree.inRange("id-005", "id-008");
+
+        assertEquals(List.of("id-005", "id-006", "id-007", "id-008"), ids(selected));
+    }
+
+    @Test
+    @DisplayName("USEI07 AC1 - a range with no places, or with the first id after the second, is empty")
+    void AC1_rangeOutsideIsEmpty() {
+        IndoorFeatureTree tree = IndoorFeatureTree.build(places(20));
+
+        assertTrue(tree.inRange("zzz-000", "zzz-999").isEmpty());
+        assertTrue(tree.inRange("id-008", "id-005").isEmpty());
+    }
+
+    @Test
+    @DisplayName("USEI07 AC1 - the range gives the same place objects that are in the tree")
+    void AC1_rangeGivesTheOriginalPlaces() {
+        List<IndoorFeature> places = places(20);
+        IndoorFeatureTree tree = IndoorFeatureTree.build(places);
+
+        List<IndoorFeature> selected = tree.inRange("id-000", "id-019");
+
+        assertEquals(20, selected.size());
+        for (int i = 0; i < 20; i++) {
+            assertSame(places.get(i), selected.get(i));
+        }
+    }
 }

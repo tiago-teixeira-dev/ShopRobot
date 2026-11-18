@@ -150,4 +150,40 @@ public class IndoorFeatureTree {
         result.add(node.feature);
         inOrder(node.right, result);
     }
+
+    /**
+     * The places whose id is between {@code fromId} and {@code toId}, both included, in id order (USEI07, AC1).
+     * The subtrees that are completely outside the range are not visited.
+     *
+     * @param fromId the smallest id, included
+     * @param toId   the biggest id, included
+     * @return the places, in id order; empty if {@code fromId} is after {@code toId}
+     */
+    public List<IndoorFeature> inRange(String fromId, String toId) {
+        List<IndoorFeature> result = new ArrayList<>();
+        if(fromId.compareTo(toId) > 0) {
+            return result;
+        }
+        inRange(root, fromId, toId, result);
+        return result;
+    }
+
+    /** Adds to {@code result}, in id order, the places of the subtree whose id is in the range. */
+    private static void inRange(Node node, String fromId, String toId, List<IndoorFeature> result) {
+        if(node == null) {
+            return;
+        }
+        int fromComparision = fromId.compareTo(node.feature.getId());
+        int toComparision = toId.compareTo(node.feature.getId());
+
+        if(fromComparision < 0) {
+            inRange(node.left, fromId, toId, result);
+        }
+        if(fromComparision <= 0 && toComparision >= 0) {
+            result.add(node.feature);
+        }
+        if(toComparision > 0) {
+            inRange(node.right, fromId, toId, result);
+        }
+    }
 }
