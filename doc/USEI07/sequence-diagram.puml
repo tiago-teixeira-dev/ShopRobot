@@ -1,0 +1,71 @@
+@startuml
+title USEI07 - Select the places of an id range and search them by name or type
+
+actor "Retailer Administrator" as RA
+participant "BackOfficeConsoleUI" as BO
+participant "IndoorSearchUI" as UI
+participant "IndoorFeatureSearch" as S
+participant "IndoorFeatureTree" as T
+participant "IndoorNameTree" as NT
+participant "IndoorTypeTree" as TT
+participant "BalancedBst" as B
+
+RA -> BO : option 10
+activate BO
+note right of BO : feature.indoorSearch = false\n-> "This feature is not available yet."
+BO -> BO : indoorPlaces.places()
+note right of BO : tree loaded by option 8 (USEI06)
+BO -> UI : new IndoorSearchUI(in, out, places), run()
+activate UI
+note right of UI : places = null\n-> "Load the map first (option 8)."
+
+UI --> RA : First id? Last id?
+RA -> UI : fromId, toId
+UI -> S : select(places, fromId, toId)
+activate S
+note right of S : missing id or fromId after toId\n-> IllegalArgumentException
+S -> T : inRange(fromId, toId)
+activate T
+note right of T : skips the subtrees outside the range (D1)
+T --> S : selected places (same objects)
+deactivate T
+S -> NT : build(selected)
+activate NT
+note right of NT : TreeMap groups the places by name
+NT -> B : build(byName)
+B --> NT : balanced tree, middle key as root (D2)
+deactivate NT
+S -> TT : build(selected)
+activate TT
+note right of TT : one entry per (amenity or shop, level),\nkey TypeLevelKey (D5)
+TT -> B : build(byType)
+B --> TT : balanced tree
+deactivate TT
+S --> UI : search
+deactivate S
+UI --> RA : N place(s) selected.
+
+loop until 0
+  UI --> RA : 1 - by name, 2 - by start of name, 3 - by type, 0 - back
+  RA -> UI : option and text
+  alt 1 - by name
+    UI -> S : findByName(name)
+    S -> NT : findByName(name)
+    NT -> B : get(name)
+  else 2 - by start of name
+    UI -> S : findByPrefix(prefix)
+    S -> NT : findByPrefix(prefix)
+    NT -> B : range(prefix, prefix + '\\uffff') (D4)
+  else 3 - by type, Enter for any level
+    UI -> S : findByType(type) / findByType(type, level)
+    S -> TT : findByType(...)
+    TT -> B : range((type, -inf), (type, +inf)) / get((type, level)) (D6)
+  end
+  B --> UI : places found
+  UI --> RA : "N place(s) found." and one line per place,\nor "No places found."
+end
+
+UI --> BO : back to the menu
+deactivate UI
+deactivate BO
+@enduml
