@@ -155,6 +155,9 @@ public class IndoorFeatureTree {
      * The places whose id is between {@code fromId} and {@code toId}, both included, in id order (USEI07, AC1).
      * The subtrees that are completely outside the range are not visited.
      *
+     * <p>Complexity: O(log n + k) time and O(k) space, n = places in the tree,
+     * k = places in the range.</p>
+     *
      * @param fromId the smallest id, included
      * @param toId   the biggest id, included
      * @return the places, in id order; empty if {@code fromId} is after {@code toId}

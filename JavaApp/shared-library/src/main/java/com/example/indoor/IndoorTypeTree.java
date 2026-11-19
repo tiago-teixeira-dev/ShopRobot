@@ -27,6 +27,10 @@ public class IndoorTypeTree {
     /**
      * Adds one entry per (amenity or shop, level) of each establishment and builds the balanced tree (AC2, AC5).
      *
+     * <p>Complexity: O(t log t) time and O(t) space, t = entries (type, level) added,
+     * at most 2 per level of each place: the {@code TreeMap} groups and sorts the keys,
+     * then {@link BalancedBst#build} is O(t).</p>
+     *
      * @param features the selected places
      * @return the tree of places by type and level
      */
@@ -47,6 +51,9 @@ public class IndoorTypeTree {
 
     /**
      * Adds the place to the list of that key, once.
+     *
+     * <p>Complexity: O(log t) to find the key in the {@code TreeMap}, plus the {@code contains}
+     * on the list of that key, which is short (the places of one type on one level).</p>
      */
     private static void add(SortedMap<TypeLevelKey, List<IndoorFeature>> byType, TypeLevelKey key, IndoorFeature feature) {
         List<IndoorFeature> places = byType.computeIfAbsent(key, k -> new ArrayList<>());
@@ -58,6 +65,9 @@ public class IndoorTypeTree {
     /**
      * Places of that type on any level, without repeated places (AC4, AC5).
      * It is a range from (type, lowest level) to (type, highest level).
+     *
+     * <p>Complexity: O(log t + m) time and O(m) space, m = places returned:
+     * one {@link BalancedBst#range}; the {@code LinkedHashSet} removes the repeated places in O(1) each.</p>
      *
      * @param type the amenity or shop type, in any case
      * @return the places, ordered by level, each one once; empty if none
@@ -79,6 +89,9 @@ public class IndoorTypeTree {
 
     /**
      * Places of that type on that level (AC4).
+     *
+     * <p>Complexity: O(log t + m) time and O(m) space: {@link BalancedBst#get} of one key
+     * and a copy of the list.</p>
      *
      * @param type  the amenity or shop type, in any case
      * @param level the level, for example 0.0 or 1.0

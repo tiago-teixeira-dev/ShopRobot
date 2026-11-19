@@ -30,6 +30,9 @@ public class IndoorNameTree {
     /**
      * Groups the places with a name by their name and builds the balanced tree (AC2).
      *
+     * <p>Complexity: O(k log k) time and O(k) space, k = places given: the {@code TreeMap}
+     * groups and sorts the names, then {@link BalancedBst#build} is O(k).</p>
+     *
      * @param features the selected places
      * @return the tree of places by name
      */
@@ -47,6 +50,9 @@ public class IndoorNameTree {
     /**
      * Places with exactly that name (AC3, AC5).
      *
+     * <p>Complexity: O(log k + m) time and O(m) space, m = places returned:
+     * {@link BalancedBst#get} and a copy of the list.</p>
+     *
      * @param name the name, case-sensitive
      * @return the places with that name, or an empty list
      */
@@ -61,6 +67,9 @@ public class IndoorNameTree {
     /**
      * Places whose name starts with the prefix, in name order (AC3).
      * A prefix is a range: from {@code prefix} to {@code prefix + LAST_CHAR}.
+     *
+     * <p>Complexity: O(log k + m) time and O(m) space, m = places returned:
+     * one {@link BalancedBst#range}.</p>
      *
      * @param prefix the start of the name, case-sensitive
      * @return the matching places, in name order, or an empty list

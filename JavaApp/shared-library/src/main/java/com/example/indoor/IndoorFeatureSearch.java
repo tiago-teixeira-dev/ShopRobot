@@ -26,6 +26,10 @@ public class IndoorFeatureSearch {
     /**
      * Selects the places whose id is in the range and builds both trees with them (AC1, AC2).
      *
+     * <p>Complexity: O(log n + k log k + t log t) time and O(k + t) space, n = places of the
+     * USEI06 tree, k = places selected, t = entries of the type tree:
+     * {@link IndoorFeatureTree#inRange} and the build of both trees.</p>
+     *
      * @param places the tree of USEI06
      * @param fromId the first id, included
      * @param toId   the last id, included
@@ -63,6 +67,8 @@ public class IndoorFeatureSearch {
     }
 
     /**
+     * <p>Complexity: O(log k + m), see {@link IndoorNameTree#findByName}.</p>
+     *
      * @param name the exact name, case-sensitive
      * @return the selected places with that name (AC3)
      * @throws IllegalArgumentException if the name is blank
@@ -72,6 +78,8 @@ public class IndoorFeatureSearch {
     }
 
     /**
+     * <p>Complexity: O(log k + m), see {@link IndoorNameTree#findByPrefix}.</p>
+     *
      * @param prefix the start of the name, case-sensitive
      * @return the selected places whose name starts with the prefix (AC3)
      * @throws IllegalArgumentException if the prefix is blank
@@ -84,6 +92,8 @@ public class IndoorFeatureSearch {
     }
 
     /**
+     * <p>Complexity: O(log t + m), see {@link IndoorTypeTree#findByType(String)}.</p>
+     *
      * @param type the amenity or shop type, in any case
      * @return the selected places of that type on any level (AC4)
      * @throws IllegalArgumentException if the type is blank
@@ -93,6 +103,8 @@ public class IndoorFeatureSearch {
     }
 
     /**
+     * <p>Complexity: O(log t + m), see {@link IndoorTypeTree#findByType(String, double)}.</p>
+     *
      * @param type  the amenity or shop type, in any case
      * @param level the level
      * @return the selected places of that type on that level (AC4)

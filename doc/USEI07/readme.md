@@ -213,6 +213,9 @@ n = places in the USEI06 tree, k = places selected, t = entries of the type tree
 | `BalancedBst.build` | O(e) | O(e) | e entries already sorted; each one becomes one node |
 | `BalancedBst.get` | O(log e) | O(1) | Iterative, from the root |
 | `BalancedBst.range` | O(log e + r) | O(r) | r keys in the range |
+| `BalancedBst.size` | O(1) | O(1) | Kept when the tree is built |
+| `BalancedBst.height`, `isBalanced`, `inOrder` | O(e) | O(log e) / O(log e) / O(e) | One traversal each (used by the tests) |
+| `TypeLevelKey.of`, `compareTo` | O(1) | O(1) | Trim, lower case and comparison of a short type |
 | `IndoorNameTree.build` | O(k log k) | O(k) | `TreeMap` groups and sorts the names, then `BalancedBst.build` |
 | `findByName` | O(log k + m) | O(m) | `get` and a copy of the list |
 | `findByPrefix` | O(log k + m) | O(m) | `range(prefix, prefix + '\uffff')` |
@@ -220,6 +223,9 @@ n = places in the USEI06 tree, k = places selected, t = entries of the type tree
 | `findByType(type, level)` | O(log t + m) | O(m) | `get` of one key |
 | `findByType(type)` | O(log t + m) | O(m) | `range` of all the levels of the type; `LinkedHashSet` removes the repetitions in O(1) each |
 | `IndoorFeatureSearch.select` | O(log n + k log k + t log t) | O(k + t) | `inRange` and both builds |
+| `IndoorFeatureSearch.findByName`, `findByPrefix`, `findByType` | as the tree methods | O(m) | Check the input and call the tree |
+
+The complexity of each method is also written in its Javadoc.
 
 - **Balanced BST (own class):** search and range in O(log + m) with the minimum height (9 for the 264 names of the map, 7 for its 84 type keys); built once, so no rotations are needed.
 - **List of places per key:** keeps several places under one name or type without repeating keys.

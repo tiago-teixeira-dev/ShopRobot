@@ -17,6 +17,8 @@ public record TypeLevelKey(String type, double level) implements Comparable<Type
     /**
      * Creates the key of a type on a level, without caring about upper or lower case (AC4).
      *
+     * <p>Complexity: O(length of the type) for the trim and the lower case.</p>
+     *
      * @param type  the amenity or shop type, as written
      * @param level the level
      * @return the key, with the type trimmed and in lower case
@@ -27,6 +29,8 @@ public record TypeLevelKey(String type, double level) implements Comparable<Type
 
     /**
      * Compares the type first and, for the same type, the level.
+     *
+     * <p>Complexity: O(length of the type); treated as O(1), because the types are short.</p>
      *
      * @param other the other key
      * @return negative, zero or positive, as this key is before, equal to or after the other
