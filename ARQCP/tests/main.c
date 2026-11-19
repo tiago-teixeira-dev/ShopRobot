@@ -48,6 +48,26 @@ void test_trim_string_only_spaces_becomes_empty(void);
 void test_trim_string_empty_string_removes_nothing(void);
 void test_trim_string_null_returns_0(void);
 
+// test_sort_array.c
+void test_sort_array_ascending(void);
+void test_sort_array_descending(void);
+void test_sort_array_keeps_sorted_and_duplicate_values(void);
+void test_sort_array_orders_negative_values(void);
+void test_sort_array_single_element_returns_1(void);
+void test_sort_array_length_0_returns_0(void);
+void test_sort_array_negative_length_returns_0(void);
+void test_sort_array_null_vector_returns_0(void);
+void test_sort_array_invalid_order_returns_0_and_keeps_the_array(void);
+
+// test_median.c
+void test_median_odd_length(void);
+void test_median_even_length_averages_the_two_middle_values(void);
+void test_median_sorts_the_array_in_place(void);
+void test_median_single_element(void);
+void test_median_length_0_returns_0_and_keeps_me(void);
+void test_median_negative_length_returns_0(void);
+void test_median_null_pointer_returns_0(void);
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -95,6 +115,26 @@ int main(void)
     RUN_TEST(test_trim_string_only_spaces_becomes_empty);
     RUN_TEST(test_trim_string_empty_string_removes_nothing);
     RUN_TEST(test_trim_string_null_returns_0);
+
+    // test_sort_array.c
+    RUN_TEST(test_sort_array_ascending);
+    RUN_TEST(test_sort_array_descending);
+    RUN_TEST(test_sort_array_keeps_sorted_and_duplicate_values);
+    RUN_TEST(test_sort_array_orders_negative_values);
+    RUN_TEST(test_sort_array_single_element_returns_1);
+    RUN_TEST(test_sort_array_length_0_returns_0);
+    RUN_TEST(test_sort_array_negative_length_returns_0);
+    RUN_TEST(test_sort_array_null_vector_returns_0);
+    RUN_TEST(test_sort_array_invalid_order_returns_0_and_keeps_the_array);
+
+    // test_median.c
+    RUN_TEST(test_median_odd_length);
+    RUN_TEST(test_median_even_length_averages_the_two_middle_values);
+    RUN_TEST(test_median_sorts_the_array_in_place);
+    RUN_TEST(test_median_single_element);
+    RUN_TEST(test_median_length_0_returns_0_and_keeps_me);
+    RUN_TEST(test_median_negative_length_returns_0);
+    RUN_TEST(test_median_null_pointer_returns_0);
 
     return UNITY_END();
 }
