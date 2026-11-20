@@ -1,7 +1,6 @@
 package com.example.indoor;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,8 +15,7 @@ import static com.example.indoor.FloorCount.SHOP;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Acceptance tests of USEI08, written first (TDD) and disabled until the tree is done. */
-@Disabled("USEI08 in progress: enabled in #179 to #181")
+/** Acceptance tests of USEI08, written first (TDD). */
 class FloorCountTreeTest {
 
     private IndoorFeatureTree mall;

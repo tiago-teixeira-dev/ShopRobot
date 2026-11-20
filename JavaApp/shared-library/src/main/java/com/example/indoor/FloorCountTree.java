@@ -78,22 +78,71 @@ public class FloorCountTree {
 
     /** Number of establishments of that type on that floor, or 0 (AC3). */
     public int countOf(double level, String category, String type) {
-        throw new UnsupportedOperationException("USEI08: done in #181");
+        if (category == null || type == null) {
+            return 0;
+        }
+        FloorCount wanted = new FloorCount(level, category, type, 0);
+        Node current = root;
+        while (current != null) {
+            int side = wanted.compareTo(current.tally);
+            if (side == 0) {
+                return current.tally.getCount();
+            }
+            current = side < 0 ? current.left : current.right;
+        }
+        return 0;
     }
 
     /** All the counts of one floor, by category and type (AC4). */
     public List<FloorCount> floorReport(double level) {
-        throw new UnsupportedOperationException("USEI08: done in #181");
+        List<FloorCount> sameFloor = new ArrayList<>();
+        collectFloor(root, level, sameFloor);
+        return sameFloor;
+    }
+
+    /** In-order walk that only enters the sides that can still have counts of that floor. */
+    private static void collectFloor(Node node, double level, List<FloorCount> sameFloor) {
+        if (node == null) {
+            return;
+        }
+        double nodeFloor = node.tally.getLevel();
+        if (nodeFloor > level) {
+            collectFloor(node.right, level, sameFloor);
+        } else if (nodeFloor < level) {
+            collectFloor(node.left, level, sameFloor);
+        } else {
+            collectFloor(node.left, level, sameFloor);
+            sameFloor.add(node.tally);
+            collectFloor(node.right, level, sameFloor);
+        }
     }
 
     /** Total of one category on one floor (AC4). */
     public int categoryTotal(double level, String category) {
-        throw new UnsupportedOperationException("USEI08: done in #181");
+        int total = 0;
+        for (FloorCount entry : floorReport(level)) {
+            if (entry.getCategory().equals(category)) {
+                total += entry.getCount();
+            }
+        }
+        return total;
     }
 
     /** All the counts by floor (highest first), category and type (AC5). */
     public List<FloorCount> inOrder() {
-        throw new UnsupportedOperationException("USEI08: done in #181");
+        List<FloorCount> summary = new ArrayList<>(size);
+        walkInOrder(root, summary);
+        return summary;
+    }
+
+    /** Left subtree, then the node, then the right subtree. */
+    private static void walkInOrder(Node node, List<FloorCount> summary) {
+        if (node == null) {
+            return;
+        }
+        walkInOrder(node.left, summary);
+        summary.add(node.tally);
+        walkInOrder(node.right, summary);
     }
 
     /** @return the number of counts in the tree */
