@@ -245,6 +245,36 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
+    @DisplayName("USEI10 - option 12 is hidden when its flag is off")
+    void nearestIsHiddenWhenFlagIsOff() {
+        System.setProperty(BackOfficeConsoleUI.NEAREST_FLAG, "false");
+        try {
+            String output = run("12\n0\n");
+            assertTrue(output.contains("12 - Find the nearest amenity or shop of a type (KD-Tree)"));
+            assertTrue(output.contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty(BackOfficeConsoleUI.NEAREST_FLAG);
+        }
+    }
+
+    @Test
+    @DisplayName("USEI10 - option 12 before option 8 asks to load the map first")
+    void option12WithoutMapAsksToLoadIt() {
+        assertTrue(run("12\n0\n").contains("Load the map first (option 8)."));
+    }
+
+    @Test
+    @DisplayName("USEI10 - option 12 uses the places of option 8 and finds the nearest restaurant, with no database")
+    void option12FindsTheNearestPlace() {
+        String output = run("8\n../data/export-norteshopping.geojson\n\n"
+                + "12\nrestaurant\n1\n-8.6555 41.1805 0\n\n0\n");
+
+        assertTrue(output.contains("establishment point(s)"), output);
+        assertTrue(output.contains("Nearest: "), output);
+        assertTrue(output.contains("Goodbye!"));
+    }
+
+    @Test
     void endOfInputStopsTheMenu() {
         // Must return instead of waiting forever when there is no more input.
         assertTrue(run("").contains("Option: "));

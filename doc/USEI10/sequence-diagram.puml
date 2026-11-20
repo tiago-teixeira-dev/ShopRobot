@@ -1,0 +1,69 @@
+@startuml
+title USEI10 - Find the nearest amenity or shop of a type
+
+actor "Customer" as C
+participant "BackOfficeConsoleUI" as BO
+participant "NearestPlaceUI" as UI
+participant "IndoorFeatureTree" as T
+participant "IndoorNearestSearch" as S
+participant "LocalProjection" as P
+participant "IndoorKdTree" as K
+participant "PlaceCategory" as PC
+
+C -> BO : option 11
+activate BO
+note right of BO : feature.nearestPlace = false\n-> "This feature is not available yet."
+BO -> BO : indoorPlaces.places()
+note right of BO : tree loaded by option 8 (USEI06)
+BO -> UI : new NearestPlaceUI(in, out, places), run()
+activate UI
+note right of UI : places = null\n-> "Load the map first (option 8)."
+
+UI -> T : inOrder()
+T --> UI : every place of the map
+UI -> S : of(places)
+activate S
+S -> P : of(places)
+P --> S : projection to metres
+S -> K : build(places, projection)
+note right of K : USEI09: one point per establishment\nand level, balanced 3D tree (D1)
+K --> S : tree
+S --> UI : search
+deactivate S
+UI --> C : Loaded N establishment point(s) in a balanced 3D tree.
+
+loop until Enter at the type
+  UI --> C : Type? Category (1 amenity, 2 shop, 3 both)? Position?
+  C -> UI : type, category, longitude latitude altitude
+  note right of UI : invalid category or position\n-> message, asks again
+  UI -> S : find(position, type, category)
+  activate S
+  note right of S : invalid input -> IllegalArgumentException
+  S -> P : x(longitude), y(latitude)
+  P --> S : target [x, y, z] in metres
+  S -> K : nearest(target, place -> category.matches(place, type))
+  activate K
+  loop each visited node
+    K -> PC : matches(place, type)
+    note right of PC : exact type, case-sensitive (AC5, D5)
+    PC --> K : true / false
+    K -> K : squaredDistance(point, target)
+    note right of K : side of the target first;\nother side only if diff² <= best² (D3)
+  end
+  K --> S : points at the smallest distance, sorted by id
+  deactivate K
+  alt no point
+    S --> UI : Optional.empty() (AC6)
+    UI --> C : No place of type X found.
+  else found
+    S -> S : distance(first point, target)
+    S --> UI : NearestPlace(place, altitude, distance) (D6, D7)
+    UI --> C : Nearest: place\nat the level of altitude A m, D m away
+  end
+  deactivate S
+end
+
+UI --> BO : back to the menu
+deactivate UI
+deactivate BO
+@enduml

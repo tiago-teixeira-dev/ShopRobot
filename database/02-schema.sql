@@ -77,6 +77,9 @@ CREATE TABLE AREA (
                       shop_id NUMBER(10),
                       source_id VARCHAR2(30) UNIQUE,
                       geometry_type VARCHAR2(20),
+                      -- USLP07: point on surface of the area, a point inside it (null for the areas of USLP06)
+                      latitude NUMBER(10,7) CHECK (latitude BETWEEN -90 AND 90),
+                      longitude NUMBER(10,7) CHECK (longitude BETWEEN -180 AND 180),
                       PRIMARY KEY (area_id)
 );
 

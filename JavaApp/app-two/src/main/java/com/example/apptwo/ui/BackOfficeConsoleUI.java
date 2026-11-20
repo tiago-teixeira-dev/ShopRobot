@@ -37,31 +37,54 @@ import java.util.TreeSet;
  */
 public class BackOfficeConsoleUI {
 
-    /** Feature flag of the import of stores and levels (USLP06). Enabled by default. */
+    /**
+     * Feature flag of the import of stores and levels (USLP06). Enabled by default.
+     */
     public static final String IMPORT_FLAG = "feature.importStores";
 
-    /** Feature flag of the import of a test product catalogue (USLP09). Enabled by default. */
+    /**
+     * Feature flag of the import of a test product catalogue (USLP09). Enabled by default.
+     */
     public static final String PRODUCTS_FLAG = "feature.importProducts";
 
-    /** Feature flag of the import of the robot fleet (USLP08). Enabled by default. */
+    /**
+     * Feature flag of the import of the robot fleet (USLP08). Enabled by default.
+     */
     public static final String ROBOTS_FLAG = "feature.importRobots";
 
-    /** Feature flag of the map places in a balanced BST, searched by id (USEI06). Enabled by default. */
+    /**
+     * Feature flag of the map places in a balanced BST, searched by id (USEI06). Enabled by default.
+     */
     public static final String PLACES_FLAG = "feature.indoorPlaces";
 
-    /** Feature flag of the search of amenities and shops in a 3D region (USEI09). Enabled by default. */
+    /**
+     * Feature flag of the search of amenities and shops in a 3D region (USEI09). Enabled by default.
+     */
     public static final String REGION_SEARCH_FLAG = "feature.regionSearch";
 
-    /** Feature flag of the search of places by name or type in an id range (USEI07). Enabled by default. */
+    /**
+     * Feature flag of the search of places by name or type in an id range (USEI07). Enabled by default.
+     */
     public static final String SEARCH_FLAG = "feature.indoorSearch";
 
-    /** Feature flag of the amenity and shop statistics by floor (USEI08). Enabled by default. */
+    /**
+     * Feature flag of the amenity and shop statistics by floor (USEI08). Enabled by default.
+     */
     public static final String FLOOR_STATS_FLAG = "feature.floorStats";
 
-    /** File proposed when the user presses Enter without typing a path. */
+    /**
+     * File proposed when the user presses Enter without typing a path.
+     */
     static final String DEFAULT_FILE = "data/export-norteshopping.geojson";
 
-    /** Shopping location of the imported levels (NorteShopping). */
+    /**
+     * Feature flag of the search of the nearest amenity or shop of a type (USEI10). Enabled by default.
+     */
+    public static final String NEAREST_FLAG = "feature.nearestPlace";
+
+    /**
+     * Shopping location of the imported levels (NorteShopping).
+     */
     static final int LOCATION_ID = 1;
 
     static final String INVALID_OPTION = "Invalid option! Please try again.";
@@ -74,11 +97,17 @@ public class BackOfficeConsoleUI {
     private final StationService stationService;
     private final PendingOrdersUI pendingOrders;
     private final OrderAssignmentUI orderAssignment;
-    /** Importer of option 6 (USLP09); {@code null} when the option is not available. */
+    /**
+     * Importer of option 6 (USLP09); {@code null} when the option is not available.
+     */
     private final ProductCatalogueImporter catalogueImporter;
-    /** Option 8 (USEI06): keeps the tree of places, also for the options of USEI07 and USEI08. */
+    /**
+     * Option 8 (USEI06): keeps the tree of places, also for the options of USEI07 and USEI08.
+     */
     private final IndoorPlacesUI indoorPlaces;
-    /** Option 9 (USEI09): amenities and shops of a type in a 3D region. */
+    /**
+     * Option 9 (USEI09): amenities and shops of a type in a 3D region.
+     */
     private final RegionSearchUI regionSearch;
 
     /**
@@ -187,6 +216,7 @@ public class BackOfficeConsoleUI {
                 case "9" -> searchRegion();
                 case "10" -> searchByNameOrType();
                 case "11" -> showFloorStats();
+                case "12" -> findNearest();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -196,7 +226,9 @@ public class BackOfficeConsoleUI {
         }
     }
 
-    /** Prints the main menu. */
+    /**
+     * Prints the main menu.
+     */
     private void printMenu() {
         out.println();
         out.println("=== ShopRobot Back-Office ===");
@@ -211,6 +243,7 @@ public class BackOfficeConsoleUI {
         out.println("9 - Find amenities and shops in a 3D region (KD-Tree)");
         out.println("10 - Search places by name or type in an id range (BST)");
         out.println("11 - Amenity and shop statistics by floor (BST)");
+        out.println("12 - Find the nearest amenity or shop of a type (KD-Tree)");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -273,6 +306,18 @@ public class BackOfficeConsoleUI {
             return;
         }
         regionSearch.run();
+    }
+
+    /**
+     * Finds the nearest amenity or shop of a type to a position, on any level (USEI10, option 12).
+     * It needs no database; the map must be loaded first with option 8.
+     */
+    private void findNearest() {
+        if ("false".equalsIgnoreCase(System.getProperty(NEAREST_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new NearestPlaceUI(in, out, indoorPlaces.places().orElse(null)).run();
     }
 
     /**
@@ -358,7 +403,9 @@ public class BackOfficeConsoleUI {
         //R0001 | READY | 95%
     }
 
-    /** Shows every imported level with its stores (also the levels without stores), then the errors. */
+    /**
+     * Shows every imported level with its stores (also the levels without stores), then the errors.
+     */
     private void printResult(ImportResult result) {
         Map<Integer, SortedSet<String>> storesByLevel = new TreeMap<>();
         for (int level : result.levels()) {

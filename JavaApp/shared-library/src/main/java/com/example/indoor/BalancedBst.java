@@ -22,7 +22,9 @@ import java.util.SortedMap;
  */
 public class BalancedBst<K extends Comparable<K>, V> {
 
-    /** One node of the tree: a key, its value and the two subtrees. */
+    /**
+     * One node of the tree: a key, its value and the two subtrees.
+     */
     private static final class Node<K, V> {
         private final K key;
         private final V value;
@@ -60,7 +62,7 @@ public class BalancedBst<K extends Comparable<K>, V> {
         List<K> keys = new ArrayList<>();
         List<V> values = new ArrayList<>();
 
-        for (Map.Entry<K, V> entry : entries.entrySet())  {
+        for (Map.Entry<K, V> entry : entries.entrySet()) {
             keys.add(entry.getKey());
             values.add(entry.getValue());
         }
@@ -78,13 +80,15 @@ public class BalancedBst<K extends Comparable<K>, V> {
      */
     private static <K, V> Node<K, V> buildBalanced(List<K> keys, List<V> values, int from, int to) {
 
-        if(from > to) {
+        if (from > to) {
             return null;
         }
 
         int middle = (from + to) / 2;
 
-        return new Node<>(keys.get(middle), values.get(middle), buildBalanced(keys, values, from, middle -1), buildBalanced(keys, values, middle + 1, to));
+        return new Node<>(keys.get(middle), values.get(middle),
+                buildBalanced(keys, values, from, middle - 1),
+                buildBalanced(keys, values, middle + 1, to));
     }
 
     /**
@@ -96,19 +100,19 @@ public class BalancedBst<K extends Comparable<K>, V> {
      * @return the value, or empty if the key is not in the tree
      */
     public Optional<V> get(K key) {
-        if(key == null) {
+        if (key == null) {
             return Optional.empty();
         }
 
         Node<K, V> node = root;
         while (node != null) {
             int comparison = key.compareTo(node.key);
-            if(comparison == 0) {
+            if (comparison == 0) {
                 return Optional.of(node.value);
             }
-            if(comparison < 0) {
+            if (comparison < 0) {
                 node = node.left;
-            }else {
+            } else {
                 node = node.right;
             }
         }
@@ -129,7 +133,7 @@ public class BalancedBst<K extends Comparable<K>, V> {
      */
     public List<V> range(K from, K to) {
         List<V> result = new ArrayList<>();
-        if(from.compareTo(to) > 0) {
+        if (from.compareTo(to) > 0) {
             return result;
         }
 
@@ -141,19 +145,19 @@ public class BalancedBst<K extends Comparable<K>, V> {
      * Adds to {@code result}, in key order, the values of the subtree whose keys are in the range.
      */
     private void range(Node<K, V> node, K from, K to, List<V> result) {
-        if(node == null) {
+        if (node == null) {
             return;
         }
         int fromComparisition = from.compareTo(node.key);
         int toComparisition = to.compareTo(node.key);
 
-        if(fromComparisition < 0) {
+        if (fromComparisition < 0) {
             range(node.left, from, to, result);
         }
-        if(fromComparisition <= 0 && toComparisition >= 0) {
+        if (fromComparisition <= 0 && toComparisition >= 0) {
             result.add(node.value);
         }
-        if(toComparisition > 0) {
+        if (toComparisition > 0) {
             range(node.right, from, to, result);
         }
     }
@@ -177,7 +181,7 @@ public class BalancedBst<K extends Comparable<K>, V> {
     }
 
     private int height(Node<K, V> node) {
-        if(node == null) {
+        if (node == null) {
             return 0;
         }
         return 1 + Math.max(height(node.left), height(node.right));
@@ -196,13 +200,13 @@ public class BalancedBst<K extends Comparable<K>, V> {
      * Height of a subtree if it is balanced, or -1 if it is not, so each node is visited once.
      */
     private int balancedHeight(Node<K, V> node) {
-        if(node == null) {
+        if (node == null) {
             return 0;
         }
         int left = balancedHeight(node.left);
         int right = balancedHeight(node.right);
 
-        if(left < 0 || right < 0 || Math.abs(left - right) > 1) {
+        if (left < 0 || right < 0 || Math.abs(left - right) > 1) {
             return -1;
         }
         return 1 + Math.max(left, right);
@@ -219,9 +223,11 @@ public class BalancedBst<K extends Comparable<K>, V> {
         return result;
     }
 
-    /** Left subtree, then the node, then the right subtree: gives the values in key order. */
+    /**
+     * Left subtree, then the node, then the right subtree: gives the values in key order.
+     */
     private void inOrder(Node<K, V> node, List<V> result) {
-        if(node == null) {
+        if (node == null) {
             return;
         }
         inOrder(node.left, result);
