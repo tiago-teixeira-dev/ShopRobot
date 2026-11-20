@@ -26,6 +26,10 @@ import java.util.Set;
  *
  * <p>The levels are normalised by {@link LevelParser}. The location is the point on surface
  * of the polygon ({@link PointOnSurface}), in the file order [longitude, latitude].</p>
+ *
+ * <p>{@link #readJson}, {@link #idOf}, {@link #text} and {@link #polygons} are public so that the
+ * reader of USLP07 ({@code MallPlaceReader}) reads the file in the same way and gives the same
+ * point for the same place.</p>
  */
 public class IndoorMapReader {
 
@@ -50,7 +54,7 @@ public class IndoorMapReader {
      * @return the root node
      * @throws MapReadException if the file is missing, cannot be read or is not valid JSON
      */
-    private JsonNode readJson(Path file) throws MapReadException {
+    public JsonNode readJson(Path file) throws MapReadException {
         if (file == null || !Files.isRegularFile(file)) {
             throw new MapReadException("File not found: " + file);
         }
@@ -125,7 +129,7 @@ public class IndoorMapReader {
      * @param feature the feature
      * @return the id, trimmed, or null if it is missing or empty
      */
-    private static String idOf(JsonNode feature) {
+    public static String idOf(JsonNode feature) {
         String id = feature.path("id").asText("").trim();
         if (id.isEmpty()) {
             id = feature.path("properties").path("@id").asText("").trim();
@@ -140,7 +144,7 @@ public class IndoorMapReader {
      * @param name       the name of the property
      * @return the value, trimmed, or null if it is missing or empty
      */
-    private static String text(JsonNode properties, String name) {
+    public static String text(JsonNode properties, String name) {
         JsonNode value = properties.get(name);
         if (value == null || value.isNull()) {
             return null;
@@ -174,7 +178,7 @@ public class IndoorMapReader {
      * @return each polygon as its rings (first the border, then the holes),
      *         or null if there is no polygon or one ring is not valid
      */
-    private static List<List<double[][]>> polygons(JsonNode geometry) {
+    public static List<List<double[][]>> polygons(JsonNode geometry) {
         JsonNode coordinates = geometry.path("coordinates");
         List<JsonNode> polygonNodes = new ArrayList<>();
         if ("MultiPolygon".equals(geometry.path("type").asText())) {

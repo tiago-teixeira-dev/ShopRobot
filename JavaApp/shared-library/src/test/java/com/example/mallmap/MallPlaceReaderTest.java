@@ -4,7 +4,6 @@ import com.example.indoor.GeoPoint;
 import com.example.indoor.IndoorFeature;
 import com.example.indoor.IndoorMapReader;
 import com.example.indoor.MapReadException;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -27,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>Written first (TDD), before the reader (#123). Most tests use small files written in a
  * temporary folder; the last ones read the real NorteShopping map.</p>
  */
-@Disabled("USLP07 in progress: enabled in #123")
 class MallPlaceReaderTest {
 
     private static final double DELTA = 1e-9;
