@@ -78,7 +78,7 @@ In the ARQCP class virtual machine (antiX), in the `ARQCP/` folder of the reposi
 | `make debug` | Builds `tests.elf` and starts QEMU waiting for gdb. In a second terminal, run the command that it prints, `cd <ARQCP folder> ; riscv32-linux-gdb --tui ./tests.elf`. The generated `.gdbinit` connects to QEMU and stops at `main`. |
 | `make clean` | Removes `build/`, `tests.elf` and `.gdbinit`. |
 
-### Expected output of the sample tests
+### Expected output of the sample tests (excerpt)
 
 ```
 tests/main.c:22:test_example_sum_positive:PASS
@@ -89,7 +89,7 @@ tests/main.c:23:test_example_sum_overflow_wraps:PASS
 OK
 ```
 
-The numbers are the lines of the `RUN_TEST` calls in `tests/main.c`, so they change when tests are added. Each new test adds one `PASS` line and the summary grows; with the functions of #204 (AC05, AC06 and AC08) it is `10 Tests 0 Failures 0 Ignored`.
+These two lines are an excerpt for `example_sum`; they are not the full run summary. The full summary count is the number of `RUN_TEST` calls currently registered in `tests/main.c` (54 at the time AC09–AC11 were added). Each registered test adds one `PASS` line.
 
 ### How to read a failure
 
@@ -162,6 +162,19 @@ make run          # expected: 2 Tests 0 Failures 0 Ignored
 ---
 
 ## 🚧 Known Limitations
+### Sensor data functions (AC09–AC11, #205)
+
+The sensor data functions are declared in `ARQCP/asm.h`, implemented in RV32IM assembly and covered by Unity C tests:
+
+| Function | Behaviour | Failure behaviour |
+| :--- | :--- | :--- |
+| `extract_data(str, tvalue, hvalue)` | Parses exactly `{"hum":N, "temp":M}` (humidity first, one space after the comma, no spaces elsewhere). Temperature accepts an optional leading minus sign. Returns `1` and writes temperature to `*tvalue` and humidity to `*hvalue`. | Returns `0` and sets both outputs to `0`; a NULL output pointer returns `0` without writing. |
+| `sort_array(vec, length, order)` | Sorts in place using selection sort. `order == 1` is ascending; `order == 0` is descending. | Returns `0` for a NULL vector, non-positive length, or any other order value; otherwise returns `1`. |
+| `median(vec, length, me)` | Sorts `vec` ascending through `sort_array`, then writes the middle value to `*me`. For even lengths, writes the integer average of the two middle values, truncated toward zero. | Returns `0` for NULL pointers or non-positive length and leaves `*me` unchanged. |
+
+The C tests are in `tests/test_extract_data.c`, `tests/test_sort_array.c` and `tests/test_median.c`; `tests/main.c` registers them. Run `make clean && make run` in the class VM. The exact total is the number of `RUN_TEST` calls currently registered in `tests/main.c`; a successful run ends with `0 Failures` and `OK`.
+
+The parser follows the exact sensor string format shown above. Inputs with missing fields, non-numeric values, or a different layout are rejected.
 
 * **`make` does not build the tests:** the `all` target only assembles the functions of `src/`. The pair session (§5) says that `make` builds the tests too. Only `make run` and `make debug` build `tests.elf`. The Makefile was not changed (sub-issue #222).
 * **The file in a Unity message is always `tests/main.c`:** Unity prints the file of `UNITY_BEGIN`. For a failed assertion, the line is the one in the `test_<function>.c` file, so use the name of the test to find it.
