@@ -14,7 +14,6 @@ import com.example.domain.CatalogueProduct;
 import com.example.importer.ProductCatalogueImporter;
 import com.example.importer.ProductCatalogueReader;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -246,12 +245,12 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @DisplayName("USEI10 - option 11 is hidden when its flag is off")
+    @DisplayName("USEI10 - option 12 is hidden when its flag is off")
     void nearestIsHiddenWhenFlagIsOff() {
         System.setProperty(BackOfficeConsoleUI.NEAREST_FLAG, "false");
         try {
-            String output = run("11\n0\n");
-            assertTrue(output.contains("11 - Find the nearest amenity or shop of a type (KD-Tree)"));
+            String output = run("12\n0\n");
+            assertTrue(output.contains("12 - Find the nearest amenity or shop of a type (KD-Tree)"));
             assertTrue(output.contains("This feature is not available yet."));
         } finally {
             System.clearProperty(BackOfficeConsoleUI.NEAREST_FLAG);
@@ -259,16 +258,16 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @DisplayName("USEI10 - option 11 before option 8 asks to load the map first")
-    void option11WithoutMapAsksToLoadIt() {
-        assertTrue(run("11\n0\n").contains("Load the map first (option 8)."));
+    @DisplayName("USEI10 - option 12 before option 8 asks to load the map first")
+    void option12WithoutMapAsksToLoadIt() {
+        assertTrue(run("12\n0\n").contains("Load the map first (option 8)."));
     }
 
     @Test
-    @DisplayName("USEI10 - option 11 uses the places of option 8 and finds the nearest restaurant, with no database")
-    void option11FindsTheNearestPlace() {
+    @DisplayName("USEI10 - option 12 uses the places of option 8 and finds the nearest restaurant, with no database")
+    void option12FindsTheNearestPlace() {
         String output = run("8\n../data/export-norteshopping.geojson\n\n"
-                + "11\nrestaurant\n1\n-8.6555 41.1805 0\n\n0\n");
+                + "12\nrestaurant\n1\n-8.6555 41.1805 0\n\n0\n");
 
         assertTrue(output.contains("establishment point(s)"), output);
         assertTrue(output.contains("Nearest: "), output);
@@ -407,31 +406,5 @@ class BackOfficeConsoleUITest {
     @DisplayName("USLP09 - without a catalogue importer (4-parameter constructor) option 6 is not available")
     void option6NotAvailableWithoutImporter() {
         assertTrue(run("6\n0\n").contains("This feature is not available yet."));
-    }
-
-    @Test
-    @Disabled("USLP07 in progress: enabled in #126")
-    @DisplayName("USLP07 - the menu shows option 12")
-    void menuShowsOption12() {
-        assertTrue(run("0\n").contains("12 - Import all shops, crafts, amenities and elevators (GeoJSON)"));
-    }
-
-    @Test
-    @Disabled("USLP07 in progress: enabled in #126")
-    @DisplayName("USLP07 DoD - option 12 is hidden when the feature flag is off")
-    void option12HiddenByTheFlag() {
-        System.setProperty("feature.importPlaces", "false");
-        try {
-            assertTrue(run("12\n0\n").contains("This feature is not available yet."));
-        } finally {
-            System.clearProperty("feature.importPlaces");
-        }
-    }
-
-    @Test
-    @Disabled("USLP07 in progress: enabled in #126")
-    @DisplayName("USLP07 - without a place importer (4-parameter constructor) option 12 is not available")
-    void option12NotAvailableWithoutImporter() {
-        assertTrue(run("12\n0\n").contains("This feature is not available yet."));
     }
 }
