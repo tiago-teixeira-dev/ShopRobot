@@ -14,6 +14,7 @@ import com.example.domain.CatalogueProduct;
 import com.example.importer.ProductCatalogueImporter;
 import com.example.importer.ProductCatalogueReader;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -406,5 +407,31 @@ class BackOfficeConsoleUITest {
     @DisplayName("USLP09 - without a catalogue importer (4-parameter constructor) option 6 is not available")
     void option6NotAvailableWithoutImporter() {
         assertTrue(run("6\n0\n").contains("This feature is not available yet."));
+    }
+
+    @Test
+    @Disabled("USLP07 in progress: enabled in #126")
+    @DisplayName("USLP07 - the menu shows option 12")
+    void menuShowsOption12() {
+        assertTrue(run("0\n").contains("12 - Import all shops, crafts, amenities and elevators (GeoJSON)"));
+    }
+
+    @Test
+    @Disabled("USLP07 in progress: enabled in #126")
+    @DisplayName("USLP07 DoD - option 12 is hidden when the feature flag is off")
+    void option12HiddenByTheFlag() {
+        System.setProperty("feature.importPlaces", "false");
+        try {
+            assertTrue(run("12\n0\n").contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty("feature.importPlaces");
+        }
+    }
+
+    @Test
+    @Disabled("USLP07 in progress: enabled in #126")
+    @DisplayName("USLP07 - without a place importer (4-parameter constructor) option 12 is not available")
+    void option12NotAvailableWithoutImporter() {
+        assertTrue(run("12\n0\n").contains("This feature is not available yet."));
     }
 }
