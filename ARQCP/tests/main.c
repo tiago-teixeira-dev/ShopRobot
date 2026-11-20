@@ -68,6 +68,16 @@ void test_median_length_0_returns_0_and_keeps_me(void);
 void test_median_negative_length_returns_0(void);
 void test_median_null_pointer_returns_0(void);
 
+// test_extract_data.c
+void test_extract_data_reads_humidity_and_temperature(void);
+void test_extract_data_reads_one_and_three_digit_values(void);
+void test_extract_data_reads_a_negative_temperature(void);
+void test_extract_data_missing_temp_returns_0_and_sets_both_to_0(void);
+void test_extract_data_missing_hum_returns_0_and_sets_both_to_0(void);
+void test_extract_data_non_numeric_value_returns_0_and_sets_both_to_0(void);
+void test_extract_data_empty_string_returns_0_and_sets_both_to_0(void);
+void test_extract_data_null_string_returns_0(void);
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -135,6 +145,16 @@ int main(void)
     RUN_TEST(test_median_length_0_returns_0_and_keeps_me);
     RUN_TEST(test_median_negative_length_returns_0);
     RUN_TEST(test_median_null_pointer_returns_0);
+
+    // test_extract_data.c
+    RUN_TEST(test_extract_data_reads_humidity_and_temperature);
+    RUN_TEST(test_extract_data_reads_one_and_three_digit_values);
+    RUN_TEST(test_extract_data_reads_a_negative_temperature);
+    RUN_TEST(test_extract_data_missing_temp_returns_0_and_sets_both_to_0);
+    RUN_TEST(test_extract_data_missing_hum_returns_0_and_sets_both_to_0);
+    RUN_TEST(test_extract_data_non_numeric_value_returns_0_and_sets_both_to_0);
+    RUN_TEST(test_extract_data_empty_string_returns_0_and_sets_both_to_0);
+    RUN_TEST(test_extract_data_null_string_returns_0);
 
     return UNITY_END();
 }
