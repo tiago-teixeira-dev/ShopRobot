@@ -70,7 +70,7 @@ Verified by the DEV (see Validation). Verification by QA: #197.
 | **D6** | `nearest` keeps **every** point at the smallest distance (ties), sorted by id. `IndoorNearestSearch.find` returns the first one as an `Optional<NearestPlace>`: empty when nothing matches (AC6). | One answer for the customer; with a tie the result is always the same (smallest id). |
 | **D7** | `NearestPlace(place, altitude, distance)`: the **original** `IndoorFeature` (not a copy, AC2), the altitude of the level where it was found and the 3D distance. | The UI shows the place, its level and how far it is. |
 | **D8** | `IndoorNearestSearch` is the only class the UI calls: `of(places)` builds the projection and the tree once; `find(position, type, category)` validates, converts the position with the same projection and calls the tree. It never changes the places or the tree. | AC6; no business logic in the UI. |
-| **D9** | Back-office **option 11**, "Find the nearest amenity or shop of a type (KD-Tree)". It uses the places loaded by option 8 (`IndoorPlacesUI.places()`); without them, "Load the map first (option 8)." | Same map as USEI07 (option 10), loaded once; the map is read and kept only in the back-office. |
+| **D9** | Back-office **option 13**, "Find the nearest amenity or shop of a type (KD-Tree)". It uses the places loaded by option 8 (`IndoorPlacesUI.places()`); without them, "Load the map first (option 8)." | Same map as USEI07 (option 10), loaded once; the map is read and kept only in the back-office. Options 11 and 12 belong to USEI08 and USLP07. |
 | **D10** | Feature flag `feature.nearestPlace` (`BackOfficeConsoleUI.NEAREST_FLAG`), read like the other options of the menu. Off: "This feature is not available yet." | Trunk-based development, no unfinished code active in `main`. |
 
 ---
@@ -84,7 +84,7 @@ Verified by the DEV (see Validation). Verification by QA: #197.
 | `IndoorKdTree` (USEI09) | `shared-library`, `com.example.indoor` | New methods `nearest(target, filter)`, private `nearest(node, target, filter, best)`, `squaredDistance`, and the inner class `Best` (smallest squared distance and its points) (AC4, D2, D3, D4). |
 | `IndoorNearestSearch` | `shared-library`, `com.example.indoor` | `of(places)` builds the projection and the tree; `find(position, type, category)` validates, converts and searches; private `distance` (AC1 to AC6, D6, D8). |
 | `NearestPlaceUI` | `app-two`, `com.example.apptwo.ui` | Asks the type (Enter to go back), the category (1 amenity, 2 shop, 3 both) and the position (longitude latitude altitude); shows the place, the altitude of its level and the distance. Several searches until Enter. Only reads and prints. |
-| `BackOfficeConsoleUI` | `app-two`, `com.example.apptwo.ui` | Option 11 behind `feature.nearestPlace` (D9, D10). |
+| `BackOfficeConsoleUI` | `app-two`, `com.example.apptwo.ui` | Option 13 behind `feature.nearestPlace` (D9, D10). |
 
 ---
 
@@ -153,14 +153,14 @@ The example shows AC4: the nearest restaurant is on the level above the customer
 
 | Scenario ID | Test Case / Steps | Expected Result |
 | :--- | :--- | :--- |
-| **TC-01** (AC1) | Option 8 (default map), then option 11 | "Loaded 278 establishment point(s) in a balanced 3D tree." |
+| **TC-01** (AC1) | Option 8 (default map), then option 13 | "Loaded 278 establishment point(s) in a balanced 3D tree." |
 | **TC-02** (AC3, AC4) | Type `restaurant`, category 1, position `-8.6555 41.1805 0` | `way/1368433642` Malandrinho do Pombal, altitude 5 m, 31.26 m away (another level) |
 | **TC-03** (AC5) | Type `Restaurant`, category 1, same position | "No place of type Restaurant found." |
 | **TC-04** (AC6) | Type `spa`, category 3 | "No place of type spa found." |
 | **TC-05** (AC3) | Category `4` | "Invalid category: choose 1, 2 or 3." |
 | **TC-06** | Position `abc` or only two numbers | Invalid position message; asks again |
-| **TC-07** (D10) | Run with `-Dfeature.nearestPlace=false`, option 11 | "This feature is not available yet." |
-| **TC-08** (D9) | Option 11 before option 8 | "Load the map first (option 8)." |
+| **TC-07** (D10) | Run with `-Dfeature.nearestPlace=false`, option 13 | "This feature is not available yet." |
+| **TC-08** (D9) | Option 13 before option 8 | "Load the map first (option 8)." |
 
 ### Automated tests
 
@@ -168,7 +168,7 @@ The example shows AC4: the nearest restaurant is on the level above the customer
 | :--- | :--- |
 | `IndoorNearestSearchTest` (8) | `AC1_onlyEstablishmentsAreSearched`, `AC2_placeFoundAtEachLevel`, `AC2_samePointGivesTheSmallestId`, `AC3_categoryFiltersAmenityShopOrBoth`, `AC4_nearestOnAnyLevel`, `AC5_exactType`, `AC6_nothingFound` (tree size and nodes unchanged), `invalidInputIsRefused` |
 | `NearestPlaceUITest` (8, `app-two`) | `loadsTheEstablishments`, `searchShowsTheNearestPlace`, `categoryIsUsed`, `unknownTypeShowsMessage`, `severalSearches`, `invalidCategoryShowsMessage`, `invalidPositionShowsMessage`, `mapNotLoadedShowsMessage` |
-| `BackOfficeConsoleUITest` (3 new, `app-two`) | `nearestIsHiddenWhenFlagIsOff`, `option11WithoutMapAsksToLoadIt`, `option11FindsTheNearestPlace` |
+| `BackOfficeConsoleUITest` (3 new, `app-two`) | `nearestIsHiddenWhenFlagIsOff`, `option13WithoutMapAsksToLoadIt`, `option13FindsTheNearestPlace` |
 
 19 tests, all passing on 2026-11-19 (`mvn clean verify`, JDK 21). The existing 17 tests of `IndoorKdTreeTest` (USEI09) still pass. TC-01 and TC-02 were also run in the back-office.
 
@@ -181,7 +181,7 @@ mvn clean verify
 mvn -pl app-two -am compile exec:java -Dexec.mainClass=com.example.apptwo.Main
 ```
 
-Then option 8 (Enter for the default map, Enter again to go back), and option 11.
+Then option 8 (Enter for the default map, Enter again to go back), and option 13.
 
 ---
 
@@ -219,7 +219,7 @@ See Report at [QA & Test Documentation: USEI10 Find the nearest amenity or shop 
 - **USEI06 (`shared-library`):** `IndoorFeature`, `IndoorMapReader`
 - **USEI09 (`shared-library`):** `IndoorKdTree` (new method `nearest`), `IndoorPoint`, `LocalProjection`
 - **New (`shared-library`, `com.example.indoor`):** `PlaceCategory`, `NearestPlace`, `IndoorNearestSearch`
-- **UI (`app-two`):** `NearestPlaceUI` (new), `BackOfficeConsoleUI` (option 11, `NEAREST_FLAG`)
+- **UI (`app-two`):** `NearestPlaceUI` (new), `BackOfficeConsoleUI` (option 13, `NEAREST_FLAG`)
 - **Tests:** `IndoorNearestSearchTest`, `NearestPlaceUITest`, `BackOfficeConsoleUITest`
 
 ---
@@ -230,7 +230,7 @@ See Report at [QA & Test Documentation: USEI10 Find the nearest amenity or shop 
 
 (Source: `sequence-diagram.puml`)
 
-Every arrow is a call in the current code, for option 11: the build of the tree from the places of option 8 and the nearest search.
+Every arrow is a call in the current code, for option 13: the build of the tree from the places of option 8 and the nearest search.
 
 ---
 
@@ -248,9 +248,9 @@ Every arrow is a call in the current code, for option 11: the build of the tree 
 - [ ] Merged into `main` through a reviewed PR linked to this issue
 - [ ] `doc/USEI10/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
 - [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
-- [x] Available from the back-office menu (option 11)
+- [x] Available from the back-office menu (option 13)
 - [x] Data-structure rules of the Sprint 2 statement followed (§7.2.2)
 - [x] Operations and complexity noted in the readme; full report (empirical study with the medium and large datasets) only if the forum confirms it for Sprint 2
-- [ ] Images and figures in SVG (NFR05)
+- [x] Images and figures in SVG (NFR05)
 - [x] Generative AI use declared, if used (§3.6)
 - [ ] Hours registered, sub-issues closed, Status set to Done

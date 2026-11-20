@@ -10,7 +10,7 @@ participant "LocalProjection" as P
 participant "IndoorKdTree" as K
 participant "PlaceCategory" as PC
 
-C -> BO : option 11
+C -> BO : option 13
 activate BO
 note right of BO : feature.nearestPlace = false\n-> "This feature is not available yet."
 BO -> BO : indoorPlaces.places()
