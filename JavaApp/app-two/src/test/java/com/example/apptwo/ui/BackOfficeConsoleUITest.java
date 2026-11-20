@@ -245,12 +245,12 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @DisplayName("USEI10 - option 12 is hidden when its flag is off")
+    @DisplayName("USEI10 - option 13 is hidden when its flag is off")
     void nearestIsHiddenWhenFlagIsOff() {
         System.setProperty(BackOfficeConsoleUI.NEAREST_FLAG, "false");
         try {
-            String output = run("12\n0\n");
-            assertTrue(output.contains("12 - Find the nearest amenity or shop of a type (KD-Tree)"));
+            String output = run("13\n0\n");
+            assertTrue(output.contains("13 - Find the nearest amenity or shop of a type (KD-Tree)"));
             assertTrue(output.contains("This feature is not available yet."));
         } finally {
             System.clearProperty(BackOfficeConsoleUI.NEAREST_FLAG);
@@ -258,16 +258,16 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @DisplayName("USEI10 - option 12 before option 8 asks to load the map first")
-    void option12WithoutMapAsksToLoadIt() {
-        assertTrue(run("12\n0\n").contains("Load the map first (option 8)."));
+    @DisplayName("USEI10 - option 13 before option 8 asks to load the map first")
+    void option13WithoutMapAsksToLoadIt() {
+        assertTrue(run("13\n0\n").contains("Load the map first (option 8)."));
     }
 
     @Test
-    @DisplayName("USEI10 - option 12 uses the places of option 8 and finds the nearest restaurant, with no database")
-    void option12FindsTheNearestPlace() {
+    @DisplayName("USEI10 - option 13 uses the places of option 8 and finds the nearest restaurant, with no database")
+    void option13FindsTheNearestPlace() {
         String output = run("8\n../data/export-norteshopping.geojson\n\n"
-                + "12\nrestaurant\n1\n-8.6555 41.1805 0\n\n0\n");
+                + "13\nrestaurant\n1\n-8.6555 41.1805 0\n\n0\n");
 
         assertTrue(output.contains("establishment point(s)"), output);
         assertTrue(output.contains("Nearest: "), output);
