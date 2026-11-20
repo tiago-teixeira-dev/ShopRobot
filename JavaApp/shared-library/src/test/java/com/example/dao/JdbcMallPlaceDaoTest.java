@@ -3,7 +3,6 @@ package com.example.dao;
 import com.example.indoor.GeoPoint;
 import com.example.mallmap.MallPlace;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +22,6 @@ import static org.mockito.Mockito.*;
  *
  * <p>Written first (TDD), before the DAO (#125).</p>
  */
-@Disabled("USLP07 in progress: enabled in #125")
 class JdbcMallPlaceDaoTest {
 
     private static final String CALL = "{? = call fn_import_place(?, ?, ?, ?, ?, ?, ?, ?)}";
