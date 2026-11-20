@@ -184,6 +184,7 @@ Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, 
 | CART_ITEM, ORDER_ITEM | `quantity` > 0; `unit_price` >= 0 (ORDER_ITEM) |
 | VERTEX | `sequence_number` > 0, `latitude` between -90 and 90, `longitude` between -180 and 180 |
 | STOP | `sequence_number` > 0 |
+| AREA | `latitude` between -90 and 90, `longitude` between -180 and 180 (USLP07) |
 | AREA | not both `elevator_id` and `shop_id` (in `constraints.sql`) |
 
 ### Other
@@ -211,7 +212,7 @@ In Sprint 2 the model is created in a local Oracle XE by [`database/02-schema.sq
 | :--- | :--- | :--- | :--- | :--- |
 | ROBOT | New column `name VARCHAR2(50)`, optional | Robot name "ShopRobot n" given when the fleet is imported | [USLP08](../USLP08/readme.md), issue #131 | Done |
 | PRODUCT | New column `stock` (required, default 0, never negative) and a unique index on (`shop_id`, name in upper case) | Initial stock of 5 units; no repeated product in a shop | [USLP09](../USLP09/readme.md), issue #138 | Done in `02-schema.sql` and `ddl.sql`; ER diagram still to update |
-| AREA | Point on surface of each area (latitude and longitude) | Location of every area simplified to a point | USLP07 | Waiting for USLP07 in `02-schema.sql` |
+| AREA | New columns `latitude NUMBER(10,7)` (between -90 and 90) and `longitude NUMBER(10,7)` (between -180 and 180), optional (null for the areas of USLP06) | Location of every area simplified to its point on surface, a point inside the area | [USLP07](../USLP07/readme.md), issue #124 | Done in `02-schema.sql` and `ddl.sql`; ER diagram still to update |
 | SHOPPING_LEVEL | No change: `level_number` is already `NUMBER(4,2)` | Decimal levels such as 0.5 and 1.5 | USLP07 | Done |
 | CUSTOMER | No change: first and last name saved together in `name`; `email` already unique | Registration and identification by email | [USLP10](../USLP10/readme.md) (D3, D4) | Done |
 
