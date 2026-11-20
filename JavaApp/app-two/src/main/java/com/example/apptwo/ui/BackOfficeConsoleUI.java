@@ -216,7 +216,7 @@ public class BackOfficeConsoleUI {
                 case "9" -> searchRegion();
                 case "10" -> searchByNameOrType();
                 case "11" -> showFloorStats();
-                case "12" -> findNearest();
+                case "13" -> findNearest();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -243,7 +243,7 @@ public class BackOfficeConsoleUI {
         out.println("9 - Find amenities and shops in a 3D region (KD-Tree)");
         out.println("10 - Search places by name or type in an id range (BST)");
         out.println("11 - Amenity and shop statistics by floor (BST)");
-        out.println("12 - Find the nearest amenity or shop of a type (KD-Tree)");
+        out.println("13 - Find the nearest amenity or shop of a type (KD-Tree)");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -309,7 +309,7 @@ public class BackOfficeConsoleUI {
     }
 
     /**
-     * Finds the nearest amenity or shop of a type to a position, on any level (USEI10, option 12).
+     * Finds the nearest amenity or shop of a type to a position, on any level (USEI10, option 13).
      * It needs no database; the map must be loaded first with option 8.
      */
     private void findNearest() {
