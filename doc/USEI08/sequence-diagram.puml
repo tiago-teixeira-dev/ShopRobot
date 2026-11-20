@@ -1,0 +1,52 @@
+@startuml
+title USEI08 - Amenity and shop statistics by floor (option 11)
+
+actor "Retailer Administrator" as A
+participant "BackOfficeConsoleUI" as BO
+participant "FloorCountUI" as UI
+participant "FloorCountTree" as T
+participant "IndoorFeatureTree\n(USEI06)" as P
+participant "FloorCount" as C
+
+A -> BO : option 11
+activate BO
+BO -> BO : indoorPlaces.places()
+BO -> UI : new FloorCountUI(in, out, places).run()
+activate UI
+alt map not loaded (option 8 not used)
+  UI --> A : "Load the map first (option 8)."
+else map loaded
+  UI -> T : from(places)
+  activate T
+  T -> T : countByFloor(places)
+  T -> P : inOrder()
+  P --> T : places (read only)
+  loop each place, each of its floors
+    T -> T : addOne(floor, amenity, type)\naddOne(floor, shop, type)
+    note right of T : HashMap key "floor|category|type":\nexisting -> increment(), new -> FloorCount(..., 1)
+  end
+  T -> C : Collections.sort(counts)\n(compareTo: floor desc, category, type)
+  T -> T : buildRange(sorted, 0, k - 1)\nmiddle = root, halves = subtrees
+  T --> UI : balanced tree
+  deactivate T
+  UI --> A : "84 count(s) in a balanced BST of height 7."
+  loop until 0
+    A -> UI : 1 - level, category, type
+    UI -> T : countOf(level, category, type)
+    T --> UI : count or 0 (AC3)
+    UI --> A : "Count: N"
+    A -> UI : 2 - level
+    UI -> T : floorReport(level)
+    T --> UI : counts of the floor (AC4)
+    UI -> T : categoryTotal(level, amenity / shop)
+    T --> UI : totals
+    UI --> A : "category | type | count", totals
+    A -> UI : 3
+    UI -> T : inOrder()
+    T --> UI : all counts (AC5)
+    UI --> A : "floor | category | type | count"
+  end
+end
+deactivate UI
+deactivate BO
+@enduml
