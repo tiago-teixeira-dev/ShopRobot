@@ -43,6 +43,9 @@ ARQCP/
 ├── asm.h                    prototypes (not changed by this task)
 ├── src/
 │   ├── example_sum.s        sample function
+│   ├── insert_event.s       AC03 (#203)
+│   ├── get_event.s          AC04 (#203)
+│   ├── get_rnd_value.s      AC07 (#203)
 │   ├── get_step_event.s     AC06 (#204)
 │   ├── insert_step_event.s  AC05 (#204)
 │   └── format_command.s     AC08 (#204)
@@ -51,6 +54,9 @@ ARQCP/
     ├── callfunc.s                              register convention check (D2)
     ├── main.c                                  setUp, tearDown, RUN_TEST of every test
     ├── test_example_sum.c                      the sample tests
+    ├── test_insert_event.c                     AC03 tests (#203)
+    ├── test_get_event.c                        AC04 tests (#203)
+    ├── test_get_rnd_value.c                    AC07 tests (#203)
     ├── test_get_step_event.c                   AC06 tests (#204)
     ├── test_insert_step_event.c                AC05 tests (#204)
     └── test_format_command.c                   AC08 tests (#204)
@@ -187,7 +193,7 @@ The parser follows the exact sensor string format shown above. Inputs with missi
 ## 🔗 Dependencies
 
 * **Upstream:** #222 (`ARQCP/` folder and `Makefile`, done).
-* **Downstream:** #224 (first run in the class VM, done), #225 (QA), and the twelve functions AC01 to AC12 (AC05, AC06 and AC08 done in #204).
+* **Downstream:** #224 (first run in the class VM, done), #225 (QA), and the twelve functions AC01 to AC12 (AC05, AC06 and AC08 done in #204; AC03, AC04 and AC07 done in #203).
 
 ---
 
@@ -412,3 +418,121 @@ Run on Linux Mint with the class toolchain (`riscv32-linux-gcc` and `qemu-riscv3
 * [x] C unit tests written first and passing, including failure cases
 * [x] Verified by someone other than the author (QA sub-issue #230)
 * [x] `doc/NFR12/readme.md` updated (#229)
+
+---
+
+# [NFR12] Event table and random value functions (AC03, AC04, AC07)
+
+* **Issue:** #203 (sub-issues #231, #232, #233 and #234; QA #235)
+* **Author:** Gonçalo Leite
+* **Statement:** §6.2.7 (NFR12AC03, AC04 and AC07)
+* **Status:** Done, waiting for QA (#235)
+
+## 👤 Description
+
+Three functions in RISC-V assembly, to be used by the Robot Control App in Sprint 3: the event table keeps the names of the events of a robot, and the random value is used for the simulated values.
+
+| AC | Function | File | Tests |
+| :--- | :--- | :--- | :---: |
+| AC03 | `int insert_event(char *table[TABLE_SIZE], int n, int *index, char *event)` | `src/insert_event.s` | 8 |
+| AC04 | `char* get_event(char *table[TABLE_SIZE], int n, int index)` | `src/get_event.s` | 9 |
+| AC07 | `unsigned char get_rnd_value()` | `src/get_rnd_value.s` | 2 |
+
+Each `.s` file starts with a header comment with the signature, the AC and the author, and each instruction has its C equivalent as a comment. The tests are in `tests/test_<function>.c` and are registered in `tests/main.c`, following the rule of this readme.
+
+## 🔢 How they work
+
+### Event table (AC03, AC04)
+
+`TABLE_SIZE` is 50 (`asm.h`). Each entry of the table is a pointer to a string, 4 bytes in RV32:
+
+```
+ table:  [ ptr 0 ][ ptr 1 ][ ptr 2 ][  NULL  ] ... [  NULL  ]
+             │        │        │        ▲
+             ▼        ▼        ▼        └── *index = 3, the first free entry
+        "started" "loaded" "moving"
+```
+
+* **insert_event** checks the arguments, reads `*index` and, if `0 <= *index < n`, stores the pointer `event` in `table[*index]` (`sw` at `table + *index * 4`), adds 1 to `*index` and returns 1. Otherwise it returns 0 and changes nothing.
+* **get_event** checks the arguments and, if `0 <= index < n`, returns `table[index]` (`lw` at `table + index * 4`, straight into `a0`). Otherwise it returns `NULL`.
+* Only the **pointer** is stored, not a copy of the characters: the string must stay in memory while the table is used. This is what AC04 asks: it returns "the string pointer at the specified index position".
+
+### Random value (AC07)
+
+```
+ cycle CSR:  ... 1011 0110 1101 0110
+ & 0x0F:     ... 0000 0000 0000 1111
+ result:                       0110   = 6   (0 to 15)
+```
+
+* `rdcycle a0` (the same as `csrr a0, cycle`) reads the cycle counter, which counts the clock cycles since the processor started.
+* `andi a0, a0, 0x0F` keeps its four least significant bits, so the result is between 0 and 15.
+
+## 🧭 Decisions
+
+| ID | Decision | Reason |
+| :--- | :--- | :--- |
+| **D17** | `insert_event` and `get_event` take `n` as the length of the table, but `n` must be between 1 and `TABLE_SIZE` (50); otherwise they return 0 or `NULL`. | The table is declared with `TABLE_SIZE` entries: a bigger `n` would write or read outside it. |
+| **D18** | A negative `*index` (AC03) or `index` (AC04) is invalid. | The same rule as D7 of AC05 and AC06: a negative index would write or read outside the table. |
+| **D19** | A `NULL` `table`, `index` or `event` (AC03) or a `NULL` `table` (AC04) is invalid: 0 or `NULL`, nothing written. A `NULL` event is refused because it could not be told apart from a free entry. | Like the `NULL` checks of D8, D13 and D15. |
+| **D20** | `get_event` returns what the entry holds, even when the entry is free: `NULL` in a table started with `NULL`. | The statement only defines an invalid index; the free entries are not known by the function (only `n` is received, not `*index`). |
+| **D21** | `get_rnd_value` returns the four lowest bits of `cycle` as they are, with no other operation. | It is what AC07 asks. |
+| **D22** | Only the registers `t0` to `t2` and `a0` to `a3` are used, so nothing is saved on the stack. | RISC-V calling convention, checked by `callfunc.s`. |
+
+## 🧪 Tests
+
+| Test | What it checks |
+| :--- | :--- |
+| `test_insert_event_stores_the_event_and_moves_the_index` | The pointer is stored in `table[0]`, it returns 1 and `*index` becomes 1 |
+| `test_insert_event_fills_the_entries_in_order` | Three events go to entries 0, 1 and 2; entry 3 stays `NULL`; `*index` is 3 |
+| `test_insert_event_last_free_entry` | With `*index` at 49 it still fits; `*index` becomes 50 |
+| `test_insert_event_returns_0_when_full` | With `*index` at 50 it returns 0 and `*index` does not change |
+| `test_insert_event_uses_n_as_the_capacity` | With `n` 2, the third event returns 0 and entry 2 stays `NULL` |
+| `test_insert_event_negative_index_returns_0` | `*index` -1 returns 0 and does not change |
+| `test_insert_event_n_out_of_range_returns_0` | `n` 0 and `n` 51 return 0 and write nothing |
+| `test_insert_event_null_pointer_returns_0` | `NULL` `table`, `index` or `event` return 0 and write nothing |
+| `test_get_event_returns_the_pointer_of_the_entry` | Index 1 returns the pointer of the second event |
+| `test_get_event_first_and_last_entry` | Indexes 0 and 49 work |
+| `test_get_event_reads_what_insert_event_saved` | The three events saved by `insert_event` are read back in order |
+| `test_get_event_free_entry_returns_null` | A free entry returns `NULL` (D20) |
+| `test_get_event_index_n_or_more_returns_null` | Indexes 50 and 60 return `NULL` |
+| `test_get_event_uses_n_as_the_length` | With `n` 2, index 1 works and index 2 returns `NULL` |
+| `test_get_event_negative_index_returns_null` | Index -1 returns `NULL` |
+| `test_get_event_n_out_of_range_returns_null` | `n` 0 and `n` 51 return `NULL` |
+| `test_get_event_null_table_returns_null` | A `NULL` table returns `NULL` |
+| `test_get_rnd_value_is_between_0_and_15` | 1000 calls, every value is at most 15 |
+| `test_get_rnd_value_changes_between_calls` | In 1000 calls there are at least 2 different values |
+
+The exact value of `get_rnd_value` cannot be checked, so its tests check the two things that are always true: the range and that it changes.
+
+## ✅ Validation
+
+Run in the class VM (antiX, toolchain in `~/bin/bootlin`), in the `ARQCP/` folder, on 21/11/2026:
+
+| Check | Result |
+| :--- | :--- |
+| Tests written before each function (Red) | `make run` without the function gave `undefined reference` to `insert_event`, `get_event` and `get_rnd_value` |
+| `make run` with `insert_event` (Green) | `62 Tests 0 Failures 0 Ignored` (54 before and 8 of AC03) |
+| `make run` with `get_event` (Green) | `71 Tests 0 Failures 0 Ignored` (9 of AC04) |
+| `make run` with `get_rnd_value` (Green) | `73 Tests 0 Failures 0 Ignored` (2 of AC07), no assembler or compiler warning |
+| Register convention (`callfunc.s`) | No "Please respect the correct register usage" message |
+| Values of `get_rnd_value` in QEMU (a small program, not in the repository, with 10000 calls) | Only **0** (5007 times) and **8** (4993 times); see Known Limitations |
+
+## 🚧 Known Limitations
+
+* **`get_rnd_value` in QEMU only gives 0 and 8.** `qemu-riscv32` does not count the cycles one by one: it fills `cycle` from the clock of the computer, and in the class VM that value moves in steps of 8, so its three lowest bits are always 0. On a real RISC-V processor the counter adds 1 per cycle and every value from 0 to 15 appears. The function does what AC07 asks (D21); the test only asks for 2 different values so that it passes in QEMU.
+* **The table keeps pointers:** if the string of an event is changed or freed after the insertion, the table shows the new content or an invalid pointer (D20 and the description).
+* **`get_event` does not know which entries are filled:** it only receives `n`, so a free entry inside `n` returns what it holds (D20).
+
+## 🤖 Generative AI Use
+
+* **Tool:** Claude (Claude Code).
+* **Purpose:** support for the three assembly functions, their tests and this section, written with Claude Code and explained to the author.
+* **Checked by the author:** each sub-issue run with `make clean` and `make run` in the class VM before its commit (62, 71 and 73 tests, 0 failures).
+
+## 🏁 Definition of Done (#203)
+
+* [x] RISC-V RV32IM assembly following the statement signature and calling convention
+* [x] C unit tests written first and passing, including failure cases
+* [ ] Verified by someone other than the author (QA sub-issue #235)
+* [x] `doc/NFR12/readme.md` updated (#234)
