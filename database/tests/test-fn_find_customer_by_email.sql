@@ -58,7 +58,7 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('FAIL fn_find_customer_by_email: no error for a missing email');
 EXCEPTION
     WHEN OTHERS THEN
-        IF SQLCODE = -20002 THEN
+        IF SQLERRM LIKE 'ORA-20002%' THEN
             DBMS_OUTPUT.PUT_LINE('PASS fn_find_customer_by_email: missing email gives -20002');
 ELSE
             DBMS_OUTPUT.PUT_LINE('FAIL fn_find_customer_by_email: unexpected error ' || SQLERRM);
