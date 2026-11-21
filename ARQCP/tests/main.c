@@ -78,6 +78,16 @@ void test_extract_data_non_numeric_value_returns_0_and_sets_both_to_0(void);
 void test_extract_data_empty_string_returns_0_and_sets_both_to_0(void);
 void test_extract_data_null_string_returns_0(void);
 
+// test_insert_event.c
+void test_insert_event_stores_the_event_and_moves_the_index(void);
+void test_insert_event_fills_the_entries_in_order(void);
+void test_insert_event_last_free_entry(void);
+void test_insert_event_returns_0_when_full(void);
+void test_insert_event_uses_n_as_the_capacity(void);
+void test_insert_event_negative_index_returns_0(void);
+void test_insert_event_n_out_of_range_returns_0(void);
+void test_insert_event_null_pointer_returns_0(void);
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -155,6 +165,16 @@ int main(void)
     RUN_TEST(test_extract_data_non_numeric_value_returns_0_and_sets_both_to_0);
     RUN_TEST(test_extract_data_empty_string_returns_0_and_sets_both_to_0);
     RUN_TEST(test_extract_data_null_string_returns_0);
+
+    // test_insert_event.c
+    RUN_TEST(test_insert_event_stores_the_event_and_moves_the_index);
+    RUN_TEST(test_insert_event_fills_the_entries_in_order);
+    RUN_TEST(test_insert_event_last_free_entry);
+    RUN_TEST(test_insert_event_returns_0_when_full);
+    RUN_TEST(test_insert_event_uses_n_as_the_capacity);
+    RUN_TEST(test_insert_event_negative_index_returns_0);
+    RUN_TEST(test_insert_event_n_out_of_range_returns_0);
+    RUN_TEST(test_insert_event_null_pointer_returns_0);
 
     return UNITY_END();
 }
