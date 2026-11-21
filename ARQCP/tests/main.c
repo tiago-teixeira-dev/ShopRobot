@@ -99,6 +99,10 @@ void test_get_event_negative_index_returns_null(void);
 void test_get_event_n_out_of_range_returns_null(void);
 void test_get_event_null_table_returns_null(void);
 
+// test_get_rnd_value.c
+void test_get_rnd_value_is_between_0_and_15(void);
+void test_get_rnd_value_changes_between_calls(void);
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -197,6 +201,10 @@ int main(void)
     RUN_TEST(test_get_event_negative_index_returns_null);
     RUN_TEST(test_get_event_n_out_of_range_returns_null);
     RUN_TEST(test_get_event_null_table_returns_null);
+
+    // test_get_rnd_value.c
+    RUN_TEST(test_get_rnd_value_is_between_0_and_15);
+    RUN_TEST(test_get_rnd_value_changes_between_calls);
 
     return UNITY_END();
 }
