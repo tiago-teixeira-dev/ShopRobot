@@ -91,6 +91,6 @@
 
 > 🟢 **Approved:** the menu works with valid and invalid input (AC1), the application connects to the database at startup (AC2) and JSON files are read, with clear errors for missing, empty or invalid files (AC3).
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved**
 * **Signed By:** Carlos Pires
 * **Date:** 14/10/2026
