@@ -159,12 +159,13 @@ WHERE SUB_ORDER.robot_id IS NOT NULL
 GROUP BY SUB_ORDER.order_id, SUB_ORDER.robot_id
 HAVING COUNT(*) > 1;
 
--- R4. Refrigerated items in a sub-order that is not refrigerated (or the opposite)
+-- R4. Refrigerated items in a sub-order that is not refrigerated (forum 22/10: dry items may go in a refrigerated one)
 SELECT ORDER_ITEM.order_item_id
 FROM ORDER_ITEM
          JOIN PRODUCT ON PRODUCT.product_id = ORDER_ITEM.product_id
          JOIN SUB_ORDER ON SUB_ORDER.sub_order_id = ORDER_ITEM.sub_order_id
-WHERE PRODUCT.refrigerated <> SUB_ORDER.refrigerated;
+WHERE PRODUCT.refrigerated = 1
+  AND SUB_ORDER.refrigerated = 0;
 
 -- R5. Sub-orders heavier or bigger than the robot they were given
 SELECT SUB_ORDER.sub_order_id
