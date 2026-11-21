@@ -103,6 +103,6 @@
 
 > 🟢 **Approved:** the provided file is read (AC1), the imported levels and stores are listed by level (AC2), they are saved in the database with their areas and vertices (AC3), and every problem of the file or of a shop is shown to the user without stopping the import (AC4).
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved**
 * **Signed By:**Carlos Pires
 * **Date:**14/10/2026
