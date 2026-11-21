@@ -3,12 +3,17 @@ package com.example.appone.ui;
 import java.util.Optional;
 import java.util.Scanner;
 
+import javax.sql.DataSource;
+
 import com.example.dao.DaoException;
 import com.example.dao.DatabaseConfig;
+import com.example.dao.JdbcCartDao;
 import com.example.dao.JdbcCustomerDao;
 import com.example.dao.JdbcLevelDao;
 import com.example.dao.JdbcProductDao;
+import com.example.dao.JdbcRobotDao;
 import com.example.dao.JdbcShopDao;
+import com.example.domain.CartService;
 import com.example.domain.Customer;
 import com.example.domain.CustomerService;
 
@@ -38,6 +43,9 @@ public class ShoppingConsoleUI {
      * at once, as in Sprint 1.
      */
     static final String REGISTER_CUSTOMER_FLAG = "feature.registerCustomer";
+
+    /** Name of the feature flag for USLP12 (view the cart); disabled with {@code -Dfeature.viewCart=false}. */
+    static final String VIEW_CART_FLAG = "feature.viewCart";
 
     /**
      * Customer identified at the start, kept for the session (used by USLP11 and USLP12).
@@ -72,6 +80,7 @@ public class ShoppingConsoleUI {
             System.out.println("1. View Stores");
             System.out.println("2. Place Order");
             System.out.println("3. Browse products");
+            System.out.println("4. View cart");
             System.out.println("0. Exit");
             System.out.print("Choose an option: ");
 
@@ -148,6 +157,9 @@ public class ShoppingConsoleUI {
                     System.out.println("\nThis feature is not available yet.");
                 }
                 break;
+            case 4:
+                viewCart(scanner);
+                break;
             case 0:
                 System.out.println("\nThank you for using ShopRobot. See you soon!");
                 break;
@@ -169,6 +181,28 @@ public class ShoppingConsoleUI {
             ).run(scanner);
         } catch (DaoException e) {
             System.out.println("\nError: could not read the stores from the database.");
+        }
+    }
+
+    /**
+     * Opens the shopping cart of the identified customer (USLP12). The flag is read when the option
+     * is chosen, not once at the start, so a test can switch it on and off (D12).
+     */
+    private void viewCart(Scanner scanner) {
+        if (!Boolean.parseBoolean(System.getProperty(VIEW_CART_FLAG, "true"))) {
+            System.out.println("\nThis feature is not available yet.");
+            return;
+        }
+        if (customer == null) {
+            System.out.println("\nYou must identify yourself first.");
+            return;
+        }
+        try {
+            DataSource dataSource = DatabaseConfig.getDataSource();
+            CartService service = new CartService(new JdbcCartDao(dataSource), new JdbcRobotDao(dataSource));
+            new CartUI(service, customer.getCustomerId(), scanner, System.out).run();
+        } catch (DaoException e) {
+            System.out.println("\nError: " + e.getMessage());
         }
     }
 

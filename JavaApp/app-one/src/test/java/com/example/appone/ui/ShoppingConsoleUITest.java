@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.PrintStream;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -56,5 +57,57 @@ class ShoppingConsoleUITest {
         // Verificar se a mensagem de saída foi impressa corretamente
         String consoleOutput = outContent.toString();
         assertTrue(consoleOutput.contains("Thank you for using ShopRobot"));
+    }
+
+    /**
+     * Removes the feature flags set by the USLP12 tests, so they do not leak into other tests.
+     */
+    @AfterEach
+    public void clearFlags() {
+        System.clearProperty("feature.registerCustomer");
+        System.clearProperty("feature.viewCart");
+    }
+
+    /**
+     * USLP12: the menu lists the option 4, "View cart".
+     */
+    @Test
+    void givenTheMainMenu_whenItIsShown_thenOption4IsViewCart() {
+        System.setProperty("feature.registerCustomer", "false");
+        System.setIn(new ByteArrayInputStream("0\n".getBytes()));
+
+        new ShoppingConsoleUI().start();
+
+        assertTrue(outContent.toString().contains("4. View cart"));
+    }
+
+    /**
+     * USLP12: without an identified customer the cart option asks the customer to identify first.
+     * The customer is missing because the identification is switched off.
+     */
+    @Test
+    void givenNoIdentifiedCustomer_whenChoosingViewCart_thenTheCustomerMustIdentifyFirst() {
+        System.setProperty("feature.registerCustomer", "false");
+        System.setIn(new ByteArrayInputStream("4\n0\n".getBytes()));
+
+        new ShoppingConsoleUI().start();
+
+        assertTrue(outContent.toString().contains("You must identify yourself first."));
+    }
+
+    /**
+     * USLP12 (D12): with {@code feature.viewCart=false} the option answers that it is not available.
+     */
+    @Test
+    void givenTheViewCartFlagOff_whenChoosingViewCart_thenTheFeatureIsNotAvailable() {
+        System.setProperty("feature.registerCustomer", "false");
+        System.setProperty("feature.viewCart", "false");
+        System.setIn(new ByteArrayInputStream("4\n0\n".getBytes()));
+
+        new ShoppingConsoleUI().start();
+
+        String consoleOutput = outContent.toString();
+        assertTrue(consoleOutput.contains("This feature is not available yet."));
+        assertFalse(consoleOutput.contains("You must identify yourself first."));
     }
 }
