@@ -6,7 +6,7 @@ This file has one section per group of functions reviewed by QA. The harness of 
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | AC05 `insert_step_event`, AC06 `get_step_event`, AC08 `format_command` | #240 | Carlos Pires | 🟡 PASS WITH REMARKS (AC08 open, sign-off pending) |
 | 2 | AC01 `encrypt_data`, AC02 `decrypt_data`, AC12 `trim_string` | #230 | Tiago Teixeira | 🟡 PASS WITH REMARKS (sign-off pending) |
-| 3 | AC03 `insert_event`, AC04 `get_event`, AC07 `get_rnd_value` | #235 | Gonçalo Leite | ⏳ PENDING (QA owner to be assigned) |
+| 3 | AC03 `insert_event`, AC04 `get_event`, AC07 `get_rnd_value` | #235 | Gonçalo Leite | 🟢 PASS (signed) |
 | Harness | `Makefile`, Unity, `callfunc.s`, sample test `example_sum` (#201, #222, #223) | #225 | João Teixeira, Carlos Pires | 🟡 PASS WITH REMARKS (sign-off pending) |
 
 ---
@@ -450,10 +450,10 @@ None of these is needed to pass what is already written; they are cases of the c
 
 - **Requirement Reference:** [NFR12: event table and random value functions](./readme.md) (issue #203, sub-issues #231, #232, #233 and #234; QA #235)
 - **Author (DEV):** Gonçalo Leite
-- **QA Lead / Owner:** to be assigned (#235)
+- **QA Lead / Owner:** Tiago Teixeira (#235)
 - **Target Environment:** static review of the sources, and `make clean` and `make run` in the ARQCP class VM (antiX, `riscv32-linux-gcc`, `qemu-riscv32`)
-- **Build / Release Version:** Sprint 2, `main` (the files of this group were added in `20ab010`, `8f81adf` and `9679ee8`, and documented in `9772354`)
-- **QA Status:** ⏳ **PENDING.** Prepared by the DEV with the scope, the commands, the expected values and the test matrix. Execution, findings and sign-off are up to the QA owner.
+- **Build / Release Version:** Sprint 2, `main` at commit `37272f3` (the files of this group were added in `20ab010`, `8f81adf` and `9679ee8`, and documented in `9772354`)
+- **QA Status:** 🟢 **PASS.** The three functions meet their criteria and the decisions D17 to D22; the 19 tests of this group pass in the class VM (73 tests, 0 failures, no warning) on 2026-11-21. No defects found.
 
 ### 🎯 QA Strategy & Scope
 
@@ -508,29 +508,41 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 
 | Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| **TC-01** (AC03) | `insert_event` against its criterion | Code Review | — | 1. Read `src/insert_event.s` 2. Compare with AC03 | Stores the pointer `event` in `table[*index]` if there is room, moves `*index` to the next free entry and returns 1; returns 0 otherwise, without changes | ⏳ To run | — | — |
-| **TC-02** (AC04) | `get_event` against its criterion | Code Review | — | 1. Read `src/get_event.s` 2. Compare with AC04 | Returns the pointer of `table[index]`; `NULL` if the index is invalid | ⏳ To run | — | — |
-| **TC-03** (AC07) | `get_rnd_value` against its criterion | Code Review | — | 1. Read `src/get_rnd_value.s` 2. Compare with AC07 | Reads the `cycle` CSR and returns its four least significant bits (0 to 15) | ⏳ To run | — | — |
-| **TC-04** | Decisions D17 to D22 | Code Review | — | 1. Compare the code with D17 to D22 of the readme | `n` from 1 to 50, negative index and `NULL` pointers refused, free entry returns what it holds, no other operation on `cycle` | ⏳ To run | — | — |
-| **TC-05** | Calling convention | Code Review | — | 1. List the registers used by the three files | Only `t0`–`t2` and `a0`–`a3`; no `s` register, no stack, result in `a0` | ⏳ To run | — | — |
-| **TC-06** | Files, header and names | Code Review | — | 1. Check the names, `.globl`, the first lines and `tests/main.c` | One `.s` per function with signature, AC and author; one test file per function; one `RUN_TEST` per test | ⏳ To run | — | — |
-| **TC-07** (AC03) | Coverage of the AC03 tests | Code Review | — | 1. List the cases of `test_insert_event.c` | Success, entries in order, last free entry, full table, capacity `n`, negative index, `n` out of range, `NULL` pointers (8 tests) | ⏳ To run | — | — |
-| **TC-08** (AC04) | Coverage of the AC04 tests | Code Review | — | 1. List the cases of `test_get_event.c` | Entry returned, first and last entry, round trip with `insert_event`, free entry, index `n` or more, length `n`, negative index, `n` out of range, `NULL` table (9 tests) | ⏳ To run | — | — |
-| **TC-09** (AC07) | Coverage of the AC07 tests | Code Review | — | 1. List the cases of `test_get_rnd_value.c` | Value between 0 and 15 in 1000 calls; at least 2 different values (2 tests) | ⏳ To run | — | — |
-| **TC-10** | Tests written first (Red) | VM run | Class VM | 1. The Red commands of the setup, for each function | `undefined reference` to the function that was moved | ⏳ To run | — | — |
-| **TC-11** | Build and tests (Green) | VM run | Class VM | 1. `make clean` 2. `make run` | No error and no warning; the 19 tests `PASS`; `0 Failures`; exit code 0 | ⏳ To run | — | — |
-| **TC-12** | Register convention at run time | VM run | TC-11 | 1. Read the output of TC-11 | No "Please respect the correct register usage" message | ⏳ To run | — | — |
-| **TC-13** (AC07) | Values of `get_rnd_value` in QEMU | VM run | TC-11 | 1. Compare with "Known Limitations" of the readme | The limitation (only 0 and 8 in QEMU) is explained and does not make a test fail | ⏳ To run | — | — |
+| **TC-01** (AC03) | `insert_event` against its criterion | Code Review | — | 1. Read `src/insert_event.s` 2. Compare with AC03 | Stores the pointer `event` in `table[*index]` if there is room, moves `*index` to the next free entry and returns 1; returns 0 otherwise, without changes | 🟢 PASS | 2026-11-21 | None |
+| **TC-02** (AC04) | `get_event` against its criterion | Code Review | — | 1. Read `src/get_event.s` 2. Compare with AC04 | Returns the pointer of `table[index]`; `NULL` if the index is invalid | 🟢 PASS | 2026-11-21 | None |
+| **TC-03** (AC07) | `get_rnd_value` against its criterion | Code Review | — | 1. Read `src/get_rnd_value.s` 2. Compare with AC07 | Reads the `cycle` CSR and returns its four least significant bits (0 to 15) | 🟢 PASS | 2026-11-21 | None |
+| **TC-04** | Decisions D17 to D22 | Code Review | — | 1. Compare the code with D17 to D22 of the readme | `n` from 1 to 50, negative index and `NULL` pointers refused, free entry returns what it holds, no other operation on `cycle` | 🟢 PASS | 2026-11-21 | None |
+| **TC-05** | Calling convention | Code Review | — | 1. List the registers used by the three files | Only `t0`–`t2` and `a0`–`a3`; no `s` register, no stack, result in `a0` | 🟢 PASS | 2026-11-21 | None |
+| **TC-06** | Files, header and names | Code Review | — | 1. Check the names, `.globl`, the first lines and `tests/main.c` | One `.s` per function with signature, AC and author; one test file per function; one `RUN_TEST` per test | 🟢 PASS | 2026-11-21 | None |
+| **TC-07** (AC03) | Coverage of the AC03 tests | Code Review | — | 1. List the cases of `test_insert_event.c` | Success, entries in order, last free entry, full table, capacity `n`, negative index, `n` out of range, `NULL` pointers (8 tests) | 🟢 PASS | 2026-11-21 | None |
+| **TC-08** (AC04) | Coverage of the AC04 tests | Code Review | — | 1. List the cases of `test_get_event.c` | Entry returned, first and last entry, round trip with `insert_event`, free entry, index `n` or more, length `n`, negative index, `n` out of range, `NULL` table (9 tests) | 🟢 PASS | 2026-11-21 | None |
+| **TC-09** (AC07) | Coverage of the AC07 tests | Code Review | — | 1. List the cases of `test_get_rnd_value.c` | Value between 0 and 15 in 1000 calls; at least 2 different values (2 tests) | 🟢 PASS | 2026-11-21 | None |
+| **TC-10** | Tests written first (Red) | VM run | Class VM | 1. The Red commands of the setup, for each function | `undefined reference` to the function that was moved | 🟢 PASS | 2026-11-21 | None |
+| **TC-11** | Build and tests (Green) | VM run | Class VM | 1. `make clean` 2. `make run` | No error and no warning; the 19 tests `PASS`; `0 Failures`; exit code 0 | 🟢 PASS | 2026-11-21 | None |
+| **TC-12** | Register convention at run time | VM run | TC-11 | 1. Read the output of TC-11 | No "Please respect the correct register usage" message | 🟢 PASS | 2026-11-21 | None |
+| **TC-13** (AC07) | Values of `get_rnd_value` in QEMU | VM run | TC-11 | 1. Compare with "Known Limitations" of the readme | The limitation (only 0 and 8 in QEMU) is explained and does not make a test fail | 🟢 PASS | 2026-11-21 | None |
 
 ### Execution Log
 
-> To fill by the QA owner, one entry per TC (what was run, the output seen, and anything different from the expected result).
+Executed by Tiago Teixeira on 2026-11-21: static review of the sources, and `make clean` and `make run` in the ARQCP class VM (antiX, `riscv32-linux-gcc`, `qemu-riscv32`).
+
+- **TC-01 (AC03):** `insert_event` refuses an `n` out of 1 to 50, a negative or full `*index` and a `NULL` `table`, `index` or `event`, returning 0 with nothing written. Otherwise it stores the pointer `event` in `table[*index]`, adds 1 to `*index` and returns 1.
+- **TC-02 (AC04):** `get_event` returns `table[index]` for an index from 0 to `n - 1`, and `NULL` for a negative index, an index of `n` or more, an `n` out of range or a `NULL` table.
+- **TC-03 (AC07):** `get_rnd_value` reads the `cycle` CSR and keeps only its four lowest bits, so the result is always from 0 to 15.
+- **TC-04:** the code follows D17 to D22 of the readme.
+- **TC-05:** the three files use only `a` and `t` registers; no `s` register, no stack, no call; the result is in `a0`.
+- **TC-06:** one `.s` per function with `.globl` and the header (signature, AC and author); one test file per function; one `RUN_TEST` per test in `tests/main.c`.
+- **TC-07 to TC-09:** 8 tests for AC03, 9 for AC04 and 2 for AC07, covering the success case, the failure cases and the limits listed in the matrix.
+- **TC-10 (Red):** with each `.s` moved out of `src/`, `make run` stops with `undefined reference` to that function.
+- **TC-11 (Green):** no error and no warning; `73 Tests 0 Failures 0 Ignored`, `OK`; the 19 tests of this group `PASS`; exit code 0.
+- **TC-12:** no "Please respect the correct register usage" message.
+- **TC-13:** the limitation of `get_rnd_value` in QEMU (only 0 and 8) is explained in the readme; both tests pass with it.
 
 ### 🐞 Defect & Bug Tracking
 
 | Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| — | To fill by the QA owner | | | | | |
+| — | No defects found | — | — | — | — | — |
 
 **Known limitations (from the readme):**
 - In QEMU `get_rnd_value` only gives 0 and 8 (the `cycle` value moves in steps of 8); on a real processor every value from 0 to 15 appears.
@@ -542,41 +554,39 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 - **Related Code:** `src/insert_event.s`, `src/get_event.s`, `src/get_rnd_value.s`
 - **Automated Tests:** `tests/test_insert_event.c` (8), `tests/test_get_event.c` (9), `tests/test_get_rnd_value.c` (2)
 - **Author result:** `73 Tests 0 Failures 0 Ignored`, `OK`, no warning and no message about the register convention, in the class VM on 2026-11-21
-- **QA result:** to fill by the QA owner
+- **QA result:** `73 Tests 0 Failures 0 Ignored`, `OK`, exit code 0, no warning and no message about the register convention (class VM, 2026-11-21)
 
 ### 📊 Summary & QA Sign-Off
 
 **Execution Results**
 - **Total test cases:** 13
-- **Static review:** —
-- **VM run:** —
-- **Failed:** —
+- **Static review:** 9 (TC-01 to TC-09): 9 OK
+- **VM run:** 4 (TC-10 to TC-13): 4 passed
+- **Failed:** 0
 
-**Verdict per acceptance criterion** (to fill)
+**Verdict per acceptance criterion**
 
 | AC | Function | Verdict | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC03 | `insert_event` | ⏳ | |
-| AC04 | `get_event` | ⏳ | |
-| AC07 | `get_rnd_value` | ⏳ | |
+| AC03 | `insert_event` | 🟢 Pass: meets the criterion and its 8 tests pass in the VM | — |
+| AC04 | `get_event` | 🟢 Pass: meets the criterion and its 9 tests pass in the VM | — |
+| AC07 | `get_rnd_value` | 🟢 Pass: meets the criterion and its 2 tests pass in the VM | Only 0 and 8 in QEMU (known limitation) |
 
 **Code Review**
 
-- [ ] Prototypes of `asm.h` unchanged and equal to the criteria
-- [ ] Calling convention: only `a` and `t` registers, no stack, result in `a0` (TC-05, TC-12)
-- [ ] One `.s` per function with signature, AC and author; one `test_<function>.c` per function; `RUN_TEST` in `tests/main.c` (TC-06)
-- [ ] Tests cover the success case, the failure cases and the edge cases (TC-07 to TC-09)
-- [ ] Build with no warning (TC-11)
+- [x] Prototypes of `asm.h` unchanged and equal to the criteria
+- [x] Calling convention: only `a` and `t` registers, no stack, result in `a0` (TC-05, TC-12)
+- [x] One `.s` per function with signature, AC and author; one `test_<function>.c` per function; `RUN_TEST` in `tests/main.c` (TC-06)
+- [x] Tests cover the success case, the failure cases and the edge cases (TC-07 to TC-09)
+- [x] Build with no warning (TC-11)
 
 **Final QA Recommendation**
 
-> To fill by the QA owner.
+> 🟢 **Pass.** `insert_event`, `get_event` and `get_rnd_value` meet NFR12AC03, AC04 and AC07 and the decisions D17 to D22, respect the calling convention and follow the file and test conventions. The tests were written first (Red) and the 19 tests of this group pass in the class VM with no warning. The limitation of `get_rnd_value` in QEMU is documented and accepted.
 
-- [ ] **QA Sign-off Approved**
-- **Signed By:**
-- **Date:**
-
----
+- [x] **QA Sign-off Approved**
+- **Signed By:** Tiago Teixeira
+- **Date:** 2026-11-21
 
 ## 🧪 Harness: RISC-V build and C unit tests (#201, QA #225)
 
