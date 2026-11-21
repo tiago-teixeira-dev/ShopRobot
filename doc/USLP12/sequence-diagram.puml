@@ -11,8 +11,9 @@ participant "RobotEstimator" as Robots
 participant "DeliveryTimeRules" as Time
 database "Oracle XE" as DB
 
-Customer -> Menu : choose "View cart"
-Menu -> UI : run(customer)
+Customer -> Menu : choose option 4 "View cart"
+Menu -> Menu : feature.viewCart on? customer identified?
+Menu -> UI : new CartUI(service, customerId, scanner, out).run()
 UI -> Service : view(customerId)
 
 Service -> CartDao : findLines(customerId)
@@ -30,6 +31,7 @@ DB --> RobotDao : cursor
 
 Service -> Robots : estimate(lines, totals, fleet)
 Robots --> Service : RobotEstimate (robots, accepted, reason)
+note right of Robots : only robots up to 30 kg and 80 l count
 Service -> Time : levelChanges(levels of the shops)
 Time --> Service : level changes
 Service -> Time : minutes(shops, levelChanges)
