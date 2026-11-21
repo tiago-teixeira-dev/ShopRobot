@@ -1,9 +1,12 @@
 package com.example.mallmap;
 
+import com.example.dao.DaoException;
 import com.example.dao.MallPlaceDao;
 import com.example.indoor.MapReadException;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Imports every shop, craft, amenity and elevator of a map file into the database (USLP07).
@@ -36,6 +39,18 @@ public class MallPlaceImporter {
      * @throws MapReadException if the file is missing, cannot be read or is not valid JSON
      */
     public MallPlaceImportResult importFile(Path file, int locationId) throws MapReadException {
-        throw new UnsupportedOperationException("USLP07 in progress: implemented in #126");
+        MallPlaceReadResult read = reader.read(file);
+        List<MallPlace> saved = new ArrayList<>();
+        List<String> errors = new ArrayList<>(read.errors());
+
+        for (MallPlace place : read.places()) {
+            try {
+                dao.savePlace(locationId, place);
+                saved.add(place);
+            } catch (DaoException e) {
+                errors.add(place.sourceId() + " (" + place.name() + "): could not be saved in the database.");
+            }
+        }
+        return new MallPlaceImportResult(saved, errors, PlaceSummary.of(saved));
     }
 }

@@ -5,7 +5,6 @@ import com.example.dao.MallPlaceDao;
 import com.example.indoor.GeoPoint;
 import com.example.indoor.MapReadException;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +22,6 @@ import static org.mockito.Mockito.*;
  *
  * <p>Written first (TDD), before the importer (#126).</p>
  */
-@Disabled("USLP07 in progress: enabled in #126")
 class MallPlaceImporterTest {
 
     private static final Path FILE = Path.of("map.geojson");

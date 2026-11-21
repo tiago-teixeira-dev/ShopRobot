@@ -5,7 +5,6 @@ import com.example.dao.MallPlaceDao;
 import com.example.mallmap.MallPlace;
 import com.example.mallmap.MallPlaceImporter;
 import com.example.mallmap.MallPlaceReader;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Written first (TDD), before the option (#126). app-two has no Mockito, so the DAO is a
  * small fake that keeps the places it "saves": no database is needed.</p>
  */
-@Disabled("USLP07 in progress: enabled in #126")
 class MallPlacesImportUITest {
 
     /** The NorteShopping map, seen from the app-two module folder. */

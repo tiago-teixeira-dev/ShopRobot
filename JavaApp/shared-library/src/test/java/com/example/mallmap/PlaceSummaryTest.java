@@ -1,7 +1,6 @@
 package com.example.mallmap;
 
 import com.example.indoor.GeoPoint;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>Written first (TDD), before the summary (#126).</p>
  */
-@Disabled("USLP07 in progress: enabled in #126")
 class PlaceSummaryTest {
 
     private static final GeoPoint POINT = new GeoPoint(-8.656, 41.180);
