@@ -62,6 +62,7 @@ USBD02 is the same deliverable as USLP02, and USBD03 the same as USLP01, so they
 | Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Carlos Pires** | — | — | [USEI09](./USEI09/qa-readme.md) | — | — |
+| **Gonçalo Leite** | [USLP08](./USLP08/qa-readme.md), [USLP10](./USLP10/qa-readme.md) | — | — | [NFR12 harness](./NFR12/qa-readme.md) | — |
 
 ### 🏃 Sprint 3 Work Summary
 

@@ -4,7 +4,7 @@
 * **Sprint:** Sprint 2
 * **Issue:** #201 (sub-issues #222 to #225). This readme and the harness are sub-issue #223.
 * **Module / Component:** `ARQCP/`
-* **Status:** Done (#201 and #223 closed). Built and run in the class VM; the QA review (#225) is still open.
+* **Status:** Done (#201 and #223 closed). Built and run in the class VM; QA review done (#225): 🟡 PASS WITH REMARKS, sign-off pending.
 
 ---
 
@@ -206,7 +206,20 @@ The parser follows the exact sensor string format shown above. Inputs with missi
 
 ## 🧪 QA & Test Documentation
 
-QA is sub-issue #225 (Gonçalo Leite): build and run the sample tests on another computer, and register the result in `qa-readme.md`.
+QA is sub-issue #225 (Gonçalo Leite), registered in [`qa-readme.md`](./qa-readme.md), section "Harness" (16/11/2026, commit `7b751a2`).
+
+* **Verdict:** 🟡 **PASS WITH REMARKS.** The three "Done when" points of #201 are met: on another computer (the QA owner's class VM, antiX in UTM on a Mac) the harness builds with no error, the two sample tests pass (`26 Tests 0 Failures 0 Ignored`, `OK`), the tests do not link without their function, and `make` and `make clean` behave as documented. The Unity files and `callfunc.s` have the size and CRC32 of the table above.
+* **13 test cases:** 6 of static review (3 OK, 3 with remarks) and 7 in the VM (6 passed, 1 with remarks), 0 failed.
+* **Remarks:**
+
+  | ID | Remark |
+  | :--- | :--- |
+  | QA-07 | D2 says that `callfunc.s` checks `sp` and `s0`; it does not (a change of `s0` was not detected, a change of `s1` was, with exit code 33). |
+  | QA-03 | The expected output of "Build, run and debug" is out of date. |
+  | QA-01, QA-02 | Documented differences: the flags are `rv32imd` and `make` does not build the tests. |
+  | QA-04 | `tests/main.c` has no final newline. |
+
+* **Sign-off:** pending until D2 and the expected output are corrected.
 
 ---
 
@@ -222,7 +235,7 @@ QA is sub-issue #225 (Gonçalo Leite): build and run the sample tests on another
 * [x] **Unity, `callfunc.s`, `tests/main.c` and the sample tests** are in `ARQCP/tests/`.
 * [x] **`doc/NFR12/readme.md` complete:** build, run, debug, how to add a test and the rule.
 * [x] **Built and run in the class VM:** the sample tests pass (#224).
-* [ ] **Verified by someone other than the author** on another computer (QA sub-issue #225).
+* [x] **Verified by someone other than the author** on another computer (QA sub-issue #225): 🟡 PASS WITH REMARKS, sign-off pending (see "QA & Test Documentation").
 * [x] **Sub-issue #223 closed.**
 
 ---
