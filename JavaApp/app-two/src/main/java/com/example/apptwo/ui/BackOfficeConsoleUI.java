@@ -6,6 +6,7 @@ import com.example.apptwo.importer.JsonReadException;
 import com.example.apptwo.importer.RobotCsvReader;
 import com.example.apptwo.importer.ShoppingImporter;
 import com.example.dao.DatabaseConfig;
+import com.example.dao.JdbcMallPlaceDao;
 import com.example.dao.JdbcProductCatalogueDao;
 import com.example.dao.JdbcRobotDao;
 import com.example.dao.JdbcShoppingImportDao;
@@ -16,6 +17,8 @@ import com.example.domain.SystemData;
 import com.example.importer.ProductCatalogueImporter;
 import com.example.importer.ProductCatalogueReader;
 import com.example.indoor.IndoorMapReader;
+import com.example.mallmap.MallPlaceImporter;
+import com.example.mallmap.MallPlaceReader;
 import com.example.planning.PendingOrderQueue;
 
 import java.io.InputStream;
@@ -83,6 +86,11 @@ public class BackOfficeConsoleUI {
     public static final String NEAREST_FLAG = "feature.nearestPlace";
 
     /**
+     * Feature flag of the import of every shop, craft, amenity and elevator (USLP07). Enabled by default.
+     */
+    public static final String PLACES_IMPORT_FLAG = "feature.importPlaces";
+
+    /**
      * Shopping location of the imported levels (NorteShopping).
      */
     static final int LOCATION_ID = 1;
@@ -109,6 +117,10 @@ public class BackOfficeConsoleUI {
      * Option 9 (USEI09): amenities and shops of a type in a 3D region.
      */
     private final RegionSearchUI regionSearch;
+    /**
+     * Option 12 (USLP07); {@code null} when the option is not available.
+     */
+    private final MallPlacesImportUI placesImport;
 
     /**
      * Creates the UI using the keyboard, the console, the application database
@@ -119,7 +131,7 @@ public class BackOfficeConsoleUI {
     public BackOfficeConsoleUI(SystemData systemData) {
         this(System.in, System.out,
                 new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
-                systemData, databaseCatalogueImporter());
+                systemData, databaseCatalogueImporter(), databasePlaceImporter());
     }
 
     /**
@@ -139,7 +151,7 @@ public class BackOfficeConsoleUI {
     public BackOfficeConsoleUI(InputStream in, PrintStream out) {
         this(in, out,
                 new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
-                new SystemData(), databaseCatalogueImporter());
+                new SystemData(), databaseCatalogueImporter(), databasePlaceImporter());
     }
 
     /**
@@ -152,6 +164,16 @@ public class BackOfficeConsoleUI {
     private static ProductCatalogueImporter databaseCatalogueImporter() {
         return new ProductCatalogueImporter(new JdbcProductCatalogueDao(DatabaseConfig.getDataSource()),
                 new ProductCatalogueReader());
+    }
+
+    /**
+     * The importer of option 12 (USLP07) on the application database. Like
+     * {@link #databaseCatalogueImporter()}, only the constructors used by {@code Main} call it.
+     *
+     * @return the importer of the shops, crafts, amenities and elevators of the map
+     */
+    private static MallPlaceImporter databasePlaceImporter() {
+        return new MallPlaceImporter(new JdbcMallPlaceDao(DatabaseConfig.getDataSource()), new MallPlaceReader());
     }
 
     /**
@@ -181,6 +203,24 @@ public class BackOfficeConsoleUI {
      */
     public BackOfficeConsoleUI(InputStream in, PrintStream out, ShoppingImporter importer,
                                SystemData systemData, ProductCatalogueImporter catalogueImporter) {
+        this(in, out, importer, systemData, catalogueImporter, null);
+    }
+
+    /**
+     * Creates the UI with the given input, output, importers and loaded data.
+     *
+     * @param in                where the user's choices are read from
+     * @param out               where the menu and messages are written to
+     * @param importer          the importer used by option 1
+     * @param systemData        the stations, robots and orders used by options 2 to 5
+     * @param catalogueImporter the importer used by option 6 (USLP09), or {@code null}
+     *                          if the option is not available
+     * @param placeImporter     the importer used by option 12 (USLP07), or {@code null}
+     *                          if the option is not available
+     */
+    public BackOfficeConsoleUI(InputStream in, PrintStream out, ShoppingImporter importer,
+                               SystemData systemData, ProductCatalogueImporter catalogueImporter,
+                               MallPlaceImporter placeImporter) {
         this.in = new Scanner(in);
         this.out = out;
         this.importer = importer;
@@ -191,6 +231,8 @@ public class BackOfficeConsoleUI {
         this.catalogueImporter = catalogueImporter;
         this.indoorPlaces = new IndoorPlacesUI(this.in, out, new IndoorMapReader());
         this.regionSearch = new RegionSearchUI(this.in, out, new IndoorMapReader());
+        this.placesImport = placeImporter == null ? null
+                : new MallPlacesImportUI(this.in, out, placeImporter, LOCATION_ID);
     }
 
     /**
@@ -216,6 +258,7 @@ public class BackOfficeConsoleUI {
                 case "9" -> searchRegion();
                 case "10" -> searchByNameOrType();
                 case "11" -> showFloorStats();
+                case "12" -> importPlaces();
                 case "13" -> findNearest();
                 case "0" -> {
                     out.println(GOODBYE);
@@ -243,6 +286,7 @@ public class BackOfficeConsoleUI {
         out.println("9 - Find amenities and shops in a 3D region (KD-Tree)");
         out.println("10 - Search places by name or type in an id range (BST)");
         out.println("11 - Amenity and shop statistics by floor (BST)");
+        out.println("12 - Import all shops, crafts, amenities and elevators (GeoJSON)");
         out.println("13 - Find the nearest amenity or shop of a type (KD-Tree)");
         out.println("0 - Exit");
         out.print("Option: ");
@@ -269,6 +313,19 @@ public class BackOfficeConsoleUI {
             return;
         }
         printResult(result);
+    }
+
+    /**
+     * Imports every shop, craft, amenity and elevator of the map (USLP07). Not available when the
+     * flag is off or when the UI was created without a place importer (unit tests).
+     */
+    private void importPlaces() {
+        if (placesImport == null
+                || "false".equalsIgnoreCase(System.getProperty(PLACES_IMPORT_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        placesImport.run();
     }
 
     /**

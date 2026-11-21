@@ -1,0 +1,65 @@
+@startuml
+title USLP07 - Import the shops, crafts, amenities and elevators of a GeoJSON file
+
+actor "Retailer Administrator" as Admin
+participant ":BackOfficeConsoleUI" as BO
+participant ":MallPlacesImportUI" as UI
+participant ":MallPlaceImporter" as Importer
+participant ":MallPlaceReader" as Reader
+participant ":IndoorMapReader\n(USEI06)" as Map
+participant ":JdbcMallPlaceDao" as Dao
+participant "PlaceSummary" as Summary
+database "Oracle XE" as DB
+
+Admin -> BO : option 12
+note right of BO : feature.importPlaces = false, or no importer\n-> "This feature is not available yet."
+BO -> UI : run()
+activate UI
+UI --> Admin : Map file [data/export-norteshopping.geojson]?
+Admin -> UI : Enter / path
+UI -> Importer : importFile(file, locationId)
+activate Importer
+Importer -> Reader : read(file)
+activate Reader
+Reader -> Map : readJson(file)
+note right of Map : missing file or not JSON\n-> MapReadException -> "Error: ..."
+Map --> Reader : root node
+loop each feature
+  note right of Reader
+    place = Polygon/MultiPolygon with shop, craft, amenity
+    or highway = elevator (R1); type shop > craft > amenity > elevator (R2)
+    errors: repeated id, vacant shop, shop/craft without name (R4),
+    missing or invalid level, invalid polygon (R5)
+    no name -> category + detail + main level (A1)
+  end note
+  Reader -> Reader : LevelParser.parse(level)
+  Reader -> Reader : PointOnSurface.ofPolygons(IndoorMapReader.polygons(geometry))
+end
+Reader --> Importer : MallPlaceReadResult(places, errors)
+deactivate Reader
+
+loop each place (D3)
+  Importer -> Dao : savePlace(locationId, place)
+  Dao -> DB : fn_import_place(location, source id, name, type, category,\nmain level, latitude, longitude)
+  note right of DB
+    finds or creates the level, category and type;
+    new place: area with its point, new active shop (R6, R7)
+    or new elevator; same source id: area updated (A3)
+  end note
+  alt saved
+    DB --> Dao : area id
+    Dao --> Importer : area id
+  else database error
+    DB --> Dao : ORA-200xx
+    Dao --> Importer : DaoException
+    note right of Importer : "<id> (<name>): could not be saved in the database."
+  end
+end
+Importer -> Summary : of(saved places)
+Summary --> Importer : totals per type and category of each main level (A2, D5)
+Importer --> UI : MallPlaceImportResult(saved, errors, summary)
+deactivate Importer
+UI --> Admin : N problem(s) found: ! <id> (<name>): <reason>
+UI --> Admin : Imported X place(s) on L level(s).\nLevel n: k place(s) / Types: ... / Categories: ...
+deactivate UI
+@enduml

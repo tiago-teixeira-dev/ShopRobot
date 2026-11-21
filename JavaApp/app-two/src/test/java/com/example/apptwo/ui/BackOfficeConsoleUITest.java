@@ -9,7 +9,10 @@ import com.example.domain.SystemData;
 import com.example.dao.CatalogueSaveResult;
 import com.example.dao.ProductCatalogueDao;
 import com.example.domain.MallShop;
+import com.example.dao.MallPlaceDao;
 import com.example.dao.ShoppingImportDao;
+import com.example.mallmap.MallPlaceImporter;
+import com.example.mallmap.MallPlaceReader;
 import com.example.domain.CatalogueProduct;
 import com.example.importer.ProductCatalogueImporter;
 import com.example.importer.ProductCatalogueReader;
@@ -406,5 +409,43 @@ class BackOfficeConsoleUITest {
     @DisplayName("USLP09 - without a catalogue importer (4-parameter constructor) option 6 is not available")
     void option6NotAvailableWithoutImporter() {
         assertTrue(run("6\n0\n").contains("This feature is not available yet."));
+    }
+
+    @Test
+    @DisplayName("USLP07 - the menu shows option 12")
+    void menuShowsOption12() {
+        assertTrue(run("0\n").contains("12 - Import all shops, crafts, amenities and elevators (GeoJSON)"));
+    }
+
+    @Test
+    @DisplayName("USLP07 DoD - option 12 is hidden when the feature flag is off")
+    void option12HiddenByTheFlag() {
+        System.setProperty(BackOfficeConsoleUI.PLACES_IMPORT_FLAG, "false");
+        try {
+            assertTrue(run("12\n0\n").contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty(BackOfficeConsoleUI.PLACES_IMPORT_FLAG);
+        }
+    }
+
+    @Test
+    @DisplayName("USLP07 - without a place importer (4-parameter constructor) option 12 is not available")
+    void option12NotAvailableWithoutImporter() {
+        assertTrue(run("12\n0\n").contains("This feature is not available yet."));
+    }
+
+    @Test
+    @DisplayName("USLP07 - option 12 imports the map and shows the summary, with a fake DAO and no database")
+    void option12ImportsTheMap() {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        MallPlaceDao noDatabase = (locationId, place) -> 1;
+        new BackOfficeConsoleUI(
+                new ByteArrayInputStream("12\n../data/export-norteshopping.geojson\n0\n".getBytes(StandardCharsets.UTF_8)),
+                new PrintStream(buffer, true, StandardCharsets.UTF_8), NO_DATABASE, new SystemData(), null,
+                new MallPlaceImporter(noDatabase, new MallPlaceReader())).start();
+        String output = buffer.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains("Imported 283 place(s) on 10 level(s)."), output);
+        assertTrue(output.contains("Goodbye!"), output);
     }
 }
