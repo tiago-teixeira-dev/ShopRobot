@@ -33,6 +33,7 @@ The orders file of Sprint 1 (`data/orders.csv`) has one line per ordered item, w
 | 30/10 | Is the product code unique in all the shops or only inside each shop? | Different shops may sell different products with the same name. | R6 |
 | 02/11 | Most shops have no "ref" (shop number). Choose among the shops with that name from a list with the level and the identifier in the map? | "Your proposal is a valid one for the moment." | R3 |
 | 11/11 | Do the two Worten share one catalogue? Where do the "Worten" lines go? | Two distinct shops. The user enters the name of the store of the `store_name` column as a **filter**, and it does not have to match the merchant's shop name (for example, a FNAC merchant may import using "worten"). | R7 |
+| — / 05/11 | Products a robot cannot carry (thread on USLP12, d=7519, and "USLP08 / USLP11 / USLP12 – robot capacity limit", d=7569) | "It does not make sense to present to the customer products which unit is greater than the referred values"; the limit is **30 kg and 80 litres** ("My mistake. It is 30kg and 80 litres", 05/11). | R8 |
 
 Rules applied:
 
@@ -43,6 +44,7 @@ Rules applied:
 * **R5:** a product the shop already has (same name) gets the new weight, volume and cooling and **keeps** its price and stock; a new product gets 10 € and 5 units.
 * **R6:** the product code is the `product_id`, unique in all the shops; the same name in two shops gives two products.
 * **R7:** the shop that gets the catalogue and the store name that filters `orders.csv` are **two inputs**; the filter is proposed with the name of the chosen shop (Enter accepts it).
+* **R8:** a product above **30 kg or 80 litres** (worst case of R1) is saved in the catalogue but **not shown to customers** (`available = 0`), and the import gives a warning for it. A product of exactly 30 kg and 80 l is shown. An import that changes the values sets `available` again (the product is shown again if it is now within the limits).
 
 ### Assumptions (not covered by the forum)
 
@@ -159,7 +161,7 @@ O00001,C0050,Livros,Worten,3.2,5.0,false,2026-10-06 18:30
 | worst weight (R1) | `weight` | set | **updated** |
 | worst volume (R1) | `volume` | set | **updated** |
 | any `needs_cooling` (R1) → 1 / 0 | `refrigerated` | set | **updated** |
-| — | `available` | 1 | kept |
+| weight ≤ 30 and volume ≤ 80 (R8) → 1, otherwise 0 | `available` | set | **set again** (R8) |
 | 5 | `stock` (**new column**) | set | **kept** |
 | id of the chosen shop | `shop_id` | set | — |
 
@@ -193,6 +195,7 @@ When some products were already in the shop, the summary counts them as updated 
 | Store of the filter not in the mall (R4) | `<store> is not a shop of the mall: its lines are ignored.` |
 | Store with no lines in the file | `The file has no products of <store>.` |
 | Product with different values (R2) | `Warning: <product>: different values in the file, kept ...` (imported) |
+| Product above 30 kg or 80 l (R8) | `Warning: <product>: 36.0 kg, 280.0 l, more than 30 kg or 80 l: not shown to customers` (saved with `available = 0`) |
 | Bad line of the file | `Problem: Line <n>: <reason>` (the line is skipped, the others are imported) |
 | File missing | `Error: could not read the file <path>` |
 | Database error | `Error: <message of the DaoException>` (nothing is saved) |
@@ -303,6 +306,7 @@ The names, the order of the parameters, the columns and the return values must b
 | **D5** | The products and the warnings are shown in alphabetical order. | Easier to check against the file. |
 | **D6** | One call to `fn_save_product` per product. | No collections allowed (NFR09). At most 23 products per store. |
 | **D7** | When only one shop has the typed name, it is chosen without asking. | R3 only needs a choice when the name is ambiguous. |
+| **D8** | The limit of R8 is applied by `fn_save_product` (`available = 0`) and announced by `ProductCatalogueImporter` (`MAX_WEIGHT`, `MAX_VOLUME`, one warning per product). The product is not left out of the catalogue. | The customer functions of USLP11 and USLP12 already show only `available = 1`, so they need no change; the Merchant still has the product and sees why it is hidden. Same limits as the fleet of USLP08. |
 
 ---
 
@@ -396,6 +400,8 @@ What each step must deliver, not how to write it. At the end of each step, from 
 | File missing | `Error: could not read the file X` |
 | Import the same shop twice | Second time: `0 new, 20 updated`; weight, volume and cooling updated, price and stock kept (R5) |
 | A product fails to be saved | Rollback, `Error: ...`; nothing saved (D1) |
+| Product above 30 kg or 80 l (*Televisor 55*, *Micro-ondas*, *Saco de racao*, *Mala de viagem* at Worten) | Saved with `available = 0` and a warning (R8): not shown to customers |
+| Product of exactly 30 kg and 80 l | Shown (R8) |
 
 ---
 
@@ -421,8 +427,9 @@ Run by the DEV on 2026-11-18, on the local Oracle XE (Docker) after `02`, `03` a
 | VAL-08 | Option 6, `Nope` / Enter (no name) | `Shop not found: Nope` / `No shop name given.` | 🟢 Both messages |
 | VAL-09 | In SQL: `SELECT name, weight, volume, price, stock, refrigerated FROM PRODUCT WHERE shop_id = <Worten> ORDER BY name;` | 20 rows, price 10, stock 5; *Queijo* 0.9 kg, 1.4 l, refrigerated 1 | 🟢 20 rows; *Queijo* 0.9 kg, 1.4 l, refrigerated 1, price 10, stock 5; *Televisor 55* 36 kg, 280 l, price 0 and stock 0 kept from the base data (R5) |
 | VAL-10 | Run with `-Dfeature.importProducts=false`, option 6 | `This feature is not available yet.` | 🟢 Same message |
+| VAL-11 (R8, 2026-11-21) | Option 6, `Worten`, `1`, Enter, Enter; then `SELECT name, weight, volume, available FROM PRODUCT WHERE shop_id = 1 AND (weight > 30 OR volume > 80);` | 4 warnings `... not shown to customers`; those 4 products with `available = 0`; 16 of the 20 shown | 🟢 Warnings for *Mala de viagem*, *Micro-ondas*, *Saco de racao* and *Televisor 55*; the 4 with `available = 0`; 16 products of shop 1 with `available = 1` |
 
-The PL/SQL functions were checked with their anonymous blocks on 2026-11-16: 5 `PASS` in `test-fn_find_shops_by_name.sql` and 6 `PASS` in `test-fn_save_product.sql`.
+The PL/SQL functions were checked with their anonymous blocks on 2026-11-16: 5 `PASS` in `test-fn_find_shops_by_name.sql` and 6 `PASS` in `test-fn_save_product.sql`. After R8 (2026-11-21), `test-fn_save_product.sql` has 9 blocks, all `PASS`: the 3 new ones check a product above 30 kg or above 80 l (not available), one of exactly 30 kg and 80 l (available), and an update that hides the product and another that shows it again.
 
 ### Automated tests
 
@@ -471,6 +478,8 @@ The PL/SQL functions were checked with their anonymous blocks on 2026-11-16: 5 `
 | `returnsTheWarnings` | 1 warning, for *Livros* | R2 |
 | `noProductsSavesNothing` | store of the mall without lines → `saveCatalogue` never called | — |
 | `trimsTheStoreName` | `"  Worten "` → `findShopsByName("Worten")` | AC2 |
+| `warnsAboutAProductAboveTheRobotLimits` | *Televisor 55* (36 kg), *Saco de racao* (45 kg) and *Mala de viagem* (150 l) saved with the others and given as warnings `... not shown to customers`; *Queijo* no warning | R8 |
+| `noWarningAtTheRobotLimits` | 30 kg and 80 l → no warning | R8 |
 
 **`BackOfficeConsoleUITest`** (app-two, option 6 tests). The UI is created with the **5-parameter** constructor, and the `ProductCatalogueImporter` with a hand-written fake `ProductCatalogueDao` (app-two has no Mockito): the two Worten (ids 1 and 2) and one FNAC (id 3); every product is "saved" as new.
 
@@ -487,7 +496,7 @@ The PL/SQL functions were checked with their anonymous blocks on 2026-11-16: 5 `
 | `option6HiddenByTheFlag` | `System.setProperty(PRODUCTS_FLAG, "false")` (cleared in `@AfterEach`) | `This feature is not available yet.` |
 | `option6NotAvailableWithoutImporter` | 4-parameter constructor | `This feature is not available yet.` |
 
-**Result (2026-11-18, JDK 21):** `mvn -B clean verify` BUILD SUCCESS, with and without the `DB_` variables: `ProductCatalogueReaderTest` 16, `JdbcProductCatalogueDaoTest` 7, `ProductCatalogueImporterTest` 8 and the 10 option 6 tests of `BackOfficeConsoleUITest` pass; no test is disabled.
+**Result (2026-11-18, JDK 21):** `mvn -B clean verify` BUILD SUCCESS, with and without the `DB_` variables: `ProductCatalogueReaderTest` 16, `JdbcProductCatalogueDaoTest` 7, `ProductCatalogueImporterTest` 10 (8 before R8) and the 10 option 6 tests of `BackOfficeConsoleUITest` pass; no test is disabled.
 
 ### How to run
 
@@ -534,6 +543,7 @@ Every arrow is a call in the code of option 6, in the order it happens; the note
 * The products of the base data (`03-base-data.sql`) do not set `stock`, so they have 0; an import keeps it (R5), as for any product already in the shop.
 * A filter of another store (R7) updates the products of the chosen shop that have the same name, with the values of the other store (VAL-06).
 * The summary counts new and updated products, but the table does not say which ones were updated.
+* R8 is applied when a catalogue is imported. A product saved before (for example *Televisor 55* of the base data, 145 l, `available = 1`, or one imported before 2026-11-21) stays visible until its shop is imported again.
 
 ---
 

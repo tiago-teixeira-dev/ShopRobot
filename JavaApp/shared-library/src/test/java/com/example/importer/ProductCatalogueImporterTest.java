@@ -130,4 +130,39 @@ class ProductCatalogueImporterTest {
 
         verify(dao).findShopsByName("Worten");
     }
+
+    @Test
+    @DisplayName("forum 05/11 - a product above 30 kg or 80 l is saved but given as a warning: not shown to customers")
+    void warnsAboutAProductAboveTheRobotLimits() throws IOException {
+        Path file = tempDir.resolve("heavy.csv");
+        Files.writeString(file, HEADER
+                + "O00001,C0001,Televisor 55,Worten,36.0,280.0,false,2026-10-06 18:30\n"
+                + "O00002,C0001,Saco de racao,Worten,45.0,72.0,false,2026-10-06 18:30\n"
+                + "O00003,C0001,Mala de viagem,Worten,10.0,150.0,false,2026-10-06 18:30\n"
+                + "O00004,C0001,Queijo,Worten,0.45,0.7,true,2026-10-06 18:30\n");
+
+        CatalogueImportResult result = importer.importCatalogue(1, "Worten", file);
+
+        assertEquals(4, result.products().size(), "every product is saved");
+        verify(dao).saveCatalogue(eq(1), argThat(products -> products.size() == 4), eq(10.0), eq(5));
+        assertEquals(3, result.warnings().size(), String.valueOf(result.warnings()));
+        for (String name : List.of("Mala de viagem", "Saco de racao", "Televisor 55")) {
+            assertTrue(result.warnings().stream()
+                            .anyMatch(w -> w.startsWith(name + ":") && w.contains("not shown to customers")),
+                    name + " " + result.warnings());
+        }
+        assertTrue(result.warnings().stream().noneMatch(w -> w.contains("Queijo")));
+    }
+
+    @Test
+    @DisplayName("forum 05/11 - a product of exactly 30 kg and 80 l is within the limits: no warning")
+    void noWarningAtTheRobotLimits() throws IOException {
+        Path file = tempDir.resolve("limit.csv");
+        Files.writeString(file, HEADER
+                + "O00001,C0001,Pack de agua,Worten,30.0,80.0,false,2026-10-06 18:30\n");
+
+        CatalogueImportResult result = importer.importCatalogue(1, "Worten", file);
+
+        assertTrue(result.warnings().isEmpty(), String.valueOf(result.warnings()));
+    }
 }

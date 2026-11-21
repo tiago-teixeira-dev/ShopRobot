@@ -13,7 +13,8 @@ import java.util.List;
  * @param created     how many of them were new in the catalogue
  * @param updated     how many of them were already in the catalogue and were updated
  * @param errors      the problems found in the file
- * @param warnings    the products with different values in the file (worst case kept)
+ * @param warnings    the products with different values in the file (worst case kept), and the products
+ *                    above 30 kg or 80 l, saved but not shown to customers (forum, 05/11)
  */
 public record CatalogueImportResult(boolean storeInMall, List<CatalogueProduct> products,
                                     int created, int updated, List<String> errors, List<String> warnings) {

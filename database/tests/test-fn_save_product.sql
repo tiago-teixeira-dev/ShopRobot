@@ -128,3 +128,66 @@ EXCEPTION
         END IF;
 END;
 /
+
+-- a new product above 30 kg or 80 l is saved but not available: customers do not see it (forum, 05/11)
+DECLARE
+    v_heavy     NUMBER;
+    v_big       NUMBER;
+    v_available NUMBER;
+BEGIN
+    v_heavy := fn_save_product(1, 'Test heavy product', 30.5, 10, 0, 10, 5);
+    v_big := fn_save_product(1, 'Test big product', 10, 80.5, 0, 10, 5);
+    SELECT SUM(available) INTO v_available
+    FROM PRODUCT
+    WHERE shop_id = 1 AND name IN ('Test heavy product', 'Test big product');
+
+    IF v_heavy = 1 AND v_big = 1 AND v_available = 0 THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_save_product: a product above 30 kg or 80 l is not available');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('FAIL fn_save_product: results ' || v_heavy || '/' || v_big
+                             || ', available ' || NVL(TO_CHAR(v_available), 'none'));
+    END IF;
+    ROLLBACK;
+END;
+/
+
+-- a product of exactly 30 kg and 80 l is available
+DECLARE
+    v_result    NUMBER;
+    v_available PRODUCT.available%TYPE;
+BEGIN
+    v_result := fn_save_product(1, 'Test product at the limit', 30, 80, 0, 10, 5);
+    SELECT available INTO v_available FROM PRODUCT WHERE shop_id = 1 AND name = 'Test product at the limit';
+
+    IF v_result = 1 AND v_available = 1 THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_save_product: a product of 30 kg and 80 l is available');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('FAIL fn_save_product: result ' || v_result || ', available ' || v_available);
+    END IF;
+    ROLLBACK;
+END;
+/
+
+-- an update that moves a product above the limits hides it, and one that moves it back shows it again
+DECLARE
+    v_first  NUMBER;
+    v_second NUMBER;
+    v_third  NUMBER;
+    v_hidden PRODUCT.available%TYPE;
+    v_shown  PRODUCT.available%TYPE;
+BEGIN
+    v_first := fn_save_product(1, 'Test product', 5, 10, 0, 10, 5);
+    v_second := fn_save_product(1, 'Test product', 36, 280, 0, 10, 5);
+    SELECT available INTO v_hidden FROM PRODUCT WHERE shop_id = 1 AND name = 'Test product';
+    v_third := fn_save_product(1, 'Test product', 5, 10, 0, 10, 5);
+    SELECT available INTO v_shown FROM PRODUCT WHERE shop_id = 1 AND name = 'Test product';
+
+    IF v_first = 1 AND v_second = 0 AND v_third = 0 AND v_hidden = 0 AND v_shown = 1 THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_save_product: the update hides and shows the product with its new values');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('FAIL fn_save_product: results ' || v_first || '/' || v_second || '/' || v_third
+                             || ', available ' || v_hidden || ' then ' || v_shown);
+    END IF;
+    ROLLBACK;
+END;
+/
