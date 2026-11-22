@@ -1,14 +1,11 @@
 package com.example.apptwo.ui;
 
 import com.example.indoor.IndoorFeature;
-import com.example.indoor.IndoorMapReader;
+import com.example.indoor.IndoorFeatureTree;
 import com.example.indoor.IndoorPoint;
 import com.example.indoor.IndoorRegionSearch;
-import com.example.indoor.MapReadException;
-import com.example.indoor.MapReadResult;
 
 import java.io.PrintStream;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -17,54 +14,47 @@ import java.util.Scanner;
 /**
  * Back-office option that finds the amenities and shops of a type inside a 3D region (USEI09).
  *
- * <p>It loads the map, builds the search ({@link IndoorRegionSearch}) and then asks a type and two
+ * <p>It takes the places of the BST loaded by option 8 (USEI06), builds the search ({@link IndoorRegionSearch}) and then asks a type and two
  * opposite corners [longitude latitude altitude] until the user presses Enter. Each place found is
  * shown once, with its original longitude and latitude and the altitude of every level of it that
  * is inside the region (D12). This class only reads, calls the search and prints.</p>
  */
 public class RegionSearchUI {
 
-    /** Map file proposed when the user presses Enter without typing a path. */
-    static final String DEFAULT_FILE = "data/export-norteshopping.geojson";
+    static final String MAP_NOT_LOADED = "Load the map first (option 8).";
 
     private final Scanner in;
     private final PrintStream out;
-    private final IndoorMapReader reader;
+    private final IndoorFeatureTree places;
 
     /**
      * Creates the option.
      *
      * @param in     where the user's answers are read from (the menu's Scanner)
      * @param out    where the messages are written to
-     * @param reader reads the map file
+     * @param places the BST of the places loaded by option 8 (USEI06), or null if it was not loaded yet
      */
-    public RegionSearchUI(Scanner in, PrintStream out, IndoorMapReader reader) {
+    public RegionSearchUI(Scanner in, PrintStream out, IndoorFeatureTree places) {
         this.in = in;
         this.out = out;
-        this.reader = reader;
+        this.places = places;
     }
 
-    /** Asks for the map file, builds the search, then searches regions until the user presses Enter. */
+    /**
+     * Builds the 3D tree from the places of the BST of option 8 (forum, 14/11: USEI09 traverses the
+     * BST of USEI06 and does not read the file again), then searches regions until the user presses Enter.
+     */
     public void run() {
-        String typed = readLine("Map file [" + DEFAULT_FILE + "]: ");
-        Path file = Path.of(typed.isEmpty() ? DEFAULT_FILE : typed);
-
-        MapReadResult result;
-        try {
-            result = reader.read(file);
-        } catch (MapReadException e) {
-            out.println("Error: " + e.getMessage());
+        if (places == null) {
+            out.println(MAP_NOT_LOADED);
             return;
         }
-        IndoorRegionSearch search = new IndoorRegionSearch(result.features());
+        IndoorRegionSearch search = new IndoorRegionSearch(places.inOrder());
 
         out.println();
         out.println("Loaded " + search.getTree().size() + " establishment point(s) in "
                 + search.getTree().nodeCount() + " node(s) of a balanced 3D tree of height "
-                + search.getTree().height() + ".");
-        if (!result.errors().isEmpty()) {
-            out.println(result.errors().size() + " place(s) of the file could not be read (see option 8).");
-        }
+                + search.getTree().height() + ", from the " + places.size() + " place(s) of the BST.");
         out.println("Corners are: longitude latitude altitude, with the altitude in metres "
                 + "(level 0 = 0 m, level 1 = 5 m, level -1 = -5 m).");
         searchRegions(search);

@@ -4,7 +4,8 @@ title USEI09 - Find amenities and shops of a type in a 3D region
 actor "Retailer Administrator" as RA
 participant "BackOfficeConsoleUI" as BO
 participant "RegionSearchUI" as UI
-participant "IndoorMapReader" as MR
+participant "IndoorPlacesUI (option 8)" as PL
+participant "IndoorFeatureTree" as BST
 participant "IndoorRegionSearch" as S
 participant "LocalProjection" as P
 participant "IndoorKdTree" as T
@@ -12,16 +13,13 @@ participant "IndoorKdTree" as T
 RA -> BO : option 9
 activate BO
 note right of BO : feature.regionSearch = false\n-> "This feature is not available yet."
-BO -> UI : run()
+BO -> PL : places()
+PL --> BO : BST of USEI06 (or null)
+BO -> UI : new RegionSearchUI(in, out, places).run()
 activate UI
-UI --> RA : Map file [data/export-norteshopping.geojson]?
-RA -> UI : Enter / path
-
-UI -> MR : read(file)
-activate MR
-note right of MR : USEI06: rooms and areas with their levels\nand point on surface. Missing file ->\nMapReadException -> "Error: ..." and back
-MR --> UI : MapReadResult(features, errors)
-deactivate MR
+note right of UI : option 8 not done -> "Load the map first (option 8)."\nand back (forum 14/11: USEI09 uses the BST of USEI06,\nthe file is not read again)
+UI -> BST : inOrder()
+BST --> UI : List<IndoorFeature>
 
 UI -> S : new IndoorRegionSearch(features)
 activate S

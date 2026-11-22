@@ -3,7 +3,7 @@
 - **Priority:** P1
 - **Story Points:** L
 - **Module / Component:** `ESINF`
-- **Status:** Implemented (QA pending, #177)
+- **Status:** Done (QA #177 by Gonçalo Leite: PASS WITH REMARKS, 22/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -54,7 +54,7 @@
 - [x] **AC4 - Search by type, optionally by level:** Given I am a Retailer Administrator, When I search by an amenity or shop type, with or without a level, Then I get all the matching places, without caring about upper or lower case.
 - [x] **AC5 - Same name, both types, several levels:** Given I am a Retailer Administrator and places with the same name, places with both an amenity and a shop, or places on several levels, When I search, Then each place is found by its name, by either of its types, and at each of its levels.
 
-Verified by the DEV (see Validation). Verification by QA: #177.
+Verified by the DEV (see Validation) and by QA in #177 (Gonçalo Leite, PASS WITH REMARKS, 22/11/2026).
 
 ---
 
@@ -269,11 +269,11 @@ Every arrow is a call in the current code, for option 10: the selection of the r
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI07/qa-readme.md`, #177)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USEI07/qa-readme.md`, #177)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests in `main`
-- [ ] `doc/USEI07/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] `doc/USEI07/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the back-office menu (option 10)
 - [x] Data-structure rules of the Sprint 2 statement followed (§7.2.2)
 - [x] Operations and complexity noted in the readme; full report (empirical study with the medium and large datasets) only if the forum confirms it for Sprint 2

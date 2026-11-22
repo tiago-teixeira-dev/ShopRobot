@@ -206,14 +206,20 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @DisplayName("USEI09 - option 9 loads the map and finds the restaurants of a region, with no database")
+    @DisplayName("USEI09 - option 9 uses the tree of option 8 and finds the restaurants of a region, with no database")
     void option9FindsPlacesInARegion() {
-        String output = run("9\n../data/export-norteshopping.geojson\nrestaurant\n"
-                + "-8.6600 41.1750 -10\n-8.6500 41.1850 10\n\n0\n");
+        String output = run("8\n../data/export-norteshopping.geojson\n\n"
+                + "9\nrestaurant\n-8.6600 41.1750 -10\n-8.6500 41.1850 10\n\n0\n");
 
         assertTrue(output.contains("establishment point(s)"), output);
         assertTrue(output.contains("place(s) found."), output);
         assertTrue(output.contains("Goodbye!"));
+    }
+
+    @Test
+    @DisplayName("USEI09 - option 9 before option 8 asks to load the map first")
+    void option9WithoutMapAsksToLoadIt() {
+        assertTrue(run("9\n0\n").contains("Load the map first (option 8)."));
     }
 
     @Test

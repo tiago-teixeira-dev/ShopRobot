@@ -4,7 +4,7 @@
 * **Story Points:** Size M
 * **Issue:** #112 (sub-issues #129 to #135)
 * **Module / Component:** Back-office application / `app-two`, `shared-library`, `database/`
-* **Status:** Done
+* **Status:** Done (QA #135 by Gonçalo Leite: PASS WITH REMARKS, 21/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -38,11 +38,11 @@ The robots file (`data/robots.csv`) was given in Sprint 1 and was only read in m
 
 ## ✅ Acceptance Criteria
 
-* [ ] **AC1 - Only robots within the limits:** Given I am a Retailer Administrator and the robots file has robots of several sizes, when I import it, then only the robots that carry at most 30 kg and 80 litres are imported.
-* [ ] **AC2 - Station ignored:** Given the robots in the file are linked to a station, when I import them, then the robots are imported without a station.
-* [ ] **AC3 - Robot name:** Given a robot with the id "R0002" in the file, when it is imported, then its name is "ShopRobot 2".
-* [ ] **AC4 - Import errors:** Given a file with missing or invalid values, when I import it, then each error is clearly shown.
-* [ ] **AC5 - List of imported robots:** Given the import is completed, then I see the list and the details of the imported robots, split into regular and refrigerated.
+* [x] **AC1 - Only robots within the limits:** Given I am a Retailer Administrator and the robots file has robots of several sizes, when I import it, then only the robots that carry at most 30 kg and 80 litres are imported.
+* [x] **AC2 - Station ignored:** Given the robots in the file are linked to a station, when I import them, then the robots are imported without a station.
+* [x] **AC3 - Robot name:** Given a robot with the id "R0002" in the file, when it is imported, then its name is "ShopRobot 2".
+* [x] **AC4 - Import errors:** Given a file with missing or invalid values, when I import it, then each error is clearly shown.
+* [x] **AC5 - List of imported robots:** Given the import is completed, then I see the list and the details of the imported robots, split into regular and refrigerated.
 
 ---
 
@@ -265,7 +265,7 @@ See Report at [QA & Test Documentation: USLP08](./qa-readme.md) (#135).
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author, and the result registered in `qa-readme.md` (#135).
+* [x] **Acceptance Criteria verified** by someone other than the author, and the result registered in `qa-readme.md` (#135).
 * [x] **Javadoc and unit tests (TDD)** written and passing (`mvn clean verify`).
 * [x] **Unfinished code behind a feature flag**, no failing tests in `main`.
 * [x] **Available from the back-office menu** (option 7).
@@ -273,8 +273,8 @@ See Report at [QA & Test Documentation: USLP08](./qa-readme.md) (#135).
 * [x] **Java access through DAO and PL/SQL API only**: no stored procedures, no Oracle collections or records (NFR08, NFR09).
 * [x] **Java unit tests isolate the database with Mockito** (NFR11).
 * [x] **Data model updated** (`ROBOT.name`, NFR07).
-* [ ] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG).
-* [ ] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
+* [x] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG).
+* [x] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
 * [x] **Images and figures in SVG** (NFR05).
 * [x] **Generative AI use declared** (§3.6).
 * [x] **Status updated** to *Done* and the issue closed.

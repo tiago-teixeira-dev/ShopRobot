@@ -110,13 +110,9 @@ public class BackOfficeConsoleUI {
      */
     private final ProductCatalogueImporter catalogueImporter;
     /**
-     * Option 8 (USEI06): keeps the tree of places, also for the options of USEI07 and USEI08.
+     * Option 8 (USEI06): keeps the tree of places, also for the options of USEI07, USEI08, USEI09 and USEI10.
      */
     private final IndoorPlacesUI indoorPlaces;
-    /**
-     * Option 9 (USEI09): amenities and shops of a type in a 3D region.
-     */
-    private final RegionSearchUI regionSearch;
     /**
      * Option 12 (USLP07); {@code null} when the option is not available.
      */
@@ -230,7 +226,6 @@ public class BackOfficeConsoleUI {
         this.orderAssignment = new OrderAssignmentUI(this.in, out, systemData, queue);
         this.catalogueImporter = catalogueImporter;
         this.indoorPlaces = new IndoorPlacesUI(this.in, out, new IndoorMapReader());
-        this.regionSearch = new RegionSearchUI(this.in, out, new IndoorMapReader());
         this.placesImport = placeImporter == null ? null
                 : new MallPlacesImportUI(this.in, out, placeImporter, LOCATION_ID);
     }
@@ -354,15 +349,15 @@ public class BackOfficeConsoleUI {
     }
 
     /**
-     * Finds the amenities and shops of a type inside a 3D region of the map (USEI09).
-     * It needs no database.
+     * Finds the amenities and shops of a type inside a 3D region of the map (USEI09, option 9).
+     * It needs no database; the map must be loaded first with option 8.
      */
     private void searchRegion() {
         if ("false".equalsIgnoreCase(System.getProperty(REGION_SEARCH_FLAG, "true"))) {
             out.println(NOT_AVAILABLE);
             return;
         }
-        regionSearch.run();
+        new RegionSearchUI(in, out, indoorPlaces.places().orElse(null)).run();
     }
 
     /**

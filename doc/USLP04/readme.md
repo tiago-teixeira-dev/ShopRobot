@@ -32,7 +32,7 @@ In the Shopping application, the customer chooses a level of the shopping and se
 
 ### Open points
 
-* A shop can occupy several areas (USBD04). The query joins level, area and shop, so a shop with two areas on the same level would be listed twice. The sample data does not have this case, but the real data imported in USLP06 does (for example Worten, MEO, NOS and Guess have two areas each). To be solved when the database is shared between the applications.
+* A shop can occupy several areas (USBD04). Fixed in Sprint 2 (bug #248, sub-issue #263): `fn_get_shops_by_level` returns one row per shop and level, with the first area (the lowest `area_id`) of the shop on that level, so shops such as Worten, MEO, NOS and Guess (two areas each in the data imported by USLP06) are listed once. `database/tests/test-fn_get_shops_by_level.sql` has a block with a shop with two areas on the same level.
 * The H2 sample script is a simplified version of the Oracle model: it only creates `SHOPPING_LEVEL`, `AREA` and `SHOP`, with the same table and column names but without foreign keys and without `MERCHANT`.
 * The menu numbers start at 1 (0 is "Back") while the levels start at 0, so option 2 shows "Level 1". Kept as it is.
 

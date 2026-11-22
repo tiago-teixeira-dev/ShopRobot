@@ -4,7 +4,7 @@
 - **Story Points:** ~13.5h (sub-issues)
 - **Issue:** #119 (sub-issues #178 to #184)
 - **Module / Component:** `ESINF` (`shared-library`, package `com.example.indoor`; menu in `app-two`)
-- **Status:** Implemented (QA pending, #184)
+- **Status:** Done (QA #184 by João Teixeira: PASSED, 22/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -305,11 +305,11 @@ See Report at [QA & Test Documentation: USEI08 Amenity and shop statistics by fl
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI08/qa-readme.md`, #184)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USEI08/qa-readme.md`, #184)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests in main
-- [ ] `doc/USEI08/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG): readme and diagram done (#183); `qa-readme.md` with #184
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] `doc/USEI08/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG): readme and diagram done (#183); `qa-readme.md` done by João Teixeira (#184)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the back-office menu (option 11)
 - [x] Data-structure rules of the Sprint 2 statement followed (§7.2.2): own balanced BST, no `PriorityQueue`
 - [x] Operations and complexity noted in the readme; full report only if the forum confirms it for Sprint 2

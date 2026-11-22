@@ -230,7 +230,7 @@ EXCEPTION
 | `JdbcShopDaoTest` (call with the level, mapping, empty, error) | 3 tests, 0 failures |
 | `JdbcShoppingImportDaoTest` (area and vertices in one transaction, vertex order, empty polygon, rollback) | 4 tests, 0 failures |
 | `mvn clean verify` | BUILD SUCCESS |
-| Anonymous-block tests of `fn_get_levels` (3 levels in order, new level) and `fn_get_shops_by_level` (shops of level 0, empty levels, inactive shop, -20002) | 6 PASS, 0 FAIL |
+| Anonymous-block tests of `fn_get_levels` (3 levels in order, new level) and `fn_get_shops_by_level` (shops of level 0, empty levels, inactive shop, -20002) | 6 PASS, 0 FAIL (Sprint 2: a fifth block in `test-fn_get_shops_by_level.sql`, shop with two areas, bug #248: run on 2026-11-22, it fails with the old function and passes with the new one) |
 | Anonymous-block tests of `fn_import_shop_area` (new shop and area, reuse of shop, type and level, new level and type, -20002) and `fn_add_vertex` (new vertex, -20003, -20004, -20002) | 8 PASS, 0 FAIL |
 | USLP04 and USLP06 from the menus on Oracle XE (AC4) | Shopping app lists the levels and the shops of level 0 (Continente, FNAC, Worten); back-office import: 3 levels and 192 store areas, 5 vacant shops reported and not imported |
 

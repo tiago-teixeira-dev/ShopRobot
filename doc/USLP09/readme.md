@@ -4,7 +4,7 @@
 * **Story Points:** Size M (~13h)
 * **Issue:** #113 (sub-issues #136 to #142)
 * **Module / Component:** Back-office application / `app-two`, `shared-library`, `database/`
-* **Status:** Implemented (QA pending, #142)
+* **Status:** Done (QA #142 by Carlos Pires: PASSED, 21/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -557,7 +557,7 @@ Every arrow is a call in the code of option 6, in the order it happens; the note
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author, and the result registered in `qa-readme.md`.
+* [x] **Acceptance Criteria verified** by someone other than the author, and the result registered in `qa-readme.md`.
 * [x] **Javadoc and unit tests (TDD)** written and passing (`mvn clean verify`).
 * [x] **Unfinished code behind a feature flag** (`feature.importProducts`), no failing tests in `main`.
 * [x] **Runs on the local Oracle XE** with no errors; every PL/SQL function tested with an anonymous block (NFR10).
@@ -565,8 +565,8 @@ Every arrow is a call in the code of option 6, in the order it happens; the note
 * [x] **Java unit tests isolate the database with Mockito** (NFR11).
 * [ ] **Data model and data dictionary updated** (NFR07): `02-schema.sql`, `ddl.sql`, USBD04 readme, glossary and domain model done; the ER diagram of USBD04 still to update.
 * [x] **Available from the back-office menu** (option 6).
-* [ ] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG): readme and diagram done (#141); `qa-readme.md` with #142.
-* [ ] **Assigned Work** table in `doc/readme.md` updated (DEV and QA): DEV done; QA when #142 is assigned.
+* [x] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG): readme and diagram done (#141); `qa-readme.md` done by Carlos Pires (#142).
+* [x] **Assigned Work** table in `doc/readme.md` updated (DEV and QA): DEV and QA done.
 * [x] **Generative AI use declared** (§3.6).
 * [ ] **Working hours registered** and sub-issues closed.
-* [ ] **Status updated** to *Done* and the issue closed.
+* [x] **Status updated** to *Done* and the issue closed.

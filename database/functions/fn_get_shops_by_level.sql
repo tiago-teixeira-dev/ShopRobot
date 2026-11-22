@@ -8,6 +8,8 @@ BEGIN
     END IF;
 
     OPEN v_shops FOR
+        -- one row per shop and level (bug #248): a shop with several areas on the level is listed
+        -- once, with its first area (the lowest area_id)
         SELECT s.shop_id,
                s.name        AS shop_name,
                s.description,
@@ -21,6 +23,10 @@ BEGIN
         JOIN SHOP s ON s.shop_id = a.shop_id
         WHERE l.level_number = p_level_number
           AND s.active = 1
+          AND a.area_id = (SELECT MIN(a2.area_id)
+                           FROM AREA a2
+                           WHERE a2.shop_id = a.shop_id
+                             AND a2.level_id = a.level_id)
         ORDER BY s.name;
     RETURN v_shops;
 END fn_get_shops_by_level;
