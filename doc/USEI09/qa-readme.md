@@ -74,7 +74,8 @@
 - **Related Code:** `LocalProjection`, `IndoorPoint`, `IndoorKdTree`, `IndoorRegionSearch`, `RegionSearchUI`, `BackOfficeConsoleUI`
 - **Automated Tests:** `LocalProjectionTest` (7), `IndoorKdTreeTest` (17), `IndoorRegionSearchTest` (14), `RegionSearchUITest` (9), `BackOfficeConsoleUITest` (2 for option 9)
 - **Execution:** `mvn -B clean verify`
-- **Author result:**
+- **Author result:** `mvn -B clean verify` BUILD SUCCESS on 2026-11-22 (JDK 21.0.8, `DB_URL` empty): `shared-library` 488, `app-one` 44, `app-two` 138 (1 skipped, `MainTest`), `app-three` 2; no failure.
+- **Change after the sign-off (2026-11-22):** the ESINF forum of 14/11 (`d=7893`) says USEI09 uses the BST of USEI06, so option 9 now takes its places from the BST of option 8 (`RegionSearchUI(in, out, places)`) and no longer reads the file; without option 8 it says `Load the map first (option 8).` The tests were changed (`RegionSearchUITest` 9, option 9 in `BackOfficeConsoleUITest` 3) and pass. The QA can re-confirm this change in a few minutes (TC of option 9).
 - **QA result:** 51 USEI09 tests pass (7 + 17 + 14 + 9 + 2 for option 9), 0 failures (2026-11-21, JDK 21)
 
 ---
