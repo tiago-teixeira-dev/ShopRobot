@@ -77,6 +77,11 @@ void test_extract_data_missing_hum_returns_0_and_sets_both_to_0(void);
 void test_extract_data_non_numeric_value_returns_0_and_sets_both_to_0(void);
 void test_extract_data_empty_string_returns_0_and_sets_both_to_0(void);
 void test_extract_data_null_string_returns_0(void);
+void test_extract_data_accepts_the_keys_in_any_order(void);
+void test_extract_data_accepts_extra_spaces_and_no_spaces(void);
+void test_extract_data_reads_a_negative_humidity(void);
+void test_extract_data_decimal_value_returns_0_and_sets_both_to_0(void);
+void test_extract_data_repeated_key_or_text_after_the_brace_returns_0(void);
 
 // test_insert_event.c
 void test_insert_event_stores_the_event_and_moves_the_index(void);
@@ -180,6 +185,11 @@ int main(void)
     RUN_TEST(test_extract_data_non_numeric_value_returns_0_and_sets_both_to_0);
     RUN_TEST(test_extract_data_empty_string_returns_0_and_sets_both_to_0);
     RUN_TEST(test_extract_data_null_string_returns_0);
+    RUN_TEST(test_extract_data_accepts_the_keys_in_any_order);
+    RUN_TEST(test_extract_data_accepts_extra_spaces_and_no_spaces);
+    RUN_TEST(test_extract_data_reads_a_negative_humidity);
+    RUN_TEST(test_extract_data_decimal_value_returns_0_and_sets_both_to_0);
+    RUN_TEST(test_extract_data_repeated_key_or_text_after_the_brace_returns_0);
 
     // test_insert_event.c
     RUN_TEST(test_insert_event_stores_the_event_and_moves_the_index);
