@@ -4,7 +4,7 @@
 * **Story Points:** Size M (~22h)
 * **Issue:** #111 (sub-issues #122 to #128)
 * **Module / Component:** Back-office application / `app-two`, `shared-library`, `database/`
-* **Status:** Implemented (QA pending, #128)
+* **Status:** Done (QA #128 by Tiago Teixeira: PASS, 21/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -405,7 +405,7 @@ See Report at [QA & Test Documentation: USLP07](./qa-readme.md) (sub-issue #128,
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #128).
+* [x] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #128).
 * [x] **Javadoc and unit tests (TDD)** written and passing (`mvn clean verify`).
 * [x] **Unfinished code behind a feature flag** (`feature.importPlaces`), no failing tests in `main`.
 * [x] **Runs on the local Oracle XE** with no errors; the PL/SQL function tested with anonymous blocks (NFR10).
@@ -413,8 +413,8 @@ See Report at [QA & Test Documentation: USLP07](./qa-readme.md) (sub-issue #128,
 * [x] **Java unit tests isolate the database with Mockito** (NFR11).
 * [ ] **Data model and data dictionary updated** (NFR07): `02-schema.sql`, `ddl.sql` and USBD04 readme done; the ER diagram still to update.
 * [x] **Available from the back-office menu** (option 12).
-* [ ] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG): readme and diagram done (#127); `qa-readme.md` with #128.
-* [ ] **Assigned Work** table in `doc/readme.md` updated (DEV and QA): DEV done; QA when #128 is assigned.
+* [x] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG): readme and diagram done (#127); `qa-readme.md` done by Tiago Teixeira (#128).
+* [x] **Assigned Work** table in `doc/readme.md` updated (DEV and QA): DEV and QA done.
 * [x] **Images and figures in SVG** (NFR05).
 * [x] **Generative AI use declared.**
 * [ ] **Working hours registered**, sub-issues closed and the status *Done*.

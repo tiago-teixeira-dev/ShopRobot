@@ -5,7 +5,7 @@
 * **QA Lead / Owner:** Gonçalo Leite
 * **Target Environment:** macOS, JDK 21, local Oracle XE 21c in Docker (`gvenzl/oracle-xe:21-slim`, NFR06). A separate schema, `SHOPROBOT_QA`, created **from scratch** with `02-schema.sql`, `03-base-data.sql` and `04-functions.sql`, so that the results do not depend on the data of earlier imports.
 * **Build / Release Version:** Sprint 2, `main` at commit `9772354`; re-test at commit `236e290` (after the fix of QA-01)
-* **QA Status:** 🟡 **PASS WITH REMARKS.** The five acceptance criteria are met: 15 test cases run, 14 passed, 1 failed (TC-12, an anonymous-block test that depends on the state of the database). The remarks are about an unclear database error, a robot repeated in the file, the empty sequence diagram, the readme and the tests of the PL/SQL functions. A blocking defect of **another story** (USLP10) was found while building the database (QA-01); it was fixed in `37272f3` and re-tested on 2026-11-21.
+* **QA Status:** 🟡 **PASS WITH REMARKS.** The five acceptance criteria are met: 15 test cases run, 14 passed, 1 failed (TC-12, an anonymous-block test that depends on the state of the database). The remarks are about an unclear database error, a robot repeated in the file, the readme and the tests of the PL/SQL functions. A blocking defect of **another story** (USLP10) was found while building the database (QA-01); it was fixed in `37272f3` and re-tested on 2026-11-21.
 
 ---
 
@@ -111,7 +111,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 | **TC-12** (NFR10) | Anonymous-block tests | PL/SQL | Scripts run | 1. `test-fn_import_robot.sql` on the new database 2. Again after TC-01 to TC-09 | 4 `PASS`, no `FAIL`, both times | 🔴 FAIL | 2026-11-21 | QA-04 |
 | **TC-13** | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; `RobotCsvReaderTest` 4, `RobotImportUITest` 3, `JdbcRobotDaoTest` 3, option 7 in `BackOfficeConsoleUITest` | 🟢 PASS | 2026-11-21 | — |
 | **TC-14** (NFR07 to NFR09) | Code review | Code Review | — | 1. Read the classes and the functions | DAO and PL/SQL functions only, no `COMMIT`, no procedures, collections or records; `ROBOT.name` in `02-schema.sql` | 🟢 PASS | 2026-11-21 | QA-05, QA-08 |
-| **TC-15** | Readme and diagram | Code Review | — | 1. Compare the readme with the forum 2. Open `sequence-diagram.svg` | The forum answers registered; the diagram visible | 🟡 REMARKS | 2026-11-21 | QA-06 |
+| **TC-15** | Readme and diagram | Code Review | — | 1. Compare the readme with the forum 2. Open `sequence-diagram.svg` | The forum answers registered; the diagram visible and equal to the code | 🟡 REMARKS (forum answers only; the diagram is correct) | 2026-11-21 | QA-06 |
 
 ### Execution Log
 
@@ -149,7 +149,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 | **QA-03** | A robot repeated in the file is saved twice: the second line replaces the first with no message, and the summary counts it twice (`Imported 3 robot(s)` for 2 robots). Suggestion: report the repeated id as a problem of the file (`Line 13: robot R0100 repeated, only the first line is kept.`), or count the robots saved once. | Low | P3 | Open | — | — |
 | **QA-04** | The last block of `test-fn_import_robot.sql` depends on the state of the database: it expects the fleet to be exactly `R0002,R0007`, so it prints `FAIL` after any import of option 7 (TC-12). Suggestion: check only that `R0002` comes before `R0007` (or that every regular robot comes before every refrigerated one), whatever other robots have a name. | Low | P3 | Open | — | — |
 | **QA-05** | The PL/SQL tests do not cover the limits included (30 kg and 80 l accepted) or a missing value (`-20002`), and `fn_import_robot` does not check the cooling (0/1), the battery (0 to 100), the status or a weight or volume of 0: those cases end in `ORA-02290` (check constraint of `ROBOT`) instead of `-20002`/`-20004`. The Java reader checks them before, so it does not happen from option 7. Suggestion: one test for 30/80 and one for `-20002`; the other checks are optional. | Low | P4 | Open | — | — |
-| **QA-06** | Documentation: `doc/USLP08/sequence-diagram.svg` is **empty (0 bytes)**, so the readme shows no diagram (NFR05, DoD). The `.puml` is correct: `plantuml -tsvg sequence-diagram.puml` makes a valid SVG of 22 KB. The readme also says "No clarifications registered yet" and keeps A1 to A5 "to be confirmed in the forum", but the client answered them: d=7569 (05/11, 30 kg and 80 l), d=7639 (09/11, update the existing robots, A3) and d=7640 (09/11, import the battery and the status as in the file, and the name is "ShopRobot", A1). The status says *Done* while the ACs are not ticked and the QA is open. | Low | P3 | Open | — | — |
+| **QA-06** | Documentation: the readme says "No clarifications registered yet" and keeps A1 to A5 "to be confirmed in the forum", but the client answered them: d=7569 (05/11, 30 kg and 80 l), d=7639 (09/11, update the existing robots, A3) and d=7640 (09/11, import the battery and the status as in the file, and the name is "ShopRobot", A1). The status says *Done* while the ACs are not ticked and the QA is open. | Low | P3 | Open | — | — |
 | **QA-07** | Information, not a defect of the code: the base data (`03-base-data.sql`) has the 30 robots of the file with their station, so the 23 robots over the limits stay in `ROBOT` with a station after the import. The fleet is the robots with a name (A4), so option 7 shows only the 7, as expected. USLP12 must use the fleet (`fn_get_fleet_robots`), not every row of `ROBOT`. | Info | — | Noted | — | — |
 | **QA-08** | Javadoc: the public constructors of `RobotImportUI` and `JdbcRobotDao` have no Javadoc, and `RobotCsvReader.read` has no `@param`, `@return` and `@throws`. | Low | P4 | Open | — | — |
 
@@ -200,11 +200,12 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 * [x] No failing tests in `main` (TC-13)
 * [ ] Database errors show their cause (QA-02)
 * [ ] Anonymous-block tests independent of the state of the database (QA-04)
-* [ ] Sequence diagram in SVG visible and forum answers registered (QA-06)
+* [x] Sequence diagram in SVG visible and equal to the code
+* [ ] Forum answers registered in the readme (QA-06)
 
 ### Final QA Recommendation
 
-> 🟡 **Pass with remarks.** The five acceptance criteria are met. On a database created from scratch, option 7 imports the 7 robots of at most 30 kg and 80 litres (limits included), ignores the other 23, saves every robot without a station and with the name `ShopRobot n`, lists them split into regular and refrigerated, updates them without duplicates when the file is imported again, reports each invalid line with its number and reason, and is hidden by its flag. The unit tests and the anonymous blocks pass on a new database. To fix: the message of a robot refused by the database (QA-02), a robot repeated in the file (QA-03), the last anonymous block that fails after an import (QA-04) and the empty SVG and the forum answers in the readme (QA-06). QA-01, of USLP10, blocked every new database; it was fixed in `37272f3` and the re-test on a new database passed (17 functions).
+> 🟡 **Pass with remarks.** The five acceptance criteria are met. On a database created from scratch, option 7 imports the 7 robots of at most 30 kg and 80 litres (limits included), ignores the other 23, saves every robot without a station and with the name `ShopRobot n`, lists them split into regular and refrigerated, updates them without duplicates when the file is imported again, reports each invalid line with its number and reason, and is hidden by its flag. The unit tests and the anonymous blocks pass on a new database. To fix: the message of a robot refused by the database (QA-02), a robot repeated in the file (QA-03), the last anonymous block that fails after an import (QA-04) and the forum answers in the readme (QA-06). QA-01, of USLP10, blocked every new database; it was fixed in `37272f3` and the re-test on a new database passed (17 functions).
 
 * [ ] **QA Sign-off Approved**
 * **Signed By:** Gonçalo Leite

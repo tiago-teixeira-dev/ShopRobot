@@ -4,7 +4,7 @@
 - **Story Points:** L (size on the board)
 - **Issue:** #117 (sub-issues #164 to #170)
 - **Module / Component:** `ESINF` (`shared-library`, package `com.example.indoor`; menu in `app-two`)
-- **Status:** In QA (#170)
+- **Status:** Done (QA #170 by Tiago Teixeira: PASS WITH REMARKS, 18/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -312,7 +312,7 @@ The DoD of #117 asks for the operations and their complexity in this readme, and
 ## 🏁 Definition of Done (DoD) for this US
 
 ### Functionality and QA
-- [ ] AC1 to AC5 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md) (#170).
+- [x] AC1 to AC5 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md) (#170).
 - [x] Each AC covered by automated tests with the AC id in its `@DisplayName`.
 - [x] Real map checked: 296 places, 0 errors, every point on surface inside its polygon, tree of height 9.
 
@@ -332,6 +332,6 @@ The DoD of #117 asks for the operations and their complexity in this readme, and
 - [x] `doc/USEI06/readme.md` with the sequence diagram (`.puml` + `.svg`).
 - [ ] `doc/USEI06/qa-readme.md` (#170).
 - [x] Assigned Work table in `doc/readme.md` updated (DEV).
-- [ ] Assigned Work table in `doc/readme.md` updated (QA).
+- [x] Assigned Work table in `doc/readme.md` updated (QA).
 - [ ] Generative AI use declared (§3.6) in [`doc/ai-usage-log.md`](../ai-usage-log.md).
 - [ ] Hours registered, sub-issues closed, Status set to Done and issue closed.

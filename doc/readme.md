@@ -65,7 +65,7 @@ NFR06 to NFR11 are the BDDAD work of Sprint 2 (the requirements are in [USBD01](
 | Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Carlos Pires** | [USLP09](./USLP09/qa-readme.md), [USLP12](./USLP12/qa-readme.md) | — | [USEI09](./USEI09/qa-readme.md) | [NFR12 AC01, AC02, AC12](./NFR12/qa-readme.md), [NFR12 AC09, AC10, AC11](./NFR12/qa-readme.md) | — |
-| **Gonçalo Leite** | [USLP08](./USLP08/qa-readme.md), [USLP10](./USLP10/qa-readme.md) | [NFR07](./USBD01/requirements.md) | [USEI07](./USEI07/qa-readme.md) | [NFR12 setup](./NFR12/qa-readme.md) | — |
+| **Gonçalo Leite** | [USLP08](./USLP08/qa-readme.md), [USLP10](./USLP10/qa-readme.md) | [NFR07](./NFR07/qa-readme.md) | [USEI07](./USEI07/qa-readme.md) | [NFR12 setup](./NFR12/qa-readme.md) | — |
 | **João Teixeira** | [USLP11](./USLP11/qa-readme.md) | [NFR08](./NFR08/qa-readme.md) | [USEI08](./USEI08/qa-readme.md), [USEI10](./USEI10/qa-readme.md) | [NFR12 AC05, AC06, AC08](./NFR12/qa-readme.md) | — |
 | **Tiago Teixeira** | [USLP07](./USLP07/qa-readme.md) | [NFR06](./NFR06/qa-readme.md) | [USEI06](./USEI06/qa-readme.md) | [NFR12 AC03, AC04, AC07](./NFR12/qa-readme.md) | — |
 

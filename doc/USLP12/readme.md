@@ -4,7 +4,7 @@
 - **Story Points:** Size L (~20h DEV + 2h QA)
 - **Issue:** #116 (sub-issues #157 to #163; #163 is the QA, by someone else)
 - **Module / Component:** Shopping application / `app-one`, `shared-library`, `database/`
-- **Status:** Ready for QA (DEV done on 2026-11-21; QA #163 pending)
+- **Status:** Done (QA #163 by Carlos Pires: PASSED, 22/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -385,10 +385,10 @@ See Report at [QA & Test Documentation: USLP12 Shopping cart](./qa-readme.md) (s
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP12/qa-readme.md`, #163)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USLP12/qa-readme.md`, #163)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D12)
-- [ ] `doc/USLP12/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG): readme, `.puml` and SVG done, QA missing
+- [x] `doc/USLP12/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG): readme, `.puml`, SVG and `qa-readme.md` done (#163)
 - [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Shopping application menu
 - [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10): the 5 blocks print 16 `PASS` and the application showed a real cart end to end (see *Checks on the local Oracle XE*)

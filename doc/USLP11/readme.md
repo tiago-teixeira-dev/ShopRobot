@@ -4,7 +4,7 @@
 * **Story Points:** ~20h (sub-issues)
 * **Issue:** #115 (sub-issues #150 to #156; bugfix #290)
 * **Module / Component:** Shopping application / `app-one`, `shared-library`, `database/`
-* **Status:** Implemented (QA pending, #156)
+* **Status:** Done (QA #156 by João Teixeira: PASS WITH REMARKS, 22/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -382,7 +382,7 @@ See Report at [QA & Test Documentation: USLP11](./qa-readme.md) (sub-issue #156,
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author, and the result registered in `qa-readme.md` (#156).
+* [x] **Acceptance Criteria verified** by someone other than the author, and the result registered in `qa-readme.md` (#156).
 * [x] **Javadoc and unit tests (TDD)** written and passing (`mvn clean verify`).
 * [x] **Unfinished code behind a feature flag** (`feature.browseProducts`), no failing tests in `main`.
 * [x] **Runs on the local Oracle XE** with no errors; every PL/SQL function tested with an anonymous block (NFR10).
@@ -390,8 +390,8 @@ See Report at [QA & Test Documentation: USLP11](./qa-readme.md) (sub-issue #156,
 * [x] **Java unit tests isolate the database with Mockito** (NFR11).
 * [x] **Data model and data dictionary:** no change needed (NFR07).
 * [x] **Available from the Shopping application menu** (option 3).
-* [ ] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG): readme and diagram done (#155); `qa-readme.md` with #156.
-* [ ] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
+* [x] **`readme.md` and `qa-readme.md`** complete, with diagrams (`.puml` + SVG): readme and diagram done (#155); `qa-readme.md` done by João Teixeira (#156).
+* [x] **Assigned Work** table in `doc/readme.md` updated (DEV and QA).
 * [ ] **Generative AI use declared** in `doc/ai-usage-log.md` (§3.6).
 * [ ] **Working hours registered** and sub-issues closed.
-* [ ] **Status updated** to *Done* and the issue closed.
+* [x] **Status updated** to *Done* and the issue closed.

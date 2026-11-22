@@ -4,7 +4,7 @@
 - **Size:** L (18 h in sub-issues: DEV 16 h, QA 2 h)
 - **Issue:** #120 (sub-issues #185 to #190)
 - **Module / Component:** `ESINF` (`shared-library`, package `com.example.indoor`; menu in `app-two`)
-- **Status:** In QA
+- **Status:** Done (QA #191 by Carlos Pires: PASSED, 21/11/2026; see [qa-readme.md](./qa-readme.md))
 - **DEV:** João Teixeira (pair with the USEI10 developer, Tiago Teixeira, for the tree build) · **QA:** Carlos Pires
 
 ---
@@ -305,7 +305,7 @@ The forum asks for the complexity analysis of each user story, like in Sprint 1,
 ## 🏁 Definition of Done (DoD) for this US
 
 ### Functionality and QA
-- [ ] AC1 to AC5 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md).
+- [x] AC1 to AC5 verified by someone other than the author, and the result registered in [qa-readme.md](./qa-readme.md).
 - [x] Each AC covered by automated tests with the AC id in its `@DisplayName`.
 - [x] Real map checked: 278 establishments, 278 nodes, height 9, balanced; 36 restaurants in the whole centre.
 

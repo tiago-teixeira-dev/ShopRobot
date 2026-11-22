@@ -3,7 +3,7 @@
 - **Priority:** P0
 - **Story Points:** M
 - **Module / Component:** `LAPR3`
-- **Status:** Implemented (QA pending, #148)
+- **Status:** Done (QA #148 by Gonçalo Leite: PASS WITH REMARKS, 16/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -51,7 +51,7 @@
 - [x] **AC3 - Identified by email:** Given I am a Customer who registered successfully, When I use the Shopping application, Then I am identified by my email.
 - [x] **AC4 - Identification first (§7.1.2):** Given I am a Customer who is not identified, When I open the Shopping application, Then I must identify myself before any other option, and I am sent to the registration if my email is not registered.
 
-Verified by the DEV (see Validation). Verification by QA: #148.
+Verified by the DEV (see Validation) and by QA in #148 (Gonçalo Leite, PASS WITH REMARKS, 16/11/2026).
 
 ---
 
@@ -228,11 +228,11 @@ See Report at [QA & Test Documentation: USLP10 Customer registration and identif
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP10/qa-readme.md`, #148)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USLP10/qa-readme.md`, #148)
 - [x] Javadoc and unit tests (TDD) written and passing
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D9)
-- [ ] `doc/USLP10/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] `doc/USLP10/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Shopping application (identification at the start)
 - [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
 - [x] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)

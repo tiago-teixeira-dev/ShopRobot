@@ -3,7 +3,7 @@
 - **Priority:** P1
 - **Story Points:** M
 - **Module / Component:** `ESINF`
-- **Status:** Implemented (QA pending, #197)
+- **Status:** Done (QA #197 by João Teixeira: PASS WITH REMARKS, 22/11/2026; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -54,7 +54,7 @@
 - [x] **AC5 - Exact type:** Given I am a Customer, When I search for a type, Then only places whose type matches exactly, including upper and lower case, are considered.
 - [x] **AC6 - Nothing found:** Given I am a Customer and there is no place of the requested type, When I search, Then I get an empty result and no place or tree is changed.
 
-Verified by the DEV (see Validation). Verification by QA: #197.
+Verified by the DEV (see Validation) and by QA in #197 (João Teixeira, PASS WITH REMARKS, 22/11/2026).
 
 ---
 
@@ -242,12 +242,12 @@ Every arrow is a call in the current code, for option 13: the build of the tree 
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI10/qa-readme.md`, #197)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USEI10/qa-readme.md`, #197)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests in `main`
 - [ ] Merged into `main` through a reviewed PR linked to this issue
-- [ ] `doc/USEI10/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] `doc/USEI10/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the back-office menu (option 13)
 - [x] Data-structure rules of the Sprint 2 statement followed (§7.2.2)
 - [x] Operations and complexity noted in the readme; full report (empirical study with the medium and large datasets) only if the forum confirms it for Sprint 2
