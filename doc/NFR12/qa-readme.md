@@ -589,6 +589,8 @@ Executed by Tiago Teixeira on 2026-11-21: static review of the sources, and `mak
 - **Signed By:** Tiago Teixeira
 - **Date:** 2026-11-21
 
+---
+
 ## 🧪 Harness: RISC-V build and C unit tests (#201, QA #225)
 
 - **Requirement Reference:** [NFR12: the Unity harness](./readme.md) (issue #201, sub-issues #222, #223 and #224; QA #225)
