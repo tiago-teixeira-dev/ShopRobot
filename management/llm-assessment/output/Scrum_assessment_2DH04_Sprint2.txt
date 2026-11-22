@@ -59,7 +59,7 @@ Table
 - Steadiness over the sprint: João Adequate, Carlos Adequate, Tiago Strong, Gonçalo Adequate
 
 João Teixeira
-Delivered USLP12 and USEI09 (both size L), NFR12 sensor functions (AC09 to AC11), the NFR06 setup with Carlos and the NFR12 setup, plus carry-over (menu options of USEI03, USEI04 and USEI05, the USLP04 duplicated-shops bug) and 31 commits, 90% linked; he also created most of the issue breakdown (160 of 187). Points to improve: the QA of USLP11, USEI08 and USEI10 and several fixes were only written on 21-22/11, six of his carry-over and Sprint 1 items are still open, and the commit count is not larger because large parts of his work are documentation and a vendored test library (the Unity files of the ARQCP harness), which inflate his line counts.
+Delivered USLP12 and USEI09 (both size L), NFR12 sensor functions (AC09 to AC11), the NFR06 setup with Carlos and the NFR12 setup, plus carry-over (menu options of USEI03, USEI04 and USEI05, the USLP04 duplicated-shops bug) and 31 commits, 90% linked; he also created most of the issue breakdown (160 of 187). Less commits but big commits between US. Points to improve: more commits per US.
 
 Carlos Pires
 Delivered USLP08, USLP11 and USEI08 (a total of 55 issues, all closed), the NFR07 requirements and model, his part of NFR06, NFR08 and NFR12 (setup and AC05, AC06, AC08), and did 6 QA reviews, plus the fixes of the foreign keys, the anonymous-block tests and rule R4 of USBD05; 57 commits, 98% linked, the best link rate. Points to improve: 26 of his 57 commits are in the last week, and two bug fixes (#290 and #295) came after stories were Done.
