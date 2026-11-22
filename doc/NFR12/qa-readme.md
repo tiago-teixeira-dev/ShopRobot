@@ -7,6 +7,7 @@ This file has one section per group of functions reviewed by QA. The harness of 
 | 1 | AC05 `insert_step_event`, AC06 `get_step_event`, AC08 `format_command` | #240 | Carlos Pires | 🟡 PASS WITH REMARKS (AC08 open, sign-off pending) |
 | 2 | AC01 `encrypt_data`, AC02 `decrypt_data`, AC12 `trim_string` | #230 | Tiago Teixeira | 🟡 PASS WITH REMARKS (sign-off pending) |
 | 3 | AC03 `insert_event`, AC04 `get_event`, AC07 `get_rnd_value` | #235 | Gonçalo Leite | 🟢 PASS (signed) |
+| 4 | AC09 `extract_data`, AC10 `sort_array`, AC11 `median` | #245 | João Teixeira | 🟢 PASS (signed) |
 | Harness | `Makefile`, Unity, `callfunc.s`, sample test `example_sum` (#201, #222, #223) | #225 | João Teixeira, Carlos Pires | 🟡 PASS WITH REMARKS (sign-off pending) |
 
 ---
@@ -800,3 +801,107 @@ Status key: 🟢 OK (static) = checked by reading the files; 🟡 REMARKS (stati
 - [ ] **QA Sign-off Approved**
 - **Signed By:** Gonçalo Leite
 - **Date:** 16-11-2026
+
+## 🧪 Group 4: Sensor data functions (AC09, AC10, AC11)
+
+- **Requirement Reference:** [NFR12: sensor data functions](./readme.md) (issue #205, sub-issues #241, #242, #243 and #244; QA #245)
+- **Author (DEV):** João Teixeira
+- **QA Lead / Owner:** Carlos Pires (#245)
+- **Target Environment:** static review of the sources, and `make clean` and `make run` in the ARQCP class VM (antiX, `riscv32-linux-gcc`, `qemu-riscv32`)
+- **Build / Release Version:** Sprint 2, `main` at commit `1015e60` (the files of this group were added in `093416a`, `19f9e82` and `e347aa2`)
+- **QA Status:** 🟢 **PASS.** The three functions meet NFR12AC09, AC10 and AC11 and the 24 tests of this group pass in the class VM (73 tests, 0 failures) on 2026-11-22. No defects found.
+
+### 🎯 QA Strategy & Scope
+
+**In-Scope**
+- Each function against its acceptance criterion (NFR12AC09, AC10 and AC11 of the statement, §6.2.7) and against the section "Sensor data functions (AC09–AC11, #205)" of `doc/NFR12/readme.md`.
+- RISC-V calling convention: arguments in `a` registers, result in `a0`, `s` registers and `ra` saved when a function calls another one (`median` calls `sort_array`).
+- Conventions of the pair session §6: one `.s` per function with a header comment, one `tests/test_<function>.c` per function, one `RUN_TEST` per test in `tests/main.c`.
+- Coverage of the C unit tests.
+
+**Out-of-Scope**
+- The other NFR12 functions (Groups 1 to 3) and the harness (QA #225).
+- Changing any code or test: this review only reads and runs.
+
+### 🛠️ Test Environment & Setup
+
+```bash
+cd /media/sf_repo/ARQCP
+make clean
+make run
+```
+
+Expected: no error, `0 Failures`, the 24 tests of this group `PASS` (8 `extract_data`, 9 `sort_array`, 7 `median`), no message about the register convention.
+
+### 📋 Test Matrix
+
+Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
+
+| Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| **TC-01** (AC09) | `extract_data` against its criterion | Code Review | — | 1. Read `src/extract_data.s` 2. Compare with AC09 | Reads `{"hum":xx, "temp":xx}`, writes the temperature to `*tvalue` and the humidity to `*hvalue` and returns 1; returns 0 and sets both to 0 otherwise | 🟢 PASS | 2026-11-22 | None |
+| **TC-02** (AC10) | `sort_array` against its criterion | Code Review | — | 1. Read `src/sort_array.s` 2. Compare with AC10 | Sorts `vec` in place, ascending with `order` 1 and descending with 0; returns 0 for a length ≤ 0 (also for `NULL` and any other `order`) | 🟢 PASS | 2026-11-22 | None |
+| **TC-03** (AC11) | `median` against its criterion | Code Review | — | 1. Read `src/median.s` 2. Compare with AC11 | Calls `sort_array` (ascending), writes the median to `*me` and returns 1; returns 0 for a length ≤ 0 or a `NULL` pointer | 🟢 PASS | 2026-11-22 | None |
+| **TC-04** | Calling convention | Code Review | — | 1. List the registers and the stack use of the three files | `extract_data` and `sort_array` use only `a` and `t` registers and no stack; `median` saves and restores `ra`, `s0`, `s1` and `s2` around the call | 🟢 PASS | 2026-11-22 | None |
+| **TC-05** | Files, header and names | Code Review | — | 1. Check the names, `.globl`, the first lines and `tests/main.c` | One `.s` per function with signature and AC; one test file per function; one `RUN_TEST` per test | 🟢 PASS | 2026-11-22 | None |
+| **TC-06** (AC09) | Coverage of the AC09 tests | Code Review | — | 1. List the cases of `test_extract_data.c` | Success, one and three digits, negative temperature, missing key, non-numeric value, empty string, `NULL` string (8 tests) | 🟢 PASS | 2026-11-22 | None |
+| **TC-07** (AC10) | Coverage of the AC10 tests | Code Review | — | 1. List the cases of `test_sort_array.c` | Ascending, descending, duplicates, negative values, one element, length 0 and negative, `NULL`, invalid order (9 tests) | 🟢 PASS | 2026-11-22 | None |
+| **TC-08** (AC11) | Coverage of the AC11 tests | Code Review | — | 1. List the cases of `test_median.c` | Odd and even length, array sorted in place, one element, length 0 and negative, `NULL` pointers (7 tests) | 🟢 PASS | 2026-11-22 | None |
+| **TC-09** | Build and tests | VM run | Class VM | 1. `make clean` 2. `make run` | No error; the 24 tests of this group `PASS`; `0 Failures` | 🟢 PASS | 2026-11-22 | None |
+| **TC-10** | Register convention at run time | VM run | TC-09 | 1. Read the output of TC-09 | No "Please respect the correct register usage" message | 🟢 PASS | 2026-11-22 | None |
+
+### Execution Log
+
+Executed by Carlos Pires on 2026-11-22: static review of the sources and `make clean` / `make run` in the ARQCP class VM.
+
+- **TC-01 (AC09):** `extract_data` checks the exact text `{"hum":`, the digits of the humidity, `, "temp":`, an optional minus sign, the digits of the temperature and `}` at the end of the string. On any difference it writes 0 to both outputs and returns 0; on success it writes both values and returns 1.
+- **TC-02 (AC10):** selection sort in place; returns 0 for a `NULL` vector, a length ≤ 0 or an `order` other than 0 and 1, without changing the array.
+- **TC-03 (AC11):** checks the pointers and the length before using the stack, calls `sort_array(vec, length, 1)`, takes the middle element (odd length) or the integer average of the two middle elements (even length, truncated towards zero).
+- **TC-04:** only `median` uses the stack (16 bytes) and saves `ra`, `s0`, `s1` and `s2`.
+- **TC-05 to TC-08:** one `.s` and one test file per function, one `RUN_TEST` per test; 8 + 9 + 7 tests covering the success case, the failure cases and the limits listed in the matrix.
+- **TC-09:** `73 Tests 0 Failures 0 Ignored`, `OK`; every test of `extract_data`, `sort_array` and `median` `PASS`.
+- **TC-10:** no message about the register convention.
+
+### 🐞 Defect & Bug Tracking
+
+| Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| — | No defects found | — | — | — | — | — |
+
+### 🤖 Unit Tests
+
+- **Related Code:** `src/extract_data.s`, `src/sort_array.s`, `src/median.s`
+- **Automated Tests:** `tests/test_extract_data.c` (8), `tests/test_sort_array.c` (9), `tests/test_median.c` (7)
+- **QA result:** `73 Tests 0 Failures 0 Ignored`, `OK`, no message about the register convention (class VM, 2026-11-22)
+
+### 📊 Summary & QA Sign-Off
+
+**Execution Results**
+- **Total test cases:** 10
+- **Static review:** 8 (TC-01 to TC-08): 8 OK
+- **VM run:** 2 (TC-09 and TC-10): 2 passed
+- **Failed:** 0
+
+**Verdict per acceptance criterion**
+
+| AC | Function | Verdict | Remarks |
+| :--- | :--- | :--- | :--- |
+| AC09 | `extract_data` | 🟢 Pass: meets the criterion and its 8 tests pass in the VM | — |
+| AC10 | `sort_array` | 🟢 Pass: meets the criterion and its 9 tests pass in the VM | — |
+| AC11 | `median` | 🟢 Pass: meets the criterion and its 7 tests pass in the VM | — |
+
+**Code Review**
+
+- [x] Prototypes equal to the criteria
+- [x] Calling convention respected (TC-04, TC-10)
+- [x] One `.s` per function and one `test_<function>.c` per function; `RUN_TEST` in `tests/main.c` (TC-05)
+- [x] Tests cover the success case and the failure cases (TC-06 to TC-08)
+- [x] Build and tests green in the class VM (TC-09)
+
+**Final QA Recommendation**
+
+> 🟢 **Pass.** `extract_data`, `sort_array` and `median` meet NFR12AC09, AC10 and AC11, respect the calling convention and their 24 tests pass in the class VM.
+
+- [x] **QA Sign-off Approved**
+- **Signed By:** Carlos Pires
+- **Date:** 2026-11-22
