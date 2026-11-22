@@ -43,7 +43,7 @@ The cart is filled in USLP11. Here the identified customer opens it from the Sho
 | Date | Thread | Answer (summary) | Effect |
 | :--- | :--- | :--- | :--- |
 | 2026-10-30 | Cart and Orders (USLP11 and USLP12), `d=7421` | The estimate must use the available robots and their capacities; refrigerated robots are a scarce resource and **only carry refrigerated goods**. A level change is one change of level (for example from -1 to 2). The 60 minutes are enough for the robot to reach the first store. The estimate is the best possible time for the whole order. Feasibility is shown when the customer opens the cart, not when a product is added. | Confirms A1, A2, A6 and D4. Level change counted once per different level (A4). |
-| 2026-11-03 | USLP12 - Delivery time and products above the robot capacity, `d=7519` | For the movement to the first store only the 60 minutes count. | Confirms A4: the first level costs nothing. |
+| 2026-11-03 | USLP12 - Delivery time and products above the robot capacity, `d=7519` | For the movement to the first store only the 60 minutes count. Second question: the client targets a fleet of at most 25 kg and 80 l (corrected to 30 kg and 80 l on 2026-11-05) and says it does not make sense to present to the customer products whose unit is above the robot limits. | Confirms A4: the first level costs nothing. The second part is done in USLP09: `fn_save_product` saves a product above 30 kg or 80 l as unavailable, so customers do not see it. USLP12 still refuses the order if one is in the cart (D5, Known Limitations). |
 | 2026-11-04 | USLP12 - Delivery time when using multiple robots, `d=7553` | Consider the worst case, a robot that goes through all the levels; with several robots in parallel the impact is negligible. | Confirms A4 and the limitation "same time for any number of robots". |
 | 2026-11-05 | USLP08 / USLP11 / USLP12 - robot capacity limit, `d=7569` | The limit is **30 kg and 80 litres**; the 25 kg of an earlier answer was a mistake. | The estimator only counts robots up to 30 kg and 80 l (D3). |
 | 2026-11-09 | USLP12 - Is the fleet read from the database or from robots.csv?, `d=7641` | The fleet is the one imported by USLP08. | Confirms D3 (`RobotDao.findFleet()`). |
@@ -89,7 +89,7 @@ The thread "USLP12- Level Change Estimate time" in *Project Technical Issues* (`
 | **D6** | Weights and volumes are added and compared with `BigDecimal`, not with `double`. | 12.5 kg + 12.5 kg must be exactly 25 kg, which is **1** robot. With `double` the sum of values such as 0.1 and 0.2 can end slightly above the limit and give one robot more. |
 | **D7** | Delivery time = `60 + 10 × shops + 5 × level changes + 10` minutes. The four numbers are constants of one class (`DeliveryTimeRules`), which also counts the level changes: `levelChanges(levels)` = distinct levels that are not null, minus 1, never below 0 (A4, D8). | AC6. If the forum changes a value, one line changes. The count of level changes is a business rule, so it is in the domain and tested without the database. |
 | **D8** | **Shops visited** = distinct shops of the products in the cart. **Level of a shop** = the lowest level of its areas (the main level, as in USEI06). A shop without area counts as a visit but has no level. | A shop can have several areas (USLP04 bug #248). The lowest level is the one with the main entrance. |
-| **D9** | Totals (price, weight, volume) are calculated **in SQL** (`SUM`) by one function. The robots and the delivery time are calculated **in Java**, in domain classes without access to the database. | NFR09 asks the functions to rely on the SQL capabilities. The rules of the estimate are business rules and stay in the domain (AGENTS.md §5), so they are tested without the database. |
+| **D9** | Totals (price, weight, volume) are calculated **in SQL** (`SUM`) by one function. The robots and the delivery time are calculated **in Java**, in domain classes without access to the database. | NFR09 asks the functions to rely on the SQL capabilities. The rules of the estimate are business rules and stay in the domain, so they are tested without the database. |
 | **D10** | The remove function removes the **whole line** of a product (all its units). The product is chosen by its code, the one shown in the cart. | The statement says "remove items". Changing the quantity is not asked. |
 | **D11** | Emptying the cart asks for confirmation (`y/n`). | It cannot be undone. |
 | **D12** | Feature flag `feature.viewCart` (default `true`), read **when the option is chosen** (like `feature.registerCustomer`, not in a `static final`), so a test can switch it on and off. Off: the option answers "This feature is not available yet." | Trunk-based development. |
@@ -163,7 +163,7 @@ USLP11 puts products in the cart; USLP12 reads, removes and empties. They share 
 
 ## 🪜 Step-by-step plan (TDD, one small commit per step)
 
-Run `mvn clean verify` in `JavaApp/` before each commit (JDK 21). A red test only exists locally: before the commit it is `@Disabled("USLP12 in progress, #xxx")` (AGENTS.md §5). The 6 sub-issues are done in small steps of about 10 to 20 minutes; the commit message carries the issue number.
+Run `mvn clean verify` in `JavaApp/` before each commit (JDK 21). A red test only exists locally: before the commit it is `@Disabled("USLP12 in progress, #xxx")`. The 6 sub-issues are done in small steps of about 10 to 20 minutes; the commit message carries the issue number.
 
 | Step | Sub-issue | What to do | Needs Oracle? | Done when |
 | :--- | :--- | :--- | :--- | :--- |
@@ -185,7 +185,7 @@ Run `mvn clean verify` in `JavaApp/` before each commit (JDK 21). A red test onl
 
 If the database fails at Step 4, Steps 5a to 5c do not depend on it (they use fakes), so the work can go on.
 
-**Result (2026-11-21):** Steps 0 to 6 are done. Step 6 was done without the SVG of the diagram (PlantUML is not installed on the development computer) and the application was not run end to end on the local Oracle XE (see *Checks on the local Oracle XE*). The Step 1 tests are now the tests of `CartUITest`, with bodies, and none is `@Disabled`.
+**Result (2026-11-22):** Steps 0 to 6 are done. The SVG of the diagram is generated with `lib/plantuml.jar` (`java -jar lib/plantuml.jar -tsvg doc/USLP12/sequence-diagram.puml`). The application was run end to end on the local Oracle XE on 2026-11-22 (see *Checks on the local Oracle XE*). The Step 1 tests are now the tests of `CartUITest`, with bodies, and none is `@Disabled`.
 
 ---
 
@@ -274,6 +274,7 @@ A cart with 60 kg of refrigerated products needs `ceil(60/25) = 3` refrigerated 
 - **The route is a simplification** (A4, A5): levels from the lowest to the highest, each level once; the delivery location and the robot stations are not used.
 - **The time is the same for any number of robots** (with several robots it is not the time of the slowest one).
 - **No checkout:** nothing is reserved and the stock is not changed (the stock is a USLP09 and USLP11 matter).
+- **A product above the robot limits:** the client said (2026-11-03) that such products should not be presented to the customer. Here, if one is in the cart, the order is refused with the name of the product (D5); USLP09 already saves such products as unavailable, so they are not shown in the product list.
 - **A product that becomes unavailable** after it was added stays in the cart.
 
 ---
@@ -308,13 +309,13 @@ A cart with 60 kg of refrigerated products needs `ceil(60/25) = 3` refrigerated 
 | `database/tests/test-fn_remove_cart_item.sql` | 3: line removed and `updated_at` changed, product not in the cart, `-20002` | 3 PASS |
 | `database/tests/test-fn_empty_cart.sql` | 3: lines removed and the cart stays, unknown customer and no cart, `-20002` | 3 PASS |
 
-`mvn clean verify` in `JavaApp/` (all modules): BUILD SUCCESS; `shared-library` 486 tests, `app-one` 44, `app-two` 133, `app-three` 2, no failure. The skipped tests (11 in `shared-library`, 8 in `app-two`) are of other stories; none of USLP12 is skipped.
+`mvn clean verify` in `JavaApp/` (all modules): BUILD SUCCESS; `shared-library` 488 tests, `app-one` 44, `app-two` 138, `app-three` 2, no failure (re-run on 2026-11-22). The only skipped test (1 in `app-two`, `MainTest`, which needs Oracle) is of another story; none of USLP12 is skipped.
 
 ### Checks on the local Oracle XE (2026-11-21)
 
 - Only the 5 new functions were created (`CREATE OR REPLACE`), not the whole `04-functions.sql`. The 16 anonymous blocks above print PASS and end with `ROLLBACK`.
 - `JdbcCartDao` was also run **read-only** on the real database, with the carts that were already there (one line of a television and one of a pack of water): lines, totals and shop levels were read with the right types, an unknown customer gave empty lists and zeros, and a blank customer gave `DaoException` with the cause `ORA-20002`.
-- **Not done:** the Shopping application end to end. The local database is older than `database/02-schema.sql` (no column `PRODUCT.stock` and no column `ROBOT.name`), so `fn_get_fleet_robots` and `fn_add_to_cart` cannot be created there. Update the local schema (a numbered script, as the team rules say) and then follow the steps in *How to run*.
+- **Update 2026-11-22 (the local database is now up to date: `PRODUCT.stock` and `ROBOT.name` exist, all 22 functions are `VALID`):** the 5 cart blocks were run again: **16 `PASS`, 0 `FAIL`**, and the carts were left as they were (3 lines before and after). The Shopping application was run end to end on the real database (customer `c0102@test.invalid`, option 4): it showed the cart (`Worten (level 0)`, `Televisor 55`, totals, `Robots needed: 2 (2 regular, 0 refrigerated)`, `This order cannot be accepted: the product Televisor 55 does not fit in any robot.` because that old test product weighs 18 kg and 145 l, and `Estimated delivery time: 80 minutes`) and went back to the menu. Remove and empty were not run on the real database, so that the data is not changed (they are covered by the anonymous blocks and by `CartUITest`).
 
 ### How to run
 
@@ -387,13 +388,13 @@ See Report at [QA & Test Documentation: USLP12 Shopping cart](./qa-readme.md) (s
 - [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP12/qa-readme.md`, #163)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D12)
-- [ ] `doc/USLP12/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG): readme and `.puml` done, SVG and QA missing
+- [ ] `doc/USLP12/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG): readme, `.puml` and SVG done, QA missing
 - [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Shopping application menu
-- [ ] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10): the functions and the DAO are checked, the application end to end is not (see *Checks on the local Oracle XE*)
+- [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10): the 5 blocks print 16 `PASS` and the application showed a real cart end to end (see *Checks on the local Oracle XE*)
 - [x] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)
 - [x] Java unit tests isolate the database with Mockito (NFR11)
 - [x] Data model and data dictionary updated (NFR07): none needed (D2); say so in the requirements document
-- [ ] Images and figures in SVG (NFR05)
+- [x] Images and figures in SVG (NFR05)
 - [ ] Generative AI use declared, if used (§3.6)
 - [ ] Hours registered, sub-issues closed, Status set to Done

@@ -174,13 +174,13 @@ The sensor data functions are declared in `ARQCP/asm.h`, implemented in RV32IM a
 
 | Function | Behaviour | Failure behaviour |
 | :--- | :--- | :--- |
-| `extract_data(str, tvalue, hvalue)` | Parses exactly `{"hum":N, "temp":M}` (humidity first, one space after the comma, no spaces elsewhere). Temperature accepts an optional leading minus sign. Returns `1` and writes temperature to `*tvalue` and humidity to `*hvalue`. | Returns `0` and sets both outputs to `0`; a NULL output pointer returns `0` without writing. |
+| `extract_data(str, tvalue, hvalue)` | Parses `{"hum":N, "temp":M}` as the ARQCP teacher said in the forum (31/10, thread "Assembly Functions"): the two keys can come in any order, with extra spaces (spaces, tabs and line breaks) or none, and both values accept an optional leading minus sign. A decimal value fails. Returns `1` and writes temperature to `*tvalue` and humidity to `*hvalue`. | Returns `0` and sets both outputs to `0`; a NULL output pointer returns `0` without writing. |
 | `sort_array(vec, length, order)` | Sorts in place using selection sort. `order == 1` is ascending; `order == 0` is descending. | Returns `0` for a NULL vector, non-positive length, or any other order value; otherwise returns `1`. |
 | `median(vec, length, me)` | Sorts `vec` ascending through `sort_array`, then writes the middle value to `*me`. For even lengths, writes the integer average of the two middle values, truncated toward zero. | Returns `0` for NULL pointers or non-positive length and leaves `*me` unchanged. |
 
 The C tests are in `tests/test_extract_data.c`, `tests/test_sort_array.c` and `tests/test_median.c`; `tests/main.c` registers them. Run `make clean && make run` in the class VM. The exact total is the number of `RUN_TEST` calls currently registered in `tests/main.c`; a successful run ends with `0 Failures` and `OK`.
 
-The parser follows the exact sensor string format shown above. Inputs with missing fields, non-numeric values, or a different layout are rejected.
+Inputs with a missing field, a repeated key, an unknown key, a non-numeric or decimal value, or any text after the closing brace are rejected (return `0`, both outputs `0`). The tests of the new cases (any order, extra spaces, negative humidity, decimals, repeated key, trailing text) are in `tests/test_extract_data.c`.
 
 * **`make` does not build the tests:** the `all` target only assembles the functions of `src/`. The pair session (§5) says that `make` builds the tests too. Only `make run` and `make debug` build `tests.elf`. The Makefile was not changed (sub-issue #222).
 * **The file in a Unity message is always `tests/main.c`:** Unity prints the file of `UNITY_BEGIN`. For a failed assertion, the line is the one in the `test_<function>.c` file, so use the name of the test to find it.

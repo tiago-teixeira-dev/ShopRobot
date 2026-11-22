@@ -50,19 +50,24 @@ USBD02 is the same deliverable as USLP02, and USBD03 the same as USLP01, so they
 
 ### 🏃 Sprint 2 Work Summary
 
+NFR06 to NFR11 are the BDDAD work of Sprint 2 (the requirements are in [USBD01](./USBD01/requirements.md)). NFR12 is the ARQCP work; its setup (#201) is shared by João and Carlos. Carry-over from Sprint 1: João did the back-office menu options of USEI03, USEI04 and USEI05 (#247) and the fix of the USLP04 duplicated shops (#248).
+
 **DEV**
 | Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Carlos Pires** | [USLP08](./USLP08/readme.md) | — | — | [NFR12 AC05, AC06, AC08](./NFR12/readme.md) | — |
+| **Carlos Pires** | [USLP08](./USLP08/readme.md), [USLP11](./USLP11/readme.md) | [NFR06](./NFR06/readme.md), [NFR07](./USBD01/requirements.md), [NFR08](./NFR08/readme.md) | [USEI08](./USEI08/readme.md) | [NFR12 setup](./NFR12/readme.md), [NFR12 AC05, AC06, AC08](./NFR12/readme.md) | — |
 | **Gonçalo Leite** | [USLP07](./USLP07/readme.md), [USLP09](./USLP09/readme.md) | — | [USEI06](./USEI06/readme.md) | [NFR12 AC03, AC04, AC07](./NFR12/readme.md) | — |
-| **João Teixeira** | — | — | [USEI09](./USEI09/readme.md) | — | — |
+| **João Teixeira** | [USLP12](./USLP12/readme.md), [USLP04 fix](./USLP04/readme.md) | [NFR06](./NFR06/readme.md) | [USEI09](./USEI09/readme.md), [USEI03](./USEI03/readme.md), [USEI04](./USEI04/readme.md), [USEI05](./USEI05/readme.md) (menu options) | [NFR12 setup](./NFR12/readme.md), [NFR12 AC09, AC10, AC11](./NFR12/readme.md) | — |
+| **Tiago Teixeira** | [USLP10](./USLP10/readme.md) | [NFR08](./NFR08/readme.md) | [USEI07](./USEI07/readme.md), [USEI10](./USEI10/readme.md) | [NFR12 AC01, AC02, AC12](./NFR12/readme.md) | — |
 
 **QA**
 
 | Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Carlos Pires** | — | — | [USEI09](./USEI09/qa-readme.md) | — | — |
-| **Gonçalo Leite** | [USLP08](./USLP08/qa-readme.md), [USLP10](./USLP10/qa-readme.md) | — | [USEI07](./USEI07/qa-readme.md) | [NFR12 harness](./NFR12/qa-readme.md) | — |
+| **Carlos Pires** | [USLP09](./USLP09/qa-readme.md), [USLP12](./USLP12/qa-readme.md) | — | [USEI09](./USEI09/qa-readme.md) | [NFR12 AC01, AC02, AC12](./NFR12/qa-readme.md), [NFR12 AC09, AC10, AC11](./NFR12/qa-readme.md) | — |
+| **Gonçalo Leite** | [USLP08](./USLP08/qa-readme.md), [USLP10](./USLP10/qa-readme.md) | [NFR07](./USBD01/requirements.md) | [USEI07](./USEI07/qa-readme.md) | [NFR12 setup](./NFR12/qa-readme.md) | — |
+| **João Teixeira** | [USLP11](./USLP11/qa-readme.md) | [NFR08](./NFR08/qa-readme.md) | [USEI08](./USEI08/qa-readme.md), [USEI10](./USEI10/qa-readme.md) | [NFR12 AC05, AC06, AC08](./NFR12/qa-readme.md) | — |
+| **Tiago Teixeira** | [USLP07](./USLP07/qa-readme.md) | [NFR06](./NFR06/qa-readme.md) | [USEI06](./USEI06/qa-readme.md) | [NFR12 AC03, AC04, AC07](./NFR12/qa-readme.md) | — |
 
 ### 🏃 Sprint 3 Work Summary
 
