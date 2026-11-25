@@ -6,10 +6,10 @@ trim_string:
     beqz    a0, null_string
     mv      t0, a0
     mv      t1, a0
-    li      t2, 0
-    li      t3, 0
-    li      t4, ' '
-    li      t5, 0
+    li      t2, 0       # t2 = espaços contados
+    li      t3, 0       # t3 = 1 se há um espaço "pendente" entre palavras
+    li      t4, ' '     # t4 = 32
+    li      t5, 0       # t5 = 1 depois de ver a primeira letra
 
 loop:
     lbu     t6, 0(t0)
