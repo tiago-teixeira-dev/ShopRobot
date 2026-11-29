@@ -150,33 +150,74 @@ int count_step_event(StepEventTable *table, short tindex)
     return total;
 }
 
-/* Writes one entry as text - TODO #413 (listing with get_step_event and get_event) */
+/* Writes one entry as text with get_step_event and get_event */
 int format_step_event(StepEventTable *table, int index, char *event_table[], int n_events,
                       char *out, int size)
 {
-    (void) table;
-    (void) index;
-    (void) event_table;
-    (void) n_events;
-    if (out != NULL && size > 0) {
-        out[0] = '\0';
+    short event;
+    short penalty;
+    char penalty_text[32];
+
+    if (table == NULL || table->events == NULL || out == NULL || size <= 0) {
+        return 0;
     }
-    return 0;
+    out[0] = '\0';
+    if (index < 0 || index >= table->count
+        || !get_step_event(table->events, STEP_EVENTS_SIZE, index, &event, &penalty)) {
+        return 0;
+    }
+
+    if (penalty < 0) {
+        snprintf(penalty_text, sizeof(penalty_text), "%d (immobilised)", penalty);
+    } else if (penalty == 0) {
+        snprintf(penalty_text, sizeof(penalty_text), "0 (no penalty)");
+    } else {
+        snprintf(penalty_text, sizeof(penalty_text), "+%d min", penalty);
+    }
+
+    char *name = get_event(event_table, n_events, event);
+    if (name != NULL) {
+        snprintf(out, size, "%2d | 0x%08X | %-24s | %s", index,
+                 (unsigned int) table->events[index], name, penalty_text);
+    } else {
+        snprintf(out, size, "%2d | 0x%08X | Unknown event %-10d | %s", index,
+                 (unsigned int) table->events[index], event, penalty_text);
+    }
+    return 1;
 }
 
-/* Prints every table with all its entries - TODO #413 */
+/* Prints every table with all its entries */
 void print_step_event_tables(StepEventTable *tables, int n, char *event_table[], int n_events)
 {
-    (void) tables;
-    (void) n;
-    (void) event_table;
-    (void) n_events;
+    char line[128];
+
+    if (tables == NULL) {
+        printf("There are no step event tables.\n");
+        return;
+    }
+    for (int i = 0; i < n; i++) {
+        printf("\nStep event table %d - %s (%d entries)\n", tables[i].id,
+               tables[i].description, tables[i].count);
+        printf(" # | entry      | event                    | penalty\n");
+        for (int e = 0; e < tables[i].count; e++) {
+            if (format_step_event(&tables[i], e, event_table, n_events, line, sizeof(line))) {
+                printf("%s\n", line);
+            }
+        }
+    }
 }
 
-/* Creates the tables, prints them and frees them (robot control app menu option) - TODO #413 */
+/* Creates the tables, prints them and frees them (robot control app menu option) */
 int show_step_event_tables(char *event_table[], int n_events)
 {
-    (void) event_table;
-    (void) n_events;
-    return 0;
+    int n = 0;
+    StepEventTable *tables = create_step_event_tables(&n);
+
+    if (tables == NULL) {
+        printf("The step event tables could not be created.\n");
+        return 0;
+    }
+    print_step_event_tables(tables, n, event_table, n_events);
+    free_step_event_tables(tables, n);
+    return 1;
 }
