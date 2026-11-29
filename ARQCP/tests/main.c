@@ -108,6 +108,25 @@ void test_get_event_null_table_returns_null(void);
 void test_get_rnd_value_is_between_0_and_15(void);
 void test_get_rnd_value_changes_between_calls(void);
 
+// test_step_events.c (USAC02)
+void test_step_events_each_table_has_id_description_and_16_entries(void);
+void test_step_events_every_entry_is_an_event_of_the_event_table(void);
+void test_step_events_penalties_match_the_kind_of_event(void);
+void test_step_events_one_table_per_step_type(void);
+void test_step_events_moving_table_has_all_its_events(void);
+void test_step_events_pausing_table_has_all_its_events(void);
+void test_step_events_stopping_table_has_all_its_events(void);
+void test_step_events_changing_table_has_all_its_events(void);
+void test_step_events_stationary_tables_have_no_crash_or_flat_tire(void);
+void test_step_events_all_16_entries_are_filled(void);
+void test_add_step_events_packs_event_and_penalty(void);
+void test_add_step_events_returns_0_when_the_table_is_full(void);
+void test_find_step_event_table_without_tables_returns_null(void);
+void test_format_step_event_shows_name_and_penalty(void);
+void test_format_step_event_unknown_event(void);
+void test_format_step_event_invalid_index_returns_0(void);
+void test_free_step_event_tables_accepts_null(void);
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -215,6 +234,25 @@ int main(void)
     // test_get_rnd_value.c
     RUN_TEST(test_get_rnd_value_is_between_0_and_15);
     RUN_TEST(test_get_rnd_value_changes_between_calls);
+
+    // test_step_events.c (USAC02)
+    RUN_TEST(test_step_events_each_table_has_id_description_and_16_entries);
+    RUN_TEST(test_step_events_every_entry_is_an_event_of_the_event_table);
+    RUN_TEST(test_step_events_penalties_match_the_kind_of_event);
+    RUN_TEST(test_step_events_one_table_per_step_type);
+    RUN_TEST(test_step_events_moving_table_has_all_its_events);
+    RUN_TEST(test_step_events_pausing_table_has_all_its_events);
+    RUN_TEST(test_step_events_stopping_table_has_all_its_events);
+    RUN_TEST(test_step_events_changing_table_has_all_its_events);
+    RUN_TEST(test_step_events_stationary_tables_have_no_crash_or_flat_tire);
+    RUN_TEST(test_step_events_all_16_entries_are_filled);
+    RUN_TEST(test_add_step_events_packs_event_and_penalty);
+    RUN_TEST(test_add_step_events_returns_0_when_the_table_is_full);
+    RUN_TEST(test_find_step_event_table_without_tables_returns_null);
+    RUN_TEST(test_format_step_event_shows_name_and_penalty);
+    RUN_TEST(test_format_step_event_unknown_event);
+    RUN_TEST(test_format_step_event_invalid_index_returns_0);
+    RUN_TEST(test_free_step_event_tables_accepts_null);
 
     return UNITY_END();
 }
