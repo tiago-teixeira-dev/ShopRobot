@@ -3,7 +3,8 @@ CFLAGS = -Wall -Wextra -fanalyzer -g
 ARCHFLAGS = -march=rv32imd -mabi=ilp32d
 LIBRV32 = ${HOME}/bin/bootlin/riscv32-buildroot-linux-gnu/sysroot
 
-SRC_OBJS  = $(patsubst src/%.s,build/src/%.o,$(wildcard src/*.s))
+SRC_OBJS  = $(patsubst src/%.s,build/src/%.o,$(wildcard src/*.s)) \
+            $(patsubst src/%.c,build/src/%.o,$(wildcard src/*.c))
 TEST_OBJS = $(patsubst tests/%.c,build/tests/%.o,$(wildcard tests/*.c)) \
             $(patsubst tests/%.s,build/tests/%.o,$(wildcard tests/*.s))
 
@@ -17,7 +18,11 @@ build/src/%.o: src/%.s asm.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(ARCHFLAGS) -I . -c $< -o $@
 
-build/tests/%.o: tests/%.c asm.h
+build/src/%.o: src/%.c asm.h $(wildcard src/*.h)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(ARCHFLAGS) -I . -c $< -o $@
+
+build/tests/%.o: tests/%.c asm.h $(wildcard src/*.h)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(ARCHFLAGS) -I . -I tests -c $< -o $@
 
