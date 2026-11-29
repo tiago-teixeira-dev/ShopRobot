@@ -68,7 +68,7 @@ The identified customer (USLP10) opens the delivery location option of the Shopp
 | :--- | :--- | :--- |
 | **D1** | New column `CUSTOMER.delivery_area_id NUMBER(10)`, nullable, with a foreign key to `AREA`. Null = no spot yet. | The spot is a place, and the place already has its name, level and point. One column, no new table. Data model and data dictionary updated (NFR07). |
 | **D2** | The spot is saved as the **area id**; the name, level and point are read from `AREA` and `SHOPPING_LEVEL` when it is shown. | No copied data: if the map is imported again (USLP07 A3, same `source_id`), the spot shows the updated name and point. |
-| **D3** | The places of a level are filtered **in SQL** (`fn_get_places_by_level`): only areas with a point (`latitude` and `longitude` not null, so the areas of USLP06 are left out), without the category `elevator` and the types `toilets` and `food_court` (A1). Ordered by name, then area id. | NFR09: the functions rely on SQL. One rule in one place. |
+| **D3** | The places of a level are filtered **in SQL** (`fn_get_places_by_level.sql`): only areas with a point (`latitude` and `longitude` not null, so the areas of USLP06 are left out), without the category `elevator` and the types `toilets` and `food_court` (A1). Ordered by name, then area id. | NFR09: the functions rely on SQL. One rule in one place. |
 | **D4** | `fn_set_delivery_spot` checks the place again (exists, has a point, is not excluded) and raises `-20004` if not. | The database stays correct even if the Java check is skipped (same idea as USLP10 D3). |
 | **D5** | The level and place choice is a **reusable class in `shared-library`**: `MallPlaceService` (domain) and `MallPlaceChooser` (console, receives the `Scanner` and the `PrintStream`). USLP13 and USLP14 use the same class. | The statement says USLP14 uses the same choice. One implementation, one set of tests. |
 | **D6** | The places are shown numbered (`1. FNAC (shop, electronics)`); the customer types the number. Enter goes back without changes. | Names repeat (two Worten), so the name cannot be the key. |
@@ -87,7 +87,7 @@ No `COMMIT` inside the functions; no procedures, collections or records (NFR09).
 | Function | Parameters (in this order) | Returns | Errors |
 | :--- | :--- | :--- | :--- |
 | `fn_get_levels` (exists, USLP04) | – | `SYS_REFCURSOR`: `level_number`, `name`, ordered | – |
-| `fn_get_places_by_level` | level number | `SYS_REFCURSOR`: `area_id`, `name`, `category`, `type`, `level_number`, `longitude`, `latitude`; only places that can be a spot (D3); ordered by name and area id | `-20002` level missing |
+| `fn_get_places_by_level.sql` | level number | `SYS_REFCURSOR`: `area_id`, `name`, `category`, `type`, `level_number`, `longitude`, `latitude`; only places that can be a spot (D3); ordered by name and area id | `-20002` level missing |
 | `fn_get_delivery_spot` | customer id | `SYS_REFCURSOR` with one row (`area_id`, `name`, `level_number`, `longitude`, `latitude`) or no row if the customer has no spot | `-20002` customer id missing |
 | `fn_set_delivery_spot` | customer id, area id | `NUMBER`: 1 when saved | `-20002` value missing; `-20003` customer not found; `-20004` place not found, without a point or excluded |
 
@@ -114,7 +114,7 @@ BEGIN
         WHERE l.level_number = p_level_number
           AND a.latitude IS NOT NULL AND a.longitude IS NOT NULL
           AND c.name <> 'elevator'
-          AND NOT (c.name = 'amenity' AND t.name IN ('toilets', 'food_court'))
+          AND (c.name <> 'amenity' OR t.name NOT IN ('toilets', 'food_court'))
         ORDER BY a.name, a.area_id;
     RETURN v_places;
 END fn_get_places_by_level;
@@ -202,7 +202,7 @@ public class MallPlaceChooser {
 - **NFR08:** `PlsqlDao`, `callForList`, `callForInt`.
 
 ### Downstream Dependencies (Impacted by this story)
-- **USLP14:** reuses `MallPlaceService`, `MallPlaceChooser` and `fn_get_places_by_level` to place a robot station.
+- **USLP14:** reuses `MallPlaceService`, `MallPlaceChooser` and `fn_get_places_by_level.sql` to place a robot station.
 - **USLP16:** the checkout reads the spot (`fn_get_delivery_spot` / `DeliverySpotDao`) as the delivery location (`CUSTOMER_ORDER.area_id`).
 - **USLP17 / USLP18:** the spot is the last stop of each route.
 
@@ -241,7 +241,7 @@ public class MallPlaceChooser {
 
 - **Main level only (A2):** a place on several levels is only offered on its lowest level.
 - **Precision of the point:** `AREA.latitude` and `longitude` are `NUMBER(10,7)`, so the 8th decimal of AC5 is always `0` (for example `-8.65484340`).
-- **Excluded types are fixed in SQL (A1):** a new type to exclude means changing `fn_get_places_by_level` and `fn_set_delivery_spot`.
+- **Excluded types are fixed in SQL (A1):** a new type to exclude means changing `fn_get_places_by_level.sql` and `fn_set_delivery_spot`.
 
 ---
 
@@ -306,7 +306,7 @@ See Report at [QA & Test Documentation: USLP13 Default delivery spot](./qa-readm
 - **Console (`shared-library`):** `MallPlaceChooser` (shared with USLP14)
 - **DAO (`shared-library`):** `MallPlaceDao` / `JdbcMallPlaceDao` (changed), `DeliverySpotDao` / `JdbcDeliverySpotDao` (new)
 - **UI (`app-one`):** `DeliverySpotUI` (new), `ShoppingConsoleUI` (option 5)
-- **Database:** `CUSTOMER.delivery_area_id`, `fn_get_places_by_level`, `fn_get_delivery_spot`, `fn_set_delivery_spot`
+- **Database:** `CUSTOMER.delivery_area_id`, `fn_get_places_by_level.sql`, `fn_get_delivery_spot`, `fn_set_delivery_spot`
 
 ### Flow of option 5
 

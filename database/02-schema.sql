@@ -148,6 +148,7 @@ CREATE TABLE CUSTOMER (
                           email VARCHAR2(150) UNIQUE,
                           phone VARCHAR2(20),
                           address VARCHAR2(200),
+                          delivery_area_id NUMBER(10);
                           PRIMARY KEY (customer_id)
 );
 
@@ -342,6 +343,9 @@ ALTER TABLE CUSTOMER_ORDER ADD CONSTRAINT FK_CUSTOMER_ORDER_AREA
 
 ALTER TABLE CUSTOMER_ORDER ADD CONSTRAINT FK_CUSTOMER_ORDER_CUSTOMER
     FOREIGN KEY (customer_id) REFERENCES CUSTOMER (customer_id);
+
+ALTER TABLE CUSTOMER ADD CONSTRAINT FK_CUSTOMER_DELIVERY_AREA
+    FOREIGN KEY (delivery_area_id) REFERENCES AREA (area_id);
 
 ALTER TABLE SUB_ORDER ADD CONSTRAINT FK_SUB_ORDER_CUSTOMER_ORDER
     FOREIGN KEY (order_id) REFERENCES CUSTOMER_ORDER (order_id);

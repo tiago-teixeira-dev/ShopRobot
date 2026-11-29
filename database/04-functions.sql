@@ -22,6 +22,9 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 @database/functions/fn_get_cart_shop_levels.sql
 @database/functions/fn_remove_cart_item.sql
 @database/functions/fn_empty_cart.sql
+@database/functions/fn_get_places_by_level.sql
+@database/functions/fn_get_delivery_spot.sql
+@database/functions/fn_set_delivery_spot.sql
 
 SHOW ERRORS
 
