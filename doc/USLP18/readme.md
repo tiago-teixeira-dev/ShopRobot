@@ -1,0 +1,354 @@
+# [USLP18] Export the processed orders of a period to the robot and station control files
+
+- **Priority:** P1
+- **Story Points:** M (9 h: DEV 8 h + QA 1 h)
+- **Sub-issues:** #345 to #352 (#352 is the QA, by Gonçalo Leite)
+- **Module / Component:** Back-office / `app-two`, `shared-library`, `database/`
+- **Status:** To do
+
+---
+
+## 👤 User Story Description
+
+**As a** System Operator,
+**I want to** export the processed orders of a period, with their routes, robots and stations, to files,
+**So that** the applications that control the stations and the robots can import them.
+
+The System Operator gives a range of delivery dates. The system shows the processed orders in that range and asks for confirmation before it writes the files. Four files are written, with the columns asked by the statement and the format agreed with the ARQCP stories (USAC03 to USAC06): the sub-orders of each order with their robot and customer, the stops of each route (shops, elevators, and the delivery spot as the last stop), and the current data of the robots and the stations of those orders.
+
+**Source:** Project statement, Sprint 3, USLP18. Persona: "Logistics Operator" in the statement = System Operator.
+
+---
+
+## 🚦 Definition of Ready (DoR)
+
+- [x] **Clear User Story:** *As a / I want to / So that* format, persona System Operator.
+- [x] **Acceptance Criteria Defined:** AC1 to AC7, copied from the issue.
+- [x] **Dependencies Identified:** USLP17 (sub-orders, stops and reservations), USLP14 (stations with level and point), USLP15 (robots in their stations).
+- [x] **Inputs/Outputs Mapped:** see the sections below and the *CSV contract*.
+- [x] **Estimation Complete:** Size M, sub-issues #345 to #352 (9 h).
+- [ ] **CSV contract reviewed by the ARQCP developers (USAC03 to USAC06)** with the sample files (planning decision).
+- [ ] **Back-office option number agreed** (proposed: `15`, D8).
+
+---
+
+## 💬 Customer Specifications & Clarifications
+
+- Only **processed** orders are exported (status `ASSIGNED`, USLP17 D1), chosen by a range of **delivery** dates.
+- The files are written only after the System Operator confirms the list.
+- The robots and stations exported are only the ones of the exported orders, with their **current** data.
+- In AC5 the stop order is a number 1, 2, … (the issue shows links because GitHub turned `#1`, `#2` into issue links).
+
+### Assumptions (to be confirmed)
+
+| ID | Assumption | Reason |
+| :--- | :--- | :--- |
+| A1 | The range is two dates, both included: from `from 00:00` to `to 23:59:59`. | "A range of delivery dates." |
+| A2 | The route of a sub-order ends at the delivery spot; the way back to the station is not in `export-route.csv`. The robot control application knows the station from `export-robots.csv`. | AC5: "with the delivery as the last stop". |
+| A3 | A robot that is not in a station (`BUSY`) is exported with empty station, level and point. | "Current data": the robot has no known point. |
+| A4 | The files are written in the folder `exports/` of the working folder (created if missing), and replace the files of a previous export. | The ARQCP applications import a fixed set of files. |
+
+---
+
+## ✅ Acceptance Criteria
+
+- [ ] **AC1 - Orders of a period:** Given I am a System Operator, When I export orders, Then I choose the processed orders by giving a range of delivery dates.
+- [ ] **AC2 - Confirmation:** Given I am a System Operator and I gave a range, When the orders of that range are found, Then I see them and I must confirm before the files are written.
+- [ ] **AC3 - Robots and stations:** Given I am a System Operator and I confirmed the export, When the files are written, Then the current data of the robots and stations of those orders is exported too.
+- [ ] **AC4 - Orders file:** Given I am a System Operator and I confirmed the export, When the files are written, Then `export-orders-robot.csv` has the order ID, sub-order ID, start time, delivery time, robot ID, customer name and customer email.
+- [ ] **AC5 - Routes file:** Given I am a System Operator and I confirmed the export, When the files are written, Then `export-route.csv` has the order ID, sub-order ID, stop order (1, 2, …), location type ("shop", "elevator" or "delivery"), location name, level, location coordinates and expected time, with the delivery as the last stop.
+- [ ] **AC6 - Robots file:** Given I am a System Operator and I confirmed the export, When the files are written, Then `export-robots.csv` has the robot ID, battery percentage, status, station ID, current level, current location coordinates, maximum weight (kg), maximum volume (l) and whether it has cooling.
+- [ ] **AC7 - Stations file:** Given I am a System Operator and I confirmed the export, When the files are written, Then `export-stations.csv` has the station ID, name, level, location coordinates and maximum capacity.
+
+---
+
+## 📄 CSV contract (draft v0.1, to review with USAC03 to USAC06)
+
+Common rules for the four files:
+
+| Rule | Value |
+| :--- | :--- |
+| Encoding | UTF-8 without BOM, lines end with `\n` |
+| First line | header with the column names below |
+| Separator | `;` (names of shops may have commas) |
+| Decimals | `.`; coordinates with 8 decimals, battery and capacities with 2 |
+| Coordinates | two columns, **longitude first**, then latitude (same order as GeoJSON and USLP13) |
+| Date and time | `YYYY-MM-DD HH:MM` (24 h, local time) |
+| Booleans | `0` / `1` |
+| Empty value | nothing between the separators (`;;`) |
+| Text | `;` and line breaks removed from names (replaced by a space) |
+| Order of the rows | by order id, sub-order id, stop order / by robot id / by station id |
+
+### `export-orders-robot.csv` (AC4): one row per sub-order
+
+```
+order_id;sub_order_id;start_time;delivery_time;robot_id;customer_name;customer_email
+O0012;31;2026-12-05 13:41;2026-12-05 15:00;R0002;Ana Silva;ana.silva@mail.com
+O0012;32;2026-12-05 14:05;2026-12-05 15:00;R0005;Ana Silva;ana.silva@mail.com
+```
+
+### `export-route.csv` (AC5): one row per stop, the delivery last
+
+```
+order_id;sub_order_id;stop_order;location_type;location_name;level;longitude;latitude;expected_time
+O0012;31;1;shop;Continente;0;-8.65512340;41.18101230;2026-12-05 13:52
+O0012;31;2;elevator;elevator -2;0;-8.65470000;41.18120000;2026-12-05 14:09
+O0012;31;3;elevator;elevator -2;1;-8.65470000;41.18120000;2026-12-05 14:14
+O0012;31;4;shop;Pingo Doce;1;-8.65390000;41.18150000;2026-12-05 14:22
+O0012;31;5;delivery;FNAC;0;-8.65484340;41.18130500;2026-12-05 15:00
+```
+
+A level change is **two** `elevator` rows: the level where the robot enters and the level where it leaves (USLP17 D8). The level is written without useless zeros (`0`, `0.5`, `-1`).
+
+### `export-robots.csv` (AC6): one row per robot of the exported sub-orders
+
+```
+robot_id;battery;status;station_id;level;longitude;latitude;max_weight_kg;max_volume_l;cooling
+R0002;87.00;READY;S001;0;-8.65600000;41.18000000;25.00;80.00;0
+R0005;64.50;READY;S002;1;-8.65300000;41.18200000;25.00;80.00;1
+```
+
+### `export-stations.csv` (AC7): one row per station of the exported robots
+
+```
+station_id;name;level;longitude;latitude;max_capacity
+S001;Station North;0;-8.65600000;41.18000000;10
+S002;Station South;1;-8.65300000;41.18200000;8
+```
+
+Sample files with these rows go in `doc/USLP18/samples/` so that both sides test against the same files (planning risk: format changing late).
+
+---
+
+## 🧭 Decisions
+
+| ID | Decision | Reason |
+| :--- | :--- | :--- |
+| **D1** | The four files follow the *CSV contract* above; any change is a new version of the contract, agreed with the ARQCP developers and written here first. | Planning decision: written by the USLP18 developer, reviewed by the ARQCP developers, tested with sample files. |
+| **D2** | The data is read **in SQL** by five functions (list, sub-orders, stops, robots, stations), all with the same range. The Java side only formats and writes. | NFR09; the rules of what is exported are in one place. |
+| **D3** | The robots exported are the **distinct** robots of the exported sub-orders; the stations are the **distinct** stations of those robots (AC3). | A robot in two orders appears once. |
+| **D4** | Writing is **all or nothing**: the four files are first written as `*.tmp` and renamed only when the four are complete. | The ARQCP side never reads a mix of an old and a new export. |
+| **D5** | `CsvExportWriter` has one method per file and receives a `Writer`, so tests write to a `StringWriter`. | Tests without files; the format is checked line by line. |
+| **D6** | Before writing, the System Operator sees the orders found (id, delivery time, customer, number of robots) and answers `y/n` (AC2). `n` or no orders: no file is written. | AC2. |
+| **D7** | The range is validated in Java: two dates `YYYY-MM-DD`, `from ≤ to`. | Clear messages; the functions check again (`-20002`, `-20004`). |
+| **D8** | Back-office option **15 - Export processed orders** (after USLP17's 14). Feature flag `feature.exportOrders`, read when the option is chosen. | Lesson of Sprint 2: agree the numbers early; trunk-based development. |
+| **D9** | Business-rule errors are `IllegalArgumentException`; database errors are `DaoException`; file errors are shown as "Could not write the files: …". | Same as USLP10 D11. |
+
+---
+
+## 🗄️ PL/SQL API (NFR08)
+
+No `COMMIT` (the functions only read); no procedures, collections or records (NFR09). One file per function in `database/functions/`, added to `database/04-functions.sql`; each one tested with an anonymous block in `database/tests/`, ending with `ROLLBACK` (NFR10). Only constructs taught in BDDAD.
+
+All the functions receive `p_from` and `p_to` (`DATE`) and use the same condition:
+
+```sql
+WHERE o.order_status = 'ASSIGNED'
+  AND o.delivery_time >= p_from
+  AND o.delivery_time <  p_to + 1     -- the whole day of p_to (A1)
+```
+
+| Function | Returns (`SYS_REFCURSOR`) | Errors |
+| :--- | :--- | :--- |
+| `fn_get_export_orders` | `order_id`, `delivery_time`, `customer_name`, number of sub-orders; ordered by delivery time | `-20002` date missing; `-20004` `from` after `to` |
+| `fn_get_export_sub_orders` | AC4 columns; ordered by order id and sub-order id | same |
+| `fn_get_export_stops` | AC5 columns (`STOP.stop_type`, area name, level, point, `estimated_arrival`); ordered by order, sub-order, sequence | same |
+| `fn_get_export_robots` | AC6 columns of the distinct robots (D3) | same |
+| `fn_get_export_stations` | AC7 columns of the distinct stations (D3) | same |
+
+---
+
+## 🛠️ Implementation
+
+| Class / file | Module | Responsibility |
+| :--- | :--- | :--- |
+| `ExportRange` (record) | `shared-library`, `com.example.export` | From and to dates; validates `from ≤ to` (D7). |
+| `ExportOrder`, `ExportSubOrder`, `ExportStop`, `ExportRobot`, `ExportStation` (records) | `shared-library`, `com.example.export` | One row of each query. |
+| `OrderExportDao` / `JdbcOrderExportDao` | `shared-library`, `com.example.dao` | The five functions (D2). |
+| `CsvExportWriter` | `shared-library`, `com.example.export` | Header and rows of each file following the contract (D1, D5). |
+| `OrderExportService` | `shared-library`, `com.example.export` | `find(range)` (AC1, AC2) and `export(range, folder)`: reads, writes the `.tmp` files and renames them (AC3 to AC7, D4). |
+| `ExportOrdersUI` | `app-two`, `com.example.apptwo.ui` | Asks the range, shows the orders, asks `y/n`, prints the files written (AC1, AC2). |
+| `BackOfficeConsoleUI` | `app-two`, `com.example.apptwo.ui` | Option 15 behind `feature.exportOrders` (D8). |
+
+### Skeletons
+
+```java
+public class CsvExportWriter {
+
+    static final String SEP = ";";
+    static final String ORDERS_HEADER =
+            "order_id;sub_order_id;start_time;delivery_time;robot_id;customer_name;customer_email";
+
+    /** AC4: export-orders-robot.csv. */
+    public void writeOrders(List<ExportSubOrder> rows, Writer out) throws IOException {
+        // TODO: header, then one line per sub-order (times as YYYY-MM-DD HH:MM)
+    }
+
+    /** AC5: export-route.csv, delivery last in each sub-order. */
+    public void writeRoute(List<ExportStop> rows, Writer out) throws IOException {
+        // TODO
+    }
+
+    /** Text without ';' and line breaks (contract). */
+    static String clean(String text) {
+        // TODO
+        return null;
+    }
+}
+```
+
+```java
+public class OrderExportService {
+
+    /** AC1, AC2: processed orders of the range, nothing written. */
+    public List<ExportOrder> find(ExportRange range) { /* TODO */ return List.of(); }
+
+    /** AC3 to AC7: writes the four files in the folder; all or nothing (D4). */
+    public List<Path> export(ExportRange range, Path folder) { /* TODO */ return List.of(); }
+}
+```
+
+---
+
+## 🔗 Found Out Dependencies
+
+### Upstream Dependencies (Required before starting)
+- **USLP17:** `SUB_ORDER.start_time`, `STOP.stop_type`, `STOP.estimated_arrival`, status `ASSIGNED`.
+- **USLP14 / USLP15:** stations with level and point; robots in their stations.
+- **NFR08:** `PlsqlDao`.
+
+### Downstream Dependencies (Impacted by this story)
+- **USAC03 to USAC06:** import the four files (station and robot control applications).
+
+---
+
+## 📥 Input & Output Data
+
+### Inputs
+| Field Name | Data Type | Required | Source | Example / Constraints |
+| :--- | :--- | :--- | :--- | :--- |
+| From | date | Yes | Console | `2026-12-05`; Enter goes back |
+| To | date | Yes | Console | `2026-12-06`; not before From |
+| Confirmation | `y` / `n` | Yes | Console | AC2 |
+
+### Outputs
+| Field Name | Data Type | Destination | Example / Description |
+| :--- | :--- | :--- | :--- |
+| Four CSV files | text | `exports/` | see the *CSV contract* |
+| Messages | String | Console | "3 processed order(s) between 2026-12-05 and 2026-12-06:", "Write the files? (y/n)", "Written: exports/export-orders-robot.csv (5 rows) ...", "No processed orders in this range.", "Invalid date: use YYYY-MM-DD.", "The start date must not be after the end date." |
+
+---
+
+## ⚠️ Edge Cases
+
+- **No processed order in the range:** "No processed orders in this range."; no file written.
+- **From after To, or invalid date:** clear message; asked again.
+- **Answer `n`:** no file written.
+- **Name with `;` or a line break:** cleaned (contract).
+- **Robot used in two exported orders:** one row in `export-robots.csv` (D3).
+- **Robot not in a station:** empty station, level and point (A3).
+- **Folder not writable / disk full:** "Could not write the files: ..."; the old files stay (D4).
+- **Order cancelled or still pending in the range:** not exported.
+
+---
+
+## 🚧 Known Limitations
+
+- **No return leg in the route (A2):** the way back to the station is not exported.
+- **Snapshot:** the robots and stations are exported as they are now; later changes need a new export.
+- **Fixed folder and names (A4):** a new export replaces the previous one.
+
+---
+
+## 🧪 Functional Tests / Validation
+
+| Scenario ID | Test Case / Steps | Expected Result |
+| :--- | :--- | :--- |
+| **TC-01** (AC1, AC2) | Option 15, range with 2 processed orders | The 2 orders are listed and `y/n` is asked |
+| **TC-02** (AC2) | Answer `n` | No file written |
+| **TC-03** (AC4) | Answer `y` | `export-orders-robot.csv`: header + one row per sub-order |
+| **TC-04** (AC5) | Open `export-route.csv` | Stops numbered 1, 2, …; delivery last in each sub-order |
+| **TC-05** (AC3, AC6) | Open `export-robots.csv` | Only the robots of the exported sub-orders, once each |
+| **TC-06** (AC3, AC7) | Open `export-stations.csv` | Only the stations of those robots |
+| **TC-07** | Range with no processed order | "No processed orders in this range." |
+| **TC-08** | From `2026-12-06`, To `2026-12-05` | "The start date must not be after the end date." |
+| **TC-09** (D1) | ARQCP import of the sample files (QA #352) | Read with no errors by USAC03 to USAC06 |
+
+### Automated tests (planned, TDD #345)
+
+| Test class | Tests |
+| :--- | :--- |
+| `ExportRangeTest` | `fromAfterToIsRefused`, `sameDayIsValid` |
+| `CsvExportWriterTest` | `AC4_ordersHeaderAndRows`, `AC5_routeDeliveryLast`, `AC5_elevatorIsTwoRows`, `AC6_robotsColumns`, `AC6_robotWithoutStationHasEmptyValues`, `AC7_stationsColumns`, `textIsCleaned`, `levelWithoutUselessZeros`, `coordinatesLongitudeFirstWithEightDecimals` |
+| `OrderExportServiceTest` (Mockito, temp folder) | `AC2_findWritesNothing`, `AC3_writesTheFourFiles`, `noOrdersWritesNothing`, `D4_failureKeepsTheOldFiles` |
+| `JdbcOrderExportDaoTest` (Mockito) | one test per function, `invalidRangeGivesClearMessage` |
+| `ExportOrdersUITest` (fakes) | `AC2_confirmationAsked`, `answerNoWritesNothing`, `invalidDateAsksAgain`, `flagOffShowsMessage` |
+| `database/tests/test-fn_get_export_*.sql` | range with orders; range without; cancelled order left out; whole day of `to`; distinct robots and stations; missing date `-20002`; from after to `-20004` |
+
+### How to run
+
+From the `JavaApp` folder:
+
+```
+mvn -B clean verify
+mvn -q -pl shared-library install -DskipTests
+mvn -q -pl app-two exec:java
+```
+
+Then option 14 (USLP17) to process an order, and option 15. The files are in `JavaApp/exports/`.
+
+---
+
+# 🧪 QA & Test Documentation
+
+See Report at [QA & Test Documentation: USLP18 Export processed orders](./qa-readme.md)
+
+---
+
+## 🧩 Related Modules & Classes
+
+- **Export (`shared-library`, `com.example.export`):** `ExportRange`, `ExportOrder`, `ExportSubOrder`, `ExportStop`, `ExportRobot`, `ExportStation`, `CsvExportWriter`, `OrderExportService`
+- **DAO (`shared-library`):** `OrderExportDao` / `JdbcOrderExportDao`
+- **UI (`app-two`):** `ExportOrdersUI` (new), `BackOfficeConsoleUI` (option 15)
+- **Database:** `fn_get_export_orders`, `fn_get_export_sub_orders`, `fn_get_export_stops`, `fn_get_export_robots`, `fn_get_export_stations`
+
+### Flow of option 15
+
+```
+Back-office option 15
+└─ ExportOrdersUI.run()
+   ├─ reads From and To → ExportRange              ← AC1
+   ├─ service.find(range) → fn_get_export_orders    ← AC2 (list, nothing written)
+   ├─ y/n
+   └─ y → service.export(range, exports/)
+      ├─ dao: sub-orders, stops, robots, stations   ← AC3
+      ├─ CsvExportWriter → 4 × .tmp                 ← AC4 to AC7
+      └─ rename the 4 files                         ← D4
+```
+
+---
+
+## 🔄 Sequence Diagram
+
+To be added with the code (`sequence-diagram.puml` + `sequence-diagram.svg`, #351).
+
+---
+
+## 🤖 Generative AI Use
+
+---
+
+## 🏁 Definition of Done (DoD)
+
+- [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP18/qa-readme.md`, #352)
+- [ ] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
+- [ ] Unfinished code behind a feature flag, no failing tests in `main` (D8)
+- [ ] `doc/USLP18/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
+- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [ ] Available from the back-office menu (option 15)
+- [ ] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
+- [ ] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)
+- [ ] Java unit tests isolate the database with Mockito (NFR11)
+- [ ] Data model and data dictionary updated (NFR07): no new table (uses the columns of USLP17)
+- [ ] Images and figures in SVG (NFR05)
+- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
