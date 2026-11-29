@@ -1,0 +1,93 @@
+@startuml
+title USLP13 - Choose the default delivery spot (Shopping option 5)
+autonumber
+
+actor "Customer" as C
+participant "ShoppingConsoleUI" as SC
+participant "DeliverySpotUI" as UI
+participant "DeliverySpotService" as S
+participant "JdbcDeliverySpotDao" as DAO
+database "Oracle XE" as DB
+
+C -> SC : option 5
+activate SC
+alt feature.deliverySpot = false
+  SC --> C : "This feature is not available yet."
+else no identified customer
+  SC --> C : "You must identify yourself first."
+else
+  SC -> UI : new DeliverySpotUI(service, customerId, scanner, out)
+  SC -> UI : run()
+  activate UI
+
+  UI -> S : current(customerId)
+  activate S
+  S -> DAO : findByCustomer(customerId)
+  activate DAO
+  DAO -> DB : fn_get_delivery_spot(customerId)
+  DB --> DAO : cursor (0 or 1 row)
+  DAO --> S : Optional<DeliverySpot>
+  deactivate DAO
+  S --> UI : Optional<DeliverySpot>
+  deactivate S
+  alt spot exists (AC2)
+    UI --> C : "Current delivery spot in level 0, near FNAC (...)"
+  else no spot
+    UI --> C : "You have no delivery spot yet."
+  end
+
+  loop until a spot is saved or Enter
+    UI -> S : levels()
+    activate S
+    S -> DAO : findLevels()
+    activate DAO
+    DAO -> DB : fn_get_levels()
+    DB --> DAO : cursor of levels
+    DAO --> S : List<Double>
+    deactivate DAO
+    S --> UI : List<Double>
+    deactivate S
+    UI --> C : "1. Level -1", "2. Level 0", ... (AC3)
+    C -> UI : level number (Enter = back to the menu)
+
+    UI -> S : placesOf(level)
+    activate S
+    S -> DAO : findPlacesByLevel(level)
+    activate DAO
+    DAO -> DB : fn_get_places_by_level(level)
+    DB --> DAO : cursor (no elevators, toilets, food court)
+    DAO --> S : List<MallPlaceOption>
+    deactivate DAO
+    S --> UI : List<MallPlaceOption>
+    deactivate S
+
+    alt no places
+      UI --> C : "No places on this level."
+    else places
+      UI --> C : "1. FNAC (shop, electronics)", ... (AC4)
+      C -> UI : place number (Enter = back to the levels)
+      UI -> S : choose(customerId, place)
+      activate S
+      S -> DAO : save(customerId, place.areaId())
+      activate DAO
+      DAO -> DB : fn_set_delivery_spot(customerId, areaId)
+      alt saved
+        DB --> DAO : 1
+        DAO --> S
+        S -> S : place.toDeliverySpot()
+        S --> UI : DeliverySpot
+        UI --> C : "Selected delivery spot in level 0, near FNAC (-8.65484340, 41.18130500)" (AC5)
+      else ORA-20004
+        DB --> DAO : SQLException 20004
+        DAO --> S : DaoException("This place cannot be a delivery spot.")
+        S --> UI : DaoException
+        UI --> C : "Error: This place cannot be a delivery spot."
+      end
+      deactivate DAO
+      deactivate S
+    end
+  end
+  deactivate UI
+end
+deactivate SC
+@enduml

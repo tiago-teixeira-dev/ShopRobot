@@ -1,0 +1,169 @@
+# 🧪 QA & Test Documentation: [USLP13] Choose the default delivery spot near a place of the mall
+
+* **User Story Reference:** [USLP13: Choose the default delivery spot near a place of the mall](./readme.md) (sub-issues #301 to #306; QA #307)
+* **Author (DEV):** Tiago Teixeira
+* **QA Lead / Owner:** João Teixeira
+* **Target Environment:** JDK 21; Oracle XE 21c in Docker (`oracle-xe`, user `SHOPROBOT`, `XEPDB1`) with the map of USLP07 imported; the `DB_` variables set (NFR06).
+* **Build / Release Version:** Sprint 3, `main` at `________`, tested on ____-__-__
+* **QA Status:** ⏳ **To run**
+
+---
+
+## 🎯 QA Strategy & Scope
+
+### In-Scope
+* A spot is a place of the mall, chosen from a list (AC1).
+* The current spot is shown first (AC2).
+* The level is asked before the place (AC3).
+* The places of the level, without elevators, toilets and the food court (AC4).
+* The confirmation text and its format (AC5): level without useless zeros, longitude first, 8 decimals with a dot.
+* A new spot replaces the old one; wrong input; going back with Enter.
+* Shopping menu option 5 and its feature flag `feature.deliverySpot` (D9, D10).
+* The PL/SQL functions and their anonymous-block tests (NFR08, NFR09, NFR10); the new column `CUSTOMER.delivery_area_id` (NFR07).
+* Mockito in the DAO and service tests (NFR11).
+
+### Out-of-Scope
+* The import of the places (USLP07, already verified).
+* The use of the spot at checkout (USLP16) and as the place of a station (USLP14).
+
+---
+
+## 🛠️ Test Environment & Setup
+
+* **Database**, from the repository folder:
+  ```bash
+  docker start oracle-xe
+  docker cp database/. oracle-xe:/tmp/database/
+  docker exec -it -w /tmp oracle-xe sqlplus SHOPROBOT@XEPDB1
+  ```
+  On a database created before USLP13, add the column first:
+  ```sql
+  ALTER TABLE CUSTOMER ADD delivery_area_id NUMBER(10);
+  ALTER TABLE CUSTOMER ADD CONSTRAINT FK_CUSTOMER_DELIVERY_AREA
+      FOREIGN KEY (delivery_area_id) REFERENCES AREA (area_id);
+  ```
+  Then compile the functions and run the tests:
+  ```sql
+  @database/04-functions.sql
+  @database/tests/test-fn_get_places_by_level.sql
+  @database/tests/test-fn_get_delivery_spot.sql
+  @database/tests/test-fn_set_delivery_spot.sql
+  ```
+* **Build and unit tests**, from the `JavaApp` folder, with JDK 21:
+  ```bash
+  mvn -B clean verify
+  ```
+* **Only the USLP13 tests:**
+  ```bash
+  mvn -B -pl shared-library test -Dtest='DeliverySpotTest,MallPlaceOptionTest,DeliverySpotServiceTest,JdbcDeliverySpotDaoTest'
+  mvn -q -pl shared-library install -DskipTests
+  mvn -B -pl app-one test -Dtest='DeliverySpotUITest'
+  ```
+* **Run the Shopping application**, from the `JavaApp` folder:
+  ```bash
+  mvn -q -pl shared-library install -DskipTests
+  mvn -q -pl app-one exec:java
+  ```
+  Identify yourself with an email (USLP10), then option **5 - Delivery location**. The levels and the places are numbered: type the number; Enter goes back.
+* **Feature flag off:** `mvn -q -pl app-one exec:java -Dfeature.deliverySpot=false`.
+* **Check the saved spot** in sqlplus:
+  ```sql
+  SELECT customer_id, delivery_area_id FROM CUSTOMER WHERE email = '<your email>';
+  ```
+
+---
+
+## 📋 Test Matrix
+
+Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
+
+| Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| **TC-01** (AC2) | Customer without a spot | Functional | Identified customer with no spot | 1. Option 5 | `You have no delivery spot yet.`, then `Levels:` | ⏳ | | |
+| **TC-02** (AC3) | Level first | Functional | TC-01 | 1. Look at the screen | The numbered levels (`1. Level ...`) and `Choose a level (Enter to go back):` come before any place | ⏳ | | |
+| **TC-03** (AC3) | Decimal levels | Functional | TC-01 | 1. Look at the list of levels | Levels such as `0.5`, `1.25`, `1.5` are shown as they are, not as `0` or `1` | ⏳ | | |
+| **TC-04** (AC4) | Places of level 0 | Functional | TC-01 | 1. Choose level 0 | Numbered list `n. NAME (category, type)`; 131 places | ⏳ | | |
+| **TC-05** (AC4) | Elevators, toilets and food court left out | Functional + SQL | TC-04 | 1. Look for `elevator`, `toilets`, `food_court` in the list 2. Run `test-fn_get_places_by_level.sql` | None in the list; 5 `PASS` | ⏳ | | |
+| **TC-06** (AC1, AC5) | Choose a place | Functional | TC-04 | 1. Type the number of FNAC | `Selected delivery spot in level 0, near FNAC (<lon>, <lat>)`, longitude first, 8 decimals, dot | ⏳ | | |
+| **TC-07** (AC1) | Spot saved in the database | Functional | TC-06 | 1. Query of the setup | `delivery_area_id` = area id of FNAC | ⏳ | | |
+| **TC-08** (AC2) | Current spot shown first | Functional | TC-06 | 1. Option 5 again | `Current delivery spot in level 0, near FNAC (...)` before the levels | ⏳ | | |
+| **TC-09** (A4) | New spot replaces the old one | Functional | TC-08 | 1. Choose another place 2. Option 5 again | The new place is the current spot | ⏳ | | |
+| **TC-10** | Wrong input | Functional | TC-01 | 1. `abc` 2. `999` 3. `0` | `Invalid option.` each time; asked again; nothing saved | ⏳ | | |
+| **TC-11** | Enter goes back | Functional | TC-01 | 1. Choose a level 2. Enter on the places 3. Enter on the levels | Back to the levels, then to the menu; nothing saved | ⏳ | | |
+| **TC-12** (D10) | Feature flag off | Functional | — | 1. Run with `-Dfeature.deliverySpot=false` 2. Option 5 | `This feature is not available yet.` | ⏳ | | |
+| **TC-13** (D4) | The database refuses a wrong place | SQL | — | 1. Run `test-fn_set_delivery_spot.sql` | 7 `PASS` (unknown customer `-20003`; elevator, toilets, no point, unknown place `-20004`; missing value `-20002`) | ⏳ | | |
+| **TC-14** (AC2) | Spot read from the database | SQL | — | 1. Run `test-fn_get_delivery_spot.sql` | 4 `PASS` | ⏳ | | |
+| **TC-15** | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; 33 USLP13 tests pass (7 + 2 + 8 + 7 + 9) | ⏳ | | |
+| **TC-16** (NFR08, NFR09, NFR11) | Data access | Code Review | — | 1. Read `JdbcDeliverySpotDao`, `DeliverySpotService`, the three functions | Java only calls the functions through `PlsqlDao`; no procedures, collections or records; no `COMMIT` in the functions; Mockito in `DeliverySpotServiceTest` and `JdbcDeliverySpotDaoTest` | ⏳ | | |
+| **TC-17** | PL/SQL taught in BDDAD | Code Review | — | 1. Read the three functions and their tests | Only constructs of the classes (`SYS_REFCURSOR`, `RAISE_APPLICATION_ERROR`, `JOIN`, `IS NULL`, `NOT IN`, `COUNT`, `SQLERRM`, `LIKE`) | ⏳ | | |
+| **TC-18** | No rules in the UI | Code Review | — | 1. Read `DeliverySpotUI` | Only reads, calls `DeliverySpotService` and prints | ⏳ | | |
+| **TC-19** (NFR07) | Data model | Code Review | — | 1. Read `02-schema.sql`, the domain model and the data dictionary | Column `CUSTOMER.delivery_area_id` and `FK_CUSTOMER_DELIVERY_AREA` in the three | ⏳ | | |
+| **TC-20** (NFR05) | Readme and diagram | Code Review | — | 1. Compare `sequence-diagram.svg` and the readme with the code | They match the code | ⏳ | | |
+
+### Execution Log
+
+* _To fill by the QA: outputs seen, test counts, anything different from the expected results._
+
+---
+
+## 🐞 Defect & Bug Tracking
+
+| Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| | | | | | | |
+
+**Known limitations (from the readme):**
+* A place on several levels is only offered on its lowest level.
+* `AREA` keeps 7 decimals, so the 8th decimal of AC5 is always `0`.
+* The excluded types are fixed in SQL.
+* Option 5 has no automated test (checked in TC-11 and TC-12).
+
+---
+
+## 🤖 Unit Tests
+
+* **Related App:** JavaApp (`shared-library`, `app-one`), `database/`
+* **Related Code:** `DeliverySpot`, `MallPlaceOption`, `DeliverySpotService`, `DeliverySpotDao`, `JdbcDeliverySpotDao`, `DeliverySpotUI`, `ShoppingConsoleUI` (option 5); `fn_get_places_by_level`, `fn_get_delivery_spot`, `fn_set_delivery_spot`
+* **Automated Tests:** `DeliverySpotTest` (7), `MallPlaceOptionTest` (2), `DeliverySpotServiceTest` (8), `JdbcDeliverySpotDaoTest` (7), `DeliverySpotUITest` (9); anonymous blocks: 5 + 4 + 7
+* **Execution:** `mvn -B clean verify` (JDK 21); the three `test-fn_*.sql` in sqlplus
+* **Author result:** all the tests above passing (2026-11-29)
+* **QA result:** _to fill (see TC-15)_
+
+---
+
+## 📊 Summary & QA Sign-Off
+
+### Execution Results
+* **Total Executed:** __ of 20
+* **Passed:** __
+* **Failed:** __
+* **Blocked:** __
+
+**Verdict per acceptance criterion** (to fill)
+
+| AC | Verdict | Test cases | Remarks |
+| :--- | :--- | :--- | :--- |
+| AC1 - Spot near a place of the mall | | TC-06, TC-07 | |
+| AC2 - Current spot shown | | TC-01, TC-08, TC-14 | |
+| AC3 - Level first | | TC-02, TC-03 | |
+| AC4 - Places of the level | | TC-04, TC-05 | |
+| AC5 - Spot confirmed | | TC-06 | |
+
+### Code Review
+
+* [ ] Javadoc on classes and public methods
+* [ ] Java access through DAO and PL/SQL API only; no procedures, collections or records (TC-16)
+* [ ] PL/SQL only with constructs taught in BDDAD (TC-17)
+* [ ] No business rules in the UI (TC-18)
+* [ ] Feature flag works (TC-12)
+* [ ] Data model and data dictionary updated (TC-19)
+* [ ] Diagram in SVG matches the code (NFR05, TC-20)
+* [ ] No failing tests in `main` (TC-15)
+
+### Final QA Recommendation
+
+> _To fill by the QA._
+
+* [ ] **QA Sign-off Approved**
+* **Signed By:**
+* **Date:**
