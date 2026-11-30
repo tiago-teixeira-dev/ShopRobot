@@ -5,8 +5,10 @@ import com.example.apptwo.importer.ImportedShop;
 import com.example.apptwo.importer.JsonReadException;
 import com.example.apptwo.importer.RobotCsvReader;
 import com.example.apptwo.importer.ShoppingImporter;
+import com.example.dao.DaoException;
 import com.example.dao.DatabaseConfig;
 import com.example.dao.JdbcMallPlaceDao;
+import com.example.dao.JdbcOrderExportDao;
 import com.example.dao.JdbcProductCatalogueDao;
 import com.example.dao.JdbcRobotDao;
 import com.example.dao.JdbcShoppingImportDao;
@@ -14,6 +16,8 @@ import com.example.domain.Robot;
 import com.example.domain.StationService;
 import com.example.domain.StationStatus;
 import com.example.domain.SystemData;
+import com.example.export.CsvExportWriter;
+import com.example.export.OrderExportService;
 import com.example.importer.ProductCatalogueImporter;
 import com.example.importer.ProductCatalogueReader;
 import com.example.indoor.IndoorMapReader;
@@ -89,6 +93,16 @@ public class BackOfficeConsoleUI {
      * Feature flag of the import of every shop, craft, amenity and elevator (USLP07). Enabled by default.
      */
     public static final String PLACES_IMPORT_FLAG = "feature.importPlaces";
+
+    /**
+     * Feature flag of the export of the processed orders to CSV files (USLP18). Enabled by default.
+     */
+    public static final String EXPORT_FLAG = "feature.exportOrders";
+
+    /**
+     * Folder where the export files of USLP18 are written (A4).
+     */
+    static final String EXPORT_FOLDER = "exports";
 
     /**
      * Shopping location of the imported levels (NorteShopping).
@@ -255,6 +269,7 @@ public class BackOfficeConsoleUI {
                 case "11" -> showFloorStats();
                 case "12" -> importPlaces();
                 case "13" -> findNearest();
+                case "15" -> exportOrders();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -283,6 +298,7 @@ public class BackOfficeConsoleUI {
         out.println("11 - Amenity and shop statistics by floor (BST)");
         out.println("12 - Import all shops, crafts, amenities and elevators (GeoJSON)");
         out.println("13 - Find the nearest amenity or shop of a type (KD-Tree)");
+        out.println("15 - Export processed orders (CSV)");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -407,6 +423,25 @@ public class BackOfficeConsoleUI {
         }
         new RobotImportUI(in, out, new RobotCsvReader(),
                 new JdbcRobotDao(DatabaseConfig.getDataSource())).run();
+    }
+
+    /**
+     * Exports the processed orders of a range of delivery dates to the four CSV files (USLP18,
+     * option 15). The flag is read when the option is chosen; the DAO is created only here,
+     * so the other options and their tests do not need the database.
+     */
+    private void exportOrders() {
+        if ("false".equalsIgnoreCase(System.getProperty(EXPORT_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        try {
+            OrderExportService service = new OrderExportService(
+                    new JdbcOrderExportDao(DatabaseConfig.getDataSource()), new CsvExportWriter());
+            new ExportOrdersUI(service, Path.of(EXPORT_FOLDER), in, out).run();
+        } catch (DaoException e) {
+            out.println("Error: " + e.getMessage());
+        }
     }
 
     /**

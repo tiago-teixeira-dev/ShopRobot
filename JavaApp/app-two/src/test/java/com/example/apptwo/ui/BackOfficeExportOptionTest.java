@@ -1,4 +1,68 @@
 package com.example.apptwo.ui;
 
-public class BackOfficeExportOptionTest {
+import com.example.apptwo.importer.ShoppingImporter;
+import com.example.dao.ShoppingImportDao;
+import com.example.domain.SystemData;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Tests option 15 of the back-office menu (USLP18): it is shown and its feature flag works.
+ * The export itself is tested in {@link ExportOrdersUITest}; with the flag on, option 15 needs the database.
+ */
+class BackOfficeExportOptionTest {
+
+    /** Importer that saves nothing, so that these tests need no database. */
+    private static final ShoppingImporter NO_DATABASE = new ShoppingImporter(new ShoppingImportDao() {
+        @Override
+        public void saveLevel(int locationId, int levelNumber) {
+        }
+
+        @Override
+        public void saveShop(int locationId, String shopName, String shopType, int levelNumber,
+                             List<double[]> polygon) {
+        }
+    });
+
+    /** Clears the flag of option 15, so that one test does not change the others. */
+    @AfterEach
+    void clearFlag() {
+        System.clearProperty(BackOfficeConsoleUI.EXPORT_FLAG);
+    }
+
+    /** Runs the menu with the given typed lines and returns what was printed. */
+    private String run(String typed) {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        BackOfficeConsoleUI ui = new BackOfficeConsoleUI(
+                new ByteArrayInputStream(typed.getBytes(StandardCharsets.UTF_8)),
+                new PrintStream(buffer, true, StandardCharsets.UTF_8),
+                NO_DATABASE, new SystemData());
+        ui.start();
+        return buffer.toString(StandardCharsets.UTF_8);
+    }
+
+    @Test
+    @DisplayName("USLP18 - the menu shows option 15")
+    void menuShowsOption15() {
+        assertTrue(run("0\n").contains("15 - Export processed orders (CSV)"));
+    }
+
+    @Test
+    @DisplayName("USLP18 - option 15 is not available when its flag is off")
+    void option15IsHiddenWhenFlagIsOff() {
+        System.setProperty(BackOfficeConsoleUI.EXPORT_FLAG, "false");
+
+        String output = run("15\n0\n");
+
+        assertTrue(output.contains("This feature is not available yet."));
+    }
 }
