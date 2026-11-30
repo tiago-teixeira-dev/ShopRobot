@@ -1,0 +1,3 @@
+station_id;name;level;longitude;latitude;max_capacity
+S001;Station North;0;-8.65600000;41.18000000;10
+S002;Station South;1;-8.65300000;41.18200000;8
