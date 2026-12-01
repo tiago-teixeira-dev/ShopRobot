@@ -83,6 +83,37 @@ public class CheckoutService {
     }
 
     /**
+     * Checks the delivery time typed by the customer: valid, not sooner than the estimate (AC6) and with
+     * enough free robots of each class for the whole delivery (AC7, D8 of the readme).
+     *
+     * @param quote the checkout of the customer
+     * @param text  what the customer typed, "HH:mm" or "yyyy-MM-dd HH:mm"
+     * @return the delivery time chosen
+     * @throws IllegalArgumentException if the time is refused, with the reason
+     * @throws DaoException             if the free robots cannot be counted
+     */
+    public LocalDateTime chooseDeliveryTime(CheckoutQuote quote, String text) {
+        LocalDateTime deliveryTime = CheckoutRules.parseDeliveryTime(text, now().toLocalDate());
+        if (deliveryTime.isBefore(quote.earliestDelivery())) {
+            throw new IllegalArgumentException("The delivery time cannot be sooner than "
+                    + quote.earliestDelivery().format(CheckoutRules.DATE_TIME) + ".");
+        }
+        TimeWindow window = CheckoutRules.robotWindow(deliveryTime, quote.minutes());
+        RobotEstimate robots = quote.view().robots();
+        if (!enoughFreeRobots(false, robots.regularRobots(), window)
+                || !enoughFreeRobots(true, robots.refrigeratedRobots(), window)) {
+            throw new IllegalArgumentException("There are not enough free robots for a delivery at "
+                    + deliveryTime.format(CheckoutRules.DATE_TIME) + ". Choose another time.");
+        }
+        return deliveryTime;
+    }
+
+    // A class of robots that the order does not need is not counted in the database
+    private boolean enoughFreeRobots(boolean refrigerated, int needed, TimeWindow window) {
+        return needed == 0 || orderDao.countFreeRobots(refrigerated, window.start(), window.end()) >= needed;
+    }
+
+    /**
      * Current time of the checkout.
      *
      * @return now, from the clock of the service

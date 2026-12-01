@@ -17,6 +17,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -134,5 +136,68 @@ class CheckoutServiceTest {
 
         assertEquals(1, quote.levelChanges());
         assertEquals(60 + 10 + 5 + 10, quote.minutes());
+    }
+
+    @Test
+    @DisplayName("A time sooner than the earliest delivery is refused and no robots are counted")
+    void timeSoonerThanTheEstimateIsRefused() {
+        CheckoutQuote quote = service.quote(CUSTOMER);
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.chooseDeliveryTime(quote, "15:04"));
+
+        assertEquals("The delivery time cannot be sooner than 2026-12-05 15:05.", e.getMessage());
+        verify(orderDao, never()).countFreeRobots(anyBoolean(), any(), any());
+    }
+
+    @Test
+    @DisplayName("The earliest delivery itself is accepted")
+    void earliestDeliveryIsAccepted() {
+        when(orderDao.countFreeRobots(false, LocalDateTime.of(2026, 12, 5, 13, 30),
+                LocalDateTime.of(2026, 12, 5, 15, 15))).thenReturn(1);
+
+        assertEquals(LocalDateTime.of(2026, 12, 5, 15, 5),
+                service.chooseDeliveryTime(service.quote(CUSTOMER), "15:05"));
+    }
+
+    @Test
+    @DisplayName("An invalid time is refused")
+    void invalidTimeIsRefused() {
+        CheckoutQuote quote = service.quote(CUSTOMER);
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.chooseDeliveryTime(quote, "abc"));
+
+        assertEquals("Invalid time. Use HH:mm or yyyy-MM-dd HH:mm.", e.getMessage());
+    }
+
+    @Test
+    @DisplayName("Not enough free regular robots in the window refuses the time")
+    void notEnoughFreeRobotsIsRefused() {
+        when(cartService.view(CUSTOMER)).thenReturn(view(new RobotEstimate(2, 0, true, null),
+                new CartShopLevel(20, "Worten", BigDecimal.ZERO), new CartShopLevel(30, "Bertrand", BigDecimal.ONE)));
+        when(orderDao.countFreeRobots(false, LocalDateTime.of(2026, 12, 5, 13, 55),
+                LocalDateTime.of(2026, 12, 5, 15, 40))).thenReturn(1);
+        CheckoutQuote quote = service.quote(CUSTOMER);
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> service.chooseDeliveryTime(quote, "15:30"));
+
+        assertEquals("There are not enough free robots for a delivery at 2026-12-05 15:30. Choose another time.",
+                e.getMessage());
+    }
+
+    @Test
+    @DisplayName("Each class of robots is counted only if the order needs it")
+    void onlyTheNeededClassesAreCounted() {
+        when(cartService.view(CUSTOMER)).thenReturn(view(new RobotEstimate(0, 1, true, null),
+                new CartShopLevel(20, "Worten", BigDecimal.ZERO)));
+        when(orderDao.countFreeRobots(true, LocalDateTime.of(2026, 12, 6, 8, 40),
+                LocalDateTime.of(2026, 12, 6, 10, 10))).thenReturn(1);
+
+        assertEquals(LocalDateTime.of(2026, 12, 6, 10, 0),
+                service.chooseDeliveryTime(service.quote(CUSTOMER), "2026-12-06 10:00"));
+        verify(orderDao, never()).countFreeRobots(false, LocalDateTime.of(2026, 12, 6, 8, 40),
+                LocalDateTime.of(2026, 12, 6, 10, 10));
     }
 }
