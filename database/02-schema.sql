@@ -4,15 +4,15 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 
 -- ===== 1. Remove the tables (a table that does not exist yet is skipped) =====
 DECLARE
-    PROCEDURE drop_table(table_name VARCHAR2) IS
-    BEGIN
-        EXECUTE IMMEDIATE 'DROP TABLE ' || table_name || ' CASCADE CONSTRAINTS PURGE';
-    EXCEPTION
+PROCEDURE drop_table(table_name VARCHAR2) IS
+BEGIN
+EXECUTE IMMEDIATE 'DROP TABLE ' || table_name || ' CASCADE CONSTRAINTS PURGE';
+EXCEPTION
         WHEN OTHERS THEN
             IF SQLCODE != -942 THEN
                 RAISE;
-            END IF;
-    END;
+END IF;
+END;
 BEGIN
     drop_table('STATION_MOVEMENT');
     drop_table('STOP');
@@ -77,7 +77,7 @@ CREATE TABLE AREA (
                       shop_id NUMBER(10),
                       source_id VARCHAR2(30) UNIQUE,
                       geometry_type VARCHAR2(20),
-                      -- USLP07: point on surface of the area, a point inside it (null for the areas of USLP06)
+    -- USLP07: point on surface of the area, a point inside it (null for the areas of USLP06)
                       latitude NUMBER(10,7) CHECK (latitude BETWEEN -90 AND 90),
                       longitude NUMBER(10,7) CHECK (longitude BETWEEN -180 AND 180),
                       PRIMARY KEY (area_id)
@@ -148,7 +148,7 @@ CREATE TABLE CUSTOMER (
                           email VARCHAR2(150) UNIQUE,
                           phone VARCHAR2(20),
                           address VARCHAR2(200),
-                          delivery_area_id NUMBER(10);
+                          delivery_area_id NUMBER(10),
                           PRIMARY KEY (customer_id)
 );
 
@@ -200,6 +200,8 @@ CREATE TABLE CUSTOMER_ORDER (
         CHECK (order_status IN ('PENDING','ASSIGNED','IN_DELIVERY','DELIVERED','CANCELLED')),
                                 area_id NUMBER(10) NOT NULL,
                                 customer_id VARCHAR2(10) NOT NULL,
+    -- USLP17: reason told to the customer when the order is cancelled
+                                cancel_reason VARCHAR2(200),
                                 PRIMARY KEY (order_id),
                                 CONSTRAINT "created than delivered"
                                     CHECK (delivered_at >= created_at),
@@ -212,7 +214,12 @@ CREATE TABLE SUB_ORDER (
                            refrigerated NUMBER(1) NOT NULL CHECK (refrigerated IN (0,1)),
                            order_id VARCHAR2(10) NOT NULL,
                            robot_id VARCHAR2(5),
-                           PRIMARY KEY (sub_order_id)
+    -- USLP17: the robot leaves its station at start_time and is back at return_time
+                           start_time TIMESTAMP(0),
+                           return_time TIMESTAMP(0),
+                           PRIMARY KEY (sub_order_id),
+                           CONSTRAINT ck_sub_order_times
+                               CHECK (return_time >= start_time)
 );
 
 CREATE TABLE ORDER_ITEM (
@@ -231,6 +238,9 @@ CREATE TABLE STOP (
                       estimated_arrival TIMESTAMP(0),
                       sub_order_id NUMBER(10) NOT NULL,
                       area_id NUMBER(10) NOT NULL,
+    -- USLP17: kind of stop and battery expected when the robot gets there
+                      stop_type VARCHAR2(10) CHECK (stop_type IN ('shop','elevator','delivery')),
+                      estimated_battery NUMBER(5,2) CHECK (estimated_battery BETWEEN 0 AND 100),
                       PRIMARY KEY (stop_id)
 );
 
