@@ -62,7 +62,7 @@ class ExportOrdersUITest {
 
         @Override
         public List<ExportStop> findStops(ExportRange range) {
-            return List.of(new ExportStop("O0012", 31, 1, "delivery", "FNAC", 0, -8.6548434, 41.181305, DELIVERY));
+            return List.of(new ExportStop("O0012", 31, 1, "com/example/delivery", "FNAC", 0, -8.6548434, 41.181305, DELIVERY));
         }
 
         @Override

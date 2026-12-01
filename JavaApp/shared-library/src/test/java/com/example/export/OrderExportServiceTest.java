@@ -48,7 +48,7 @@ class OrderExportServiceTest {
                 new ExportSubOrder("O0012", 31, LocalDateTime.of(2026, 12, 5, 13, 41), DELIVERY,
                         "R0002", "Ana Silva", "ana.silva@mail.com")));
         when(dao.findStops(range)).thenReturn(List.of(
-                new ExportStop("O0012", 31, 1, "delivery", "FNAC", 0, -8.6548434, 41.181305, DELIVERY)));
+                new ExportStop("O0012", 31, 1, "com/example/delivery", "FNAC", 0, -8.6548434, 41.181305, DELIVERY)));
         when(dao.findRobots(range)).thenReturn(List.of(
                 new ExportRobot("R0002", 87, "READY", "S001", 0.0, -8.656, 41.18, 25, 80, false)));
         when(dao.findStations(range)).thenReturn(List.of(

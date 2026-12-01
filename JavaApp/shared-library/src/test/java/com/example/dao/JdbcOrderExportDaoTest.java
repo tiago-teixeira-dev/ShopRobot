@@ -117,7 +117,7 @@ class JdbcOrderExportDaoTest {
         when(resultSet.getString("order_id")).thenReturn("O0012");
         when(resultSet.getInt("sub_order_id")).thenReturn(31);
         when(resultSet.getInt("stop_order")).thenReturn(1);
-        when(resultSet.getString("location_type")).thenReturn("delivery");
+        when(resultSet.getString("location_type")).thenReturn("com/example/delivery");
         when(resultSet.getString("location_name")).thenReturn("FNAC");
         when(resultSet.getDouble("level_number")).thenReturn(0.0);
         when(resultSet.getDouble("longitude")).thenReturn(-8.6548434);
@@ -127,7 +127,7 @@ class JdbcOrderExportDaoTest {
         List<ExportStop> rows = dao.findStops(range);
 
         verify(connection).prepareCall("{? = call fn_get_export_stops(?, ?)}");
-        assertEquals(List.of(new ExportStop("O0012", 31, 1, "delivery", "FNAC", 0.0, -8.6548434, 41.181305,
+        assertEquals(List.of(new ExportStop("O0012", 31, 1, "com/example/delivery", "FNAC", 0.0, -8.6548434, 41.181305,
                 DELIVERY)), rows);
     }
 
@@ -142,10 +142,10 @@ class JdbcOrderExportDaoTest {
         when(resultSet.getString("robot_id")).thenReturn("R0002", "R0003");
         when(resultSet.getDouble("battery_level")).thenReturn(87.0, 54.5);
         when(resultSet.getString("robot_state")).thenReturn("READY", "BUSY");
-        when(resultSet.getString("station_id")).thenReturn("S001", null);
-        when(resultSet.getBigDecimal("level_number")).thenReturn(BigDecimal.ZERO, null);
-        when(resultSet.getBigDecimal("longitude")).thenReturn(new BigDecimal("-8.656"), null);
-        when(resultSet.getBigDecimal("latitude")).thenReturn(new BigDecimal("41.18"), null);
+        when(resultSet.getString("station_id")).thenReturn("S001", (String) null);
+        when(resultSet.getBigDecimal("level_number")).thenReturn(BigDecimal.ZERO, (BigDecimal) null);
+        when(resultSet.getBigDecimal("longitude")).thenReturn(new BigDecimal("-8.656"), (BigDecimal) null);
+        when(resultSet.getBigDecimal("latitude")).thenReturn(new BigDecimal("41.18"), (BigDecimal) null);
         when(resultSet.getDouble("max_weight")).thenReturn(25.0, 20.0);
         when(resultSet.getDouble("max_volume")).thenReturn(80.0, 60.0);
         when(resultSet.getInt("refrigerated")).thenReturn(1, 0);
