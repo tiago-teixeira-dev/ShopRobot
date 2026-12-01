@@ -27,6 +27,7 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 @database/functions/fn_set_delivery_spot.sql
 @database/functions/fn_get_orders_to_process.sql
 @database/functions/fn_get_order_lines.sql
+@database/functions/fn_get_elevators.sql
 
 SHOW ERRORS
 
