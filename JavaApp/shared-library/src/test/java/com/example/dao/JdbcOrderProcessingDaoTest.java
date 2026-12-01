@@ -23,7 +23,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -213,11 +212,13 @@ class JdbcOrderProcessingDaoTest {
         verify(statement).setObject(5, Timestamp.valueOf(START));
         verify(statement).setObject(6, Timestamp.valueOf(DELIVERY.plusMinutes(20)));
         verify(connection).prepareCall("{? = call fn_add_sub_order_item(?, ?, ?)}");
-        verify(connection, times(2)).prepareCall("{? = call fn_add_stop(?, ?, ?, ?, ?, ?)}");
+        verify(connection, times(2)).prepareCall("{? = call fn_add_stop(?, ?, ?, ?, ?, ?, ?)}");
         verify(statement).setObject(4, "shop");
         verify(statement).setObject(4, "delivery");
         verify(statement).setObject(5, "FNAC");
-        verify(statement).setObject(7, 78.0);
+        verify(statement, times(2)).setObject(6, 0.0);
+        verify(statement).setObject(7, Timestamp.valueOf(DELIVERY));
+        verify(statement).setObject(8, 78.0);
         verify(connection).prepareCall("{? = call fn_set_order_assigned(?)}");
         verify(connection).commit();
     }
@@ -261,6 +262,5 @@ class JdbcOrderProcessingDaoTest {
         when(statement.execute()).thenThrow(new SQLException("ORA-06550"));
 
         assertThrows(DaoException.class, () -> dao.findLines("O0012"));
-        assertFalse(false);
     }
 }

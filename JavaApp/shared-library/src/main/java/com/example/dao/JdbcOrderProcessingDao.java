@@ -26,7 +26,7 @@ import java.util.List;
  *   <li>{@code fn_create_sub_order(p_order_id, p_robot_id, p_refrigerated, p_start, p_return)} returns the new id
  *       and reserves the robot;</li>
  *   <li>{@code fn_add_sub_order_item(p_sub_order_id, p_order_item_id, p_quantity)} takes the stock out;</li>
- *   <li>{@code fn_add_stop(p_sub_order_id, p_sequence, p_type, p_place, p_arrival, p_battery)};</li>
+ *   <li>{@code fn_add_stop(p_sub_order_id, p_sequence, p_type, p_place, p_level, p_arrival, p_battery)};</li>
  *   <li>{@code fn_set_order_assigned(p_order_id)} and {@code fn_cancel_order(p_order_id, p_reason)}.</li>
  * </ul>
  * Booleans are 0/1 in the database.
@@ -106,7 +106,7 @@ public class JdbcOrderProcessingDao extends PlsqlDao implements OrderProcessingD
 
     /**
      * Saves one sub-order: the sub-order with the robot and the times, its items,
-     * and its stops without the station (START and END).
+     * and its stops without the station (START and END), each on its level.
      *
      * @param con     connection of the transaction
      * @param orderId id of the order
@@ -129,7 +129,7 @@ public class JdbcOrderProcessingDao extends PlsqlDao implements OrderProcessingD
                 continue;
             }
             callForInt(con, "fn_add_stop", subOrderId, sequence, type, s.stop().name(),
-                    Timestamp.valueOf(s.time()), s.battery());
+                    s.stop().point().level(), Timestamp.valueOf(s.time()), s.battery());
             sequence++;
         }
     }
