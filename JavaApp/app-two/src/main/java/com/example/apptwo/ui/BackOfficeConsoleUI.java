@@ -9,9 +9,11 @@ import com.example.dao.DaoException;
 import com.example.dao.DatabaseConfig;
 import com.example.dao.JdbcMallPlaceDao;
 import com.example.dao.JdbcOrderExportDao;
+import com.example.dao.JdbcOrderProcessingDao;
 import com.example.dao.JdbcProductCatalogueDao;
 import com.example.dao.JdbcRobotDao;
 import com.example.dao.JdbcShoppingImportDao;
+import com.example.delivery.OrderProcessingService;
 import com.example.domain.Robot;
 import com.example.domain.StationService;
 import com.example.domain.StationStatus;
@@ -23,11 +25,13 @@ import com.example.importer.ProductCatalogueReader;
 import com.example.indoor.IndoorMapReader;
 import com.example.mallmap.MallPlaceImporter;
 import com.example.mallmap.MallPlaceReader;
+import com.example.notification.FileEmailSender;
 import com.example.planning.PendingOrderQueue;
 
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -93,6 +97,11 @@ public class BackOfficeConsoleUI {
      * Feature flag of the import of every shop, craft, amenity and elevator (USLP07). Enabled by default.
      */
     public static final String PLACES_IMPORT_FLAG = "feature.importPlaces";
+
+    /**
+     * Feature flag of the verification and processing of the new orders (USLP17). Enabled by default.
+     */
+    public static final String PROCESS_FLAG = "feature.processOrders";
 
     /**
      * Feature flag of the export of the processed orders to CSV files (USLP18). Enabled by default.
@@ -269,6 +278,7 @@ public class BackOfficeConsoleUI {
                 case "11" -> showFloorStats();
                 case "12" -> importPlaces();
                 case "13" -> findNearest();
+                case "14" -> processOrders();
                 case "15" -> exportOrders();
                 case "0" -> {
                     out.println(GOODBYE);
@@ -298,6 +308,7 @@ public class BackOfficeConsoleUI {
         out.println("11 - Amenity and shop statistics by floor (BST)");
         out.println("12 - Import all shops, crafts, amenities and elevators (GeoJSON)");
         out.println("13 - Find the nearest amenity or shop of a type (KD-Tree)");
+        out.println("14 - Verify and process the new orders");
         out.println("15 - Export processed orders (CSV)");
         out.println("0 - Exit");
         out.print("Option: ");
@@ -423,6 +434,27 @@ public class BackOfficeConsoleUI {
         }
         new RobotImportUI(in, out, new RobotCsvReader(),
                 new JdbcRobotDao(DatabaseConfig.getDataSource())).run();
+    }
+
+    /**
+     * Verifies and processes the new orders (USLP17, option 14): splits each order into sub-orders,
+     * chooses the robots, and reserves them or cancels the order, emailing the customer.
+     * The flag is read when the option is chosen; the DAO is created only here,
+     * so the other options and their tests do not need the database.
+     */
+    private void processOrders() {
+        if ("false".equalsIgnoreCase(System.getProperty(PROCESS_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        try {
+            OrderProcessingService service = new OrderProcessingService(
+                    new JdbcOrderProcessingDao(DatabaseConfig.getDataSource()),
+                    new FileEmailSender(FileEmailSender.DEFAULT_OUTBOX));
+            new ProcessOrdersUI(service, in, out, LocalDateTime::now).run();
+        } catch (DaoException e) {
+            out.println("Error: " + e.getMessage());
+        }
     }
 
     /**
