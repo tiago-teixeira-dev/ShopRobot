@@ -31,6 +31,7 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 @database/functions/fn_create_sub_order.sql
 @database/functions/fn_add_sub_order_item.sql
 @database/functions/fn_add_stop.sql
+@database/functions/fn_set_order_assigned.sql
 
 SHOW ERRORS
 
