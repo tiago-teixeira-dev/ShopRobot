@@ -29,6 +29,7 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 @database/functions/fn_get_order_lines.sql
 @database/functions/fn_get_elevators.sql
 @database/functions/fn_create_sub_order.sql
+@database/functions/fn_add_sub_order_item.sql
 
 SHOW ERRORS
 
