@@ -7,6 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.UncheckedIOException;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -16,10 +18,13 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -37,6 +42,7 @@ class CheckoutServiceTest {
     private CartService cartService;
     private DeliverySpotDao spotDao;
     private OrderDao orderDao;
+    private EmailSender emails;
     private CheckoutService service;
 
     @BeforeEach
@@ -45,7 +51,8 @@ class CheckoutServiceTest {
         spotDao = mock(DeliverySpotDao.class);
         orderDao = mock(OrderDao.class);
         Clock clock = Clock.fixed(NOW.toInstant(ZoneOffset.UTC), ZoneId.of("UTC"));
-        service = new CheckoutService(cartService, spotDao, orderDao, mock(EmailSender.class), clock);
+        emails = mock(EmailSender.class);
+        service = new CheckoutService(cartService, spotDao, orderDao, emails, clock);
         when(spotDao.findByCustomer(CUSTOMER)).thenReturn(Optional.of(SPOT));
         when(cartService.view(CUSTOMER)).thenReturn(view(RobotEstimate.none(),
                 new CartShopLevel(20, "Worten", BigDecimal.ZERO), new CartShopLevel(30, "Bertrand", BigDecimal.ONE)));
@@ -199,5 +206,51 @@ class CheckoutServiceTest {
                 service.chooseDeliveryTime(service.quote(CUSTOMER), "2026-12-06 10:00"));
         verify(orderDao, never()).countFreeRobots(false, LocalDateTime.of(2026, 12, 6, 8, 40),
                 LocalDateTime.of(2026, 12, 6, 10, 10));
+    }
+
+    @Test
+    @DisplayName("The order is created for the customer at the time of now and with the chosen time")
+    void placeOrderCreatesTheOrder() {
+        LocalDateTime deliveryTime = LocalDateTime.of(2026, 12, 5, 15, 30);
+        when(orderDao.createOrder(CUSTOMER, NOW, deliveryTime)).thenReturn("O00123");
+
+        PlacedOrder order = service.placeOrder(customer(), service.quote(CUSTOMER), deliveryTime);
+
+        assertEquals(new PlacedOrder("O00123", deliveryTime, SPOT), order);
+        verifyNoInteractions(emails);
+    }
+
+    @Test
+    @DisplayName("An order for a time sooner than the estimate is never created")
+    void placeOrderRefusesATimeSoonerThanTheEstimate() {
+        CheckoutQuote quote = service.quote(CUSTOMER);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.placeOrder(customer(), quote, LocalDateTime.of(2026, 12, 5, 15, 0)));
+        verify(orderDao, never()).createOrder(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("The confirmation is sent to the customer's email with the message of the order")
+    void confirmationIsSentByEmail() {
+        PlacedOrder order = new PlacedOrder("O00123", LocalDateTime.of(2026, 12, 5, 15, 30), SPOT);
+
+        assertTrue(service.sendConfirmation(customer(), order));
+        verify(emails).send("c0102@test.invalid", "ShopRobot order O00123", order.message());
+    }
+
+    @Test
+    @DisplayName("An email that cannot be sent does not undo the order")
+    void emailFailureIsReported() {
+        PlacedOrder order = new PlacedOrder("O00123", LocalDateTime.of(2026, 12, 5, 15, 30), SPOT);
+        doThrow(new UncheckedIOException(new IOException("disk full")))
+                .when(emails).send(any(), any(), any());
+
+        assertFalse(service.sendConfirmation(customer(), order));
+    }
+
+    // Customer of the tests, with the id CUSTOMER
+    private static Customer customer() {
+        return Customer.fromDatabase(CUSTOMER, "c0102@test.invalid", "Ana Silva");
     }
 }

@@ -5,6 +5,7 @@ import com.example.dao.DeliverySpotDao;
 import com.example.dao.OrderDao;
 import com.example.notification.EmailSender;
 
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -13,10 +14,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Checkout of the shopping cart (USLP16): checks if the cart can become an order and estimates
- * the delivery time.
+ * Checkout of the shopping cart (USLP16): checks if the cart can become an order, estimates
+ * the delivery time, creates the order and sends the confirmation.
  *
- * <p>The checks follow D4 of the readme: customer, delivery spot, cart not empty, stock and robots.
+ * <p>The checks follow D4 of the readme: customer, delivery spot, cart not empty, stock, robots,
+ * delivery time and free robots.
  * A refusal is thrown as {@link IllegalArgumentException} with the text shown to the customer;
  * database errors come from the DAOs as {@link DaoException}.</p>
  */
@@ -111,6 +113,44 @@ public class CheckoutService {
     // A class of robots that the order does not need is not counted in the database
     private boolean enoughFreeRobots(boolean refrigerated, int needed, TimeWindow window) {
         return needed == 0 || orderDao.countFreeRobots(refrigerated, window.start(), window.end()) >= needed;
+    }
+
+    /**
+     * Creates the order in verification and processing, with the time of now (AC8, D9 of the readme).
+     *
+     * @param customer     the identified customer
+     * @param quote        the checkout of the customer
+     * @param deliveryTime the time chosen with {@link #chooseDeliveryTime(CheckoutQuote, String)}
+     * @return the order created
+     * @throws IllegalArgumentException if the customer is missing or the time is sooner than the estimate
+     * @throws DaoException             if the order cannot be created; then nothing is saved
+     */
+    public PlacedOrder placeOrder(Customer customer, CheckoutQuote quote, LocalDateTime deliveryTime) {
+        if (customer == null) {
+            throw new IllegalArgumentException(CUSTOMER_REQUIRED);
+        }
+        if (deliveryTime == null || deliveryTime.isBefore(quote.earliestDelivery())) {
+            throw new IllegalArgumentException("The delivery time cannot be sooner than "
+                    + quote.earliestDelivery().format(CheckoutRules.DATE_TIME) + ".");
+        }
+        String orderId = orderDao.createOrder(customer.getCustomerId(), now(), deliveryTime);
+        return new PlacedOrder(orderId, deliveryTime, quote.spot());
+    }
+
+    /**
+     * Sends the message of the order to the customer by email, after the order is saved (AC9, D10).
+     *
+     * @param customer the customer of the order
+     * @param order    the order created
+     * @return true if the email was sent, false if it could not be sent (the order stays created)
+     */
+    public boolean sendConfirmation(Customer customer, PlacedOrder order) {
+        try {
+            emails.send(customer.getEmail(), "ShopRobot order " + order.orderId(), order.message());
+            return true;
+        } catch (UncheckedIOException e) {
+            return false;
+        }
     }
 
     /**

@@ -15,7 +15,6 @@ import com.example.domain.FleetRobot;
 import com.example.domain.MallPlaceOption;
 import com.example.domain.StockProblem;
 import com.example.notification.EmailSender;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
@@ -231,7 +230,6 @@ class CheckoutUITest {
 
     /** AC4: the customer's delivery spot is shown as the delivery location. */
     @Test
-    @Disabled("Needs the order (#328)")
     void AC4_deliverySpotIsTheDeliveryLocation() {
         String output = run("15:30\ny\n");
 
@@ -283,7 +281,6 @@ class CheckoutUITest {
 
     /** AC6: a delivery time sooner than the estimate is refused and asked again. */
     @Test
-    @Disabled("Needs the order (#328)")
     void AC6_timeSoonerThanTheEstimateIsAskedAgain() {
         String output = run("14:50\n15:30\ny\n");
 
@@ -293,7 +290,6 @@ class CheckoutUITest {
 
     /** AC6: a time that is not valid is asked again; a full date is also accepted. */
     @Test
-    @Disabled("Needs the order (#328)")
     void AC6_invalidTimeIsAskedAgainAndFullDateAccepted() {
         String output = run("abc\n2026-12-06 10:00\ny\n");
 
@@ -317,7 +313,6 @@ class CheckoutUITest {
 
     /** AC8: the order number, the move to verification and the tolerance are shown. */
     @Test
-    @Disabled("Needs the order (#328)")
     void AC8_orderConfirmedWithNumberAndTolerance() {
         String output = run("15:30\ny\n");
 
@@ -330,7 +325,6 @@ class CheckoutUITest {
 
     /** AC9: the customer also receives the confirmation by email. */
     @Test
-    @Disabled("Needs the order (#328)")
     void AC9_confirmationIsSentByEmail() {
         String output = run("15:30\ny\n");
 
@@ -343,7 +337,6 @@ class CheckoutUITest {
 
     /** Answering no creates nothing and sends no email. */
     @Test
-    @Disabled("Needs the order (#328)")
     void answerNoCreatesNothing() {
         String output = run("15:30\nn\n");
 

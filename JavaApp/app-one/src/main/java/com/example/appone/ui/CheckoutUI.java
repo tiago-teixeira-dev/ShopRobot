@@ -5,6 +5,7 @@ import com.example.domain.CheckoutQuote;
 import com.example.domain.CheckoutRules;
 import com.example.domain.CheckoutService;
 import com.example.domain.Customer;
+import com.example.domain.PlacedOrder;
 import com.example.domain.RobotEstimate;
 
 import java.io.PrintStream;
@@ -42,7 +43,8 @@ public class CheckoutUI {
     }
 
     /**
-     * Runs the checkout: checks the cart, shows the delivery estimate and asks the delivery time.
+     * Runs the checkout: checks the cart, shows the delivery estimate, asks the delivery time and the
+     * confirmation, and creates the order.
      */
     public void run() {
         if (customer == null) {
@@ -55,10 +57,16 @@ public class CheckoutUI {
             CheckoutQuote quote = service.quote(customer.getCustomerId());
             showQuote(quote);
             LocalDateTime deliveryTime = askDeliveryTime(quote);
-            if (deliveryTime == null) {
+            if (deliveryTime == null || !confirm()) {
                 out.println(NOT_CREATED);
+                return;
             }
-            // The confirmation and the order are added in #328
+            PlacedOrder order = service.placeOrder(customer, quote, deliveryTime);
+            out.println();
+            out.println(order.message());
+            out.println(service.sendConfirmation(customer, order)
+                    ? "An email was sent to " + customer.getEmail() + "."
+                    : "The email could not be sent, but the order was created.");
         } catch (IllegalArgumentException e) {
             out.println(e.getMessage());
         } catch (DaoException e) {
@@ -99,6 +107,23 @@ public class CheckoutUI {
             } catch (IllegalArgumentException e) {
                 out.println(e.getMessage());
             }
+        }
+    }
+
+    /**
+     * Asks y/n until one of them is typed; no answer is a no.
+     */
+    private boolean confirm() {
+        while (true) {
+            out.print("Confirm the order? (y/n): ");
+            if (!in.hasNextLine()) {
+                return false;
+            }
+            String answer = in.nextLine().trim().toLowerCase(Locale.ROOT);
+            if (answer.equals("y") || answer.equals("n")) {
+                return answer.equals("y");
+            }
+            out.println("Answer y or n.");
         }
     }
 }
