@@ -28,6 +28,14 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 @database/functions/fn_get_stock_problems.sql
 @database/functions/fn_count_free_robots.sql
 @database/functions/fn_create_order.sql
+@database/functions/fn_get_orders_to_process.sql
+@database/functions/fn_get_order_lines.sql
+@database/functions/fn_get_elevators.sql
+@database/functions/fn_create_sub_order.sql
+@database/functions/fn_add_sub_order_item.sql
+@database/functions/fn_add_stop.sql
+@database/functions/fn_set_order_assigned.sql
+@database/functions/fn_cancel_order.sql
 
 SHOW ERRORS
 
