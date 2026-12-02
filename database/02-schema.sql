@@ -148,7 +148,7 @@ CREATE TABLE CUSTOMER (
                           email VARCHAR2(150) UNIQUE,
                           phone VARCHAR2(20),
                           address VARCHAR2(200),
-                          delivery_area_id NUMBER(10);
+                          delivery_area_id NUMBER(10),
                           PRIMARY KEY (customer_id)
 );
 
@@ -212,6 +212,8 @@ CREATE TABLE SUB_ORDER (
                            refrigerated NUMBER(1) NOT NULL CHECK (refrigerated IN (0,1)),
                            order_id VARCHAR2(10) NOT NULL,
                            robot_id VARCHAR2(5),
+                           start_time TIMESTAMP(0),
+                           return_time TIMESTAMP(0),
                            PRIMARY KEY (sub_order_id)
 );
 
