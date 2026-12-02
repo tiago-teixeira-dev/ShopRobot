@@ -66,6 +66,7 @@ class ShoppingConsoleUITest {
     public void clearFlags() {
         System.clearProperty("feature.registerCustomer");
         System.clearProperty("feature.viewCart");
+        System.clearProperty("feature.checkout");
     }
 
     /**
@@ -103,6 +104,35 @@ class ShoppingConsoleUITest {
         System.setProperty("feature.registerCustomer", "false");
         System.setProperty("feature.viewCart", "false");
         System.setIn(new ByteArrayInputStream("4\n0\n".getBytes()));
+
+        new ShoppingConsoleUI().start();
+
+        String consoleOutput = outContent.toString();
+        assertTrue(consoleOutput.contains("This feature is not available yet."));
+        assertFalse(consoleOutput.contains("You must identify yourself first."));
+    }
+
+    /**
+     * USLP16 (AC1): without an identified customer, Place Order asks the customer to identify first.
+     */
+    @Test
+    void givenNoIdentifiedCustomer_whenChoosingPlaceOrder_thenTheCustomerMustIdentifyFirst() {
+        System.setProperty("feature.registerCustomer", "false");
+        System.setIn(new ByteArrayInputStream("2\n0\n".getBytes()));
+
+        new ShoppingConsoleUI().start();
+
+        assertTrue(outContent.toString().contains("You must identify yourself first."));
+    }
+
+    /**
+     * USLP16 (D1): with {@code feature.checkout=false} Place Order answers that it is not available.
+     */
+    @Test
+    void givenTheCheckoutFlagOff_whenChoosingPlaceOrder_thenTheFeatureIsNotAvailable() {
+        System.setProperty("feature.registerCustomer", "false");
+        System.setProperty("feature.checkout", "false");
+        System.setIn(new ByteArrayInputStream("2\n0\n".getBytes()));
 
         new ShoppingConsoleUI().start();
 

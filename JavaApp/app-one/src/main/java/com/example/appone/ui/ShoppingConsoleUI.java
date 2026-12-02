@@ -1,5 +1,6 @@
 package com.example.appone.ui;
 
+import java.time.Clock;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -11,13 +12,16 @@ import com.example.dao.JdbcCartDao;
 import com.example.dao.JdbcCustomerDao;
 import com.example.dao.JdbcDeliverySpotDao;
 import com.example.dao.JdbcLevelDao;
+import com.example.dao.JdbcOrderDao;
 import com.example.dao.JdbcProductDao;
 import com.example.dao.JdbcRobotDao;
 import com.example.dao.JdbcShopDao;
 import com.example.domain.CartService;
+import com.example.domain.CheckoutService;
 import com.example.domain.Customer;
 import com.example.domain.CustomerService;
 import com.example.domain.DeliverySpotService;
+import com.example.notification.FileEmailSender;
 
 /**
  * Text-based user interface for the ShopRobot application.
@@ -54,6 +58,12 @@ public class ShoppingConsoleUI {
      * {@code -Dfeature.deliverySpot=false}. Read when the option is chosen (D10).
      */
     static final String DELIVERY_SPOT_FLAG = "feature.deliverySpot";
+
+    /**
+     * Name of the feature flag for USLP16 (check out the cart); disabled with
+     * {@code -Dfeature.checkout=false}. Read when the option is chosen (D1).
+     */
+    static final String CHECKOUT_FLAG = "feature.checkout";
 
     /**
      * Customer identified at the start, kept for the session (used by USLP11, USLP12 and USLP13).
@@ -156,8 +166,7 @@ public class ShoppingConsoleUI {
                 }
                 break;
             case 2:
-                System.out.println("\n[Executing: Place Order...]");
-                // TODO: Chamar o controlador adequado para fazer um pedido
+                placeOrder(scanner);
                 break;
             case 3:
                 if (BROWSE_PRODUCTS_ENABLED) {
@@ -237,6 +246,33 @@ public class ShoppingConsoleUI {
             DeliverySpotService service =
                     new DeliverySpotService(new JdbcDeliverySpotDao(DatabaseConfig.getDataSource()));
             new DeliverySpotUI(service, customer.getCustomerId(), scanner, System.out).run();
+        } catch (DaoException e) {
+            System.out.println("\nError: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Checks out the cart of the identified customer (USLP16). The flag is read when the option
+     * is chosen, not once at the start, so a test can switch it on and off (D1).
+     *
+     * @param scanner the scanner used to read the user input
+     */
+    private void placeOrder(Scanner scanner) {
+        if (!Boolean.parseBoolean(System.getProperty(CHECKOUT_FLAG, "true"))) {
+            System.out.println("\nThis feature is not available yet.");
+            return;
+        }
+        if (customer == null) {
+            System.out.println("\nYou must identify yourself first.");
+            return;
+        }
+        try {
+            DataSource dataSource = DatabaseConfig.getDataSource();
+            CheckoutService service = new CheckoutService(
+                    new CartService(new JdbcCartDao(dataSource), new JdbcRobotDao(dataSource)),
+                    new JdbcDeliverySpotDao(dataSource), new JdbcOrderDao(dataSource),
+                    new FileEmailSender(FileEmailSender.DEFAULT_OUTBOX), Clock.systemDefaultZone());
+            new CheckoutUI(service, customer, scanner, System.out).run();
         } catch (DaoException e) {
             System.out.println("\nError: " + e.getMessage());
         }
