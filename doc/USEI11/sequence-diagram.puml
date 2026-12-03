@@ -1,0 +1,43 @@
+@startuml
+title USEI11 - Construction and initialization of the 3D navigation graph
+
+actor "System Planner" as SP
+participant "PlanningConsoleUI" as UI
+participant "NavigationReader" as R
+participant "NavigationGraph" as G
+participant "Algorithms" as A
+participant "MapGraph" as M
+
+SP -> UI : option 1, dataset\n(1 Small, 2 Medium, 3 Large, or a folder)
+activate UI
+note right of UI : feature.navigationGraph = false\n-> "This feature is not available yet."
+
+UI -> R : read(folder)
+activate R
+note right of R : spaces, vertices, edges,\nvertex_spaces, locations\nmissing or empty file ->\nNavigationReadException
+R --> UI : NavigationData +\ninvalid records and references (AC5)
+deactivate R
+
+UI -> G : from(data)
+activate G
+G -> G : mergeSegments(rows)
+note right of G : same two vertices = one connection;\ndifferent lengths -> all rows reported (D2)
+G -> M : addVertex, addEdge
+M --> G : original graph\n(AC1, AC2)
+G -> A : connectedComponents(original graph)
+activate A
+note right of A : breadth-first search,\nexplicit queue, no recursion
+A --> G : parts of the graph
+deactivate A
+G -> G : unreachable spaces (AC6)
+G -> G : largest part (D5)
+G -> M : new graph with the\nlargest part
+M --> G : reference graph (AC7)
+G -> G : removal report (AC8)
+G --> UI : NavigationGraph
+deactivate G
+
+UI --> SP : invalid records, every part,\nunreachable spaces, removed (%)
+note right of UI : the graph stays in the UI;\nnavigationGraph() gives it to\nthe other features (AC9)
+deactivate UI
+@enduml
