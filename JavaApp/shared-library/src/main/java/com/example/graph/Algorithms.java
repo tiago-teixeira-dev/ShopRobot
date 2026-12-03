@@ -27,7 +27,31 @@ public class Algorithms {
      */
     public static <V, E> List<List<V>> connectedComponents(Graph<V, E> g) {
 
-        throw new UnsupportedOperationException("USEI11 #357");
+        List<List<V>> parts = new ArrayList<>();
+        Set<V> visited = new HashSet<>();
+
+        for (V start : g.vertices()) {
+            if (visited.contains(start))
+                continue;
+
+            // Breadth-first search with an explicit queue (a recursive search would overflow the stack
+            // on the large datasets) and a hash set instead of g.key(), which is O(V) in the lessons' graph.
+            List<V> part = new ArrayList<>();
+            ArrayDeque<V> queue = new ArrayDeque<>();
+            visited.add(start);
+            queue.add(start);
+            while (!queue.isEmpty()) {
+                V current = queue.poll();
+                part.add(current);
+                for (V next : g.adjVertices(current)) {
+                    if (visited.add(next))
+                        queue.add(next);
+                }
+            }
+            parts.add(part);
+        }
+
+        return parts;
     }
 
     /** Performs breadth-first search of a Graph starting in a vertex

@@ -1,7 +1,6 @@
 package com.example.graph;
 
 import com.example.graph.map.MapGraph;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -13,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The connected parts of a graph and the two methods of {@code MapGraph} that the lessons left out. */
-@Disabled("USEI11 #357: the connected parts are not found yet")
 class ConnectedComponentsTest {
 
     private static Graph<String, Integer> graphWithThreeParts() {
