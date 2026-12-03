@@ -1,6 +1,5 @@
 package com.example.navigation;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** USEI11, AC1 and AC5: reading and validating the five files. */
-@Disabled("USEI11 #355: the reader is not written yet")
 class NavigationReaderTest {
 
     private static List<DataIssue> issues(NavFixture f) throws NavigationReadException {
