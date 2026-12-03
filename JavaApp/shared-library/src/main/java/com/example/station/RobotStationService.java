@@ -123,7 +123,7 @@ public class RobotStationService {
 
     /** @return the level numbers of the mall, in ascending order (as in USLP13) */
     public List<Double> levels() {
-        throw new UnsupportedOperationException("USLP14 in progress: implemented in #311");
+        return places.findLevels();
     }
 
     /**
@@ -131,7 +131,7 @@ public class RobotStationService {
      * @return the places of that level where a station can be, as the delivery spots of USLP13
      */
     public List<MallPlaceOption> placesOf(double level) {
-        throw new UnsupportedOperationException("USLP14 in progress: implemented in #311");
+        return places.findPlacesByLevel(level);
     }
 
     /**

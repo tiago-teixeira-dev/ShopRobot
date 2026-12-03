@@ -5,7 +5,6 @@ import com.example.dao.DeliverySpotDao;
 import com.example.dao.RobotStationDao;
 import com.example.domain.MallPlaceOption;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -194,7 +193,6 @@ class RobotStationServiceTest {
     // ---------------------------------------------------------------- AC3
 
     @Test
-    @Disabled("USLP14 in progress: enabled in #311")
     @DisplayName("AC3 - the levels and the places of a level are the ones of the delivery spot (USLP13)")
     void levelsAndPlacesComeFromUslp13() {
         when(places.findLevels()).thenReturn(List.of(-1.0, 0.0, 0.5, 1.0));

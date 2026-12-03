@@ -7,7 +7,9 @@ import com.example.apptwo.importer.RobotCsvReader;
 import com.example.apptwo.importer.ShoppingImporter;
 import com.example.dao.DaoException;
 import com.example.dao.DatabaseConfig;
+import com.example.dao.JdbcDeliverySpotDao;
 import com.example.dao.JdbcMallPlaceDao;
+import com.example.dao.JdbcRobotStationDao;
 import com.example.dao.JdbcOrderExportDao;
 import com.example.dao.JdbcOrderProcessingDao;
 import com.example.dao.JdbcProductCatalogueDao;
@@ -25,6 +27,7 @@ import com.example.importer.ProductCatalogueReader;
 import com.example.indoor.IndoorMapReader;
 import com.example.mallmap.MallPlaceImporter;
 import com.example.mallmap.MallPlaceReader;
+import com.example.station.RobotStationService;
 import com.example.notification.FileEmailSender;
 import com.example.planning.PendingOrderQueue;
 
@@ -109,6 +112,11 @@ public class BackOfficeConsoleUI {
     public static final String EXPORT_FLAG = "feature.exportOrders";
 
     /**
+     * Feature flag of the registration of a robot station (USLP14). Enabled by default.
+     */
+    public static final String REGISTER_STATION_FLAG = "feature.registerStation";
+
+    /**
      * Folder where the export files of USLP18 are written (A4).
      */
     static final String EXPORT_FOLDER = "exports";
@@ -140,6 +148,10 @@ public class BackOfficeConsoleUI {
      * Option 12 (USLP07); {@code null} when the option is not available.
      */
     private final MallPlacesImportUI placesImport;
+    /**
+     * Rules of option 16 (USLP14); {@code null} when the option is not available.
+     */
+    private final RobotStationService robotStations;
 
     /**
      * Creates the UI using the keyboard, the console, the application database
@@ -150,7 +162,7 @@ public class BackOfficeConsoleUI {
     public BackOfficeConsoleUI(SystemData systemData) {
         this(System.in, System.out,
                 new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
-                systemData, databaseCatalogueImporter(), databasePlaceImporter());
+                systemData, databaseCatalogueImporter(), databasePlaceImporter(), databaseStationService());
     }
 
     /**
@@ -170,7 +182,7 @@ public class BackOfficeConsoleUI {
     public BackOfficeConsoleUI(InputStream in, PrintStream out) {
         this(in, out,
                 new ShoppingImporter(new JdbcShoppingImportDao(DatabaseConfig.getDataSource())),
-                new SystemData(), databaseCatalogueImporter(), databasePlaceImporter());
+                new SystemData(), databaseCatalogueImporter(), databasePlaceImporter(), databaseStationService());
     }
 
     /**
@@ -193,6 +205,17 @@ public class BackOfficeConsoleUI {
      */
     private static MallPlaceImporter databasePlaceImporter() {
         return new MallPlaceImporter(new JdbcMallPlaceDao(DatabaseConfig.getDataSource()), new MallPlaceReader());
+    }
+
+    /**
+     * The rules of option 16 (USLP14) on the application database: the stations and the places of
+     * USLP13. Like {@link #databaseCatalogueImporter()}, only the constructors used by {@code Main} call it.
+     *
+     * @return the service of the robot stations
+     */
+    private static RobotStationService databaseStationService() {
+        return new RobotStationService(new JdbcRobotStationDao(DatabaseConfig.getDataSource()),
+                new JdbcDeliverySpotDao(DatabaseConfig.getDataSource()));
     }
 
     /**
@@ -240,6 +263,27 @@ public class BackOfficeConsoleUI {
     public BackOfficeConsoleUI(InputStream in, PrintStream out, ShoppingImporter importer,
                                SystemData systemData, ProductCatalogueImporter catalogueImporter,
                                MallPlaceImporter placeImporter) {
+        this(in, out, importer, systemData, catalogueImporter, placeImporter, null);
+    }
+
+    /**
+     * Creates the UI with the given input, output, importers, loaded data and station service.
+     *
+     * @param in                where the user's choices are read from
+     * @param out               where the menu and messages are written to
+     * @param importer          the importer used by option 1
+     * @param systemData        the stations, robots and orders used by options 2 to 5
+     * @param catalogueImporter the importer used by option 6 (USLP09), or {@code null}
+     *                          if the option is not available
+     * @param placeImporter     the importer used by option 12 (USLP07), or {@code null}
+     *                          if the option is not available
+     * @param robotStations     the rules used by option 16 (USLP14), or {@code null}
+     *                          if the option is not available
+     */
+    public BackOfficeConsoleUI(InputStream in, PrintStream out, ShoppingImporter importer,
+                               SystemData systemData, ProductCatalogueImporter catalogueImporter,
+                               MallPlaceImporter placeImporter, RobotStationService robotStations) {
+        this.robotStations = robotStations;
         this.in = new Scanner(in);
         this.out = out;
         this.importer = importer;
@@ -280,6 +324,7 @@ public class BackOfficeConsoleUI {
                 case "13" -> findNearest();
                 case "14" -> processOrders();
                 case "15" -> exportOrders();
+                case "16" -> registerStation();
                 case "0" -> {
                     out.println(GOODBYE);
                     running = false;
@@ -310,6 +355,7 @@ public class BackOfficeConsoleUI {
         out.println("13 - Find the nearest amenity or shop of a type (KD-Tree)");
         out.println("14 - Verify and process the new orders");
         out.println("15 - Export processed orders (CSV)");
+        out.println("16 - Register a robot station");
         out.println("0 - Exit");
         out.print("Option: ");
     }
@@ -455,6 +501,19 @@ public class BackOfficeConsoleUI {
         } catch (DaoException e) {
             out.println("Error: " + e.getMessage());
         }
+    }
+
+    /**
+     * Registers a robot station of the mall (USLP14, option 16). Not available when the flag is off
+     * or when the UI was created without the station service (unit tests).
+     */
+    private void registerStation() {
+        if (robotStations == null
+                || "false".equalsIgnoreCase(System.getProperty(REGISTER_STATION_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new RobotStationUI(in, out, robotStations).run();
     }
 
     /**

@@ -457,26 +457,23 @@ class BackOfficeConsoleUITest {
     }
 
     @Test
-    @Disabled("USLP14 in progress: enabled in #311")
     @DisplayName("USLP14 - the menu shows option 16")
     void menuShowsOption16() {
         assertTrue(run("0\n").contains("16 - Register a robot station"));
     }
 
     @Test
-    @Disabled("USLP14 in progress: enabled in #311")
     @DisplayName("USLP14 DoD - option 16 is hidden when the feature flag is off")
     void option16HiddenByTheFlag() {
-        System.setProperty("feature.registerStation", "false");
+        System.setProperty(BackOfficeConsoleUI.REGISTER_STATION_FLAG, "false");
         try {
             assertTrue(run("16\n0\n").contains("This feature is not available yet."));
         } finally {
-            System.clearProperty("feature.registerStation");
+            System.clearProperty(BackOfficeConsoleUI.REGISTER_STATION_FLAG);
         }
     }
 
     @Test
-    @Disabled("USLP14 in progress: enabled in #311")
     @DisplayName("USLP14 - without the station service (4-parameter constructor) option 16 is not available")
     void option16NotAvailableWithoutService() {
         assertTrue(run("16\n0\n").contains("This feature is not available yet."));

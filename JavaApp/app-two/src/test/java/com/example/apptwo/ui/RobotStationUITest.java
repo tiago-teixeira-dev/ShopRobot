@@ -8,7 +8,6 @@ import com.example.domain.MallPlaceOption;
 import com.example.station.RobotStation;
 import com.example.station.RobotStationService;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +28,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>Written first (TDD), before the option (#311). app-two has no Mockito, so the DAOs are small
  * fakes in memory: no database is needed.</p>
  */
-@Disabled("USLP14 in progress: enabled in #311")
 class RobotStationUITest {
 
     private static final MallPlaceOption FNAC =
