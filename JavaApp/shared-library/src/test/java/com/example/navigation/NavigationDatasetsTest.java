@@ -1,6 +1,5 @@
 package com.example.navigation;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Maven runs the tests inside {@code JavaApp/shared-library}, so the data is one folder up.</p>
  */
-@Disabled("USEI11 #356: the graph is not built yet")
 class NavigationDatasetsTest {
 
     private static NavigationGraph load(String dataset) throws NavigationReadException {

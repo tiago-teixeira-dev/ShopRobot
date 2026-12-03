@@ -2,7 +2,6 @@ package com.example.navigation;
 
 import com.example.graph.Edge;
 import com.example.graph.Graph;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** USEI11, AC1 to AC4 and AC6 to AC8, on the small mall of {@link NavFixture}. */
-@Disabled("USEI11 #356: the graph is not built yet")
 class NavigationGraphTest {
 
     private static NavVertex v(int id) {
