@@ -21,7 +21,6 @@ import static org.mockito.Mockito.*;
  *
  * <p>Written first (TDD), before the service (#310 and #311).</p>
  */
-@Disabled("USLP14 in progress: enabled in #310")
 class RobotStationServiceTest {
 
     private static final MallPlaceOption FNAC =

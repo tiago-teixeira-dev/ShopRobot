@@ -4,6 +4,7 @@ import com.example.dao.DeliverySpotDao;
 import com.example.dao.RobotStationDao;
 import com.example.domain.MallPlaceOption;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,12 +42,18 @@ public class RobotStationService {
 
     /** @return every station, ordered by ID */
     public List<RobotStation> stations() {
-        throw new UnsupportedOperationException("USLP14 in progress: implemented in #310");
+        return stations.findAll();
     }
 
     /** @return the next ID after the biggest one, for example "S007"; "S001" if there is none */
     public String suggestId() {
-        throw new UnsupportedOperationException("USLP14 in progress: implemented in #310");
+        int biggest = 0;
+        for (RobotStation station : stations.findAll()) {
+            if (station.id().matches(ID_PATTERN)) {
+                biggest = Math.max(biggest, Integer.parseInt(station.id().substring(1)));
+            }
+        }
+        return String.format("S%03d", biggest + 1);
     }
 
     /**
@@ -54,7 +61,11 @@ public class RobotStationService {
      * @return the station with that ID, or empty if there is none
      */
     public Optional<RobotStation> find(String id) {
-        throw new UnsupportedOperationException("USLP14 in progress: implemented in #310");
+        if (id == null) {
+            return Optional.empty();
+        }
+        String wanted = id.trim();
+        return stations.findAll().stream().filter(s -> s.id().equals(wanted)).findFirst();
     }
 
     /**
@@ -65,7 +76,14 @@ public class RobotStationService {
      * @throws IllegalArgumentException if it is missing or does not follow the pattern
      */
     public String checkId(String id) {
-        throw new UnsupportedOperationException("USLP14 in progress: implemented in #310");
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("The ID is required.");
+        }
+        String trimmed = id.trim();
+        if (!trimmed.matches(ID_PATTERN)) {
+            throw new IllegalArgumentException("The ID must be S followed by three digits, for example S007.");
+        }
+        return trimmed;
     }
 
     /**
@@ -77,7 +95,17 @@ public class RobotStationService {
      * @throws IllegalArgumentException if it is missing or another station has it
      */
     public String checkName(String id, String name) {
-        throw new UnsupportedOperationException("USLP14 in progress: implemented in #310");
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("The name is required.");
+        }
+        String trimmed = name.trim();
+        for (RobotStation other : stations.findAll()) {
+            if (other.name().equalsIgnoreCase(trimmed) && !other.id().equals(id == null ? null : id.trim())) {
+                throw new IllegalArgumentException("The name " + other.name()
+                        + " is already used by station " + other.id() + ".");
+            }
+        }
+        return trimmed;
     }
 
     /**
@@ -87,7 +115,10 @@ public class RobotStationService {
      * @throws IllegalArgumentException if it is not 6, 8, 10 or 12
      */
     public void checkCapacity(int capacity) {
-        throw new UnsupportedOperationException("USLP14 in progress: implemented in #310");
+        if (capacity < MIN_CAPACITY || capacity > MAX_CAPACITY || capacity % 2 != 0) {
+            throw new IllegalArgumentException("The capacity must be an even number from "
+                    + MIN_CAPACITY + " to " + MAX_CAPACITY + ".");
+        }
     }
 
     /** @return the level numbers of the mall, in ascending order (as in USLP13) */
@@ -116,6 +147,23 @@ public class RobotStationService {
      *                                      smaller than the robots of the station)
      */
     public StationRegistration register(String id, String name, int capacity, MallPlaceOption place) {
-        throw new UnsupportedOperationException("USLP14 in progress: implemented in #310");
+        String stationId = checkId(id);
+        String stationName = checkName(stationId, name);
+        checkCapacity(capacity);
+        if (place == null) {
+            throw new IllegalArgumentException("The location is required.");
+        }
+
+        // forum 27/11 and 02/12: another station near the same place is allowed, with a warning
+        List<String> warnings = new ArrayList<>();
+        for (RobotStation other : stations.findAll()) {
+            if (!other.id().equals(stationId) && other.place() != null
+                    && other.place().areaId() == place.areaId()) {
+                warnings.add("Station " + other.id() + " " + other.name() + " is already near " + place.name() + ".");
+            }
+        }
+
+        boolean created = stations.save(stationId, stationName, capacity, place.areaId());
+        return new StationRegistration(new RobotStation(stationId, stationName, capacity, place), created, warnings);
     }
 }
