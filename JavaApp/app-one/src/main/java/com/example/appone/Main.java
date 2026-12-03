@@ -7,7 +7,7 @@ import com.example.appone.ui.ShoppingConsoleUI;
  *
  * <p>Launches the text-based console UI directly.</p>
  */
-public class Main {
+public class  Main {
 
     /**
      * Starts the Console UI.

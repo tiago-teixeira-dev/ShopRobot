@@ -1,0 +1,8 @@
+To: c0102@test.invalid
+Subject: ShopRobot order O00006
+
+Order O00006 created.
+Your order now moves to verification and processing.
+It should be delivered at level 0, near Fnac (-8.65483150, 41.18125370) on 2026-12-03 at 17:30 (between 17:25 and 17:40).
+This estimate will be confirmed when the order is processed.
+----------------------------------------

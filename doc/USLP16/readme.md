@@ -4,7 +4,7 @@
 - **Story Points:** L (13 h: DEV 11.5 h + QA 1.5 h)
 - **Sub-issues:** #325 to #332 (#332 is the QA, by João Teixeira)
 - **Module / Component:** Shopping application / `app-one`, `shared-library`, `database/`
-- **Status:** To do
+- **Status:** Done (DEV #325 to #331); QA #332 pending
 
 ---
 
@@ -27,9 +27,9 @@ The identified customer checks out the cart of USLP11 and USLP12. The system che
 - [x] **Dependencies Identified:** USLP12 (cart and estimate), USLP13 (delivery spot), USLP15 (robots in their stations), USLP17 (reservations of the robots). See *Contract with USLP17*.
 - [x] **Inputs/Outputs Mapped:** see the sections below.
 - [x] **Estimation Complete:** Size L, sub-issues #325 to #332 (13 h).
-- [ ] **Order status, order id format and reservation columns agreed with USLP17** (D2, D3, D8).
-- [ ] **Shopping menu option agreed** (proposed: `2 - Place Order`, D1).
-- [ ] **Forum questions posted** (A1, A2, A6).
+- [x] **Order status, order id format and reservation columns agreed with USLP17** (D2, D3, D8): `PENDING` is USLP17 D1; the columns `SUB_ORDER.start_time` and `return_time` are in `02-schema.sql` (USLP17 D2).
+- [x] **Shopping menu option agreed:** `2 - Place Order` (D1).
+- [ ] **Forum questions posted** (A1, A2, A6). Still to post; the code follows the assumptions.
 
 ---
 
@@ -79,18 +79,20 @@ Rules kept from USLP12 (forum, Sprint 2): refrigerated and regular products are 
 
 | ID | Decision | Reason |
 | :--- | :--- | :--- |
-| **D1** | Shopping menu option **2 - Place Order** (today only a `TODO`). Feature flag `feature.checkout` (default `true`), read when the option is chosen. Off: "This feature is not available yet." | The option already exists in the menu and is empty. Same flag style as USLP12 D12 and USLP13 D10. |
+| **D1** | Shopping menu option **2 - Place Order** (it was only a `TODO`). Feature flag `feature.checkout` (default `true`), read when the option is chosen. Off: "This feature is not available yet." | The option already exists in the menu and is empty. Same flag style as USLP12 D12 and USLP13 D10. |
 | **D2** | A new order is saved with `order_status = 'PENDING'` (= *in verification and processing*). | Same value as USLP17 D1; no change to the `CHECK`. |
 | **D3** | **Order id** = `'O'` + 5 digits (`O00123`): the number of orders + 1, moving on while that id is used, with the table locked (same way as `fn_register_customer`, USLP10). No sequences. | Same format as the orders of the base data (`O00069`). Sequences are not taught in BDDAD. |
 | **D4** | Order of the checks, and the first one that fails stops the checkout with its message: identified customer (AC1) → delivery spot (AC4) → cart not empty → stock (AC2) → number of robots (AC3) → delivery time (AC5, AC6) → free robots (AC7) → confirmation `y/n` → order created (AC8, AC9). | The customer is told one clear reason, in the order of the statement. Nothing is saved before the confirmation. |
 | **D5** | The robots and the minutes come from the **existing USLP12 classes**: `CartService.view` (lines, totals, `RobotEstimator`) and `DeliveryTimeRules`. Only the level of the spot is added to the levels of the shops (A4). | One rule in one place: the cart and the checkout always give the same estimate. |
-| **D6** | **Earliest delivery** = now + estimated minutes, rounded **up** to the next minute. The customer types the time as `HH:mm` (today) or `yyyy-MM-dd HH:mm`. A time before the earliest one is refused and asked again (AC6); Enter goes back without an order. | Easy to type at the console; never shows a time that is already too soon. |
-| **D7** | `CheckoutRules` holds the new constants: tolerance **5 min before** and **10 min after**, and the minutes the robot stays at the spot (10, A1). | If the forum changes a value, one line changes (same idea as `DeliveryTimeRules`, USLP12 D7). |
-| **D8** | **Free robots (AC7):** for each class (regular, refrigerated), the robots needed (from `RobotEstimator`) must be ≤ the free robots of that class: `READY`, with a station, at most 30 kg and 80 l, and with no reservation overlapping the window of A1. A reservation is a sub-order of an `ASSIGNED` or `IN_DELIVERY` order with `SUB_ORDER.start_time`/`return_time` (USLP17 D2, D3). | Same definition of "free" as USLP17. The columns are added by the first of the two stories that is done. |
-| **D9** | The order is created by **one PL/SQL function** (`fn_create_order`): it checks the stock again, inserts `CUSTOMER_ORDER` and one `ORDER_ITEM` per cart line, and empties the cart (A3). The DAO runs it in one transaction. | No half-created order; two customers checking out the last unit at the same time cannot both succeed (`-20006`). |
-| **D10** | **Email:** interface `EmailSender`; stub `FileEmailSender` appends each email to `emails/outbox.txt` (to, subject, body). Subject: `ShopRobot order <id>`; the body is the same text as the console (AC8, AC9). The email is sent **after** the order is saved. | Planning decision (emails through a stub). USLP16 creates the classes; USLP17 reuses them (USLP17 D14). |
+| **D6** | **Earliest delivery** = now + estimated minutes, rounded **up** to the next minute. The customer types the time as `HH:mm` (today) or `yyyy-MM-dd HH:mm`, read by `CheckoutRules.parseDeliveryTime`; any other text gives "Invalid time. Use HH:mm or yyyy-MM-dd HH:mm.". A time before the earliest one is refused and asked again (AC6); Enter goes back: "The order was not created." | Easy to type at the console; never shows a time that is already too soon. |
+| **D7** | `CheckoutRules` holds the new constants: tolerance **5 min before** and **10 min after**, the minutes the robot stays at the spot (10, A1) and the date format `yyyy-MM-dd HH:mm`. The window of A1 is a record `TimeWindow(start, end)` returned by `robotWindow(deliveryTime, minutes)`. | If the forum changes a value, one line changes (same idea as `DeliveryTimeRules`, USLP12 D7). |
+| **D8** | **Free robots (AC7):** for each class (regular, refrigerated), the robots needed (from `RobotEstimator`) must be ≤ the free robots of that class: `READY`, with a station, at most 30 kg and 80 l, and with no reservation overlapping the window of A1. A reservation is a sub-order of an `ASSIGNED` or `IN_DELIVERY` order with `SUB_ORDER.start_time`/`return_time` (USLP17 D2, D3). | Same definition of "free" as USLP17. The columns are in `02-schema.sql`, with the check `return_time >= start_time` of USLP17. A class the order does not need is not counted. |
+| **D9** | The order is created by **one PL/SQL function** (`fn_create_order`): it checks the stock again, inserts `CUSTOMER_ORDER` and one `ORDER_ITEM` per cart line, and empties the cart (A3). `JdbcOrderDao.createOrder` runs it in **one call**, so it is saved or rolled back as a whole. | No half-created order; two customers checking out the last unit at the same time cannot both succeed (`-20006`). |
+| **D10** | **Email:** interface `EmailSender`; stub `FileEmailSender` appends each email to `emails/outbox.txt` (to, subject, body). Subject: `ShopRobot order <id>`; the body is the same text as the console (AC8, AC9). The email is sent **after** the order is saved. The file is relative to the working folder (the repository folder when the app runs from IntelliJ); the `emails/` folder is not committed. | Planning decision (emails through a stub). USLP16 creates the classes; USLP17 reuses them (USLP17 D14). |
 | **D11** | `PlacedOrder` (record) builds the message of AC8; `CheckoutQuote` (record) holds what the screen shows before the time is chosen. Both are tested without the database. | The texts of AC5 and AC8 are in one place each. |
 | **D12** | Business-rule errors are `IllegalArgumentException`; database errors are `DaoException`. `ORA-20006` becomes `DaoException("There is not enough stock of <product>.")`. | Same as USLP10 D11. |
+| **D13** | `CheckoutService` has four steps, one per screen action: `quote(customerId)` (AC1 to AC5), `chooseDeliveryTime(quote, text)` (AC6, AC7), `placeOrder(customer, quote, deliveryTime)` (AC8) and `sendConfirmation(customer, order)` (AC9). The time of now comes from a `Clock`. If the email cannot be written, `sendConfirmation` returns false and the screen says "The email could not be sent, but the order was created." | Each step can be tested alone (fixed `Clock` in the tests). An email problem must not undo a saved order. |
+| **D14** | The confirmation asks `y/n` until one of them is typed ("Answer y or n."); no answer is a no. | Nothing is saved by a typing mistake. |
 
 ---
 
@@ -142,58 +144,44 @@ WHERE r.robot_state = 'READY'
 
 | Class / file | Module | Responsibility |
 | :--- | :--- | :--- |
-| `CheckoutRules` | `shared-library`, `com.example.domain` | Tolerance (5 / 10 min), minutes at the spot, `earliestDelivery(now, minutes)`, `robotWindow(deliveryTime, minutes)` (D6, D7, A1). |
+| `CheckoutRules` | `shared-library`, `com.example.domain` | Tolerance (5 / 10 min), minutes at the spot, date format; `earliestDelivery(now, minutes)`, `parseDeliveryTime(text, today)`, `robotWindow(deliveryTime, minutes)` (D6, D7, A1). |
+| `TimeWindow` (record) | `shared-library`, `com.example.domain` | Start and end of the window in which the robots must be free (A1). |
 | `CheckoutQuote` (record) | `shared-library`, `com.example.domain` | Cart view, delivery spot, level changes with the spot, minutes, earliest delivery (AC4, AC5). |
+| `StockProblem` (record) | `shared-library`, `com.example.domain` | Product, quantity in the cart and stock; `message()` (AC2). |
 | `PlacedOrder` (record) | `shared-library`, `com.example.domain` | Order id, delivery time, spot; `message()` with the tolerance (AC8). |
-| `CheckoutService` | `shared-library`, `com.example.domain` | `quote(customerId, now)` (AC1 to AC5), `checkFreeRobots(quote, deliveryTime)` (AC7), `placeOrder(customerId, quote, deliveryTime, now)` (AC8, AC9). |
+| `CheckoutService` | `shared-library`, `com.example.domain` | `quote`, `chooseDeliveryTime`, `placeOrder`, `sendConfirmation` (D13). |
 | `OrderDao` / `JdbcOrderDao` | `shared-library`, `com.example.dao` | `findStockProblems`, `countFreeRobots`, `createOrder` (PL/SQL API). |
 | `EmailSender` / `FileEmailSender` | `shared-library`, `com.example.notification` | Email stub (D10). |
-| `CheckoutUI` | `app-one`, `com.example.appone.ui` | Shows the quote, asks the time and the confirmation, prints the message (AC5 to AC8). |
+| `CheckoutUI` | `app-one`, `com.example.appone.ui` | Shows the quote, asks the time and the confirmation, prints the order and the email result (AC4 to AC9). |
 | `ShoppingConsoleUI` | `app-one`, `com.example.appone.ui` | Option 2 behind `feature.checkout` (D1). |
+| `fn_get_stock_problems`, `fn_count_free_robots`, `fn_create_order` | `database/functions` | PL/SQL API, with the tests in `database/tests` (NFR08, NFR10). |
+| `SUB_ORDER.start_time`, `SUB_ORDER.return_time` | `database/02-schema.sql` | Reservation of a robot (D8), shared with USLP17. |
 
-### Skeletons
+### Main signatures
 
 ```java
 public final class CheckoutRules {
     public static final int TOLERANCE_BEFORE_MIN = 5;
     public static final int TOLERANCE_AFTER_MIN = 10;
     public static final int MINUTES_AT_SPOT = 10;
-
-    /** D6: now + minutes, rounded up to the next minute. */
-    public static LocalDateTime earliestDelivery(LocalDateTime now, int minutes) {
-        // TODO
-        return null;
-    }
-
-    /** A1: window in which the robots must be free. */
-    public static LocalDateTime[] robotWindow(LocalDateTime deliveryTime, int minutes) {
-        // TODO: { deliveryTime - minutes, deliveryTime + MINUTES_AT_SPOT }
-        return null;
-    }
+    public static LocalDateTime earliestDelivery(LocalDateTime now, int minutes);
+    public static LocalDateTime parseDeliveryTime(String text, LocalDate today);
+    public static TimeWindow robotWindow(LocalDateTime deliveryTime, int minutes);
 }
-```
 
-```java
 public class CheckoutService {
+    public CheckoutService(CartService cartService, DeliverySpotDao spotDao, OrderDao orderDao,
+                           EmailSender emails, Clock clock);
+    public CheckoutQuote quote(String customerId);
+    public LocalDateTime chooseDeliveryTime(CheckoutQuote quote, String text);
+    public PlacedOrder placeOrder(Customer customer, CheckoutQuote quote, LocalDateTime deliveryTime);
+    public boolean sendConfirmation(Customer customer, PlacedOrder order);
+}
 
-    /** AC1 to AC5: everything checked before the customer chooses the time. */
-    public CheckoutQuote quote(String customerId, LocalDateTime now) {
-        // TODO: customer → spot → cart not empty → stock → robots (RobotEstimator) → minutes
-        return null;
-    }
-
-    /** AC7: enough free robots of each class in the window of A1. */
-    public boolean checkFreeRobots(CheckoutQuote quote, LocalDateTime deliveryTime) {
-        // TODO
-        return false;
-    }
-
-    /** AC8, AC9: creates the order, sends the email and returns the message. */
-    public PlacedOrder placeOrder(String customerId, CheckoutQuote quote,
-                                  LocalDateTime deliveryTime, LocalDateTime now) {
-        // TODO: deliveryTime >= quote.earliestDelivery(); dao.createOrder; email after saving
-        return null;
-    }
+public interface OrderDao {
+    List<StockProblem> findStockProblems(String customerId);
+    int countFreeRobots(boolean refrigerated, LocalDateTime start, LocalDateTime end);
+    String createOrder(String customerId, LocalDateTime createdAt, LocalDateTime deliveryTime);
 }
 ```
 
@@ -204,8 +192,8 @@ public class CheckoutService {
 ### Upstream Dependencies (Required before starting)
 - **USLP12:** cart view, `RobotEstimator`, `DeliveryTimeRules`.
 - **USLP13:** delivery spot of the customer (`CUSTOMER.delivery_area_id`).
-- **USLP15:** robots imported with their stations (without it, no robot has a station and AC7 always fails).
-- **USLP17:** reservation columns `SUB_ORDER.start_time` / `return_time` (D8); until they exist, no robot is reserved.
+- **USLP15:** robots imported with their stations (without it, no robot has a station and AC7 always fails; see *How to run* for the test set-up).
+- **USLP17:** reservations written in `SUB_ORDER.start_time` / `return_time` (D8); until USLP17 writes them, no robot is reserved.
 - **NFR08:** `PlsqlDao`, `inTransaction`.
 
 ### Downstream Dependencies (Impacted by this story)
@@ -229,24 +217,25 @@ public class CheckoutService {
 | Email | text | `emails/outbox.txt` | same message as the console |
 | Messages | text | Console | see below |
 
-Example of a checkout:
+Example of a checkout (run on 2026-12-03 at 15:58, one shop on level 0, spot near Fnac):
 
 ```
-Checkout
-Delivery spot: level 0, near FNAC (-8.65484336, 41.18130500)
-3 products from 2 shops: total 30.00 €
-Robots needed: 1 regular, 0 refrigerated
-Estimated delivery time: 95 min (60 to prepare, 2 shops, 1 level change, 10 to deliver)
-Earliest delivery: 2026-12-05 15:05
-Delivery time (HH:mm or yyyy-MM-dd HH:mm, Enter to go back): 14:50
-The delivery time cannot be sooner than 2026-12-05 15:05.
-Delivery time (HH:mm or yyyy-MM-dd HH:mm, Enter to go back): 15:30
+=== Checkout ===
+Delivery spot: level 0, near Fnac (-8.65483150, 41.18125370)
+Products: 3 units from 1 shops
+Total price: 0.00 EUR
+Robots needed: 1 (1 regular, 0 refrigerated)
+Estimated delivery time: 80 min (1 shops, 0 level changes)
+Earliest delivery: 2026-12-03 17:18
+Delivery time (HH:mm or yyyy-MM-dd HH:mm, Enter to go back): 16:18
+The delivery time cannot be sooner than 2026-12-03 17:18.
+Delivery time (HH:mm or yyyy-MM-dd HH:mm, Enter to go back): 17:30
 Confirm the order? (y/n): y
 
-Order O00123 created.
+Order O00006 created.
 Your order now moves to verification and processing.
-It is estimated to be delivered at level 0, near FNAC on 2026-12-05 at 15:30
-(between 15:25 and 15:40). This estimate will be confirmed when the order is processed.
+It should be delivered at level 0, near Fnac (-8.65483150, 41.18125370) on 2026-12-03 at 17:30 (between 17:25 and 17:40).
+This estimate will be confirmed when the order is processed.
 An email was sent to c0102@test.invalid.
 ```
 
@@ -272,47 +261,69 @@ An email was sent to c0102@test.invalid.
 - **Free robots (A1, A6):** orders still in verification do not reserve robots, so two orders at the same time may both pass AC7; USLP17 decides in the end.
 - **No opening hours** of the mall are checked.
 - **Stock is not reserved (A2):** it is only checked.
+- **Until USLP15 is done**, the robots imported by USLP08 have no station, so no robot is free and every checkout stops at AC7. To test the whole flow, put the robots in a station by hand (see *How to run*).
+- **Texts:** the screen writes "1 shops" (no singular) and "80 min" where the cart of USLP12 writes "80 minutes (1 h 20 min)".
 
 ---
 
 ## 🧪 Functional Tests / Validation
 
-| Scenario ID | Test Case / Steps | Expected Result |
+Run by the author on 2026-12-03 (Oracle XE 21c on Windows, JDK 21). "App" = run by hand in the Shopping application; "Tests" = covered by the automated tests below.
+
+| Scenario ID | Test Case / Steps | Expected Result | Result |
+| :--- | :--- | :--- | :--- |
+| **TC-01** (AC2) | Cart with 3 units of a product with stock 1 | Product named, no order | ✅ Tests (`CheckoutUITest`, `CheckoutServiceTest`, `test-fn_get_stock_problems`) |
+| **TC-02** (AC3) | Cart that needs 2 refrigerated robots, or a product that fits no robot | "cannot be accepted", no order | ✅ Tests; App: "The order cannot be accepted: the product Televisor 55 does not fit in any robot." |
+| **TC-03** (AC4) | Customer with spot near FNAC | Spot shown; `CUSTOMER_ORDER.area_id` = FNAC area | ✅ App and tests (`test-fn_create_order`) |
+| **TC-04** (AC5) | Cart with 2 shops, shops and spot on 2 levels | 60 + 20 + 5 + 10 = 95 min | ✅ Tests; App: 1 shop on level 0 → 80 min |
+| **TC-05** (AC6) | Type a time before the earliest one | Refused, asked again | ✅ App and tests |
+| **TC-06** (AC7) | All robots of the class reserved at that time | "not enough free robots", asked again | ✅ Tests (`CheckoutUITest`, `test-fn_count_free_robots`) |
+| **TC-07** (AC8) | Valid checkout, answer `y` | Order `PENDING`, number and tolerance shown, cart empty | ✅ App: order O00006, cart empty |
+| **TC-08** (AC9) | After TC-07 | Same message in `emails/outbox.txt` | ✅ App and tests |
+| **TC-09** | No delivery spot | Asked to set it in option 5 | ✅ Tests |
+| **TC-10** (D1) | Run with `-Dfeature.checkout=false` | "This feature is not available yet." | ✅ Tests (`ShoppingConsoleUITest`) |
+
+### Automated tests (TDD, #325)
+
+| Test class | Tests | Result |
 | :--- | :--- | :--- |
-| **TC-01** (AC2) | Cart with 3 units of a product with stock 1 | Product named, no order |
-| **TC-02** (AC3) | Cart that needs 2 refrigerated robots | "cannot be accepted", no order |
-| **TC-03** (AC4) | Customer with spot near FNAC | Spot shown; `CUSTOMER_ORDER.area_id` = FNAC area |
-| **TC-04** (AC5) | Cart with 2 shops, shops and spot on 2 levels | 60 + 20 + 5 + 10 = 95 min |
-| **TC-05** (AC6) | Type a time before the earliest one | Refused, asked again |
-| **TC-06** (AC7) | All robots of the class reserved at that time | "not enough free robots", asked again |
-| **TC-07** (AC8) | Valid checkout, answer `y` | Order `PENDING`, number and tolerance shown, cart empty |
-| **TC-08** (AC9) | After TC-07 | Same message in `emails/outbox.txt` |
-| **TC-09** | No delivery spot | Asked to set it in option 5 |
-| **TC-10** (D1) | Run with `-Dfeature.checkout=false` | "This feature is not available yet." |
-
-### Automated tests (planned, TDD #325)
-
-| Test class | Tests |
-| :--- | :--- |
-| `CheckoutRulesTest` | `D6_earliestDeliveryRoundsUp`, `A1_robotWindow`, `AC8_tolerance` |
-| `CheckoutServiceTest` (Mockito) | `AC1_customerRequired`, `AC2_stockProblemNamesTheProduct`, `AC3_moreThanThreeRobotsRefused`, `AC4_spotIsTheDeliveryLocation`, `noSpotIsRefused`, `emptyCartIsRefused`, `AC5_minutesCountTheSpotLevel`, `AC6_timeBeforeEarliestRefused`, `AC7_notEnoughFreeRobots`, `AC8_orderCreatedAndMessage`, `AC9_emailSentAfterSaving` |
-| `PlacedOrderTest` | `AC8_messageHasNumberTimeAndTolerance` |
-| `JdbcOrderDaoTest` (Mockito) | `findStockProblems`, `countFreeRobots`, `createOrderReturnsId`, `notEnoughStockGivesClearMessage` |
-| `FileEmailSenderTest` | `appendsToOutbox` |
-| `CheckoutUITest` (fakes) | `AC5_quoteIsShown`, `AC6_asksAgain`, `answerNoCreatesNothing`, `flagOffShowsMessage` |
-| `database/tests/test-fn_*.sql` | one block per function: normal case, missing value, not found, empty cart, no spot, not enough stock, overlap of reservations, cart emptied |
+| `CheckoutUITest` (app-one, fakes) | 14: one or more per AC, empty cart, no spot, answer `n` | ✅ 14/14 |
+| `ShoppingConsoleUITest` (app-one) | option 2 without customer; option 2 with the flag off | ✅ 6/6 (2 of USLP16) |
+| `CheckoutRulesTest` | earliest delivery and rounding, time parsing, robot window | ✅ 8/8 |
+| `CheckoutServiceTest` (Mockito) | refusals of AC1 to AC3, quote of AC4 and AC5, delivery time of AC6 and AC7, order and email of AC8 and AC9 | ✅ 16/16 |
+| `PlacedOrderTest` | message of AC8, tolerance across midnight | ✅ 2/2 |
+| `FileEmailSenderTest` | appends to the outbox; file that cannot be written | ✅ 2/2 |
+| `JdbcOrderDaoTest` (Mockito) | the 3 calls and their parameters, ORA-20006 message, other errors | ✅ 8/8 |
+| `test-fn_get_stock_problems.sql` | only lines without stock, order by name, no cart, -20002 | ✅ 4 PASS |
+| `test-fn_count_free_robots.sql` | which robots count, overlapping reservations, error codes | ✅ 3 PASS |
+| `test-fn_create_order.sql` | order and items, id that skips a used id, -20006, error codes | ✅ 4 PASS |
 
 ### How to run
 
-From the `JavaApp` folder:
+**Database** (Oracle XE installed on Windows, NFR06 setup guide), from the repository folder:
 
 ```
-mvn -B clean verify
-mvn -q -pl shared-library install -DskipTests
-mvn -q -pl app-one exec:java
+sqlplus SHOPROBOT@//localhost:1521/XEPDB1
+@database/02-schema.sql
+@database/03-base-data.sql
+@database/04-functions.sql
+@database/tests/test-fn_get_stock_problems.sql
+@database/tests/test-fn_count_free_robots.sql
+@database/tests/test-fn_create_order.sql
 ```
 
-PL/SQL, connected as SHOPROBOT, from the repository folder: `@database/02-schema.sql`, `@database/03-base-data.sql`, `@database/04-functions.sql`, then each `@database/tests/test-fn_....sql` of this story.
+**Build and unit tests:** IntelliJ, Maven tool window, *Execute Maven Goal* `clean verify` on `JavaApp` (or `mvn -B clean verify` where Maven is installed).
+
+**Application:** run `com.example.appone.Main` with the environment variables `DB_URL=jdbc:oracle:thin:@//localhost:1521/XEPDB1`, `DB_USER=SHOPROBOT` and `DB_PASSWORD`. Before a checkout on a new database:
+
+1. Back-office (`com.example.apptwo.Main`, same variables): option **12**, file `JavaApp/data/export-norteshopping.geojson` (places for option 5), and option **7**, file `JavaApp/data/robots.csv` (fleet of USLP08).
+2. Until USLP15 is done, put the small robots in a station and give the products some stock (test data only):
+   ```sql
+   UPDATE ROBOT SET station_id = 'S001' WHERE robot_state = 'READY' AND max_weight <= 30 AND max_volume <= 80;
+   UPDATE PRODUCT SET stock = 20;
+   COMMIT;
+   ```
+3. Shopping app: identify yourself, option **5** (spot), option **3** (regular products), option **2** (checkout).
 
 ---
 
@@ -334,45 +345,46 @@ See Report at [QA & Test Documentation: USLP16 Checkout](./qa-readme.md)
 
 ```
 Shopping option 2 (Place Order)
-└─ CheckoutUI.run(customer)
-   ├─ service.quote(customerId, now)               ← AC1 to AC5
-   │  ├─ spot = deliverySpotDao.findByCustomer(id) ← AC4
-   │  ├─ view = cartService.view(customerId)       ← lines, RobotEstimator (AC3)
-   │  ├─ orderDao.findStockProblems(customerId)    ← AC2
-   │  └─ minutes = DeliveryTimeRules (+ spot level) ← AC5
-   ├─ ask the delivery time (>= earliest)          ← AC6
-   ├─ service.checkFreeRobots(quote, time)         ← AC7 (fn_count_free_robots)
+└─ CheckoutUI.run()
+   ├─ service.quote(customerId)                     ← AC1 to AC5
+   │  ├─ spotDao.findByCustomer(id)                 ← AC4
+   │  ├─ cartService.view(customerId)               ← lines, RobotEstimator (AC3)
+   │  ├─ orderDao.findStockProblems(customerId)     ← AC2 (fn_get_stock_problems)
+   │  └─ DeliveryTimeRules (+ spot level)           ← AC5
+   ├─ service.chooseDeliveryTime(quote, text)       ← AC6, AC7 (fn_count_free_robots), asked again if refused
    ├─ ask y/n
-   └─ service.placeOrder(...)                      ← AC8 (fn_create_order, one transaction)
-      └─ emailSender.send(...)                     ← AC9 (after saving)
+   ├─ service.placeOrder(customer, quote, time)     ← AC8 (fn_create_order, one call)
+   └─ service.sendConfirmation(customer, order)     ← AC9 (FileEmailSender, after saving)
 ```
 
 ---
 
 ## 🔄 Sequence Diagram
 
-To be added with the code (`sequence-diagram.puml` + `sequence-diagram.svg`, #331).
+![USLP16 sequence diagram](./sequence-diagram.svg)
+
+Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ---
 
 ## 🤖 Generative AI Use
 
 - **Tool:** Claude (Anthropic).
-- **Purpose:** support for this documentation (structure, decisions and planned tests). The author reviewed every decision.
+- **Purpose:** support for this documentation (structure, decisions, tests and sequence diagram) and for the code of #325 to #330 (tests first, then the code), written one sub-issue at a time. The author reviewed every decision and ran all the tests on his computer.
 
 ---
 
 ## 🏁 Definition of Done (DoD)
 
 - [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP16/qa-readme.md`, #332)
-- [ ] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
-- [ ] Unfinished code behind a feature flag, no failing tests in `main`
-- [ ] `doc/USLP16/readme.md` and `qa-readme.md` complete, with diagrams (`.puml` + SVG)
+- [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
+- [x] Unfinished code behind a feature flag, no failing tests of this story in `main` (`feature.checkout`)
+- [ ] `doc/USLP16/readme.md` and `qa-readme.md` complete, with diagrams (`.puml` + SVG): readme done; `qa-readme.md` with the QA (#332)
 - [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
-- [ ] Available from the Shopping application menu (option 2)
-- [ ] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
-- [ ] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)
-- [ ] Java unit tests isolate the database with Mockito (NFR11)
-- [ ] Data model and data dictionary updated (NFR07)
-- [ ] Images and figures in SVG (NFR05)
+- [x] Available from the Shopping application menu (option 2)
+- [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
+- [x] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)
+- [x] Java unit tests isolate the database with Mockito (NFR11)
+- [ ] Data model and data dictionary updated (NFR07): `SUB_ORDER.start_time` and `return_time` are in `02-schema.sql`; the data model diagram still has to show them
+- [x] Images and figures in SVG (NFR05)
 - [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues

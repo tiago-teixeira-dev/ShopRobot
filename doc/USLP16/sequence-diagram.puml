@@ -1,0 +1,105 @@
+@startuml
+title USLP16 - Check out the shopping cart (Shopping option 2)
+autonumber
+
+actor "Customer" as C
+participant "ShoppingConsoleUI" as SC
+participant "CheckoutUI" as UI
+participant "CheckoutService" as S
+participant "CartService" as CS
+participant "JdbcDeliverySpotDao" as SD
+participant "JdbcOrderDao" as OD
+participant "FileEmailSender" as E
+database "Oracle XE" as DB
+
+C -> SC : option 2
+activate SC
+alt feature.checkout = false
+  SC --> C : "This feature is not available yet."
+else no identified customer (AC1)
+  SC --> C : "You must identify yourself first."
+else
+  SC -> UI : new CheckoutUI(service, customer, scanner, out)
+  SC -> UI : run()
+  activate UI
+
+  UI -> S : quote(customerId)
+  activate S
+  S -> SD : findByCustomer(customerId)
+  SD -> DB : fn_get_delivery_spot
+  DB --> SD : 0 or 1 row
+  SD --> S : Optional<DeliverySpot>
+  S -> CS : view(customerId)
+  CS -> DB : fn_get_cart_lines, fn_get_cart_totals,\nfn_get_cart_shop_levels, fn_get_fleet_robots
+  DB --> CS : cart and fleet
+  CS --> S : CartView (with RobotEstimate)
+  S -> OD : findStockProblems(customerId)
+  OD -> DB : fn_get_stock_problems
+  DB --> OD : lines with quantity > stock
+  OD --> S : List<StockProblem>
+
+  alt no spot / empty cart / no stock (AC2) / too many robots (AC3)
+    S --> UI : IllegalArgumentException(reason)
+    UI --> C : reason, for example\n"There is not enough stock of Book (cart: 2, stock: 1)."
+  else the cart can be ordered
+    S -> S : levels of the shops + level of the spot (A4)\nDeliveryTimeRules.minutes(...)\nCheckoutRules.earliestDelivery(now, minutes)
+    S --> UI : CheckoutQuote
+    deactivate S
+    UI --> C : delivery spot (AC4), cart, robots,\n"Estimated delivery time: 95 min", "Earliest delivery: ..." (AC5)
+
+    loop until a time is accepted or Enter
+      C -> UI : delivery time (HH:mm or yyyy-MM-dd HH:mm)
+      UI -> S : chooseDeliveryTime(quote, text)
+      activate S
+      S -> S : CheckoutRules.parseDeliveryTime(text, today)
+      alt invalid or sooner than the earliest delivery (AC6)
+        S --> UI : IllegalArgumentException
+        UI --> C : "The delivery time cannot be sooner than ..."
+      else valid time
+        S -> S : CheckoutRules.robotWindow(time, minutes)
+        loop for each class of robot the order needs
+          S -> OD : countFreeRobots(refrigerated, start, end)
+          OD -> DB : fn_count_free_robots
+          DB --> OD : number of free robots
+          OD --> S : int
+        end
+        alt not enough free robots (AC7)
+          S --> UI : IllegalArgumentException
+          UI --> C : "There are not enough free robots for a delivery at ... Choose another time."
+        else enough robots
+          S --> UI : deliveryTime
+        end
+      end
+      deactivate S
+    end
+
+    alt Enter, or answer n
+      UI --> C : "The order was not created."
+    else answer y
+      UI -> S : placeOrder(customer, quote, deliveryTime)
+      activate S
+      S -> OD : createOrder(customerId, now, deliveryTime)
+      OD -> DB : fn_create_order (one call: order PENDING,\nitems, cart emptied)
+      alt saved
+        DB --> OD : "O00123"
+        OD --> S : order id
+        S --> UI : PlacedOrder
+        UI --> C : "Order O00123 created.", verification and processing,\ndelivery time with its tolerance (AC8)
+        UI -> S : sendConfirmation(customer, order)
+        S -> E : send(email, "ShopRobot order O00123", message)
+        E -> E : append to emails/outbox.txt
+        S --> UI : true / false
+        UI --> C : "An email was sent to ..." (AC9)
+      else ORA-20006 (stock taken in the meantime)
+        DB --> OD : SQLException 20006
+        OD --> S : DaoException("There is not enough stock of ...")
+        S --> UI : DaoException
+        UI --> C : "Error: There is not enough stock of ..."
+      end
+      deactivate S
+    end
+  end
+  deactivate UI
+end
+deactivate SC
+@enduml
