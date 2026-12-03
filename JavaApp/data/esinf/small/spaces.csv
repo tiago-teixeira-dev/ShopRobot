@@ -1,0 +1,354 @@
+space_id,osm_id,name,type,level,area_m2,capacity_robots_per_min
+S0001,relation/18850388,,corridor,0.0,2068.799,15
+S0002,relation/18850582,Praça da Alimentação,food_court,1.0,3561.877,20
+S0003,relation/18850583,,corridor,1.0,7463.275,15
+S0004,relation/18850846,Galleria,corridor,1.0,1570.271,15
+S0005,relation/18851331,The Cookbook,corridor,0.5,1699.808,15
+S0006,relation/18851798,,corridor,0.0,601.215,15
+S0007,relation/18851799,Praça da Fiação,corridor,0.0,828.811,15
+S0008,relation/18851800,,corridor,0.0,1125.608,15
+S0009,relation/18851801,Rua do Linho,corridor,0.0,795.36,15
+S0010,relation/18851802,Praça da Indústria,corridor,0.0,1284.54,15
+S0011,relation/18851803,Praça do Vapor,corridor,0.0,765.963,15
+S0012,relation/18851804,,corridor,0.0,994.678,15
+S0013,relation/18851805,Rua da Cordoaria,corridor,0.0,860.878,15
+S0014,relation/18852575,Porta das Sedas,corridor,0.0,195.91,15
+S0015,relation/18852601,Praça da Tecnologia,corridor,1.0,511.77,15
+S0016,relation/18861592,,corridor,-2.0,111.287,15
+S0017,relation/18861653,,corridor,-2.0,344.405,15
+S0018,way/1368109278,Calzedonia,store,0.0,89.529,3
+S0019,way/1368109279,Ericeira,store,0.0,157.798,8
+S0020,way/1368109280,Misako,store,0.0,73.636,3
+S0021,way/1368109281,Hussel,room,0.0,54.829,3
+S0022,way/1368109282,Parfois,store,0.0,165.494,8
+S0023,way/1368109283,Adidas,store,0.0,510.654,8
+S0024,way/1368109284,Tezenis,store,0.0,267.039,8
+S0025,way/1368109285,A Caldeira,store,0.0,18.379,3
+S0026,way/1368109286,Hawkers,store,0.0,36.403,3
+S0027,way/1368109287,Montblanc,store,0.0,76.178,3
+S0028,way/1368109288,Rituals,store,0.0,118.413,8
+S0029,way/1368109290,Paco Martinez,store,0.0,46.135,3
+S0030,way/1368109291,MAC Cosmetics,store,0.0,45.083,3
+S0031,way/1368109292,Tous,store,0.0,97.109,3
+S0032,way/1368109293,Boutique dos Relógios,store,0.0,105.541,8
+S0033,way/1368109294,Pandora,store,0.0,47.642,3
+S0034,way/1368109295,Stone by Stone,store,0.0,43.411,3
+S0035,way/1368109296,MEO,store,0.0,93.742,3
+S0036,way/1368109297,O Boticário,store,0.0,84.508,3
+S0037,way/1368109298,CTT,room,0.0,44.186,3
+S0038,way/1368109299,Samsung,store,0.0,97.081,3
+S0039,way/1368109300,Colunex,store,0.0,225.568,8
+S0040,way/1368109301,Sunglass Hut,store,0.0,49.248,3
+S0041,way/1368109302,Salsa,store,0.0,209.195,8
+S0042,way/1368109303,José Luís,store,0.0,48.478,3
+S0043,way/1368109304,Lego,store,0.0,225.303,8
+S0044,way/1368109305,,store,0.0,49.84,3
+S0045,way/1368109306,,store,0.0,21.591,3
+S0046,way/1368109307,Chicco,store,0.0,348.181,8
+S0047,way/1368109308,Nici,store,0.0,28.858,3
+S0048,way/1368109309,Natura Pura,store,0.0,24.487,3
+S0049,way/1368109310,B Strong Kids,store,0.0,49.359,3
+S0050,way/1368109311,Stone by stone,store,0.0,46.577,3
+S0051,way/1368109312,Lindt,store,0.0,62.876,3
+S0052,way/1368109313,Lefties,store,0.0,1512.813,8
+S0053,way/1368109314,H&M,store,0.0,1876.449,8
+S0054,way/1368109315,Área,store,0.0,1492.714,8
+S0055,way/1368109316,Gato Preto,store,0.0,727.721,8
+S0056,way/1368109317,Continente Bom Dia,store,0.0,1786.899,8
+S0057,way/1368109318,Laranjinha,store,0.0,59.633,3
+S0058,way/1368109320,Mayoral,store,0.0,87.522,3
+S0059,way/1368109321,Prénatal,store,0.0,244.683,8
+S0060,way/1368109322,United Colors of Benetton,store,0.0,168.318,8
+S0061,way/1368109324,Jacadi,store,0.0,144.185,8
+S0062,way/1368109325,Okaidi,store,0.0,143.803,8
+S0063,way/1368109326,,room,0.0,42.946,3
+S0064,way/1368109327,,store,0.0,72.388,3
+S0065,way/1368109328,Multi Express,store,0.0,22.382,3
+S0066,way/1368109329,PC. Clinic,room,0.0,23.194,3
+S0067,way/1368109330,Inês Pereira,store,0.0,156.386,8
+S0068,way/1368109331,ActivoBank,room,0.0,55.207,3
+S0069,way/1368109332,Fnac,store,0.0,2034.947,8
+S0070,way/1368109333,Claire's,store,0.0,66.252,3
+S0071,way/1368168050,Nespresso,store,0.0,136.338,8
+S0072,way/1368168051,Vista Alegre,store,0.0,478.044,8
+S0073,way/1368168052,Flying Tiger Copenhagen,store,0.0,759.608,8
+S0074,way/1368168053,Worten,store,0.0,891.138,8
+S0075,way/1368168054,Bertrand,store,0.0,165.327,8
+S0076,way/1368168055,One,store,0.0,56.294,3
+S0077,way/1368168056,Natura,store,0.0,155.754,8
+S0078,way/1368168057,NOS,store,0.0,141.785,8
+S0079,way/1368168058,Farmácia Ferreira da Silva,store,0.0,324.075,8
+S0080,way/1368168059,This Cover Shop,store,0.0,20.558,3
+S0081,way/1368168060,Acp,store,0.0,42.658,3
+S0082,way/1368178885,Swatch,store,0.0,64.946,3
+S0083,way/1368178886,Sousa Ribeiro,store,0.0,93.112,3
+S0084,way/1368178887,B Strong,store,0.0,88.708,3
+S0085,way/1368178889,Lugar da Jóia,store,0.0,58.393,3
+S0086,way/1368178890,Geox,store,0.0,97.261,3
+S0087,way/1368178891,Perfumes e Companhia,store,0.0,403.282,8
+S0088,way/1368178892,JD Sports,store,0.0,729.581,8
+S0089,way/1368178893,Sport Zone,store,0.0,1967.501,8
+S0090,way/1368178894,Primark,store,0.0,5317.799,8
+S0091,way/1368178896,iStore,store,0.0,218.707,8
+S0092,way/1368178897,GrandOptical,store,0.0,210.293,8
+S0093,way/1368178898,Swarovski,store,0.0,66.337,3
+S0094,way/1368207252,5Ã sec,store,0.0,46.983,3
+S0095,way/1368207255,,store,0.0,47.843,3
+S0096,way/1368207256,,store,0.0,46.746,3
+S0097,way/1368207264,Iservices,room,0.0,73.573,3
+S0098,way/1368207265,Vilanova,store,0.0,204.074,8
+S0099,way/1368207266,Tiffosi,store,0.0,430.999,8
+S0100,way/1368207267,Tea Shop,store,0.0,64.904,3
+S0101,way/1368207268,Victoria's Secret,store,0.0,361.917,8
+S0102,way/1368207269,Blue Bird,store,0.0,138.517,8
+S0103,way/1368207270,Zippy,store,0.0,264.525,8
+S0104,way/1368207272,Nutrystore,store,0.0,40.256,3
+S0105,way/1368207273,The Body Shop,store,0.0,54.061,3
+S0106,way/1368207274,Celeiro,store,0.0,270.562,8
+S0107,way/1368207275,Prof,store,0.0,59.277,3
+S0108,way/1368207276,Intimissimi,store,0.0,193.845,8
+S0109,way/1368207277,Oro vivo,store,0.0,42.813,3
+S0110,way/1368207278,Mais Ã“ptica,store,0.0,210.24,8
+S0111,way/1368207279,KIKO Milano,store,0.0,71.273,3
+S0112,way/1368207280,Nike,store,0.0,210.103,8
+S0113,way/1368207281,Douglas,store,0.0,311.189,8
+S0114,way/1368207283,Multiópticas,store,0.0,209.77,8
+S0115,way/1368207284,Teresinha,store,0.0,40.268,3
+S0116,way/1368388186,HeyDoc,store,0.0,172.591,8
+S0117,way/1368388187,Just In Case,store,0.0,32.739,3
+S0118,way/1368388189,Equivalenza,store,0.0,27.894,3
+S0119,way/1368388190,Jocorum Tabacarias,store,0.0,56.335,3
+S0120,way/1368388191,Domni,room,0.0,20.281,3
+S0121,way/1368388192,NP4GAME,store,0.0,18.047,3
+S0122,way/1368388193,Q'T-Shirt,store,0.0,21.225,3
+S0123,way/1368388194,Top Costura,room,0.0,22.79,3
+S0124,way/1368388195,Top Atlântico,store,0.0,33.63,3
+S0125,way/1368388196,Fotosport,store,0.0,44.359,3
+S0126,way/1368388197,MEO,store,0.0,58.847,3
+S0127,way/1368388198,Moldura Minuto,store,0.0,44.379,3
+S0128,way/1368388199,Grafipronto,store,0.0,37.086,3
+S0129,way/1368388200,Pluricosmética,store,0.0,97.355,3
+S0130,way/1368388201,Worten Mobile,store,0.0,106.318,8
+S0131,way/1368388221,Continente,store,0.0,9761.835,8
+S0132,way/1368388223,Worten,store,0.0,1761.949,8
+S0133,way/1368388224,Bagga,store,0.0,181.296,8
+S0134,way/1368388225,Norte Jóias,store,0.0,55.897,3
+S0135,way/1368388226,Well's Ã“ptica,store,0.0,110.587,8
+S0136,way/1368388227,In Mocion,store,0.0,58.845,3
+S0137,way/1368388228,NOS,store,0.0,53.603,3
+S0138,way/1368388230,Fcporto Store,store,0.0,101.847,8
+S0139,way/1368388231,NOVA CÃ‚MBIOS,room,0.0,36.544,3
+S0140,way/1368388232,Ibeauty Cosmetics,store,0.0,68.754,3
+S0141,way/1368388233,Abreu,store,0.0,68.827,3
+S0142,way/1368388234,Vodafone,store,0.0,98.602,3
+S0143,way/1368406560,,elevator,-2.0,16.283,4
+S0144,way/1368406560,,elevator,-1.0,16.283,4
+S0145,way/1368406560,,elevator,0.0,16.283,4
+S0146,way/1368406560,,elevator,0.5,16.283,4
+S0147,way/1368406560,,elevator,1.0,16.283,4
+S0148,way/1368406560,,elevator,1.5,16.283,4
+S0149,way/1368406560,,elevator,2.0,16.283,4
+S0150,way/1368406561,Vitaminas,store,1.0,100.514,8
+S0151,way/1368406562,Leitaria da Quinta do Paço,store,1.0,31.628,3
+S0152,way/1368423091,Jott,store,1.0,58.334,3
+S0153,way/1368423092,Massimo Dutti,store,1.0,1250.033,8
+S0154,way/1368423093,Hoss Intropia,store,1.0,56.962,3
+S0155,way/1368423094,Cortefiel,store,1.0,937.473,8
+S0156,way/1368423095,Guess,store,1.0,237.012,8
+S0157,way/1368423097,Bimba y Lola,store,1.0,130.975,8
+S0158,way/1368423098,Ecco,store,1.0,68.247,3
+S0159,way/1368423099,Falconeri,store,1.0,113.729,8
+S0160,way/1368423100,Lacoste,store,1.0,255.711,8
+S0161,way/1368423101,The North Face,store,1.0,187.866,8
+S0162,way/1368423102,Women'secret,store,1.0,75.897,3
+S0163,way/1368423103,Aldo,store,1.0,121.806,8
+S0164,way/1368423104,Elena Mirò,store,1.0,124.456,8
+S0165,way/1368423105,Calvin Klein,store,1.0,293.672,8
+S0166,way/1368423106,Brownie,store,1.0,77.249,3
+S0167,way/1368423107,Maria Marcelino,store,1.0,121.591,8
+S0168,way/1368423108,Lion of Porches,store,1.0,125.6,8
+S0169,way/1368423109,Undercolors of Benetton,store,1.0,99.532,3
+S0170,way/1368423110,Mango,store,1.0,1054.298,8
+S0171,way/1368423111,Stradivarius,store,1.0,813.007,8
+S0172,way/1368423112,Bershka,store,1.0,1328.867,8
+S0173,way/1368423113,Pull & Bear,store,1.0,1038.146,8
+S0174,way/1368423114,Zara,store,1.0,4048.136,8
+S0175,way/1368423127,Starbucks,store,1.0,86.827,3
+S0176,way/1368427928,HOFF,store,1.0,44.331,3
+S0177,way/1368427929,Maybach,store,1.0,65.294,3
+S0178,way/1368427930,,room,1.0,19.974,3
+S0179,way/1368427931,Jo Malone,store,1.0,58.602,3
+S0180,way/1368427932,Guess,store,1.0,15.819,3
+S0181,way/1368427933,Claudie Pierlot,store,1.0,50.278,3
+S0182,way/1368427934,Tommy Hilfiger,store,1.0,205.467,8
+S0183,way/1368427935,Barbour,store,1.0,78.187,3
+S0184,way/1368427936,Arcádia,store,1.0,81.423,3
+S0185,way/1368427937,Elements 7580,store,1.0,56.653,3
+S0186,way/1368427938,Weekend Max Mara,store,1.0,77.093,3
+S0187,way/1368427939,Oysho,store,1.0,369.219,8
+S0188,way/1368427940,Triumph,store,1.0,93.241,3
+S0189,way/1368427941,Sacoor,store,1.0,199.416,8
+S0190,way/1368427942,Scalpers,store,1.0,145.809,8
+S0191,way/1368427943,Maje,store,1.0,143.38,8
+S0192,way/1368433628,Labrador,store,1.0,136.298,8
+S0193,way/1368433629,Steve Madden,store,1.0,85.182,3
+S0194,way/1368433630,Giovanni galli,store,1.0,113.122,8
+S0195,way/1368433631,Samsonite,store,1.0,217.49,8
+S0196,way/1368433632,Opatra London,store,1.0,36.665,3
+S0197,way/1368433633,Fred perry,store,1.0,70.417,3
+S0198,way/1368433634,Iqos,store,1.0,50.579,3
+S0199,way/1368433635,Pasta Caffè,store,1.0,270.492,8
+S0200,way/1368433636,Pizza Hut,store,1.0,370.496,8
+S0201,way/1368433637,Burger King,store,1.0,357.178,8
+S0202,way/1368433639,Taco Bell,store,1.0,71.649,3
+S0203,way/1368433640,Joshua's Shoarma,store,1.0,84.144,3
+S0204,way/1368433641,Jeronymo,store,1.0,52.259,3
+S0205,way/1368433642,Malandrinho do Pombal,store,1.0,58.094,3
+S0206,way/1368433643,Rock'n'bowl,room,1.0,324.755,3
+S0207,way/1368433644,Portugália,store,1.0,72.091,3
+S0208,way/1368433645,Miit,store,1.0,80.794,3
+S0209,way/1368433646,Pans & Company,store,1.0,114.15,8
+S0210,way/1368433647,Suits inc,store,1.0,78.915,3
+S0211,way/1368433648,Pepe Jeans,store,1.0,132.052,8
+S0212,way/1368433649,Zara Home,store,1.0,538.969,8
+S0213,way/1368433650,Nice Things,store,1.0,52.265,3
+S0214,way/1368433651,Levi's,store,1.0,250.678,8
+S0215,way/1368433652,Decénio,store,1.0,145.209,8
+S0216,way/1368433653,Twinset,store,1.0,107.533,8
+S0217,way/1368433654,Sandro,store,1.0,151.999,8
+S0218,way/1368433655,Hugo Boss,store,1.0,359.506,8
+S0219,way/1368433656,Polo Ralph Lauren,store,1.0,190.361,8
+S0220,way/1368433657,Gant,store,1.0,252.982,8
+S0221,way/1368433658,Adolfo dominguez,store,1.0,243.89,8
+S0222,way/1368433659,Roberto verino,store,1.0,201.241,8
+S0223,way/1368433660,Furla,store,1.0,179.897,8
+S0224,way/1368436006,KFC,store,1.0,216.004,8
+S0225,way/1368436007,Bodegão,store,1.0,164.091,8
+S0226,way/1368436008,Arcádia,store,1.0,34.617,3
+S0227,way/1368436011,Häagen-Dazs,store,1.0,28.678,3
+S0228,way/1368436012,Talho do Mercado,store,1.0,21.761,3
+S0229,way/1368436013,Tomatino,store,1.0,50.05,3
+S0230,way/1368436014,Loja das Sopas,store,1.0,32.008,3
+S0231,way/1368436015,Li Yuan,store,1.0,29.434,3
+S0232,way/1368436016,Taverna do Alho,store,1.0,94.64,3
+S0233,way/1368436017,Wok to Walk,store,1.0,35.058,3
+S0234,way/1368436018,Fogo de Chão,store,1.0,194.588,8
+S0235,way/1368436020,Xtreme,store,1.0,96.173,3
+S0236,way/1368436021,Desigual,store,1.0,184.489,8
+S0237,way/1368436022,Springfield,store,1.0,560.762,8
+S0238,way/1368436023,Sephora,store,1.0,439.897,8
+S0239,way/1368442188,,elevator,-4.0,13.18,4
+S0240,way/1368442188,,elevator,-3.0,13.18,4
+S0241,way/1368442188,,elevator,-2.0,13.18,4
+S0242,way/1368442188,,elevator,-1.0,13.18,4
+S0243,way/1368442188,,elevator,0.0,13.18,4
+S0244,way/1368442188,,elevator,1.0,13.18,4
+S0245,way/1368442190,Fuxia,store,1.0,181.05,8
+S0246,way/1368442191,Quebramar,store,1.0,94.126,3
+S0247,way/1368442194,Merrel,store,1.0,50.174,3
+S0248,way/1368442195,Lanidor,store,1.0,63.751,3
+S0249,way/1368442196,Mr. Blue,store,1.0,50.572,3
+S0250,way/1368464130,A Braza,store,1.5,51.786,3
+S0251,way/1368464131,100 Montaditos,store,1.5,50.339,3
+S0252,way/1368464132,McDonald's,store,1.5,621.801,8
+S0253,way/1368464134,Sr. Frango da Guia,store,1.5,170.277,8
+S0254,way/1368464135,Hebe Gyros,store,1.5,29.299,3
+S0255,way/1368464136,Munchie,store,1.5,31.404,3
+S0256,way/1368464137,A Cascata,store,1.5,140.199,8
+S0257,way/1368464138,Oakberry,store,1.25,8.964,3
+S0258,way/1368464141,The Cookbook,corridor,1.25,56.125,15
+S0259,way/1368464142,The Cookbook,corridor,1.5,730.004,15
+S0260,way/1368464143,O Quiosque,store,1.0,48.186,3
+S0261,way/1368464144,H3 New Hamburgology,store,1.0,87.802,3
+S0262,way/1368472349,Guacamole,store,0.5,76.15,3
+S0263,way/1368472350,Lao Bao,store,0.5,148.13,8
+S0264,way/1368472351,Steaks and Beer House,store,0.5,289.092,8
+S0265,way/1368472352,daTerra,store,0.5,58.278,3
+S0266,way/1368472364,O Forno do Leitão do Zé,store,0.5,133.987,8
+S0267,way/1368472366,Zenith,store,0.5,177.542,8
+S0268,way/1368472367,Italian Republic,store,0.5,345.18,8
+S0269,way/1368481971,Jean Louis David,store,0.0,140.024,8
+S0270,way/1368481974,,corridor,2.0,35.455,15
+S0271,way/1368481976,,corridor,2.0,192.073,15
+S0272,way/1368481977,Solinca Classic,room,2.0,2164.607,3
+S0273,way/1368481978,,corridor,1.5,243.619,15
+S0274,way/1368481981,Cinema NOS,room,2.0,4992.192,3
+S0275,way/1368499474,,room,1.0,18193.569,3
+S0276,way/1368499475,,room,1.0,12203.544,3
+S0277,way/1368499478,,room,0.0,163.337,3
+S0278,way/1368499484,,corridor,0.0,89.975,15
+S0279,way/1368851123,,corridor,-1.0,42.499,15
+S0280,way/1368854131,,corridor,-1.0,35.847,15
+S0281,way/1368854136,,corridor,-1.0,295.811,15
+S0282,way/1368854137,DPD Pick Station,area,-1.0,36.424,20
+S0283,way/1368854140,,corridor,-1.0,332.413,15
+S0284,way/1369207539,Tiendanimal,store,-2.0,60.573,3
+S0285,way/1369217182,,corridor,-2.0,35.847,15
+S0286,way/1369217185,,corridor,-2.0,41.391,15
+S0287,way/1369223769,,corridor,-2.0,312.056,15
+S0288,way/1369223771,,corridor,-2.0,59.557,15
+S0289,way/1369363896,,corridor,-3.0,101.467,15
+S0290,way/1369363898,,corridor,-3.0,100.214,15
+S0291,way/1369363899,,corridor,-3.0,42.765,15
+S0292,way/1369364089,,corridor,-3.0,50.674,15
+S0293,way/1369364090,Solário Paredão,room,-3.0,276.295,3
+S0294,way/1369366905,,corridor,-4.0,270.175,15
+S0295,way/1369366906,,corridor,-4.0,280.556,15
+S0296,way/1368388188,Açaí Concept,store,0.0,21.971,3
+S0297,way/1368109319,,room,0.0,137.856,3
+S0298,way/1368178883,Smoll,store,0.0,16.356,3
+S0299,way/1368178884,Weeel,store,0.0,16.698,3
+S0300,way/1368178888,Wizink,area,0.0,15.973,20
+S0301,way/1368178899,Woo,store,0.0,16.477,3
+S0302,way/1368178900,Wtf,store,0.0,15.672,3
+S0303,way/1368178901,Yorn,store,0.0,16.917,3
+S0304,way/1368207246,,elevator,-3.0,6.399,4
+S0305,way/1368207246,,elevator,-2.0,6.399,4
+S0306,way/1368207246,,elevator,-1.0,6.399,4
+S0307,way/1368207246,,elevator,0.0,6.399,4
+S0308,way/1368207246,,elevator,1.0,6.399,4
+S0309,way/1368207251,,elevator,-2.0,7.178,4
+S0310,way/1368207251,,elevator,-1.0,7.178,4
+S0311,way/1368207251,,elevator,0.0,7.178,4
+S0312,way/1368207251,,elevator,1.0,7.178,4
+S0313,way/1368207259,Hummy,store,0.0,13.756,3
+S0314,way/1368207262,Wink,store,0.0,13.182,3
+S0315,way/1368207263,Nata Sweet Nata,store,0.0,10.019,3
+S0316,way/1368207271,Café Pans,store,0.0,12.367,3
+S0317,way/1368207282,M - Jóias em aço,store,0.0,13.367,3
+S0318,way/1368207285,Luciano,store,0.0,49.929,3
+S0319,way/1368423116,Bubbles & Pearls,store,1.0,23.294,3
+S0320,way/1368423117,Fashion Corner,store,1.0,17.104,3
+S0321,way/1368423118,OTRO Perfume Concept,store,1.0,19.276,3
+S0322,way/1368423119,Arcádia,store,1.0,33.217,3
+S0323,way/1368423120,Shibui sushi,store,1.0,25.806,3
+S0324,way/1368423121,,elevator,-3.0,7.29,4
+S0325,way/1368423121,,elevator,1.0,7.29,4
+S0326,way/1368423126,Unike Jewellery,store,1.0,26.255,3
+S0327,way/1368436005,Amorino,store,1.0,15.352,3
+S0328,way/1368442192,,elevator,-4.0,21.679,4
+S0329,way/1368442192,,elevator,-3.0,21.679,4
+S0330,way/1368442192,,elevator,-2.0,21.679,4
+S0331,way/1368442192,,elevator,-1.0,21.679,4
+S0332,way/1368442192,,elevator,0.0,21.679,4
+S0333,way/1368442192,,elevator,1.0,21.679,4
+S0334,way/1368472353,Confeitaria Moura,store,0.5,11.995,3
+S0335,way/1368472354,Noori Sushi,store,0.5,15.972,3
+S0336,way/1368472355,Focaccias & fresh food,store,0.5,37.207,3
+S0337,way/1368472356,Cremosi,store,0.5,5.714,3
+S0338,way/1368472357,Nata7,store,0.5,13.641,3
+S0339,way/1368472358,Presunto e Ovo,store,0.5,15.972,3
+S0340,way/1368472359,Poke House,store,0.5,25.42,3
+S0341,way/1368472360,Santa Francesinha by Cufra,store,0.5,29.076,3
+S0342,way/1368472361,Beer Kingdom,store,0.5,16.199,3
+S0343,way/1368472362,Maldito,store,0.5,9.737,3
+S0344,way/1368472363,Bowls,store,0.5,12.104,3
+S0345,way/1368508599,Máquina a vapor de Paleão,area,0.0,63.299,20
+S0346,way/1368851115,,corridor,-1.0,730.118,15
+S0347,way/1368851121,,corridor,-1.0,117.556,15
+S0348,way/1368851126,,corridor,-1.0,123.764,15
+S0349,way/1368854144,,corridor,-1.0,758.95,15
+S0350,way/1369217183,,corridor,-2.0,119.122,15
+S0351,way/1369217186,,corridor,-2.0,122.296,15
+S0352,way/1369223773,,corridor,-2.0,540.973,15
+S0353,way/1369223775,,corridor,-2.0,369.533,15
