@@ -127,6 +127,38 @@ void test_format_step_event_unknown_event(void);
 void test_format_step_event_invalid_index_returns_0(void);
 void test_free_step_event_tables_accepts_null(void);
 
+// test_stations.c (USAC03)
+void test_stations_valid_file_loads_every_station(void);
+void test_stations_level_may_be_negative_or_a_decimal(void);
+void test_stations_name_is_cleaned_with_trim_string(void);
+void test_stations_crlf_lines_and_last_line_without_line_break_are_accepted(void);
+void test_stations_many_stations_grow_the_array(void);
+void test_stations_print_lists_every_station(void);
+void test_stations_wrong_header_rejects_the_file(void);
+void test_stations_missing_empty_or_header_only_file_is_rejected(void);
+void test_stations_wrong_number_of_fields_rejects_the_file(void);
+void test_stations_value_that_is_not_a_number_rejects_the_file(void);
+void test_stations_value_out_of_range_rejects_the_file(void);
+void test_stations_capacity_outside_the_rule_of_uslp14_rejects_the_file(void);
+void test_stations_id_outside_the_rule_of_uslp14_rejects_the_file(void);
+void test_stations_repeated_name_rejects_the_file(void);
+void test_stations_empty_id_or_name_rejects_the_file(void);
+void test_stations_id_or_name_too_long_rejects_the_file(void);
+void test_stations_repeated_id_rejects_the_file(void);
+void test_stations_line_too_long_rejects_the_file(void);
+void test_stations_valid_lines_before_a_wrong_line_are_not_kept(void);
+void test_stations_null_arguments_return_0_and_free_stations_accepts_null(void);
+void test_stations_console_imports_and_lists_the_stations(void);
+void test_stations_console_refuses_an_empty_path_and_asks_again(void);
+void test_stations_console_new_file_replaces_the_loaded_stations(void);
+void test_stations_console_rejected_file_keeps_the_loaded_stations(void);
+void test_stations_console_shows_the_error_of_a_wrong_file(void);
+void test_stations_console_end_of_input_returns_0(void);
+void test_csv_split_cuts_the_line_at_each_separator(void);
+void test_csv_split_more_fields_than_the_maximum_returns_minus_1(void);
+void test_csv_split_empty_line_is_one_empty_field(void);
+void test_csv_strip_eol_removes_the_line_break(void);
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -253,6 +285,38 @@ int main(void)
     RUN_TEST(test_format_step_event_unknown_event);
     RUN_TEST(test_format_step_event_invalid_index_returns_0);
     RUN_TEST(test_free_step_event_tables_accepts_null);
+
+    // test_stations.c (USAC03)
+    RUN_TEST(test_stations_valid_file_loads_every_station);
+    RUN_TEST(test_stations_level_may_be_negative_or_a_decimal);
+    RUN_TEST(test_stations_name_is_cleaned_with_trim_string);
+    RUN_TEST(test_stations_crlf_lines_and_last_line_without_line_break_are_accepted);
+    RUN_TEST(test_stations_many_stations_grow_the_array);
+    RUN_TEST(test_stations_print_lists_every_station);
+    RUN_TEST(test_stations_wrong_header_rejects_the_file);
+    RUN_TEST(test_stations_missing_empty_or_header_only_file_is_rejected);
+    RUN_TEST(test_stations_wrong_number_of_fields_rejects_the_file);
+    RUN_TEST(test_stations_value_that_is_not_a_number_rejects_the_file);
+    RUN_TEST(test_stations_value_out_of_range_rejects_the_file);
+    RUN_TEST(test_stations_capacity_outside_the_rule_of_uslp14_rejects_the_file);
+    RUN_TEST(test_stations_id_outside_the_rule_of_uslp14_rejects_the_file);
+    RUN_TEST(test_stations_repeated_name_rejects_the_file);
+    RUN_TEST(test_stations_empty_id_or_name_rejects_the_file);
+    RUN_TEST(test_stations_id_or_name_too_long_rejects_the_file);
+    RUN_TEST(test_stations_repeated_id_rejects_the_file);
+    RUN_TEST(test_stations_line_too_long_rejects_the_file);
+    RUN_TEST(test_stations_valid_lines_before_a_wrong_line_are_not_kept);
+    RUN_TEST(test_stations_null_arguments_return_0_and_free_stations_accepts_null);
+    RUN_TEST(test_stations_console_imports_and_lists_the_stations);
+    RUN_TEST(test_stations_console_refuses_an_empty_path_and_asks_again);
+    RUN_TEST(test_stations_console_new_file_replaces_the_loaded_stations);
+    RUN_TEST(test_stations_console_rejected_file_keeps_the_loaded_stations);
+    RUN_TEST(test_stations_console_shows_the_error_of_a_wrong_file);
+    RUN_TEST(test_stations_console_end_of_input_returns_0);
+    RUN_TEST(test_csv_split_cuts_the_line_at_each_separator);
+    RUN_TEST(test_csv_split_more_fields_than_the_maximum_returns_minus_1);
+    RUN_TEST(test_csv_split_empty_line_is_one_empty_field);
+    RUN_TEST(test_csv_strip_eol_removes_the_line_break);
 
     return UNITY_END();
 }
