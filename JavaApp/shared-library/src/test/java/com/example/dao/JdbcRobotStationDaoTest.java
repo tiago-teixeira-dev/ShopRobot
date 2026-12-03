@@ -3,7 +3,6 @@ package com.example.dao;
 import com.example.domain.MallPlaceOption;
 import com.example.station.RobotStation;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -22,9 +21,8 @@ import static org.mockito.Mockito.*;
  * Tests {@link JdbcRobotStationDao} with the JDBC objects mocked by Mockito, so no database is
  * needed (USLP14, NFR08, NFR11).
  *
- * <p>Written first (TDD), before the DAO (#313).</p>
+ * <p>Written first (TDD) in #309, enabled with the DAO in #313.</p>
  */
-@Disabled("USLP14 in progress: enabled in #313")
 class JdbcRobotStationDaoTest {
 
     private Connection connection;
@@ -100,5 +98,17 @@ class JdbcRobotStationDaoTest {
 
         assertThrows(DaoException.class, () -> dao.save("S001", "Entrada Norte", 6, 10));
         assertThrows(DaoException.class, () -> dao.findAll());
+    }
+
+    @Test
+    @DisplayName("a rule of fn_save_robot_station that fails gives its own message, without ORA-")
+    void ruleOfTheFunctionKeepsItsMessage() throws SQLException {
+        when(statement.execute()).thenThrow(new SQLException(
+                "ORA-20010: The station S001 has 8 robots, more than 6 spots.\nORA-06512: at line 1",
+                "72000", 20010));
+
+        DaoException error = assertThrows(DaoException.class, () -> dao.save("S001", "Entrada Norte", 6, 10));
+
+        assertEquals("The station S001 has 8 robots, more than 6 spots.", error.getMessage());
     }
 }
