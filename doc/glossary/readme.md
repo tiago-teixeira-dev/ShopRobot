@@ -77,7 +77,7 @@ It is kept in sync with the [domain model](../domain-model/domain-model.svg): ev
 
 * **Robot Station**
   * **Also called:** Parking station
-  * **Definition:** The place of a shopping location where robots park when not in use. Robots charge their batteries there, and the station can also be used for maintenance. It has a capacity (the number of robots it can hold) and a control terminal for the maintenance operator. A level of the shopping location can have robot stations.
+  * **Definition:** The place of a shopping location where robots park when not in use. Robots charge their batteries there, and the station can also be used for maintenance. It has a capacity (the number of robots it can hold) and a control terminal for the maintenance operator. A level of the shopping location can have robot stations. Each station has an ID ("S" and three digits, for example S007), a unique name and an even capacity from 6 to 12 spots; it is registered near a place of the map, whose level and point it takes (USLP14).
 
 ### S - V
 

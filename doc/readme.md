@@ -71,6 +71,25 @@ NFR06 to NFR11 are the BDDAD work of Sprint 2 (the requirements are in [USBD01](
 
 ### 🏃 Sprint 3 Work Summary
 
+Each team member fills in their own row as their stories are done.
+
+**DEV**
+| Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Carlos Pires** | | | | | |
+| **Gonçalo Leite** | [USLP14](./USLP14/readme.md) | | | | |
+| **João Teixeira** | | | | | |
+| **Tiago Teixeira** | [USLP13](./USLP13/readme.md) | | | | |
+
+**QA**
+
+| Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Carlos Pires** | | | | | |
+| **Gonçalo Leite** | | | | | |
+| **João Teixeira** | [USLP13](./USLP13/qa-readme.md) | | | | |
+| **Tiago Teixeira** | [USLP14](./USLP14/qa-readme.md) | | | | |
+
 ## Generative AI Usage
 
 [AI usage log](./ai-usage-log.md) (project statement §3.6).

@@ -1,0 +1,95 @@
+@startuml
+title USLP14 - Register a robot station (back-office option 16)
+autonumber
+
+actor "Retailer Administrator" as A
+participant "BackOfficeConsoleUI" as BO
+participant "RobotStationUI" as UI
+participant "RobotStationService" as S
+participant "JdbcRobotStationDao" as SD
+participant "JdbcDeliverySpotDao\n(USLP13)" as PD
+database "Oracle XE" as DB
+
+A -> BO : option 16
+activate BO
+alt feature.registerStation = false or no database
+  BO --> A : "This feature is not available yet."
+else
+  BO -> UI : run()
+  activate UI
+
+  UI -> S : stations()
+  activate S
+  S -> SD : findAll()
+  activate SD
+  SD -> DB : fn_get_robot_stations()
+  DB --> SD : cursor (station + place, null place for stations.csv)
+  SD --> S : List<RobotStation>
+  deactivate SD
+  S --> UI : List<RobotStation>
+  deactivate S
+  UI --> A : "Robot stations:" and one line per station
+
+  UI -> S : suggestId()
+  S --> UI : "S007" (highest ID + 1)
+  UI --> A : "Station ID [S007]: "
+  A -> UI : ID (Enter = suggested)
+  UI -> S : checkId(id) (AC1, AC2)
+  opt the ID exists (forum 24/11)
+    UI --> A : "Station S005 exists (...): its data will be updated."
+  end
+  UI --> A : "Name: "
+  A -> UI : name
+  UI -> S : checkName(id, name) (AC1, unique name)
+
+  UI -> S : levels() (AC3)
+  S -> PD : findLevels()
+  PD -> DB : fn_get_levels()
+  DB --> PD : levels
+  PD --> S : List<Double>
+  S --> UI : List<Double>
+  UI --> A : "Levels: -1, 0, 1, ..."
+  A -> UI : level
+  UI -> S : placesOf(level) (AC3)
+  S -> PD : findPlacesByLevel(level)
+  PD -> DB : fn_get_places_by_level(level)
+  DB --> PD : places (no elevators, toilets, food court)
+  PD --> S : List<MallPlaceOption>
+  S --> UI : List<MallPlaceOption>
+  UI --> A : "1 - A Caldeira (amenity, cafe)", ...
+  A -> UI : place number
+
+  UI --> A : "Capacity (even number from 6 to 12): "
+  A -> UI : capacity
+  UI -> S : checkCapacity(capacity) (AC4)
+
+  UI -> S : register(id, name, capacity, place) (AC5)
+  activate S
+  S -> S : warning if another station is near the same place
+  S -> SD : save(id, name, capacity, place.areaId())
+  activate SD
+  SD -> DB : fn_save_robot_station(id, name, capacity, areaId)
+  alt saved (auto-commit in the DAO, no COMMIT in PL/SQL)
+    DB --> SD : 1 created / 0 updated
+    SD --> S : true / false
+    S --> UI : StationRegistration(station, created, warnings)
+    UI --> A : "Warning: ..." (if any)
+    UI --> A : "Station S007 registered: S007 Entrada Este | 8 spots | level 0, near ..."
+  else rule of the database (-20002 to -20010)
+    DB --> SD : SQLException (for example ORA-20010)
+    SD --> S : DaoException("The station S005 has 7 robots, more than 6 spots.")
+    S --> UI : DaoException
+    UI --> A : "Error: ..." and "Station not registered."
+  end
+  deactivate SD
+  deactivate S
+
+  note over UI, A
+    A wrong ID, name, level, place or capacity gives
+    an IllegalArgumentException: its message and
+    "Station not registered.", nothing is saved.
+  end note
+  deactivate UI
+end
+deactivate BO
+@enduml
