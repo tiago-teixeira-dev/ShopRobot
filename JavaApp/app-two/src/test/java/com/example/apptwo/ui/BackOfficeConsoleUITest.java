@@ -17,6 +17,7 @@ import com.example.domain.CatalogueProduct;
 import com.example.importer.ProductCatalogueImporter;
 import com.example.importer.ProductCatalogueReader;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -453,5 +454,31 @@ class BackOfficeConsoleUITest {
 
         assertTrue(output.contains("Imported 283 place(s) on 10 level(s)."), output);
         assertTrue(output.contains("Goodbye!"), output);
+    }
+
+    @Test
+    @Disabled("USLP14 in progress: enabled in #311")
+    @DisplayName("USLP14 - the menu shows option 16")
+    void menuShowsOption16() {
+        assertTrue(run("0\n").contains("16 - Register a robot station"));
+    }
+
+    @Test
+    @Disabled("USLP14 in progress: enabled in #311")
+    @DisplayName("USLP14 DoD - option 16 is hidden when the feature flag is off")
+    void option16HiddenByTheFlag() {
+        System.setProperty("feature.registerStation", "false");
+        try {
+            assertTrue(run("16\n0\n").contains("This feature is not available yet."));
+        } finally {
+            System.clearProperty("feature.registerStation");
+        }
+    }
+
+    @Test
+    @Disabled("USLP14 in progress: enabled in #311")
+    @DisplayName("USLP14 - without the station service (4-parameter constructor) option 16 is not available")
+    void option16NotAvailableWithoutService() {
+        assertTrue(run("16\n0\n").contains("This feature is not available yet."));
     }
 }
