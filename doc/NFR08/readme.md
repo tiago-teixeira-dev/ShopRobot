@@ -68,6 +68,8 @@ Copied from the "Done when" list of the parent issue.
   | `-20006` | The shop does not exist (`fn_save_product`, USLP09) |
   | `-20007` | The customer does not exist (`fn_add_to_cart`, USLP11) |
   | `-20008` | The product does not exist or is not available (`fn_add_to_cart`, USLP11) |
+  | `-20009` | The name is already used by another robot station (`fn_save_robot_station`, USLP14) |
+  | `-20010` | The capacity is smaller than the robots of the station, or the spots of all the stations would be fewer than the robots (`fn_save_robot_station`, USLP14) |
 
 * Files: one function per file in `database/functions/<function name>.sql`, all created by `database/04-functions.sql`; tests in `database/tests/`. Agreed in #212.
 
@@ -94,6 +96,8 @@ The names, the order of the parameters and the names of the columns must be exac
 | `fn_find_products` | `p_shop_id NUMBER`, `p_prefix VARCHAR2` | `SYS_REFCURSOR`: `product_id`, `name`; the available products whose name starts with the prefix (ignoring case and spaces), ordered by name; an empty prefix gives every product. `-20002` missing shop, `-20006` shop does not exist. | `JdbcProductDao.findProducts` (USLP11) |
 | `fn_get_product` | `p_shop_id NUMBER`, `p_product_id NUMBER` | `SYS_REFCURSOR`: `product_id`, `name`, `description`, `price`, `weight`, `volume`, `refrigerated`, `stock`; one row, or no row if the shop has no available product with that code. `-20002` missing value. | `JdbcProductDao.findProduct` (USLP11) |
 | `fn_add_to_cart` | `p_customer_id VARCHAR2`, `p_product_id NUMBER`, `p_quantity NUMBER` | `NUMBER`: quantity of the product now in the cart. Creates the cart on the first product and adds to the line of a product already in it; the stock is not changed. `-20002` missing value, `-20004` quantity not greater than 0 or more than the stock, `-20007` customer does not exist, `-20008` product does not exist or is not available. No commit. | `JdbcProductDao.addToCart` (USLP11) |
+| `fn_get_robot_stations` | — | `SYS_REFCURSOR`: `station_id`, `name`, `max_capacity`, `area_id`, `place_name`, `category`, `type`, `level_number`, `longitude`, `latitude`; ordered by `station_id`; the place columns are null for a station without a place. | `JdbcRobotStationDao.findAll` (USLP14) |
+| `fn_save_robot_station` | `p_station_id VARCHAR2`, `p_name VARCHAR2`, `p_capacity NUMBER`, `p_area_id NUMBER` | `NUMBER`: 1 if the station was created, 0 if the ID existed and its name, capacity and place were updated (the ID never changes). The level comes from the area. `-20002` missing value, `-20004` ID not S + 3 digits or capacity not even from 6 to 12, `-20003` place does not exist, has no point or is an elevator, toilets or the food court, `-20009` name of another station, `-20010` capacity below the robots of the station or total spots below total robots. No commit. | `JdbcRobotStationDao.save` (USLP14) |
 
 ### Java: the `PlsqlDao` helper
 

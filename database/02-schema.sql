@@ -249,8 +249,12 @@ CREATE TABLE ROBOT_STATION (
                                name VARCHAR2(50),
                                max_capacity NUMBER(4) NOT NULL CHECK (max_capacity > 0),
                                level_id NUMBER(10),
-                               pos_x NUMBER(10,2) NOT NULL,
-                               pos_y NUMBER(10,2) NOT NULL,
+                               -- USLP14: pos_x and pos_y are the local referential of stations.csv (Sprint 1);
+                               -- a station registered in USLP14 has none and is located by its place (area_id)
+                               pos_x NUMBER(10,2),
+                               pos_y NUMBER(10,2),
+                               -- USLP14: the place of the mall the station is near; its point and level locate it
+                               area_id NUMBER(10),
                                PRIMARY KEY (station_id)
 );
 
@@ -377,6 +381,9 @@ ALTER TABLE STOP ADD CONSTRAINT FK_STOP_AREA
 
 ALTER TABLE ROBOT_STATION ADD CONSTRAINT FK_ROBOT_STATION_SHOPPING_LEVEL
     FOREIGN KEY (level_id) REFERENCES SHOPPING_LEVEL (level_id);
+
+ALTER TABLE ROBOT_STATION ADD CONSTRAINT FK_ROBOT_STATION_AREA
+    FOREIGN KEY (area_id) REFERENCES AREA (area_id);
 
 ALTER TABLE ROBOT ADD CONSTRAINT FK_ROBOT_ROBOT_STATION
     FOREIGN KEY (station_id) REFERENCES ROBOT_STATION (station_id);

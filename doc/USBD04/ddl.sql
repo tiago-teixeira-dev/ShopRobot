@@ -18,7 +18,7 @@ CREATE TABLE CUSTOMER_ORDER (order_id varchar2(10) NOT NULL, created_at timestam
 CREATE TABLE SUB_ORDER (sub_order_id number(10) GENERATED AS IDENTITY, refrigerated number(1) NOT NULL CHECK(refrigerated IN (0,1)), order_id varchar2(10) NOT NULL, robot_id varchar2(5), PRIMARY KEY (sub_order_id));
 CREATE TABLE ORDER_ITEM (order_item_id number(10) GENERATED AS IDENTITY, quantity number(5) NOT NULL CHECK(quantity > 0), unit_price number(10, 2) NOT NULL CHECK(unit_price >= 0), sub_order_id number(10), order_id varchar2(10) NOT NULL, product_id number(10) NOT NULL, PRIMARY KEY (order_item_id));
 CREATE TABLE STOP (stop_id number(10) GENERATED AS IDENTITY, sequence_number number(3) NOT NULL CHECK(sequence_number > 0), estimated_arrival timestamp(0), sub_order_id number(10) NOT NULL, area_id number(10) NOT NULL, PRIMARY KEY (stop_id));
-CREATE TABLE ROBOT_STATION (station_id varchar2(5) NOT NULL, name varchar2(50), max_capacity number(4) NOT NULL CHECK(max_capacity > 0), level_id number(10), pos_x number(10, 2) NOT NULL, pos_y number(10, 2) NOT NULL, PRIMARY KEY (station_id));
+CREATE TABLE ROBOT_STATION (station_id varchar2(5) NOT NULL, name varchar2(50), max_capacity number(4) NOT NULL CHECK(max_capacity > 0), level_id number(10), pos_x number(10, 2), pos_y number(10, 2), area_id number(10), PRIMARY KEY (station_id));
 CREATE TABLE ROBOT (robot_id varchar2(5) NOT NULL, name varchar2(50), max_volume number(10, 3) NOT NULL CHECK(max_volume > 0), max_weight number(10, 3) NOT NULL CHECK(max_weight > 0), refrigerated number(1) NOT NULL CHECK(refrigerated IN (0,1)), battery_level number(5, 2) NOT NULL CHECK(battery_level BETWEEN 0 AND 100), robot_state varchar2(20) NOT NULL CHECK(robot_state IN ('READY','BUSY','CHARGING','MAINTENANCE')), station_id varchar2(5), PRIMARY KEY (robot_id));
 CREATE TABLE STATION_MOVEMENT (movement_id number(10) GENERATED AS IDENTITY, movement_type varchar2(10) NOT NULL CHECK(movement_type IN ('ENTRY','EXIT')), scheduled_time timestamp(0) NOT NULL, actual_time timestamp(0), robot_id varchar2(5) NOT NULL, station_id varchar2(5) NOT NULL, PRIMARY KEY (movement_id));
 CREATE UNIQUE INDEX SHOPPING_LEVEL ON SHOPPING_LEVEL (location_id, level_number);
@@ -52,6 +52,7 @@ ALTER TABLE ORDER_ITEM ADD CONSTRAINT FK_ORDER_ITEM_PRODUCT FOREIGN KEY (product
 ALTER TABLE STOP ADD CONSTRAINT FK_STOP_SUB_ORDER FOREIGN KEY (sub_order_id) REFERENCES SUB_ORDER (sub_order_id);
 ALTER TABLE STOP ADD CONSTRAINT FK_STOP_AREA FOREIGN KEY (area_id) REFERENCES AREA (area_id);
 ALTER TABLE ROBOT_STATION ADD CONSTRAINT FK_ROBOT_STATION_SHOPPING_LEVEL FOREIGN KEY (level_id) REFERENCES SHOPPING_LEVEL (level_id);
+ALTER TABLE ROBOT_STATION ADD CONSTRAINT FK_ROBOT_STATION_AREA FOREIGN KEY (area_id) REFERENCES AREA (area_id);
 ALTER TABLE ROBOT ADD CONSTRAINT FK_ROBOT_ROBOT_STATION FOREIGN KEY (station_id) REFERENCES ROBOT_STATION (station_id);
 ALTER TABLE SUB_ORDER ADD CONSTRAINT FK_SUB_ORDER_ROBOT FOREIGN KEY (robot_id) REFERENCES ROBOT (robot_id);
 ALTER TABLE STATION_MOVEMENT ADD CONSTRAINT FK_STATION_MOVEMENT_ROBOT FOREIGN KEY (robot_id) REFERENCES ROBOT (robot_id);

@@ -162,7 +162,7 @@ Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, 
 | SUB_ORDER | sub_order_id | order_id, robot_id (optional) | |
 | ORDER_ITEM | order_item_id | order_id, product_id, sub_order_id (optional) | (order_id, product_id) |
 | STOP | stop_id | sub_order_id, area_id | (sub_order_id, sequence_number) |
-| ROBOT_STATION | station_id | level_id | |
+| ROBOT_STATION | station_id | level_id, area_id (optional) | |
 | ROBOT | robot_id | station_id (optional) | |
 | STATION_MOVEMENT | movement_id | robot_id, station_id | |
 
@@ -190,11 +190,11 @@ Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, 
 ### Other
 * **Composite UNIQUE** to keep the natural identity (see the table above).
 * **One cart per customer:** `UNIQUE` on `SHOPPING_CART.customer_id`.
-* **Optional links accept null:** `AREA.elevator_id`, `AREA.shop_id`, `SUB_ORDER.robot_id`, `ORDER_ITEM.sub_order_id` and `ROBOT.station_id` (a robot in use is not in a station).
+* **Optional links accept null:** `AREA.elevator_id`, `AREA.shop_id`, `SUB_ORDER.robot_id`, `ORDER_ITEM.sub_order_id`, `ROBOT.station_id` (a robot in use is not in a station) and `ROBOT_STATION.area_id` (the stations of `stations.csv` have no place until USLP14 gives them one).
 
 ### Rules the database does not check by itself
 To be done in PL/SQL (NFR02) or with triggers:
-* The robots parked in a station do not exceed its `capacity`.
+* The robots parked in a station do not exceed its `capacity` (checked by `fn_save_robot_station` when the capacity changes, USLP14).
 * Customer parking levels have no robot station.
 * The areas of an elevator are on different levels, and an elevator has at least 2 areas.
 * Only an area of the category `shop` can have a shop, and each shop has at least one area.
@@ -215,6 +215,12 @@ In Sprint 2 the model is created in a local Oracle XE by [`database/02-schema.sq
 | AREA | New columns `latitude NUMBER(10,7)` (between -90 and 90) and `longitude NUMBER(10,7)` (between -180 and 180), optional (null for the areas of USLP06) | Location of every area simplified to its point on surface, a point inside the area | [USLP07](../USLP07/readme.md), issue #124 | Done in `02-schema.sql` and `ddl.sql`; ER diagram still to update |
 | SHOPPING_LEVEL | No change: `level_number` is already `NUMBER(4,2)` | Decimal levels such as 0.5 and 1.5 | USLP07 | Done |
 | CUSTOMER | No change: first and last name saved together in `name`; `email` already unique | Registration and identification by email | [USLP10](../USLP10/readme.md) (D3, D4) | Done |
+
+## Sprint 3 changes (NFR07)
+
+| Table | Change | Reason | Source | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| ROBOT_STATION | New column `area_id NUMBER(10)`, optional, with the foreign key `FK_ROBOT_STATION_AREA` to AREA; `pos_x` and `pos_y` now optional | A station is registered near a place of the map, chosen as in USLP13 (level, then place); its point and level come from that area. The stations of `stations.csv` keep their `pos_x` and `pos_y` (another referential, forum 25/11) and get a place when updated | [USLP14](../USLP14/readme.md), issue #312; contract of [USLP17](../USLP17/readme.md) | Done in `02-schema.sql` and `ddl.sql`; ER diagram still to update |
 
 ---
 
