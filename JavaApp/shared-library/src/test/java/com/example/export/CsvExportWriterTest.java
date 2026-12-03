@@ -56,7 +56,7 @@ class CsvExportWriterTest {
                         LocalDateTime.of(2026, 12, 5, 14, 9)),
                 new ExportStop("O0012", 31, 3, "elevator", "elevator -2", 1, -8.6547, 41.1812,
                         LocalDateTime.of(2026, 12, 5, 14, 14)),
-                new ExportStop("O0012", 31, 4, "com/example/delivery", "FNAC", 0, -8.6548434, 41.181305, DELIVERY)), out);
+                new ExportStop("O0012", 31, 4, "delivery", "FNAC", 0, -8.6548434, 41.181305, DELIVERY)), out);
 
         assertEquals("order_id;sub_order_id;stop_order;location_type;location_name;level;longitude;latitude;expected_time\n"
                         + "O0012;31;1;shop;Continente;0;-8.65512340;41.18101230;2026-12-05 13:52\n"

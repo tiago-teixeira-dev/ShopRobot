@@ -117,7 +117,7 @@ class JdbcOrderExportDaoTest {
         when(resultSet.getString("order_id")).thenReturn("O0012");
         when(resultSet.getInt("sub_order_id")).thenReturn(31);
         when(resultSet.getInt("stop_order")).thenReturn(1);
-        when(resultSet.getString("location_type")).thenReturn("com/example/delivery");
+        when(resultSet.getString("location_type")).thenReturn("delivery");
         when(resultSet.getString("location_name")).thenReturn("FNAC");
         when(resultSet.getDouble("level_number")).thenReturn(0.0);
         when(resultSet.getDouble("longitude")).thenReturn(-8.6548434);
@@ -127,7 +127,7 @@ class JdbcOrderExportDaoTest {
         List<ExportStop> rows = dao.findStops(range);
 
         verify(connection).prepareCall("{? = call fn_get_export_stops(?, ?)}");
-        assertEquals(List.of(new ExportStop("O0012", 31, 1, "com/example/delivery", "FNAC", 0.0, -8.6548434, 41.181305,
+        assertEquals(List.of(new ExportStop("O0012", 31, 1, "delivery", "FNAC", 0.0, -8.6548434, 41.181305,
                 DELIVERY)), rows);
     }
 
