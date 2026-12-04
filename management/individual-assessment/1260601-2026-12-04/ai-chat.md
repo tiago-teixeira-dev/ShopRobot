@@ -1,3 +1,14 @@
+## Nota sobre o uso de IA
+
+Nesta sessão usei duas ferramentas de IA (Claude, Anthropic):
+
+1. **Claude Code** (conversa abaixo): propôs e escreveu o código das sub-issues #381 e #382 e a atualização do readme, sempre com a minha autorização antes de alterar o repositório.
+2. **Claude (chat)**: ajudou-me a rever mais depressa as propostas de código da primeira sessão e a formular algumas das minhas perguntas e respostas.
+
+As decisões finais foram minhas, e revi e testei o código antes de cada commit.
+
+---
+
 repo
 Folder
 
