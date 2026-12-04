@@ -1,0 +1,39 @@
+@startuml
+title USLP15 - Import the robot fleet with its stations from robots.csv
+
+actor "Retailer Administrator" as RA
+participant "RobotImportUI" as RUI
+participant "RobotCsvReader" as CSV
+participant "JdbcRobotStationDao" as SDAO
+participant "JdbcRobotDao" as DAO
+database "Oracle XE" as DB
+
+RA -> RUI : option 7, file path
+RUI -> CSV : read(file)
+CSV --> RUI : robots with station, ignored, errors
+RUI -> SDAO : findAll()
+SDAO -> DB : fn_get_robot_stations()
+DB --> SDAO : registered stations
+SDAO --> RUI : stations
+loop for each robot within 30 kg and 80 l
+  alt station not registered
+    RUI -> RUI : add error "station Sxxx is not registered"
+  else station registered
+    RUI -> DAO : save(robot)
+    DAO -> DB : fn_import_robot(..., station_id)
+    alt station full (-20006) or other rule
+      DB --> DAO : ORA-200xx
+      DAO --> RUI : DaoException(rule message)
+      RUI -> RUI : add error
+    else saved
+      DB --> DAO : 1 (created) or 0 (updated)
+    end
+  end
+end
+RUI -> DAO : findFleet()
+DAO -> DB : fn_get_fleet_robots()
+DB --> DAO : robots with station_id
+DAO --> RUI : fleet
+RUI --> RA : imported robots, regular and refrigerated, by station
+RUI --> RA : problems found
+@enduml
