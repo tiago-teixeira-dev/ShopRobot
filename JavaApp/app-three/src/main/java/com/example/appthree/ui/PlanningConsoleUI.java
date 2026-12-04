@@ -32,6 +32,9 @@ public class PlanningConsoleUI {
     /** Feature flag of the loading of the navigation graph (USEI11). Enabled by default, like the other flags. */
     public static final String NAVIGATION_FLAG = "feature.navigationGraph";
 
+    /** Feature flag of the cable plan (USEI14). Enabled by default, like the other flags. */
+    public static final String CABLE_PLAN_FLAG = "feature.cablePlan";
+
     static final String INVALID_OPTION = "Invalid option! Please try again.";
     static final String NOT_AVAILABLE = "This feature is not available yet.";
     static final String GOODBYE = "Goodbye!";
@@ -39,9 +42,13 @@ public class PlanningConsoleUI {
     /** Folder of the three datasets: {@code small}, {@code medium} and {@code large}. */
     static final String DEFAULT_DATA_ROOT = "data/esinf";
 
+    /** File with the full cable plan of USEI14 (D7). */
+    static final String DEFAULT_CABLE_PLAN_FILE = "output/usei14-cable-plan.csv";
+
     private final BufferedReader in;
     private final PrintStream out;
     private final Path dataRoot;
+    private final Path cablePlanFile;
     private NavigationGraph navigationGraph;
 
     public PlanningConsoleUI(InputStream in, PrintStream out) {
@@ -49,9 +56,14 @@ public class PlanningConsoleUI {
     }
 
     public PlanningConsoleUI(InputStream in, PrintStream out, Path dataRoot) {
+        this(in, out, dataRoot, Path.of(DEFAULT_CABLE_PLAN_FILE));
+    }
+
+    public PlanningConsoleUI(InputStream in, PrintStream out, Path dataRoot, Path cablePlanFile) {
         this.in = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         this.out = out;
         this.dataRoot = dataRoot;
+        this.cablePlanFile = cablePlanFile;
     }
 
     /**
@@ -69,6 +81,7 @@ public class PlanningConsoleUI {
             out.println();
             out.println("=== Planning ===");
             out.println("1. Load the navigation graph");
+            out.println("2. Plan the cable infrastructure");
             out.println("0. Exit");
             out.print("Option: ");
             String option = readLine();
@@ -78,6 +91,7 @@ public class PlanningConsoleUI {
             }
             switch (option.trim()) {
                 case "1" -> loadNavigationGraph();
+                case "2" -> planCables();
                 default -> out.println(INVALID_OPTION);
             }
         }
@@ -121,6 +135,17 @@ public class PlanningConsoleUI {
         }
         navigationGraph = loaded;
         print(loaded, folder);
+    }
+
+    // ------------------------------------------------------------------ option 2
+
+    /** USEI14: the cable plan on the loaded graph, behind its feature flag (D8). */
+    private void planCables() {
+        if ("false".equalsIgnoreCase(System.getProperty(CABLE_PLAN_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new CablePlanUI(in, out, cablePlanFile).run(navigationGraph);
     }
 
     private void print(NavigationGraph nav, Path folder) {
