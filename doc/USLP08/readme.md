@@ -187,6 +187,14 @@ Both are also in the contract table of `doc/NFR08/readme.md`.
 
 ---
 
+## ⚠️ Known Limitations
+
+* **Replaced by [USLP15](../USLP15/readme.md) (Sprint 3):** the station is no longer ignored. Option 7 now imports each robot in its registered station, refuses a robot whose station is not registered or is full, and lists the robots by type and by station. AC2 ("Station ignored") and the edge case "Station that does not exist, or no station" above describe only the Sprint 2 behaviour.
+* The robots imported by this story have no station (`ROBOT.station_id` is `NULL`); importing the file again with USLP15 sets it.
+* `fn_import_robot` now has 8 parameters (the station). The 7-parameter contract above is the Sprint 2 one.
+
+---
+
 ## 🧪 Functional Tests / Validation
 
 | Scenario ID | Test Case / Steps | Expected Result |
