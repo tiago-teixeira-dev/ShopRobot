@@ -38,14 +38,25 @@ class RobotCsvReaderTest {
         assertEquals(2, result.ignored());
     }
 
+    // USLP15 AC3: the station of the file is kept (it replaces "ac2ImportsTheRobotWhateverItsStation" of USLP08)
     @Test
-    void ac2ImportsTheRobotWhateverItsStation() throws IOException {
-        RobotImportResult result = read(HEADER,
-                "R0002,25.0,80.0,false,72,READY,S999",
-                "R0007,25.0,80.0,true,47,CHARGING,");
+    void givenARobotWithAStation_whenReading_thenTheStationIsKept() throws IOException {
+        RobotImportResult result = read(HEADER, "R0002,25.0,80.0,false,72,READY, S005 ");
 
-        assertEquals(2, result.robots().size());
-        assertTrue(result.errors().isEmpty());
+        assertEquals("S005", result.robots().get(0).stationId());
+    }
+
+    // USLP15 AC6: the station is now required (it replaces the empty station accepted by USLP08)
+    @Test
+    void givenARobotWithoutStation_whenReading_thenTheLineIsAnError() throws IOException {
+        RobotImportResult result = read(HEADER,
+                "R0007,25.0,80.0,true,47,CHARGING,",
+                "R0002,25.0,80.0,false,72,READY,S005");
+
+        assertEquals(1, result.errors().size());
+        assertTrue(result.errors().get(0).startsWith("Line 2: "));
+        assertTrue(result.errors().get(0).contains("station_id"));
+        assertEquals(1, result.robots().size());
     }
 
     @Test
@@ -55,6 +66,13 @@ class RobotCsvReaderTest {
         FleetRobot robot = result.robots().get(0);
         assertEquals("ShopRobot 10", robot.name());
         assertTrue(robot.refrigerated());
+    }
+
+    @Test
+    void givenRobotIdR0002_whenReading_thenTheNameIsShopRobot2() throws IOException {
+        RobotImportResult result = read(HEADER, "R0002,25.0,80.0,false,72,READY,S005");
+
+        assertEquals("ShopRobot 2", result.robots().get(0).name());
     }
 
     @Test
