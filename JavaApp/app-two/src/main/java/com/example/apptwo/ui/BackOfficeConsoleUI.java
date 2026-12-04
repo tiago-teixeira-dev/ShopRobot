@@ -479,7 +479,8 @@ public class BackOfficeConsoleUI {
             return;
         }
         new RobotImportUI(in, out, new RobotCsvReader(),
-                new JdbcRobotDao(DatabaseConfig.getDataSource())).run();
+                new JdbcRobotDao(DatabaseConfig.getDataSource()),
+                new JdbcRobotStationDao(DatabaseConfig.getDataSource())).run();
     }
 
     /**

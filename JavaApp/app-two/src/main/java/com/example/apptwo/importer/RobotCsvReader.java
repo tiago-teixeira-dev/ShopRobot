@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Reads robots.csv for the initial fleet.
+ * Reads robots.csv for the initial fleet, with the station of each robot (USLP15).
  */
 public class RobotCsvReader {
 
@@ -80,9 +80,12 @@ public class RobotCsvReader {
             throw new IllegalArgumentException("invalid status '" + fields[5].trim() + "'.");
         }
 
-        // fields[6] is the station_id: ignored
+        String station = fields[6].trim();
+        if (station.isEmpty()) {
+            throw new IllegalArgumentException("station_id is required.");
+        }
         return new FleetRobot(id, FleetRobot.nameFor(id), maxWeight, maxVolume,
-                cooling.equals("true"), battery, state);
+                cooling.equals("true"), battery, state, station);
     }
 
     private static double positive(String value, String field) {
