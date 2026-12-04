@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -47,12 +48,45 @@ class JdbcRobotDaoTest {
 
         boolean created = dao.save(new FleetRobot("R0002", "ShopRobot 2", 25.0, 80.0, false, 72, "READY"));
 
-        verify(connection).prepareCall("{? = call fn_import_robot(?, ?, ?, ?, ?, ?, ?)}");
+        verify(connection).prepareCall("{? = call fn_import_robot(?, ?, ?, ?, ?, ?, ?, ?)}");
         verify(statement).setObject(2, "R0002");
         verify(statement).setObject(3, "ShopRobot 2");
         verify(statement).setObject(6, 0);
         verify(statement).setObject(8, "READY");
         assertTrue(created);
+    }
+
+    @Test
+    void givenARobotWithStation_whenSaving_thenPassesTheStationToTheFunction() throws SQLException {
+        when(statement.getInt(1)).thenReturn(0);
+
+        boolean created = dao.save(new FleetRobot("R0002", "ShopRobot 2", 25.0, 80.0, false, 72, "READY", "S005"));
+
+        verify(connection).prepareCall("{? = call fn_import_robot(?, ?, ?, ?, ?, ?, ?, ?)}");
+        verify(statement).setObject(9, "S005");
+        assertFalse(created);
+    }
+
+    @Test
+    void givenAFullStation_whenSaving_thenTheDaoThrowsTheRuleMessage() throws SQLException {
+        when(statement.execute()).thenThrow(new SQLException(
+                "ORA-20006: The station S003 is full.\nORA-06512: at line 1", "72000", 20006));
+
+        DaoException error = assertThrows(DaoException.class, () ->
+                dao.save(new FleetRobot("R0013", "ShopRobot 13", 25.0, 80.0, false, 78, "READY", "S003")));
+
+        assertEquals("The station S003 is full.", error.getMessage());
+    }
+
+    @Test
+    void givenAFleetRow_whenFindingTheFleet_thenTheStationIsRead() throws SQLException {
+        when(resultSet.next()).thenReturn(true, false);
+        when(resultSet.getString("robot_id")).thenReturn("R0007");
+        when(resultSet.getString("name")).thenReturn("ShopRobot 7");
+        when(resultSet.getString("robot_state")).thenReturn("CHARGING");
+        when(resultSet.getString("station_id")).thenReturn("S005");
+
+        assertEquals("S005", dao.findFleet().get(0).stationId());
     }
 
     @Test
