@@ -1,5 +1,6 @@
 package com.example.graph;
 
+import com.example.graph.map.MapGraph;
 import com.example.graph.matrix.MatrixGraph;
 
 import java.util.ArrayDeque;
@@ -52,6 +53,41 @@ public class Algorithms {
         }
 
         return parts;
+    }
+
+    /**
+     * Minimum spanning forest of an undirected graph with Kruskal's algorithm (USEI14): one minimum spanning tree
+     * per connected part, so a disconnected graph needs no extra work.
+     *
+     * <p>The edges are sorted with {@code ce} (smallest first) and each one is taken when it joins two vertices
+     * that are not connected yet; a {@link UnionFind} answers "connected yet?" in almost O(1). The undirected
+     * graph of the lessons keeps every edge in both directions: the second direction always finds its two
+     * vertices already joined, so it is never taken twice. Time O(E log E), memory O(V + E).</p>
+     *
+     * @param g  Graph instance, undirected; it is not changed
+     * @param ce comparator between elements of type E: smaller first. To get always the same forest when there
+     *           are ties, it must order every pair of different edges
+     * @return a new undirected graph with every vertex of g and only the edges of the forest
+     * @throws IllegalArgumentException if g is directed
+     */
+    public static <V, E> Graph<V, E> kruskal(Graph<V, E> g, Comparator<E> ce) {
+
+        if (g.isDirected())
+            throw new IllegalArgumentException("Kruskal needs an undirected graph");
+
+        Graph<V, E> forest = new MapGraph<>(false);
+        for (V vert : g.vertices())
+            forest.addVertex(vert);
+
+        List<Edge<V, E>> edges = new ArrayList<>(g.edges());
+        edges.sort((a, b) -> ce.compare(a.getWeight(), b.getWeight()));
+
+        UnionFind<V> joined = new UnionFind<>(g.vertices());
+        for (Edge<V, E> edge : edges) {
+            if (joined.union(edge.getVOrig(), edge.getVDest()))
+                forest.addEdge(edge.getVOrig(), edge.getVDest(), edge.getWeight());
+        }
+        return forest;
     }
 
     /** Performs breadth-first search of a Graph starting in a vertex
