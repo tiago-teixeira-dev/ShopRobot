@@ -5,35 +5,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Disjoint sets (Union-Find) over a fixed set of elements, with path compression and union by size (USEI14, D2).
- *
- * <p>Each element starts in a set of its own. {@link #union(Object, Object)} joins two sets and
- * {@link #find(Object)} gives the representative of the set of an element: two elements are in the same set when
- * they have the same representative. With both optimisations each operation is almost O(1)
- * (inverse Ackermann).</p>
- *
- * <p>Each set is a tree: every element points to a parent and the root is the representative. Union by size hangs
- * the smaller tree under the larger one, so a tree never grows taller than log2(n); path compression makes every
- * element on the way to the root point straight at it.</p>
- *
- * @param <V> type of the elements; they are used as map keys, so they need {@code equals} and {@code hashCode}
+ * Disjoint sets (Union-Find) with path compression and union by size, used by Kruskal (USEI14, D2).
  */
 public final class UnionFind<V> {
 
-    /** Parent of each element; a root is its own parent. */
     private final Map<V, V> parent = new HashMap<>();
-
-    /** Number of elements of each set, kept only for the roots. */
     private final Map<V, Integer> size = new HashMap<>();
-
-    /** Number of sets. */
     private int count;
 
-    /**
-     * Creates one set for each element. Repeated elements are counted once. O(n).
-     *
-     * @param elements the elements of the structure
-     */
     public UnionFind(Collection<V> elements) {
         for (V element : elements) {
             if (parent.putIfAbsent(element, element) == null) {
@@ -44,13 +23,8 @@ public final class UnionFind<V> {
     }
 
     /**
-     * The representative of the set of an element. Iterative, in two passes: the first one finds the root, the
-     * second one points every element of the path straight at it (path compression). No recursion, so no
-     * stack overflow however long the path is.
-     *
-     * @param element an element of the structure
-     * @return the representative of its set
-     * @throws IllegalArgumentException if the element is not in the structure
+     * Returns the representative (root) of the set of an element and points every element on the way straight at
+     * it (path compression), without recursion. Complexity: almost O(1) amortised (inverse Ackermann).
      */
     public V find(V element) {
         checkKnown(element);
@@ -70,13 +44,8 @@ public final class UnionFind<V> {
     }
 
     /**
-     * Joins the sets of two elements: the root of the smaller set goes under the root of the larger one
-     * (union by size).
-     *
-     * @param a an element of the structure
-     * @param b an element of the structure
-     * @return true if they were in different sets and were joined; false if they were already together
-     * @throws IllegalArgumentException if an element is not in the structure
+     * Joins the sets of two elements, hanging the smaller set under the larger one (union by size); returns false
+     * if they were already in the same set. Complexity: almost O(1) amortised (two finds).
      */
     public boolean union(V a, V b) {
         V rootA = find(a);
@@ -87,7 +56,7 @@ public final class UnionFind<V> {
         int sizeA = size.get(rootA);
         int sizeB = size.get(rootB);
         V big = sizeA >= sizeB ? rootA : rootB;
-        V small = big == rootA ? rootB : rootA; // same object chosen in the line above, not a value comparison
+        V small = big == rootA ? rootB : rootA;
         parent.put(small, big);
         size.put(big, sizeA + sizeB);
         size.remove(small);
@@ -95,12 +64,12 @@ public final class UnionFind<V> {
         return true;
     }
 
-    /** Number of sets. */
+    /** Returns the number of sets. Complexity: O(1). */
     public int count() {
         return count;
     }
 
-    /** Refuses an element that was not given to the constructor. */
+    /** Throws IllegalArgumentException if the element was not given to the constructor. Complexity: O(1). */
     private void checkKnown(V element) {
         if (!parent.containsKey(element)) {
             throw new IllegalArgumentException("Element not in the structure: " + element);

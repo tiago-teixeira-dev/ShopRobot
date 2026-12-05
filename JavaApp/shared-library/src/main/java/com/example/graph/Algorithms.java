@@ -56,19 +56,9 @@ public class Algorithms {
     }
 
     /**
-     * Minimum spanning forest of an undirected graph with Kruskal's algorithm (USEI14): one minimum spanning tree
-     * per connected part, so a disconnected graph needs no extra work.
-     *
-     * <p>The edges are sorted with {@code ce} (smallest first) and each one is taken when it joins two vertices
-     * that are not connected yet; a {@link UnionFind} answers "connected yet?" in almost O(1). The undirected
-     * graph of the lessons keeps every edge in both directions: the second direction always finds its two
-     * vertices already joined, so it is never taken twice. Time O(E log E), memory O(V + E).</p>
-     *
-     * @param g  Graph instance, undirected; it is not changed
-     * @param ce comparator between elements of type E: smaller first. To get always the same forest when there
-     *           are ties, it must order every pair of different edges
-     * @return a new undirected graph with every vertex of g and only the edges of the forest
-     * @throws IllegalArgumentException if g is directed
+     * Returns a new undirected graph with every vertex of g and only the edges of a minimum spanning forest
+     * (Kruskal with Union-Find, edges sorted by ce); refuses a directed graph and does not change g.
+     * Complexity: O(E log E).
      */
     public static <V, E> Graph<V, E> kruskal(Graph<V, E> g, Comparator<E> ce) {
 

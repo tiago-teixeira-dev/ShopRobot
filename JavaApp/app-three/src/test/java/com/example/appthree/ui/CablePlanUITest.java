@@ -36,7 +36,7 @@ class CablePlanUITest {
     @TempDir
     Path folder;
 
-    /** The small mall of the class comment, built by the reader of USEI11. */
+    /** Builds the small mall of the class comment with the reader of USEI11. Complexity: O(1). */
     private static NavigationGraph mall() throws Exception {
         List<String> spaces = new ArrayList<>(List.of("space_id,osm_id,name,type,level,area_m2,capacity_robots_per_min",
                 "S1,relation/1,Main street,corridor,0.0,100.0,15", "S2,relation/2,Shop,store,0.0,50.0,5",
@@ -56,7 +56,7 @@ class CablePlanUITest {
         return NavigationGraph.from(NavigationReader.read(spaces, vertices, edges, vertexSpaces, locations));
     }
 
-    /** Runs the option with the given answers and returns what was printed. */
+    /** Runs the option with the given answers and returns what was printed. Complexity: O(E log E). */
     private String run(NavigationGraph nav, String input, Path csv) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         new CablePlanUI(new BufferedReader(new StringReader(input)),

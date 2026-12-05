@@ -23,12 +23,12 @@ class CablePlanCsvWriterTest {
     @TempDir
     Path folder;
 
-    /** Segment between a and b inside the given spaces. */
+    /** Returns a segment between a and b inside the given spaces. Complexity: O(1). */
     private static NavEdge seg(int edgeId, int a, int b, double lengthM, String... spaces) {
         return new NavEdge(edgeId, a, b, lengthM, EdgeKind.INSIDE_SPACE, List.of(spaces));
     }
 
-    /** Undirected lesson graph with the given vertices and segments. */
+    /** Builds an undirected lesson graph with the given vertices and segments. Complexity: O(V + E). */
     private static Graph<NavVertex, NavEdge> graph(List<Integer> vertices, List<NavEdge> segments) {
         Graph<NavVertex, NavEdge> g = new MapGraph<>(false);
         for (int id : vertices) {

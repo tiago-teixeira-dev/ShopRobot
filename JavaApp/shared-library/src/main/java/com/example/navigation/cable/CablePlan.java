@@ -7,13 +7,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Cable plan of USEI14: a minimum spanning forest of the navigation graph, one tree per connected part.
- *
- * <p>Only the parts are stored; the number of parts, the chosen segments and the total length are worked out
- * from them, so they can never disagree with each other.</p>
- *
- * @param parts the connected parts, numbered like USEI11: most vertices first, then most connections,
- *              then the smallest vertex id
+ * Cable plan of USEI14: one minimum spanning tree per connected part, numbered like USEI11.
  */
 public record CablePlan(List<CablePart> parts) {
 
@@ -21,12 +15,12 @@ public record CablePlan(List<CablePart> parts) {
         parts = List.copyOf(parts);
     }
 
-    /** Number of connected parts of the graph (AC3). */
+    /** Returns the number of connected parts (AC3). Complexity: O(1). */
     public int numberOfParts() {
         return parts.size();
     }
 
-    /** Every chosen segment, part after part (AC4). */
+    /** Returns every chosen segment, part after part (AC4). Complexity: O(V). */
     public List<NavEdge> segments() {
         List<NavEdge> all = new ArrayList<>();
         for (CablePart part : parts) {
@@ -35,7 +29,7 @@ public record CablePlan(List<CablePart> parts) {
         return Collections.unmodifiableList(all);
     }
 
-    /** Total length of cable, in metres (AC4). */
+    /** Returns the total length of cable in metres (AC4). Complexity: O(V). */
     public double totalLengthM() {
         double total = 0;
         for (CablePart part : parts) {

@@ -32,7 +32,6 @@ public class PlanningConsoleUI {
     /** Feature flag of the loading of the navigation graph (USEI11). Enabled by default, like the other flags. */
     public static final String NAVIGATION_FLAG = "feature.navigationGraph";
 
-    /** Feature flag of the cable plan (USEI14). Enabled by default, like the other flags. */
     public static final String CABLE_PLAN_FLAG = "feature.cablePlan";
 
     static final String INVALID_OPTION = "Invalid option! Please try again.";
@@ -42,7 +41,6 @@ public class PlanningConsoleUI {
     /** Folder of the three datasets: {@code small}, {@code medium} and {@code large}. */
     static final String DEFAULT_DATA_ROOT = "data/esinf";
 
-    /** File with the full cable plan of USEI14 (D7). */
     static final String DEFAULT_CABLE_PLAN_FILE = "output/usei14-cable-plan.csv";
 
     private final BufferedReader in;
@@ -139,7 +137,10 @@ public class PlanningConsoleUI {
 
     // ------------------------------------------------------------------ option 2
 
-    /** USEI14: the cable plan on the loaded graph, behind its feature flag (D8). */
+    /**
+     * Runs the cable plan of USEI14 on the loaded graph, unless its feature flag is off.
+     * Complexity: O(E log E + V log V).
+     */
     private void planCables() {
         if ("false".equalsIgnoreCase(System.getProperty(CABLE_PLAN_FLAG, "true"))) {
             out.println(NOT_AVAILABLE);

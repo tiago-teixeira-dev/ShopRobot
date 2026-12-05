@@ -6,10 +6,7 @@ import com.example.navigation.NavVertex;
 import java.util.List;
 
 /**
- * One connected part of the navigation graph with its cable (USEI14, AC3): a minimum spanning tree of the part.
- *
- * @param vertices the vertices of the part, ordered by id
- * @param segments the chosen segments of the part, in the order Kruskal took them (shortest first)
+ * One connected part of the navigation graph with its minimum spanning tree (USEI14, AC3).
  */
 public record CablePart(List<NavVertex> vertices, List<NavEdge> segments) {
 
@@ -18,7 +15,7 @@ public record CablePart(List<NavVertex> vertices, List<NavEdge> segments) {
         segments = List.copyOf(segments);
     }
 
-    /** Length of cable of the part, in metres: the sum of the lengths of its segments (0 for a lone vertex). */
+    /** Returns the length of cable of the part in metres (0 for a lone vertex). Complexity: O(s), s segments. */
     public double lengthM() {
         double total = 0;
         for (NavEdge segment : segments) {

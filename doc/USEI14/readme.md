@@ -4,7 +4,7 @@
 - **Story Points:** M (6.5 h: DEV 5.5 h + QA 1 h)
 - **Sub-issues:** #381 to #386 (#386 is the QA, by Gonçalo Leite)
 - **Module / Component:** `ESINF` / `shared-library` (`com.example.graph`: `Algorithms.kruskal`, `UnionFind`; `com.example.navigation.cable`), `app-three` (Planning application, option 2)
-- **Status:** In progress (#381 and #382 done)
+- **Status:** In progress (#381 to #384 done)
 
 ---
 
@@ -234,15 +234,27 @@ V = vertices, E = segments of the graph, P = parts.
 
 ### Empirical study (§7.2.3.1)
 
-Measured with `CablePlannerBenchmark`: warm-up runs, then the mean of 10 runs (`System.nanoTime`); memory = used heap (`totalMemory − freeMemory`) after `System.gc()`, before and after the plan. Both graphs of A1.
+Measured with `CablePlannerBenchmark` (`shared-library`, `src/test`; not a JUnit test). Each dataset is loaded once; then only `CablePlanner.plan` is timed: 3 warm-up runs, then the **mean of 10 runs** (`System.nanoTime`). Memory kept = used heap after `System.gc()` with the plan alive minus without it. Memory allocated = bytes allocated by one plan while it runs (`ThreadMXBean`), released when the plan is ready. Both graphs of A1.
 
-| Dataset | V (vertices) | E (segments) | Parts | Time (ms) | Memory (MB) | Time / (E log₂ E) |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Small (10 m) | | | | | | |
-| Medium (5 m) | | | | | | |
-| Large (2 m) | | | | | | |
+```
+java -cp shared-library/target/classes;shared-library/target/test-classes com.example.navigation.cable.CablePlannerBenchmark data/esinf 10
+```
 
-The last column should stay nearly constant if the time grows as O(E log E). Conclusion: to be written after the measurements (#384).
+Machine: JDK 21.0.13, 2 processors, max heap 1.5 GB (Linux).
+
+| Dataset | Graph | V (vertices) | E (segments) | Parts | Chosen | Total (m) | Time (ms) | Memory kept (MB) | Memory allocated (MB) | Time / (E log₂ E) (ns) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Small | reference | 5 360 | 13 453 | 1 | 5 359 | 16 422.70 | 19.6 | 0.0 | 4.8 | 106.0 |
+| Small | original | 5 854 | 14 501 | 18 | 5 836 | 18 299.24 | 18.9 | 0.0 | 4.9 | 94.1 |
+| Medium | reference | 10 179 | 27 474 | 1 | 10 178 | 24 990.95 | 36.2 | 0.1 | 8.7 | 89.3 |
+| Medium | original | 11 180 | 29 871 | 18 | 11 162 | 27 935.45 | 37.7 | 0.1 | 9.5 | 85.0 |
+| Large | reference | 36 377 | 104 897 | 1 | 36 376 | 53 659.31 | 124.9 | 0.3 | 31.7 | 71.4 |
+| Large | original | 40 238 | 115 353 | 18 | 40 220 | 59 898.47 | 168.7 | 0.3 | 34.7 | 87.0 |
+
+- **Correctness check:** in every line, chosen segments = V − parts (D3), and the original graph has the 18 parts of USEI11.
+- **Time:** from Small to Large the segments grow about 7.8 times and the time about 6.4 to 8.9 times. The last column stays in the same range (about 70 to 106 ns), with no growing trend, which agrees with O(E log E): the sort of the segments dominates. The small differences come from the JVM (JIT, garbage collector), not from the algorithm.
+- **Memory:** the plan itself keeps almost nothing (0.3 MB in the Large dataset), because it only points to vertices and segments that already exist in the graph. While it runs, it allocates memory that grows linearly with V + E (about 0.3 KB per segment: the sorted list of the 2E edges, the Union-Find maps and the forest graph), O(V + E) as expected.
+- **Even the Large dataset takes less than 0.2 s**, so the option answers at once in the Planning application.
 
 ---
 
@@ -296,7 +308,7 @@ To be added with the code (`sequence-diagram.puml` + `sequence-diagram.svg`, #38
 - [ ] Unfinished code behind a feature flag, no failing tests in `main` (D8)
 - [x] Graph built with the classes of the ESINF lessons (§7.2.3.3)
 - [ ] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
-- [ ] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
+- [x] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
 - [ ] `doc/USEI14/qa-readme.md` complete
 - [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [ ] Available from the Planning application menu

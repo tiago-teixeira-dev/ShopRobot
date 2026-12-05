@@ -16,11 +16,7 @@ import java.nio.file.Path;
 import java.util.Locale;
 
 /**
- * Option of the Planning application for USEI14: the cable infrastructure with the least total length.
- *
- * <p>Asks which graph to use (A1), prints the summary (AC3, AC4), saves the full plan in a CSV file and, if the
- * System Planner answers {@code y}, prints every chosen segment (D7). Input and output are injected so that it
- * can be tested without a keyboard.</p>
+ * Option 2 of the Planning application (USEI14): the cable infrastructure with the least total length.
  */
 public class CablePlanUI {
 
@@ -37,9 +33,8 @@ public class CablePlanUI {
     }
 
     /**
-     * Runs the option on the loaded navigation graph (AC1).
-     *
-     * @param nav the graph loaded by option 1, or null if none was loaded yet (D10)
+     * Asks the graph (reference or original), prints the summary, saves the CSV and, on y, prints every chosen
+     * segment; with no graph loaded it asks to load it first. Complexity: O(E log E + V log V) (the plan).
      */
     public void run(NavigationGraph nav) {
         if (nav == null) {
@@ -73,7 +68,10 @@ public class CablePlanUI {
         }
     }
 
-    /** Summary of the plan: segments chosen, parts, total length and the length of each part (AC3, AC4). */
+    /**
+     * Prints the segments chosen, the number of parts, the total length and the length of each part.
+     * Complexity: O(V).
+     */
     private void printSummary(CablePlan plan, String graphName, int segmentsInGraph) {
         out.println("Cable plan (" + graphName + ")");
         out.println("Segments chosen: " + plan.segments().size() + " of " + segmentsInGraph);
@@ -86,7 +84,7 @@ public class CablePlanUI {
         }
     }
 
-    /** Saves the full plan in the CSV file (D7); a failure is reported and the option goes on. */
+    /** Saves the plan in the CSV file and reports an error without stopping if it cannot. Complexity: O(V). */
     private void save(CablePlan plan) {
         try {
             CablePlanCsvWriter.write(plan, csvFile);
@@ -96,7 +94,7 @@ public class CablePlanUI {
         }
     }
 
-    /** Every chosen segment with its part, its two vertices, its length and its spaces (AC4). */
+    /** Prints every chosen segment with its part, vertices, length and spaces. Complexity: O(V). */
     private void printSegments(CablePlan plan) {
         for (int i = 0; i < plan.parts().size(); i++) {
             for (NavEdge segment : plan.parts().get(i).segments()) {
@@ -107,7 +105,7 @@ public class CablePlanUI {
         }
     }
 
-    /** Next line of the input, or null when the input ends. */
+    /** Returns the next line of the input, or null when it ends. Complexity: O(1). */
     private String readLine() {
         try {
             return in.readLine();

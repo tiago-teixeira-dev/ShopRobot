@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /** USEI14 (#382): Kruskal's algorithm in the algorithms of the lessons, on a generic graph. */
 class KruskalTest {
 
-    /** Undirected graph with three parts: A, B, C, D (with cycles), E-F, and G alone. */
+    /** Builds an undirected graph with three parts: A-B-C-D (with cycles), E-F and G alone. Complexity: O(1). */
     private static Graph<String, Integer> graphWithThreeParts() {
         Graph<String, Integer> g = new MapGraph<>(false);
         g.addEdge("A", "C", 1);
@@ -30,7 +30,7 @@ class KruskalTest {
         return g;
     }
 
-    /** Sum of the weights of an undirected graph, each edge counted once (the graph keeps both directions). */
+    /** Sums the weights of an undirected graph, each edge once. Complexity: O(E). */
     private static int totalWeight(Graph<String, Integer> g) {
         int total = 0;
         for (Edge<String, Integer> edge : g.edges()) {
@@ -39,7 +39,7 @@ class KruskalTest {
         return total / 2;
     }
 
-    /** The parts of a graph as sets of vertices, so the order does not matter. */
+    /** Returns the parts of a graph as sets of vertices, so the order does not matter. Complexity: O(V + E). */
     private static Set<Set<String>> partsOf(Graph<String, Integer> g) {
         Set<Set<String>> sets = new HashSet<>();
         for (List<String> part : Algorithms.connectedComponents(g)) {

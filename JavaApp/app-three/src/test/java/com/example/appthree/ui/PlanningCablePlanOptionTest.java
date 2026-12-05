@@ -28,7 +28,7 @@ class PlanningCablePlanOptionTest {
         System.clearProperty(PlanningConsoleUI.CABLE_PLAN_FLAG);
     }
 
-    /** Runs the menu with the given input and returns what was printed. */
+    /** Runs the menu with the given input and returns what was printed. Complexity: O(E log E) per plan. */
     private String run(String input, Path csv) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         new PlanningConsoleUI(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)),

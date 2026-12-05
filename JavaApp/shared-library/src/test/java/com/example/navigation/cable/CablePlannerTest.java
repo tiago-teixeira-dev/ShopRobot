@@ -39,24 +39,22 @@ class CablePlannerTest {
 
     private static final double DELTA = 1e-9;
 
-    // ---------------------------------------------------------------- helpers
-
-    /** Vertex with the given id, on level 0. */
+    /** Returns the vertex with the given id, on level 0. Complexity: O(1). */
     private static NavVertex v(int id) {
         return NavVertex.of(id, 0);
     }
 
-    /** Segment with its ends in the order USEI11 gives them (smaller id first), inside space S1. */
+    /** Returns a segment with the smaller id first, as USEI11 gives it, inside space S1. Complexity: O(1). */
     private static NavEdge seg(int edgeId, int a, int b, double lengthM) {
         return new NavEdge(edgeId, Math.min(a, b), Math.max(a, b), lengthM, EdgeKind.INSIDE_SPACE, List.of("S1"));
     }
 
-    /** Segment with its ends exactly as given, even the larger id first (NavEdge does not check the order). */
+    /** Returns a segment with its ends exactly as given, even the larger id first. Complexity: O(1). */
     private static NavEdge segAsGiven(int edgeId, int a, int b, double lengthM) {
         return new NavEdge(edgeId, a, b, lengthM, EdgeKind.INSIDE_SPACE, List.of("S1"));
     }
 
-    /** Undirected lesson graph (MapGraph) with the given vertices and segments. */
+    /** Builds an undirected lesson graph with the given vertices and segments. Complexity: O(V + E). */
     private static Graph<NavVertex, NavEdge> graph(List<Integer> vertices, List<NavEdge> segments) {
         Graph<NavVertex, NavEdge> g = new MapGraph<>(false);
         for (int id : vertices) {
@@ -68,14 +66,14 @@ class CablePlannerTest {
         return g;
     }
 
-    /** The example of the readme (see the class comment): 3 parts, 11 m. */
+    /** Builds the example of the readme (class comment): 3 parts, 11 m. Complexity: O(1). */
     private static Graph<NavVertex, NavEdge> readmeExample() {
         return graph(List.of(1, 2, 3, 4, 5, 6, 7), List.of(
                 seg(10, 1, 3, 1.0), seg(11, 2, 3, 2.0), seg(12, 1, 2, 4.0),
                 seg(13, 2, 4, 5.0), seg(14, 3, 4, 8.0), seg(15, 5, 6, 3.0)));
     }
 
-    /** 4 x 4 grid: vertex r*4 + c + 1, with horizontal and vertical segments of different lengths. */
+    /** Builds a connected 4 x 4 grid with segments of different lengths. Complexity: O(1). */
     private static Graph<NavVertex, NavEdge> grid() {
         List<Integer> vertices = new ArrayList<>();
         List<NavEdge> segments = new ArrayList<>();
@@ -95,17 +93,17 @@ class CablePlannerTest {
         return graph(vertices, segments);
     }
 
-    /** The edge ids of the segments, in their order. */
+    /** Returns the edge ids of the segments, in their order. Complexity: O(n). */
     private static List<Integer> edgeIds(List<NavEdge> segments) {
         return segments.stream().map(NavEdge::edgeId).toList();
     }
 
-    /** The ids of the vertices, in their order. */
+    /** Returns the ids of the vertices, in their order. Complexity: O(n). */
     private static List<Integer> vertexIds(List<NavVertex> vertices) {
         return vertices.stream().map(NavVertex::id).toList();
     }
 
-    /** True when the segments of the part reach every vertex of the part (breadth-first over the segments only). */
+    /** Checks with a breadth-first search that the segments of a part reach all its vertices. Complexity: O(V + E). */
     private static boolean joinsEveryVertex(CablePart part) {
         if (part.vertices().isEmpty()) {
             return true;
@@ -128,13 +126,12 @@ class CablePlannerTest {
         return seen.equals(new HashSet<>(vertexIds(part.vertices())));
     }
 
-    /** Smallest total length that keeps every part of vertices 1..n joined, trying every subset of segments. */
+    /** Finds the true minimum total length by trying every subset of segments. Complexity: O(2^m x m). */
     private static double bruteForceMinimum(int n, List<NavEdge> segments) {
         int m = segments.size();
         int needed = n - parts(n, segments, (1 << m) - 1);
         double best = Double.POSITIVE_INFINITY;
         for (int mask = 0; mask < (1 << m); mask++) {
-            // "needed" segments that leave as many parts as the whole graph: a forest that joins every part
             if (Integer.bitCount(mask) == needed && parts(n, segments, mask) == n - needed) {
                 double total = 0;
                 for (int i = 0; i < m; i++) {
@@ -148,7 +145,7 @@ class CablePlannerTest {
         return best;
     }
 
-    /** Number of parts of the vertices 1..n joined only by the segments in mask (simple array, no UnionFind). */
+    /** Counts the parts of vertices 1..n joined only by the segments in mask. Complexity: O(n x m). */
     private static int parts(int n, List<NavEdge> segments, int mask) {
         int[] root = new int[n + 1];
         for (int i = 1; i <= n; i++) {
@@ -168,15 +165,13 @@ class CablePlannerTest {
         return parts;
     }
 
-    /** Representative of x in the array of parents (no path compression: the test graphs are tiny). */
+    /** Returns the root of x in the array of parents. Complexity: O(n). */
     private static int top(int[] root, int x) {
         while (root[x] != x) {
             x = root[x];
         }
         return x;
     }
-
-    // ---------------------------------------------------------------- AC2: one component
 
     @Test
     @DisplayName("AC2 Given one component, when planned, then the shortest segments that join it are chosen")
@@ -215,7 +210,7 @@ class CablePlannerTest {
             for (int a = 1; a <= 6; a++) {
                 for (int b = a + 1; b <= 6; b++) {
                     if (random.nextBoolean()) {
-                        segments.add(seg(id++, a, b, 1 + random.nextInt(5))); // small lengths: many ties
+                        segments.add(seg(id++, a, b, 1 + random.nextInt(5)));
                     }
                 }
             }
@@ -226,8 +221,6 @@ class CablePlannerTest {
             assertEquals(6 - plan.numberOfParts(), plan.segments().size(), "round " + round);
         }
     }
-
-    // ---------------------------------------------------------------- AC3: several components
 
     @Test
     @DisplayName("AC3 Given several components, when planned, then one minimum tree per part, largest part first")
@@ -268,7 +261,6 @@ class CablePlannerTest {
     @Test
     @DisplayName("AC3 Given two parts with the same vertices, when planned, then numbered like USEI11 (more connections first)")
     void givenPartsOfSameSize_whenPlanned_thenNumberedLikeUsei11() {
-        // {1, 2, 3}: a path (2 connections); {4, 5, 6}: a triangle (3 connections)
         Graph<NavVertex, NavEdge> g = graph(List.of(1, 2, 3, 4, 5, 6), List.of(
                 seg(1, 1, 2, 1.0), seg(2, 2, 3, 1.0),
                 seg(3, 4, 5, 2.0), seg(4, 5, 6, 2.0), seg(5, 4, 6, 2.0)));
@@ -278,8 +270,6 @@ class CablePlannerTest {
         assertEquals(List.of(4, 5, 6), vertexIds(plan.parts().get(0).vertices()));
         assertEquals(List.of(1, 2, 3), vertexIds(plan.parts().get(1).vertices()));
     }
-
-    // ---------------------------------------------------------------- edge cases
 
     @Test
     @DisplayName("Given a single vertex, when planned, then one part with no cable (A4)")
@@ -313,7 +303,6 @@ class CablePlannerTest {
         CablePlan forward = CablePlanner.plan(graph(List.of(1, 2, 3, 4), segments));
         CablePlan backward = CablePlanner.plan(graph(List.of(4, 3, 2, 1), reversed));
 
-        // order by (smaller id, larger id): 1-2, 1-3, 1-4, 2-3, 3-4 -> the first three join all four vertices
         assertEquals(List.of(1, 5, 4), edgeIds(forward.segments()));
         assertEquals(edgeIds(forward.segments()), edgeIds(backward.segments()));
         assertEquals(3.0, forward.totalLengthM(), DELTA);
@@ -322,8 +311,6 @@ class CablePlannerTest {
     @Test
     @DisplayName("D4 Given a segment with its larger id first, when tied, then ordered by the smaller and larger id")
     void givenSegmentWithLargerIdFirst_whenTied_thenOrderedBySmallerAndLargerId() {
-        // all 1 m; segment 1 is written 2-1. By (smaller, larger): 1-2 (id 1), 1-3 (id 2), 2-3 (id 3).
-        // If the order trusted vertexA, 2-1 would come after 1-3 and the choice would be ids 2 and 1.
         Graph<NavVertex, NavEdge> g = graph(List.of(1, 2, 3), List.of(
                 segAsGiven(1, 2, 1, 1.0), seg(2, 1, 3, 1.0), seg(3, 2, 3, 1.0)));
 
