@@ -45,7 +45,7 @@ The System Operator gives a range of delivery dates. The system shows the proces
 | :--- | :--- | :--- |
 | A1 | The range is two dates, both included: from `from 00:00` to `to 23:59:59`. | "A range of delivery dates." |
 | A2 | The route of a sub-order ends at the delivery spot; the way back to the station is not in `export-route.csv`. The robot control application knows the station from `export-robots.csv`. | AC5: "with the delivery as the last stop". |
-| A3 | A robot that is not in a station (`BUSY`) is exported with empty station, level and point. | "Current data": the robot has no known point. |
+| A3 | A robot is always exported with the station it belongs to (USLP15), also when it is `BUSY` on a trip: it is the station it leaves from and returns to, and its level and point are the ones of that station. USLP17 only uses robots with a station, so every exported robot has one, as USAC04 requires. | USAC04: "Each robot has to be assigned to one existing station." |
 | A4 | The files are written in the folder `exports/` of the working folder (`JavaApp/exports/` when the back-office is run from `JavaApp`), created if missing, and replace the files of a previous export. | The ARQCP applications import a fixed set of files. |
 
 ---
@@ -155,7 +155,7 @@ WHERE o.order_status = 'ASSIGNED'
 | `fn_get_export_orders` | `order_id`, `delivery_time`, `customer_name`, `robots`; by delivery time | `robots` = `COUNT` of the sub-orders (`LEFT JOIN` + `GROUP BY`) |
 | `fn_get_export_sub_orders` | `order_id`, `sub_order_id`, `start_time`, `delivery_time`, `robot_id`, `customer_name`, `customer_email`; by order and sub-order | only sub-orders with a robot |
 | `fn_get_export_stops` | `order_id`, `sub_order_id`, `stop_order`, `location_type`, `location_name`, `level_number`, `longitude`, `latitude`, `expected_time`; by order, sub-order and stop | an elevator stop has the name of the elevator (`NVL(e.name, a.name)`); the delivery is the last stop written by USLP17 |
-| `fn_get_export_robots` | `robot_id`, `battery_level`, `robot_state`, `station_id`, `level_number`, `longitude`, `latitude`, `max_weight`, `max_volume`, `refrigerated`; by robot | each robot once (`IN` with a subquery, D3); level and point of the place of its station, empty when unknown (A3) |
+| `fn_get_export_robots` | `robot_id`, `battery_level`, `robot_state`, `station_id`, `level_number`, `longitude`, `latitude`, `max_weight`, `max_volume`, `refrigerated`; by robot | each robot once (`IN` with a subquery, D3); always with its station (`JOIN`, A3); level and point of the place of that station |
 | `fn_get_export_stations` | `station_id`, `name`, `level_number`, `longitude`, `latitude`, `max_capacity`; by station | the stations of the exported robots, each once (D3); a station without a place has its own level and no point |
 
 ---
@@ -210,7 +210,6 @@ WHERE o.order_status = 'ASSIGNED'
 - **Answer `n`:** no file written.
 - **Name with `;` or a line break:** cleaned (contract).
 - **Robot used in two exported orders:** one row in `export-robots.csv` (D3).
-- **Robot not in a station:** empty station, level and point (A3).
 - **Folder not writable / disk full:** "Could not write the files: ..."; the old files stay (D4).
 - **Order cancelled or still pending in the range:** not exported.
 
