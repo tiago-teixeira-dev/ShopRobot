@@ -104,6 +104,26 @@ class RobotEstimatorTest {
     }
 
     @Test
+    @DisplayName("D4, review of the client - 3 bags of 15 kg do not fit two in a robot of 25 kg: 3 robots, not 45 / 25 = 2")
+    void givenThreeUnitsOfFifteenKg_whenEstimating_thenThreeRobots() {
+        RobotEstimate estimate = estimate(FLEET, line(101, 3, "15", "10", false));
+
+        assertEquals(3, estimate.regularRobots());
+        assertTrue(estimate.accepted());
+    }
+
+    @Test
+    @DisplayName("D4 - small units fill the space left in a robot: 20 + 5 + 5 + 15 kg need 2 robots")
+    void givenSmallUnits_whenEstimating_thenTheyFillTheRobotsAlreadyUsed() {
+        RobotEstimate estimate = estimate(FLEET,
+                line(101, 1, "20", "10", false),
+                line(102, 2, "5", "10", false),
+                line(103, 1, "15", "10", false));
+
+        assertEquals(2, estimate.regularRobots());
+    }
+
+    @Test
     @DisplayName("AC4 - exactly 25 kg and 80 l is one robot (the limits are inclusive)")
     void givenExactlyTheCapacityOfARobot_whenEstimating_thenOneRobot() {
         RobotEstimate estimate = estimate(FLEET, line(101, 1, "25", "80", false));

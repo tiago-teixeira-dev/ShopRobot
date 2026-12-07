@@ -15,6 +15,10 @@ import java.util.List;
  * Each call opens a connection, calls the function with a {@link CallableStatement},
  * reads the returned value and closes everything with try-with-resources.
  * Several calls can also run in one transaction with {@link #inTransaction}.
+ * <p>
+ * The PL/SQL functions never commit: the transaction is controlled here, in the DAO. The calls that can
+ * change data ({@link #callForInt(String, Object...)} and {@link #callForString}) run with auto-commit off
+ * and are committed by the DAO only when the function succeeds, or rolled back when it fails.
  * Any {@link SQLException} is wrapped in a {@link DaoException}, so the callers
  * do not depend on JDBC.
  */
@@ -94,7 +98,7 @@ public abstract class PlsqlDao {
 
     /**
      * Calls a function that returns a {@code NUMBER}, such as a count or a new id,
-     * in its own connection.
+     * in its own connection and transaction: committed by the DAO if it succeeds, rolled back if it fails.
      *
      * @param function name of the PL/SQL function
      * @param params   input parameters of the function, in order
@@ -102,11 +106,9 @@ public abstract class PlsqlDao {
      * @throws DaoException if the call fails
      */
     protected int callForInt(String function, Object... params) {
-        try (Connection con = dataSource.getConnection()) {
-            return callForInt(con, function, params);
-        } catch (SQLException e) {
-            throw new DaoException("Error calling " + function, e);
-        }
+        int[] result = new int[1];
+        inTransaction("Error calling " + function, con -> result[0] = callForInt(con, function, params));
+        return result[0];
     }
 
     /**
@@ -129,7 +131,8 @@ public abstract class PlsqlDao {
     }
 
     /**
-     * Calls a function that returns a {@code VARCHAR2}.
+     * Calls a function that returns a {@code VARCHAR2}, in its own connection and transaction:
+     * committed by the DAO if it succeeds, rolled back if it fails.
      *
      * @param function name of the PL/SQL function
      * @param params   input parameters of the function, in order
@@ -137,15 +140,16 @@ public abstract class PlsqlDao {
      * @throws DaoException if the call fails
      */
     protected String callForString(String function, Object... params) {
-        try (Connection con = dataSource.getConnection();
-             CallableStatement cs = con.prepareCall(callSql(function, params.length))) {
-            cs.registerOutParameter(1, Types.VARCHAR);
-            bind(cs, params);
-            cs.execute();
-            return cs.getString(1);
-        } catch (SQLException e) {
-            throw new DaoException("Error calling " + function, e);
-        }
+        String[] result = new String[1];
+        inTransaction("Error calling " + function, con -> {
+            try (CallableStatement cs = con.prepareCall(callSql(function, params.length))) {
+                cs.registerOutParameter(1, Types.VARCHAR);
+                bind(cs, params);
+                cs.execute();
+                result[0] = cs.getString(1);
+            }
+        });
+        return result[0];
     }
 
     /**

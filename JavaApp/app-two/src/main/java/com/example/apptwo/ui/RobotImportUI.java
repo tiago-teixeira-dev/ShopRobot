@@ -84,6 +84,11 @@ public class RobotImportUI {
         out.println();
         out.println("Imported " + importedIds.size() + " robot(s); " + result.ignored()
                 + " ignored (more than 30 kg or 80 l).");
+        // client (USLP12): only READY robots are imported
+        if (!result.notReady().isEmpty()) {
+            out.println(result.notReady().size() + " not imported because they are not READY: "
+                    + String.join(", ", result.notReady()) + ".");
+        }
 
         List<FleetRobot> fleet;
         try {

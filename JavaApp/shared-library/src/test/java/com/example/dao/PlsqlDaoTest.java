@@ -209,4 +209,36 @@ class PlsqlDaoTest {
         verify(connection, never()).commit();
         verify(connection).close();
     }
+
+    /**
+     * A single call is committed by the DAO, not by the PL/SQL function: auto-commit off,
+     * one commit after the call, no rollback.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void callForIntIsCommittedByTheDao() throws SQLException {
+        when(statement.getInt(1)).thenReturn(1);
+
+        dao.count();
+        verify(connection).setAutoCommit(false);
+        verify(connection).commit();
+        verify(connection, never()).rollback();
+    }
+
+    /**
+     * A single call that fails is rolled back by the DAO and nothing is committed.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void callForStringRollsBackWhenItFails() throws SQLException {
+        when(statement.execute()).thenThrow(new SQLException("ORA-20002"));
+
+        assertThrows(DaoException.class, dao::label);
+        verify(connection).setAutoCommit(false);
+        verify(connection).rollback();
+        verify(connection, never()).commit();
+        verify(connection).close();
+    }
 }

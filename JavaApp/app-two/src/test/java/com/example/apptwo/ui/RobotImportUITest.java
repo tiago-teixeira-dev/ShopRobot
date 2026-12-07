@@ -176,7 +176,7 @@ class RobotImportUITest {
         String output = run(dao, HEADER,
                 "R0002,25.0,80.0,false,72,READY,S005",
                 "R0003,25.0,80.0,false,50,READY,S001",
-                "R0007,25.0,80.0,true,47,CHARGING,S005");
+                "R0007,25.0,80.0,true,47,READY,S005");
 
         int regular = output.indexOf("Regular robots (2):");
         int refrigerated = output.indexOf("Refrigerated robots (1):");
@@ -189,5 +189,19 @@ class RobotImportUITest {
         assertTrue(output.indexOf("ShopRobot 7 (R0007)", refrigerated) > refrigerated);
         assertTrue(output.indexOf("Station S005 - Cinema (1):", refrigerated) > refrigerated);
         assertFalse(output.contains("ShopRobot 99"));
+    }
+
+    // client (USLP12): the robots that are not READY are not saved and are listed with their state
+    @Test
+    void givenRobotsThatAreNotReady_whenImporting_thenTheyAreNotSavedAndAreListed() throws IOException {
+        MemoryRobotDao dao = new MemoryRobotDao();
+
+        String output = run(dao, HEADER,
+                "R0002,25.0,80.0,false,72,READY,S005",
+                "R0007,25.0,80.0,true,47,CHARGING,S005");
+
+        assertEquals(List.of("R0002"), dao.findFleet().stream().map(FleetRobot::id).toList());
+        assertTrue(output.contains("Imported 1 robot(s); 0 ignored (more than 30 kg or 80 l)."), output);
+        assertTrue(output.contains("1 not imported because they are not READY: R0007 (CHARGING)."), output);
     }
 }

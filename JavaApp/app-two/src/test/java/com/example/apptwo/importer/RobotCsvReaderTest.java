@@ -61,7 +61,7 @@ class RobotCsvReaderTest {
 
     @Test
     void ac3BuildsTheNameFromTheIdWithoutTheLeadingZeros() throws IOException {
-        RobotImportResult result = read(HEADER, "R0010,25.0,80.0,true,44,BUSY,S001");
+        RobotImportResult result = read(HEADER, "R0010,25.0,80.0,true,44,READY,S001");
 
         FleetRobot robot = result.robots().get(0);
         assertEquals("ShopRobot 10", robot.name());
@@ -89,5 +89,21 @@ class RobotCsvReaderTest {
         assertTrue(result.errors().get(1).startsWith("Line 3: "));
         assertEquals(1, result.robots().size());
         assertEquals("R0008", result.robots().get(0).id());
+    }
+
+    // client (USLP12): only the READY robots are imported; the others are listed with their state
+    @Test
+    void givenRobotsThatAreNotReady_whenReading_thenOnlyTheReadyOnesAreImported() throws IOException {
+        RobotImportResult result = read(HEADER,
+                "R0002,25.0,80.0,false,72,READY,S005",
+                "R0007,25.0,80.0,true,47,CHARGING,S005",
+                "R0010,25.0,80.0,true,44,BUSY,S001",
+                "R0014,25.0,80.0,false,45,MAINTENANCE,S005",
+                "R0001,60.0,220.0,false,95,BUSY,S004");
+
+        assertEquals(List.of("R0002"), result.robots().stream().map(FleetRobot::id).toList());
+        assertEquals(List.of("R0007 (CHARGING)", "R0010 (BUSY)", "R0014 (MAINTENANCE)"), result.notReady());
+        assertEquals(1, result.ignored());
+        assertTrue(result.errors().isEmpty());
     }
 }

@@ -1,14 +1,17 @@
 package com.example.domain;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
  * Estimates how many robots a cart needs and whether the order can be accepted (USLP12, AC4 and AC5).
  *
- * <p>Pure business rules, with no access to the database. The estimate uses only the totals of
- * weight and volume (A1). Regular and refrigerated products are counted apart (A2, D4), and only
+ * <p>Pure business rules, with no access to the database. The estimate puts the <b>units</b> of the
+ * products in the robots, heaviest first, each one in the first robot where it still fits (First Fit
+ * Decreasing, D4): a unit is never split between robots, so 3 units of 15 kg need 3 robots of 25 kg,
+ * not 45 / 25 = 2 (review of the client). Regular and refrigerated products are counted apart (A2), and only
  * the robots of the fleet that carry at most {@link #MAX_ROBOT_WEIGHT} kg and
  * {@link #MAX_ROBOT_VOLUME} litres are used (D3).</p>
  */
@@ -33,7 +36,7 @@ public final class RobotEstimator {
      * Estimates the robots needed for the cart.
      *
      * @param lines  the lines of the cart
-     * @param totals the totals of the cart
+     * @param totals the totals of the cart (not used by the count since the units are packed, D4)
      * @param fleet  the robots of the fleet; robots over 30 kg or 80 l are ignored
      * @return the number of robots of each kind, and whether the order is accepted (D5) and why not
      */
@@ -42,10 +45,8 @@ public final class RobotEstimator {
         boolean hasRefrigerated = lines.stream().anyMatch(CartLine::refrigerated);
         Capacity regularCapacity = capacity(fleet, false);
         Capacity refrigeratedCapacity = capacity(fleet, true);
-        int regular = hasRegular
-                ? robotsFor(totals.regularWeight(), totals.regularVolume(), regularCapacity) : 0;
-        int refrigerated = hasRefrigerated
-                ? robotsFor(totals.refrigeratedWeight(), totals.refrigeratedVolume(), refrigeratedCapacity) : 0;
+        int regular = hasRegular ? robotsFor(lines, false, regularCapacity) : 0;
+        int refrigerated = hasRefrigerated ? robotsFor(lines, true, refrigeratedCapacity) : 0;
 
         String reason = refusalReason(lines, regular, refrigerated,
                 hasRegular && regularCapacity == null, hasRefrigerated && refrigeratedCapacity == null,
@@ -114,13 +115,48 @@ public final class RobotEstimator {
         return weight == null ? null : new Capacity(weight, volume);
     }
 
-    /** D4: the larger of the robots needed for the weight and for the volume, at least one. */
-    private static int robotsFor(BigDecimal weight, BigDecimal volume, Capacity capacity) {
+    /**
+     * D4: the robots needed for the units of one kind, packed by First Fit Decreasing: the units are
+     * sorted by weight (then volume), heaviest first, and each one goes to the first robot where its
+     * weight and volume still fit; when none has room, one more robot is used. A unit larger than the
+     * capacity gets a robot of its own; the order is then refused by {@link #refusalReason}.
+     *
+     * @param lines        the lines of the cart
+     * @param refrigerated the kind of products to pack
+     * @param capacity     weight and volume of one robot of that kind, or null if there is none
+     * @return the number of robots, 0 if there is no robot of that kind
+     */
+    private static int robotsFor(List<CartLine> lines, boolean refrigerated, Capacity capacity) {
         if (capacity == null) {
             return 0;
         }
-        int byWeight = weight.divide(capacity.weight(), 0, RoundingMode.CEILING).intValueExact();
-        int byVolume = volume.divide(capacity.volume(), 0, RoundingMode.CEILING).intValueExact();
-        return Math.max(1, Math.max(byWeight, byVolume));
+        List<CartLine> units = new ArrayList<>();
+        for (CartLine line : lines) {
+            if (line.refrigerated() == refrigerated) {
+                for (int i = 0; i < line.quantity(); i++) {
+                    units.add(line);
+                }
+            }
+        }
+        units.sort(Comparator.comparing(CartLine::weight).thenComparing(CartLine::volume).reversed());
+
+        List<BigDecimal[]> robots = new ArrayList<>();
+        for (CartLine unit : units) {
+            BigDecimal[] chosen = null;
+            for (BigDecimal[] load : robots) {
+                if (load[0].add(unit.weight()).compareTo(capacity.weight()) <= 0
+                        && load[1].add(unit.volume()).compareTo(capacity.volume()) <= 0) {
+                    chosen = load;
+                    break;
+                }
+            }
+            if (chosen == null) {
+                chosen = new BigDecimal[] {BigDecimal.ZERO, BigDecimal.ZERO};
+                robots.add(chosen);
+            }
+            chosen[0] = chosen[0].add(unit.weight());
+            chosen[1] = chosen[1].add(unit.volume());
+        }
+        return robots.size();
     }
 }
