@@ -31,7 +31,6 @@ class RelevantVerticesTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #364")
     @DisplayName("AC2 Given the small mall, when chosen, then entrances, station, spot and the vertices that connect spaces or levels")
     void givenMall_whenChosen_thenTheRelevantVertices() throws Exception {
         NavigationGraph nav = NavFixture.mall().graph();
@@ -43,7 +42,6 @@ class RelevantVerticesTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #364")
     @DisplayName("AC2 Given a vertex inside one space with no location, when chosen, then it is not relevant")
     void givenPlainVertex_whenChosen_thenNotRelevant() throws Exception {
         NavFixture fixture = NavFixture.mall();
