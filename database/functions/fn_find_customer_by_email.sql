@@ -1,5 +1,6 @@
 -- Customer with the given email, used by JdbcCustomerDao.findByEmail (USLP10).
 -- The email is already normalised by the application. No row if it is not registered.
+-- SYS_REFCURSOR is a pointer to a query result, used here so the function can return zero, one or many rows to the caller.
 CREATE OR REPLACE FUNCTION fn_find_customer_by_email(p_email IN CUSTOMER.email%TYPE)
 RETURN SYS_REFCURSOR
 IS

@@ -249,7 +249,7 @@ CREATE TABLE ROBOT_STATION (
                                name VARCHAR2(50),
                                max_capacity NUMBER(4) NOT NULL CHECK (max_capacity > 0),
                                level_id NUMBER(10),
-                               -- USLP14: pos_x and pos_y are the local referential of stations.csv (Sprint 1);
+                               -- USLP14: pos_x and pos_y are the local referential of stations.csv (Sprint 1)
                                -- a station registered in USLP14 has none and is located by its place (area_id)
                                pos_x NUMBER(10,2),
                                pos_y NUMBER(10,2),
