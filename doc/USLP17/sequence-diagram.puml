@@ -1,0 +1,142 @@
+@startuml
+title USLP17 - Verify and process the new orders (Back-office option 14)
+autonumber
+
+actor "System Operator" as O
+participant "BackOfficeConsoleUI" as BO
+participant "ProcessOrdersUI" as UI
+participant "OrderProcessingService" as S
+participant "SubOrderSplitter" as SP
+participant "RobotChooser" as RC
+participant "RoutePlanner" as RP
+participant "TripPlanner" as TP
+participant "JdbcOrderProcessingDao" as D
+participant "FileEmailSender" as E
+database "Oracle XE" as DB
+
+O -> BO : option 14
+activate BO
+alt feature.processOrders = false
+  BO --> O : "This feature is not available yet."
+else
+  BO -> UI : new ProcessOrdersUI(service, in, out, now)
+  BO -> UI : run()
+  activate UI
+
+  UI -> S : ordersToProcess()
+  activate S
+  S -> D : findOrdersToProcess()
+  D -> DB : fn_get_orders_to_process
+  DB --> D : PENDING orders, by delivery time
+  D --> S : List<OrderToProcess>
+  S --> UI : orders
+  deactivate S
+
+  alt no orders
+    UI --> O : "There are no orders to process."
+  else
+    UI --> O : list of the orders (AC1)
+    O -> UI : number of the order (Enter goes back)
+
+    UI -> S : plan(order, now)
+    activate S
+    S -> D : findLines(orderId)
+    D -> DB : fn_get_order_lines
+    DB --> D : lines with stock and shop point
+    D --> S : List<OrderLine>
+
+    alt quantity > stock (AC2)
+      S --> UI : ProcessingResult(reason)
+    else stock for every line
+      S -> D : findFreeRobots(now, delivery time + 2 h)
+      D -> DB : fn_get_free_robots
+      DB --> D : free robots with the point of their station
+      D --> S : List<AvailableRobot>
+
+      S -> SP : split(lines, robots)
+      activate SP
+      SP -> SP : regular and refrigerated apart,\nFirst Fit Decreasing (AC3, D5)
+      SP --> S : List<SubOrderLoad>
+      deactivate SP
+
+      S -> D : findElevators()
+      D -> DB : fn_get_elevators
+      DB --> D : elevators with their point
+      D --> S : List<Elevator>
+
+      S -> RC : choose(loads, robots, spot, deliveryTime, now)
+      activate RC
+      loop for each sub-order
+        loop for each free robot of its class that carries it
+          RC -> RP : plan(station, shops, spot)
+          activate RP
+          RP -> RP : nearest shop first (D7),\nnearest elevator for a level change (D8)
+          RP --> RC : List<RouteStop>
+          deactivate RP
+          RC -> TP : plan(route, deliveryTime, battery)
+          activate TP
+          TP -> TP : start worked back from the delivery time (AC5),\ntime and battery at each stop (AC4, AC6)
+          TP --> RC : TripPlan
+          deactivate TP
+          RC -> RC : enoughBattery() and preparedInTime(now)?\nkeep the latest start (D6)
+        end
+      end
+      RC --> S : List<RobotAssignment>
+      deactivate RC
+      S --> UI : ProcessingResult(assignments)
+    end
+    note right of S
+      A broken rule (D13) is an OrderRejectedException,
+      returned as ProcessingResult(reason).
+      Nothing is saved while planning (D12).
+    end note
+    deactivate S
+
+    alt cancelled (AC8)
+      UI -> S : cancel(result)
+      activate S
+      S -> D : saveCancelled(orderId, reason)
+      D -> DB : fn_cancel_order
+      DB --> D : CANCELLED with the reason
+      S -> E : send(email, "ShopRobot order ...", message)
+      E -> E : append to emails/outbox.txt
+      deactivate S
+      UI --> O : "Order ... cannot be fulfilled: <reason>"
+    else processed
+      UI --> O : number of robots (AC3) and the plan of each robot:\nproducts, stops, time and battery (AC9)
+      UI --> O : "Confirm the processing? (y/n)"
+      O -> UI : answer
+      alt n (A7)
+        UI --> O : "Nothing was saved. The order stays in verification."
+      else y (AC7)
+        UI -> S : confirm(result)
+        activate S
+        S -> D : saveProcessed(order, assignments)
+        activate D
+        D -> DB : one transaction (D12)
+        loop for each robot
+          D -> DB : fn_create_sub_order (robot reserved, D3)
+          D -> DB : fn_add_sub_order_item (stock taken out)
+          D -> DB : fn_add_stop (shops, elevators, delivery)
+        end
+        D -> DB : fn_set_order_assigned
+        alt every call worked
+          D -> DB : COMMIT
+        else a call failed
+          D -> DB : ROLLBACK
+          D --> S : DaoException
+          S --> UI : DaoException
+          UI --> O : "Error: ..."
+        end
+        deactivate D
+        S -> E : send(email, "ShopRobot order ...", message)
+        E -> E : append to emails/outbox.txt
+        deactivate S
+        UI --> O : "Order ... will be delivered on ...",\nproducts of each robot (AC7, AC9)
+      end
+    end
+  end
+  deactivate UI
+end
+deactivate BO
+@enduml

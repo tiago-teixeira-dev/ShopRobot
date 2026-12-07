@@ -38,6 +38,7 @@ WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 @database/functions/fn_cancel_order.sql
 @database/functions/fn_get_robot_stations.sql
 @database/functions/fn_save_robot_station.sql
+@database/functions/fn_get_free_robots.sqlata@database/functions/fn_get_free_robots.sql
 
 SHOW ERRORS
 
