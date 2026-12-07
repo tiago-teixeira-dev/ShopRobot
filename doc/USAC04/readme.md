@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Issue:** #421 (sub-issues #422 to #426; #426 is the QA)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** Planned (readme written before the code; tests #422 and code #423, #424 still to do)
+* **Status:** In progress (readme and C unit tests #422 written first, behind the flag `FEATURE_USAC04`; code #423 and #424 still to do)
 
 ---
 
@@ -200,7 +200,7 @@ The offsets are written in the struct because the assembly function reads `stati
 | D6 | `trim_string` (Sprint 2) is applied to `robot_id`, `status` and `station_id` before they are checked. | Reuses the Sprint 2 function (§7.4.2.1). |
 | D7 | `import_robots_from_console` receives the input and output streams. | Tested with temporary files, without a keyboard (as USAC03, D6). |
 | D8 | The fleet loaded is owned by the caller (`Robot *` and `count`); a successful import frees the old array and stores the new one, a rejected file changes nothing. | Forum 03/12: each file is a scenario and replaces the previous one. |
-| D9 | No feature flag inside the module: the code will be complete. The menu option must be behind a flag until the robot control application exists. | Same as USAC02 (D5) and USAC03 (D7). |
+| D9 | The tests are written before the code (#422), so the test files and their `RUN_TEST` are inside `#ifdef FEATURE_USAC04` until #423 and #424 are done; then the flag is removed. The menu option must be behind a flag until the robot control application exists. | `main` keeps building with no failing tests (DoD); same idea as USAC02 (D5) and USAC03 (D7). |
 
 ---
 
@@ -237,12 +237,13 @@ The offsets are written in the struct because the assembly function reads `stati
 | TC-08 | Import a second valid file | "The 2 robot(s) loaded before are replaced." and the new fleet |
 | TC-09 | Press Enter without a path | "Invalid path: type the path of the file." and the question again |
 
-### Automated tests (`tests/test_robots.c` and `tests/test_count_robots_in_station.c`, to write first, #422)
+### Automated tests (`tests/test_robots.c` 26 tests and `tests/test_count_robots_in_station.c` 5 tests, written first, #422)
 
 | Test | Checks |
 | :--- | :--- |
 | `test_robots_valid_file_loads_every_robot` | AC1: every value of both robots |
 | `test_robots_print_lists_the_fleet` | AC1 |
+| `test_robots_every_status_and_the_limits_are_accepted` | AC1, A4, A5: the four states, battery 0 and 100, 30 kg and 80 l |
 | `test_robots_text_fields_are_cleaned_with_trim_string` | D6 |
 | `test_robots_crlf_lines_and_last_line_without_line_break_are_accepted` | A8 |
 | `test_robots_many_robots_grow_the_array` | D3 |
@@ -258,10 +259,11 @@ The offsets are written in the struct because the assembly function reads `stati
 | `test_robots_full_station_rejects_the_file` | AC4 |
 | `test_robots_station_exactly_full_is_accepted` | AC4: capacity 6 and 6 robots |
 | `test_robots_no_stations_loaded_rejects_the_file` | A7 |
+| `test_robots_line_too_long_rejects_the_file` | A8 |
 | `test_robots_valid_lines_before_a_wrong_line_are_not_kept` | AC2, A1 |
 | `test_robots_null_arguments_return_0_and_free_robots_accepts_null` | NULL input |
-| `test_robots_console_*` | Import and list, empty path asked again, new file replaces the fleet, rejected file keeps it, end of input |
-| `test_count_robots_in_station_*` | Assembly: empty array, no match, some matches, every robot in the station |
+| `test_robots_console_*` (5 tests) | Import and list, empty path asked again, new file replaces the fleet, rejected file keeps it, end of input |
+| `test_count_robots_in_station_*` (5 tests) | Assembly: offsets of the struct, robots of one station, only the first `count`, whole id compared, empty or invalid arguments |
 
 ### How to run
 
@@ -270,6 +272,14 @@ In the class VM, from the `ARQCP` folder:
 ```
 make clean && make run
 ```
+
+While the flag is still in the code, the USAC04 tests only run with:
+
+```
+make clean && make run CFLAGS="-Wall -Wextra -fanalyzer -g -DFEATURE_USAC04"
+```
+
+The prototype of the assembly function is in `src/robots.h`, next to the `Robot` struct it uses.
 
 ---
 
@@ -282,7 +292,7 @@ See `qa-readme.md` (#426, to be done by another team member).
 ## 🧩 Related Modules & Classes
 
 * New: `src/robots.h`, `src/robots.c`, `src/count_robots_in_station.s`, `tests/test_robots.c`, `tests/test_count_robots_in_station.c`
-* Changed: `asm.h` (prototype of `count_robots_in_station`), `tests/main.c` (`RUN_TEST`)
+* Changed: `tests/main.c` (31 `RUN_TEST`, inside `#ifdef FEATURE_USAC04` until the code is done)
 * Used from USAC03: `Station`, `load_stations`, `csv_split`, `csv_strip_eol`
 * Sprint 2 assembly used: `trim_string.s`
 * Used by: USAC05 (robot registered), robot control application menu (`import_robots_from_console`)

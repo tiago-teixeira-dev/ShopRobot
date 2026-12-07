@@ -159,6 +159,41 @@ void test_csv_split_more_fields_than_the_maximum_returns_minus_1(void);
 void test_csv_split_empty_line_is_one_empty_field(void);
 void test_csv_strip_eol_removes_the_line_break(void);
 
+// test_robots.c and test_count_robots_in_station.c (USAC04)
+#ifdef FEATURE_USAC04
+void test_robots_valid_file_loads_every_robot(void);
+void test_robots_every_status_and_the_limits_are_accepted(void);
+void test_robots_text_fields_are_cleaned_with_trim_string(void);
+void test_robots_crlf_lines_and_last_line_without_line_break_are_accepted(void);
+void test_robots_many_robots_grow_the_array(void);
+void test_robots_print_lists_the_fleet(void);
+void test_robots_wrong_header_rejects_the_file(void);
+void test_robots_missing_empty_or_header_only_file_is_rejected(void);
+void test_robots_wrong_number_of_fields_rejects_the_file(void);
+void test_robots_empty_field_rejects_the_file(void);
+void test_robots_value_that_is_not_a_number_rejects_the_file(void);
+void test_robots_value_out_of_range_rejects_the_file(void);
+void test_robots_unknown_status_or_cooling_rejects_the_file(void);
+void test_robots_wrong_or_repeated_id_rejects_the_file(void);
+void test_robots_station_not_loaded_rejects_the_file(void);
+void test_robots_full_station_rejects_the_file(void);
+void test_robots_station_exactly_full_is_accepted(void);
+void test_robots_no_stations_loaded_rejects_the_file(void);
+void test_robots_line_too_long_rejects_the_file(void);
+void test_robots_valid_lines_before_a_wrong_line_are_not_kept(void);
+void test_robots_null_arguments_return_0_and_free_robots_accepts_null(void);
+void test_robots_console_imports_and_lists_the_fleet(void);
+void test_robots_console_refuses_an_empty_path_and_asks_again(void);
+void test_robots_console_new_file_replaces_the_loaded_fleet(void);
+void test_robots_console_rejected_file_keeps_the_loaded_fleet(void);
+void test_robots_console_end_of_input_returns_0(void);
+void test_count_robots_in_station_struct_has_the_offsets_of_the_assembly(void);
+void test_count_robots_in_station_counts_the_robots_of_the_station(void);
+void test_count_robots_in_station_counts_only_the_first_robots(void);
+void test_count_robots_in_station_compares_the_whole_id(void);
+void test_count_robots_in_station_empty_or_invalid_arguments_return_0(void);
+#endif
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -317,6 +352,39 @@ int main(void)
     RUN_TEST(test_csv_split_more_fields_than_the_maximum_returns_minus_1);
     RUN_TEST(test_csv_split_empty_line_is_one_empty_field);
     RUN_TEST(test_csv_strip_eol_removes_the_line_break);
+#ifdef FEATURE_USAC04
+    RUN_TEST(test_robots_valid_file_loads_every_robot);
+    RUN_TEST(test_robots_every_status_and_the_limits_are_accepted);
+    RUN_TEST(test_robots_text_fields_are_cleaned_with_trim_string);
+    RUN_TEST(test_robots_crlf_lines_and_last_line_without_line_break_are_accepted);
+    RUN_TEST(test_robots_many_robots_grow_the_array);
+    RUN_TEST(test_robots_print_lists_the_fleet);
+    RUN_TEST(test_robots_wrong_header_rejects_the_file);
+    RUN_TEST(test_robots_missing_empty_or_header_only_file_is_rejected);
+    RUN_TEST(test_robots_wrong_number_of_fields_rejects_the_file);
+    RUN_TEST(test_robots_empty_field_rejects_the_file);
+    RUN_TEST(test_robots_value_that_is_not_a_number_rejects_the_file);
+    RUN_TEST(test_robots_value_out_of_range_rejects_the_file);
+    RUN_TEST(test_robots_unknown_status_or_cooling_rejects_the_file);
+    RUN_TEST(test_robots_wrong_or_repeated_id_rejects_the_file);
+    RUN_TEST(test_robots_station_not_loaded_rejects_the_file);
+    RUN_TEST(test_robots_full_station_rejects_the_file);
+    RUN_TEST(test_robots_station_exactly_full_is_accepted);
+    RUN_TEST(test_robots_no_stations_loaded_rejects_the_file);
+    RUN_TEST(test_robots_line_too_long_rejects_the_file);
+    RUN_TEST(test_robots_valid_lines_before_a_wrong_line_are_not_kept);
+    RUN_TEST(test_robots_null_arguments_return_0_and_free_robots_accepts_null);
+    RUN_TEST(test_robots_console_imports_and_lists_the_fleet);
+    RUN_TEST(test_robots_console_refuses_an_empty_path_and_asks_again);
+    RUN_TEST(test_robots_console_new_file_replaces_the_loaded_fleet);
+    RUN_TEST(test_robots_console_rejected_file_keeps_the_loaded_fleet);
+    RUN_TEST(test_robots_console_end_of_input_returns_0);
+    RUN_TEST(test_count_robots_in_station_struct_has_the_offsets_of_the_assembly);
+    RUN_TEST(test_count_robots_in_station_counts_the_robots_of_the_station);
+    RUN_TEST(test_count_robots_in_station_counts_only_the_first_robots);
+    RUN_TEST(test_count_robots_in_station_compares_the_whole_id);
+    RUN_TEST(test_count_robots_in_station_empty_or_invalid_arguments_return_0);
+#endif
 
     return UNITY_END();
 }
