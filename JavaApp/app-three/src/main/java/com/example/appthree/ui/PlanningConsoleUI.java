@@ -7,6 +7,8 @@ import com.example.navigation.NavigationGraph;
 import com.example.navigation.NavigationReadException;
 import com.example.navigation.NavigationReader;
 import com.example.navigation.RemovalReport;
+import com.example.navigation.reduced.NavigationReducer;
+import com.example.navigation.reduced.ReducedNavigationGraph;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -25,7 +27,8 @@ import java.util.Optional;
  *
  * <p>Option 1 loads the navigation graph of a dataset (USEI11). The graph stays loaded in this object, so
  * the options of the next user stories (USEI14 to USEI16) ask {@link #navigationGraph()} and all work on the
- * same reference map (AC9). Input and output are injected so that the menu can be tested without a keyboard.</p>
+ * same reference map (AC9). The reduced graph of USEI12 is built at the same time and kept with it
+ * ({@link #reducedGraph()}). Input and output are injected so that the menu can be tested without a keyboard.</p>
  */
 public class PlanningConsoleUI {
 
@@ -33,6 +36,9 @@ public class PlanningConsoleUI {
     public static final String NAVIGATION_FLAG = "feature.navigationGraph";
 
     public static final String CABLE_PLAN_FLAG = "feature.cablePlan";
+
+    /** Feature flag of the reduced graph and its distance matrix (USEI12), built when the network is loaded. */
+    public static final String REDUCED_GRAPH_FLAG = "feature.reducedGraph";
 
     static final String INVALID_OPTION = "Invalid option! Please try again.";
     static final String NOT_AVAILABLE = "This feature is not available yet.";
@@ -48,6 +54,7 @@ public class PlanningConsoleUI {
     private final Path dataRoot;
     private final Path cablePlanFile;
     private NavigationGraph navigationGraph;
+    private ReducedNavigationGraph reducedGraph;
 
     public PlanningConsoleUI(InputStream in, PrintStream out) {
         this(in, out, Path.of(DEFAULT_DATA_ROOT));
@@ -73,6 +80,16 @@ public class PlanningConsoleUI {
         return Optional.ofNullable(navigationGraph);
     }
 
+    /**
+     * The reduced graph and its distance matrix (USEI12), built when the network was loaded and kept while it does
+     * not change (AC7), for the delivery routes of USEI13.
+     *
+     * @return the reduced graph, or empty if no network was loaded or the feature is off
+     */
+    public Optional<ReducedNavigationGraph> reducedGraph() {
+        return Optional.ofNullable(reducedGraph);
+    }
+
     /** Shows the menu until the user chooses 0 or the input ends. */
     public void start() {
         while (true) {
@@ -80,6 +97,7 @@ public class PlanningConsoleUI {
             out.println("=== Planning ===");
             out.println("1. Load the navigation graph");
             out.println("2. Plan the cable infrastructure");
+            out.println("3. Reduced graph and distance matrix");
             out.println("0. Exit");
             out.print("Option: ");
             String option = readLine();
@@ -90,6 +108,7 @@ public class PlanningConsoleUI {
             switch (option.trim()) {
                 case "1" -> loadNavigationGraph();
                 case "2" -> planCables();
+                case "3" -> showReducedGraph();
                 default -> out.println(INVALID_OPTION);
             }
         }
@@ -132,7 +151,37 @@ public class PlanningConsoleUI {
             return;
         }
         navigationGraph = loaded;
+        reducedGraph = null;                           // a new network: the old reduced graph no longer applies
         print(loaded, folder);
+        buildReducedGraph(loaded);
+    }
+
+    /**
+     * Builds the reduced graph and its matrix of USEI12 right after the network is loaded (AC7), unless its feature
+     * flag is off. Complexity: O(R x E_r log V) for the links plus O(R x (E_R + R) log R) for the matrix (see
+     * {@link NavigationReducer}); about 2 s for Small and 2 minutes for Large.
+     *
+     * @param nav the network just loaded
+     */
+    private void buildReducedGraph(NavigationGraph nav) {
+        if ("false".equalsIgnoreCase(System.getProperty(REDUCED_GRAPH_FLAG, "true"))) {
+            return;
+        }
+        out.println("Building the reduced graph and the distance matrix (about 2 minutes for the Large dataset)...");
+        long start = System.nanoTime();
+        reducedGraph = NavigationReducer.reduce(nav);
+        out.println(String.format(Locale.ROOT, "Reduced graph ready in %.1f s.", (System.nanoTime() - start) / 1e9));
+    }
+
+    // ------------------------------------------------------------------ option 3
+
+    /** Shows the reduced graph of USEI12, unless its feature flag is off. */
+    private void showReducedGraph() {
+        if ("false".equalsIgnoreCase(System.getProperty(REDUCED_GRAPH_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new ReducedGraphUI(in, out).run(navigationGraph, reducedGraph);
     }
 
     // ------------------------------------------------------------------ option 2
