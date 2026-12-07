@@ -17,6 +17,9 @@ public record ReductionReport(int detailedVertices, int detailedEdges, int reduc
      * @return a value from 0 to 100; 0 when the detailed graph has no vertex
      */
     public double vertexReductionPercent() {
-        throw new UnsupportedOperationException("USEI12 in progress: implemented in #366");
+        if (detailedVertices == 0) {
+            return 0.0;
+        }
+        return 100.0 * (detailedVertices - reducedVertices) / detailedVertices;
     }
 }

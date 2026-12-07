@@ -11,6 +11,7 @@ import com.example.navigation.NavVertex;
 import com.example.navigation.NavigationGraph;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -90,7 +91,7 @@ public final class NavigationReducer {
      * @return the reduced graph, the matrix and the report
      */
     public static ReducedNavigationGraph reduce(NavigationGraph navigation) {
-        throw new UnsupportedOperationException("USEI12 in progress: implemented in #366");
+        return reduce(navigation.referenceGraph(), relevantVertices(navigation));
     }
 
     /**
@@ -120,7 +121,92 @@ public final class NavigationReducer {
         for (NavVertex start : ordered) {
             linksFrom(detailed, kept, start, reduced);
         }
-        return new ReducedNavigationGraph(reduced, kept);
+
+        // AC6: only after the reduced graph is built
+        Map<NavVertex, Integer> index = new HashMap<>();
+        for (int i = 0; i < ordered.size(); i++) {
+            index.put(ordered.get(i), i);
+        }
+        double[] upperMatrix = distanceMatrix(reduced, ordered, index);
+
+        ReductionReport report = new ReductionReport(detailed.numVertices(), links(detailed),
+                reduced.numVertices(), links(reduced));
+        return new ReducedNavigationGraph(reduced, kept, index, upperMatrix, report);
+    }
+
+    /**
+     * Shortest distances between every pair of vertices of the reduced graph (AC6): one Dijkstra from each vertex.
+     *
+     * <p>The links are first copied to arrays (the neighbours and the lengths of each vertex, by row), because
+     * {@code key()} of the lesson graph looks for the vertex in a list (O(V)) and a Dijkstra asks for it at every
+     * step. Floyd-Warshall was not used: O(n^3) is about 10^12 steps for the 10 189 vertices of the Large dataset,
+     * while n Dijkstras are O(n x E log n) on a graph with few links per vertex.</p>
+     *
+     * <p>Complexity: O(n x (E + n) log n) time, with n the vertices and E the links of the reduced graph;
+     * O(n^2 / 2) memory for the matrix.</p>
+     *
+     * @param reduced the reduced graph
+     * @param ordered the vertices, in the order of the rows
+     * @param index   the row of each vertex
+     * @return the cells above the diagonal, row after row
+     */
+    private static double[] distanceMatrix(Graph<NavVertex, ReducedEdge> reduced, List<NavVertex> ordered,
+                                           Map<NavVertex, Integer> index) {
+        int n = ordered.size();
+        int[][] neighbours = new int[n][];
+        double[][] lengths = new double[n][];
+        for (int row = 0; row < n; row++) {
+            Collection<Edge<NavVertex, ReducedEdge>> out = reduced.outgoingEdges(ordered.get(row));
+            neighbours[row] = new int[out.size()];
+            lengths[row] = new double[out.size()];
+            int k = 0;
+            for (Edge<NavVertex, ReducedEdge> link : out) {
+                neighbours[row][k] = index.get(link.getVDest());
+                lengths[row][k] = link.getWeight().distanceM();
+                k++;
+            }
+        }
+
+        double[] upperMatrix = new double[(int) ((long) n * (n - 1) / 2)];
+        double[] distance = new double[n];
+        boolean[] done = new boolean[n];
+        for (int start = 0; start < n; start++) {
+            Arrays.fill(distance, Double.POSITIVE_INFINITY);
+            Arrays.fill(done, false);
+            distance[start] = 0.0;
+            PriorityQueue<Reached> queue = new PriorityQueue<>(Comparator.comparingDouble(Reached::distanceM));
+            queue.add(new Reached(start, 0.0));
+            while (!queue.isEmpty()) {
+                Reached next = queue.poll();
+                int row = next.row();
+                if (done[row]) {
+                    continue;
+                }
+                done[row] = true;
+                for (int k = 0; k < neighbours[row].length; k++) {
+                    int other = neighbours[row][k];
+                    double length = next.distanceM() + lengths[row][k];
+                    if (length < distance[other]) {
+                        distance[other] = length;
+                        queue.add(new Reached(other, length));
+                    }
+                }
+            }
+            for (int column = start + 1; column < n; column++) {
+                upperMatrix[(int) ReducedNavigationGraph.cell(start, column, n)] = distance[column];
+            }
+        }
+        return upperMatrix;
+    }
+
+    /**
+     * Number of links of a graph, counted once for each pair of vertices when it is undirected.
+     *
+     * @param graph the graph
+     * @return the number of links
+     */
+    private static int links(Graph<NavVertex, ?> graph) {
+        return graph.isDirected() ? graph.numEdges() : graph.numEdges() / 2;
     }
 
     /**
@@ -142,12 +228,13 @@ public final class NavigationReducer {
         Map<NavVertex, Double> distance = new HashMap<>();
         Map<NavVertex, NavVertex> previous = new HashMap<>();
         Set<NavVertex> done = new HashSet<>();
-        PriorityQueue<Reached> queue = new PriorityQueue<>(Comparator.comparingDouble(Reached::distanceM));
+        PriorityQueue<ReachedVertex> queue =
+                new PriorityQueue<>(Comparator.comparingDouble(ReachedVertex::distanceM));
 
         distance.put(start, 0.0);
-        queue.add(new Reached(start, 0.0));
+        queue.add(new ReachedVertex(start, 0.0));
         while (!queue.isEmpty()) {
-            Reached next = queue.poll();
+            ReachedVertex next = queue.poll();
             NavVertex vertex = next.vertex();
             if (!done.add(vertex)) {
                 continue;                              // an older, longer entry of a vertex already done
@@ -162,7 +249,7 @@ public final class NavigationReducer {
                 if (!done.contains(neighbour) && length < distance.getOrDefault(neighbour, Double.POSITIVE_INFINITY)) {
                     distance.put(neighbour, length);
                     previous.put(neighbour, vertex);
-                    queue.add(new Reached(neighbour, length));
+                    queue.add(new ReachedVertex(neighbour, length));
                 }
             }
         }
@@ -191,6 +278,15 @@ public final class NavigationReducer {
      * @param vertex    the vertex
      * @param distanceM the distance in metres
      */
-    private record Reached(NavVertex vertex, double distanceM) {
+    private record ReachedVertex(NavVertex vertex, double distanceM) {
+    }
+
+    /**
+     * A row of the matrix reached by a Dijkstra on the reduced graph, with its distance from the start.
+     *
+     * @param row       the row of the vertex
+     * @param distanceM the distance in metres
+     */
+    private record Reached(int row, double distanceM) {
     }
 }

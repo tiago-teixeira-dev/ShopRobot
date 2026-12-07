@@ -6,7 +6,6 @@ import com.example.graph.map.MapGraph;
 import com.example.navigation.EdgeKind;
 import com.example.navigation.NavEdge;
 import com.example.navigation.NavVertex;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -185,7 +184,6 @@ class NavigationReducerTest {
     // ---------------------------------------------------------------- matrix and report (#366)
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #366")
     @DisplayName("AC3 AC6 Given the example, when reduced, then the matrix has the shortest distances of the detailed graph")
     void givenExample_whenReduced_thenMatrixHasTheShortestDistances() {
         ReducedNavigationGraph reduced = NavigationReducer.reduce(example(), Set.of(v(1), v(4), v(6)));
@@ -198,7 +196,6 @@ class NavigationReducerTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #366")
     @DisplayName("AC6 Given a line where the shortest path goes through a relevant vertex, then the matrix adds the links")
     void givenLine_whenReduced_thenMatrixAddsTheLinks() {
         ReducedNavigationGraph reduced = NavigationReducer.reduce(line(), Set.of(v(1), v(3), v(5)));
@@ -207,7 +204,6 @@ class NavigationReducerTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #366")
     @DisplayName("AC3 AC6 Given two separate parts, when reduced, then their distance is infinite")
     void givenDisconnectedRelevantVertices_whenReduced_thenInfiniteDistance() {
         Graph<NavVertex, NavEdge> detailed = new MapGraph<>(false);
@@ -223,7 +219,6 @@ class NavigationReducerTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #366")
     @DisplayName("AC8 Given the line with relevant 1, 3 and 5, when reduced, then 5 -> 3 vertices, 4 -> 2 edges, 40 %")
     void givenLine_whenReduced_thenSizesReported() {
         ReductionReport report = NavigationReducer.reduce(line(), Set.of(v(1), v(3), v(5))).report();
@@ -233,7 +228,6 @@ class NavigationReducerTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #366")
     @DisplayName("AC8 Given no relevant vertex, when reduced, then 100 % reduction; an empty graph gives 0 %")
     void givenNoRelevantVertex_whenReduced_thenFullReduction() {
         assertEquals(100.0, NavigationReducer.reduce(line(), Set.of()).report().vertexReductionPercent(), DELTA);
