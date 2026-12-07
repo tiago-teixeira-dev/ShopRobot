@@ -369,7 +369,7 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🤖 Generative AI Use
 
-Claude (Anthropic) was used to review this readme against the code, to write the sequence diagram and the QA template (`qa-readme.md`), and to help write `fn_get_free_robots` and its anonymous-block test. The design, the Java code and the other PL/SQL functions were written by the author, who checked every result. See `doc/ai-usage-log.md`.
+Claude (Anthropic) Claude, used as support for the documentation and the design.
 
 ---
 
