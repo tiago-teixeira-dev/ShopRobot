@@ -56,7 +56,7 @@ The thread "USLP12- Level Change Estimate time" in *Project Technical Issues* (`
 
 | ID | Assumption | Status |
 | :--- | :--- | :--- |
-| A1 | The number of robots is an **estimate** made from the totals of weight and volume, not a packing of each item. | Reason: the statement says "an estimate". Simple, deterministic and easy to test. The client does not ask for a packing. |
+| A1 | The number of robots is found by **packing the units** of the products in the robots (D4), because a unit cannot be split between robots. | Review of the client (Sprint 3): 3 bags of 15 kg need 3 robots of 25 kg, while the totals (45 / 25) gave 2. Replaces the first version, which used only the totals. |
 | A2 | Refrigerated products go in refrigerated robots and the other products in regular robots, counted apart. | **Confirmed by the client for USLP12** (2026-10-30 and 2026-11-13). USEI04/USEI05 may use another rule (R2 and R4 of `doc/USEI05/readme.md`), so the estimate can differ from their result: see *Known Limitations*. |
 | A3 | All robots of the fleet count, whatever their state (READY, BUSY, CHARGING, MAINTENANCE). | The client says "the available robots and their capacities" and asks to import all the data of the file (2026-11-03). Not asked again: it is an estimate. |
 | A4 | The shops are visited from the lowest level to the highest, each level once, and the first level is free (it is inside the 60 minutes). So the **level changes = distinct levels of the shops − 1**; a change from level -1 to 2 is one change. | Follows the answers of 2026-10-30, 2026-11-03 and 2026-11-04. **Open point:** one answer ("No" to the 5 minutes between stores) can also be read as no level time at all between the stores. We keep the reading that matches the worst case of 2026-11-04 and the statement (5 minutes per level change). |
@@ -84,7 +84,7 @@ The thread "USLP12- Level Change Estimate time" in *Project Technical Issues* (`
 | **D1** | USLP12 has **its own estimate** in LAPR3. It does not reuse the classes of USEI04/USEI05 (`SingleRobotAssigner`, `MultiRobotAssigner`). | Those classes work on the in-memory data of the CSV and depend on the robot state and battery. The cart must give the same answer whatever the state of the robots. |
 | **D2** | The cart is read from the tables that exist (`SHOPPING_CART`, `CART_ITEM`, `PRODUCT`, `SHOP`, `AREA`, `SHOPPING_LEVEL`). **No new table or column.** | USLP11 adds products to the same tables, so both stories fit together without changing the model. |
 | **D3** | The robots are the fleet of USLP08 (`RobotDao.findFleet()`), **keeping only the robots that carry at most 30 kg and 80 l** (the limit of the statement, confirmed by the client on 2026-11-05). The capacity of a class (regular, refrigerated) is the largest `maxWeight` and the largest `maxVolume` among the remaining robots of that class. | With the large `robots.csv` the 7 robots within the limit carry 25 kg and 80 l (5 regular, 2 refrigerated), so the capacity is **25 kg**, not 30. The filter is done again in the estimator because the local database may still hold robots of 40 to 80 kg (imported before USLP08): without it the capacity would be 80 kg and the estimate would break AC4. |
-| **D4** | Robots of a class = `max( ceil(total weight / capacity weight), ceil(total volume / capacity volume) )`, and 0 if that class has no products. Regular and refrigerated are computed apart and added. | A1 and A2. "Weight 25 kg" and "volume 80 l" are inclusive limits. Counting the classes apart is a conservative upper bound (the refrigerated robots do not take regular products, unlike R2 and R4 of USEI05). |
+| **D4** | Robots of a class = number of robots used by **First Fit Decreasing**: the units of that class are sorted by weight (then volume), heaviest first, and each one goes to the first robot where its weight and volume still fit; when none has room, one more robot is used. 0 if that class has no products. Regular and refrigerated are computed apart and added. Same rule as `SubOrderSplitter` of USLP17, so the cart and the processing agree. | A1 and A2. "Weight 25 kg" and "volume 80 l" are inclusive limits. Counting the classes apart is a conservative upper bound (the refrigerated robots do not take regular products, unlike R2 and R4 of USEI05). |
 | **D5** | The order **is accepted** only if: total robots ≤ 3, refrigerated robots ≤ 1, every single unit fits in one robot (weight and volume), and the fleet has a robot of each class the cart needs. Otherwise the cart says **why** it is not accepted. | AC5. "More than 3" is rejected, exactly 3 is accepted. A unit heavier than any robot can never be delivered (`orders.csv` has items up to 110 kg). |
 | **D6** | Weights and volumes are added and compared with `BigDecimal`, not with `double`. | 12.5 kg + 12.5 kg must be exactly 25 kg, which is **1** robot. With `double` the sum of values such as 0.1 and 0.2 can end slightly above the limit and give one robot more. |
 | **D7** | Delivery time = `60 + 10 × shops + 5 × level changes + 10` minutes. The four numbers are constants of one class (`DeliveryTimeRules`), which also counts the level changes: `levelChanges(levels)` = distinct levels that are not null, minus 1, never below 0 (A4, D8). | AC6. If the forum changes a value, one line changes. The count of level changes is a business rule, so it is in the domain and tested without the database. |
@@ -221,7 +221,7 @@ Cart of the customer: 4 products from 3 shops.
 - **Total price:** 20 + 10 + 10 + 40 = **80.00 €**.
 - **Regular:** weight 6.4 + 1.0 + 1.5 = **8.9 kg**; volume 10 + 8 + 12 = **30 l**.
 - **Refrigerated:** weight **2.0 kg**; volume **8 l**.
-- **Robots (D4, capacity 25 kg and 80 l):** regular `max(ceil(8.9/25), ceil(30/80)) = 1`; refrigerated `max(ceil(2/25), ceil(8/80)) = 1`; total **2**, refrigerated **1** → accepted.
+- **Robots (D4, capacity 25 kg and 80 l):** the regular units (8.9 kg, 30 l in all) fit in **1** robot; the refrigerated units (2 kg, 8 l) fit in **1** robot; total **2**, refrigerated **1** → accepted.
 - **Time (D7, D8):** 3 shops, levels -1, 0 and 1 → 2 level changes → `60 + 3×10 + 2×5 + 10 =` **110 minutes**.
 
 ```
@@ -245,7 +245,7 @@ Estimated delivery time: 110 minutes (1 h 50 min)
 Choose an option:
 ```
 
-A cart with 60 kg of refrigerated products needs `ceil(60/25) = 3` refrigerated robots, so the screen shows: `This order cannot be accepted: it needs 3 refrigerated robots (the maximum is 1).` The cart stays editable (A6).
+A cart with 3 refrigerated units of 20 kg needs 3 refrigerated robots (only one unit fits in 25 kg), so the screen shows: `This order cannot be accepted: it needs 3 refrigerated robots (the maximum is 1).` The cart stays editable (A6).
 
 ---
 
@@ -256,6 +256,7 @@ A cart with 60 kg of refrigerated products needs `ceil(60/25) = 3` refrigerated 
 - **More than 3 robots in total, or more than 1 refrigerated robot (AC5):** "This order cannot be accepted: ..." with the reason; the totals and the time are still shown.
 - **Exactly 3 robots, or exactly 1 refrigerated robot:** accepted.
 - **Exactly 25 kg or 80 l:** one robot (limits are inclusive, D4, D6).
+- **3 units of 15 kg:** 3 robots, because two units do not fit in 25 kg (D4, review of the client).
 - **One unit heavier than 25 kg or larger than 80 l:** "cannot be accepted: the product X does not fit in any robot".
 - **Refrigerated products and no refrigerated robot in the fleet (USLP08 not imported):** "cannot be accepted: there is no refrigerated robot in the fleet". Same for regular products.
 - **Remove a product that is not in the cart:** "That product is not in your cart." Nothing changes.
@@ -268,7 +269,7 @@ A cart with 60 kg of refrigerated products needs `ceil(60/25) = 3` refrigerated 
 
 ## 🚧 Known Limitations
 
-- **The robots are an estimate** (A1): it uses only the totals, not the size of each item. A real packing can need more robots than the estimate says.
+- **The packing is First Fit Decreasing** (D4): it is good, not always the smallest possible number of robots. It never splits a unit, so 3 units of 15 kg need 3 robots.
 - **It can differ from USEI04/USEI05** (A2, D4): here the regular and the refrigerated products are counted apart, while R2 and R4 of `doc/USEI05/readme.md` let a robot with cooling also carry products without cooling. A cart of 5 kg regular plus 5 kg refrigerated shows 2 robots here, but USEI04/USEI05 would use 1 robot with cooling. The estimate is therefore an upper bound, and in rare cases it can refuse (AC5) an order that USEI05 would accept. The client confirmed on 2026-10-30 and 2026-11-13 that **for USLP12** refrigerated robots only carry refrigerated goods (the answer for USEI04/USEI05 is a matter of ESINF), and the team decided on 2026-11-13 to keep it so.
 - **The 25 kg of the fleet is lower than the 30 kg of the statement:** a product with a unit between 25 and 30 kg is within the statement but is refused here (D5), because no robot of the fleet carries it.
 - **The route is a simplification** (A4, A5): levels from the lowest to the highest, each level once; the delivery location and the robot stations are not used.
@@ -297,7 +298,7 @@ A cart with 60 kg of refrigerated products needs `ceil(60/25) = 3` refrigerated 
 
 | Test class | Tests | Result |
 | :--- | :--- | :--- |
-| `RobotEstimatorTest` | 18: the weight, the volume, exactly 25 kg, 12.5 kg + 12.5 kg, robots over 30 kg ignored, empty cart (AC4); 4 robots refused, exactly 3 accepted, 2 and 3 refrigerated robots refused, exactly 1 accepted, unit of 26 kg and of 81 l refused, no robot of a kind in the fleet, empty fleet (AC5) | 18 passed |
+| `RobotEstimatorTest` | 20: 3 units of 15 kg need 3 robots and small units fill the robots already used (D4, review of the client); the weight, the volume, exactly 25 kg, 12.5 kg + 12.5 kg, robots over 30 kg ignored, empty cart (AC4); 4 robots refused, exactly 3 accepted, 2 and 3 refrigerated robots refused, exactly 1 accepted, unit of 26 kg and of 81 l refused, no robot of a kind in the fleet, empty fleet (AC5) | 20 passed |
 | `DeliveryTimeRulesTest` | 7: 80 and 110 minutes, same level, shop without level, negative and decimal levels, no levels, negative numbers (AC6) | 7 passed |
 | `CartServiceTest` (Mockito) | 8: the view is built from the DAO (AC1, AC4, AC6), not accepted order (AC5), empty cart, remove (AC2), empty (AC3), missing product, missing customer, database error | 8 passed |
 | `JdbcCartDaoTest` (Mockito) | 8: lines, totals, no row of totals, shop without level, remove true and false, empty, SQL error | 8 passed |
