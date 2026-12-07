@@ -1,0 +1,78 @@
+@startuml
+title USLP18 - Export the processed orders (Back-office option 15)
+autonumber
+
+actor "System Operator" as O
+participant "BackOfficeConsoleUI" as BO
+participant "ExportOrdersUI" as UI
+participant "ExportRange" as R
+participant "OrderExportService" as S
+participant "JdbcOrderExportDao" as D
+participant "CsvExportWriter" as W
+database "Oracle XE" as DB
+collections "exports/" as F
+
+O -> BO : option 15
+activate BO
+alt feature.exportOrders = false
+  BO --> O : "This feature is not available yet."
+else
+  BO -> UI : new ExportOrdersUI(service, exports/, in, out)
+  BO -> UI : run()
+  activate UI
+
+  loop until the range is valid or Enter
+    UI --> O : "From (YYYY-MM-DD, Enter to go back):", "To (YYYY-MM-DD):"
+    O -> UI : two dates
+    UI -> R : parse(from, to)
+    alt invalid date or from after to (D7)
+      R --> UI : IllegalArgumentException
+      UI --> O : "Invalid date: use YYYY-MM-DD." /\n"The start date must not be after the end date."
+    else valid
+      R --> UI : ExportRange (AC1)
+    end
+  end
+
+  UI -> S : find(range)
+  activate S
+  S -> D : findOrders(range)
+  D -> DB : fn_get_export_orders(from, to)
+  DB --> D : ASSIGNED orders of the range,\nwith their number of robots
+  D --> S : List<ExportOrder>
+  S --> UI : orders
+  deactivate S
+
+  alt no orders
+    UI --> O : "No processed orders in this range."
+  else
+    UI --> O : the orders (id, delivery time, customer, robots)\n"Write the files? (y/n)" (AC2)
+    O -> UI : answer
+    alt n
+      UI --> O : "Nothing was written."
+    else y
+      UI -> S : export(range, exports/)
+      activate S
+      S -> D : findSubOrders, findStops,\nfindRobots, findStations (range)
+      D -> DB : fn_get_export_sub_orders, fn_get_export_stops,\nfn_get_export_robots, fn_get_export_stations
+      DB --> D : rows (robots and stations once each, D3)
+      D --> S : the four lists (AC3)
+      note right of S : everything is read before\nany file is written (D4)
+      S -> F : create the folder if missing
+      S -> W : writeOrders / writeRoute /\nwriteRobots / writeStations
+      W -> F : 4 files *.tmp (AC4 to AC7)
+      alt the four .tmp written
+        S -> F : rename the 4 files,\nreplacing the old export (D4)
+        S --> UI : the four paths
+        UI --> O : "Written: exports/export-orders-robot.csv" ... (4 lines)
+      else IOException
+        S -> F : delete the .tmp files
+        S --> UI : IllegalStateException
+        UI --> O : "Error: Could not write the files: ..."\n(the old files stay)
+      end
+      deactivate S
+    end
+  end
+  deactivate UI
+end
+deactivate BO
+@enduml
