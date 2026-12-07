@@ -1,6 +1,7 @@
 -- Stops of the sub-orders of the processed orders of a range (USLP18 AC5, export-route.csv),
 -- used by JdbcOrderExportDao.findStops. Same range as fn_get_export_orders.
 -- The name of an elevator stop is the name of the elevator; the others the name of the area.
+-- The level is the level saved in the stop (USLP17); an old stop without it has the level of its area.
 -- Returns order_id, sub_order_id, stop_order, location_type, location_name, level_number, longitude,
 -- latitude and expected_time, by order, sub-order and stop (the delivery is the last stop of USLP17).
 -- -20002 date missing; -20004 from after to. No COMMIT.
@@ -24,7 +25,7 @@ BEGIN
                s.sequence_number    AS stop_order,
                s.stop_type          AS location_type,
                NVL(e.name, a.name)  AS location_name,
-               l.level_number,
+               NVL(s.level_number, l.level_number) AS level_number,
                a.longitude,
                a.latitude,
                s.estimated_arrival  AS expected_time

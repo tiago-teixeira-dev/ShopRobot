@@ -59,8 +59,9 @@ BEGIN
     -- stops of 9901: lift on level 0, lift on level 1, shop, delivery; one stop of the PENDING order
     INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery)
     VALUES (9901, 1, TIMESTAMP '2031-03-10 13:50:00', 9901, 9904, 'elevator', 88);
-    INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery)
-    VALUES (9902, 2, TIMESTAMP '2031-03-10 13:55:00', 9901, 9905, 'elevator', 87);
+    -- the exit of the lift is on level 1 but saved on the area of level 0, with level_number 1 (USLP17 D8)
+    INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery, level_number)
+    VALUES (9902, 2, TIMESTAMP '2031-03-10 13:55:00', 9901, 9904, 'elevator', 87, 1);
     INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery)
     VALUES (9903, 3, TIMESTAMP '2031-03-10 14:10:00', 9901, 9902, 'shop', 85);
     INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery)
@@ -79,7 +80,7 @@ BEGIN
     CLOSE v_rows;
 
     IF v_found = '1:elevator:NorteShopping Lift:0;2:elevator:NorteShopping Lift:1;3:shop:Test shop:1;4:delivery:Test spot:0;' THEN
-        DBMS_OUTPUT.PUT_LINE('PASS fn_get_export_stops: 4 stops of 9901 in order, elevator by its name, delivery last; pending order left out');
+        DBMS_OUTPUT.PUT_LINE('PASS fn_get_export_stops: 4 stops of 9901 in order, elevator by its name and level of the stop, delivery last; pending order left out');
     ELSE
         DBMS_OUTPUT.PUT_LINE('FAIL fn_get_export_stops: ' || v_found);
     END IF;
