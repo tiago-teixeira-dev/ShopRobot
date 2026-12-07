@@ -3,9 +3,9 @@
 * **User Story Reference:** [USLP17: Verify and process an order](./readme.md) (sub-issues #334 to #342; QA #343)
 * **Author (DEV):** Tiago Teixeira
 * **QA Lead / Owner:** Carlos Pires
-* **Target Environment:** _(OS)_, JDK 21, local Oracle XE 21c in Docker (NFR06), `SHOPROBOT` schema with `02-schema.sql`, `03-base-data.sql` and `04-functions.sql`
-* **Build / Release Version:** Sprint 3, `main` at commit _(hash)_
-* **QA Status:** ⏳ **To run.**
+* **Target Environment:** Windows 11, JDK 21 (IntelliJ IDEA 2025.3); Oracle XE 21c installed locally (`localhost:1521/XEPDB1`, user `SHOPROBOT`), database recreated with `02-schema.sql`, `03-base-data.sql` and `04-functions.sql`; the `DB_` variables set (NFR06).
+* **Build / Release Version:** Sprint 3, `main` at `0225dc1`; TC-10 and TC-13 run again at `d65fef2` (no change to the code of the story), tested on 2026-12-07
+* **QA Status:** 🟡 **Passed with remarks** (orders with a level change cannot be saved and a robot with an earlier trip is never used: to be fixed in a bugfix by the author)
 
 ---
 
@@ -34,90 +34,101 @@
 
 ## 🛠️ Test Environment & Setup
 
-* **Database:** Oracle XE running, `DB_URL`, `DB_USER` and `DB_PASSWORD` set (see `doc/NFR06/setup-guide.md`).
-* **Scripts**, connected as SHOPROBOT, from the repository folder:
-  ```
+* **Database** (SQL\*Plus as `SHOPROBOT`, from the repository folder):
+  ```sql
   @database/02-schema.sql
   @database/03-base-data.sql
   @database/04-functions.sql
-  @database/tests/test-fn_get_orders_to_process.sql
-  @database/tests/test-fn_get_order_lines.sql
-  @database/tests/test-fn_get_free_robots.sql
-  @database/tests/test-fn_get_elevators.sql
-  @database/tests/test-fn_create_sub_order.sql
-  @database/tests/test-fn_add_sub_order_item.sql
-  @database/tests/test-fn_add_stop.sql
-  @database/tests/test-fn_set_order_assigned.sql
-  @database/tests/test-fn_cancel_order.sql
+  SET SERVEROUTPUT ON
+  -- the nine test scripts listed in TC-14
   ```
-* **Build and tests**, from the `JavaApp` folder: `mvn -B clean verify`
-* **Run the back-office**, from the `JavaApp` folder: `mvn -q -pl shared-library install -DskipTests` and then `mvn -q -pl app-two exec:java`.
+* **Build and unit tests:** IntelliJ, Maven goal `clean verify` on `JavaApp`.
+* **Back-office:** `com.example.apptwo.Main`, option **12** (map with the elevators), option **7** (robot fleet, `data/robots.csv`) and option **14**.
 
-### Test data (prepare before TC-01)
+### Test data
 
-The stations of the base data (`S001` to `S006`) have no place, so their robots are never used (readme, known limitations). Prepare the data with the applications:
+The data was prepared in SQL\*Plus after options 12 and 7, instead of the Shopping application, so that every order has known products, times and robots.
 
-1. **Back-office option 12:** import the GeoJSON of NorteShopping (shops and elevators with their point).
-2. **Back-office option 6:** import a test catalogue for two shops on **different levels**, so that TC-04 has a level change.
-3. **Back-office option 16:** register at least one station (USLP14), near a place of level 0.
-4. **Back-office option 7:** import the robots into that station (USLP15): at least two regular robots with more than 20% battery and one refrigerated robot.
-5. **Shopping application:** register a customer, set the delivery spot (USLP13), put products in the cart and check out (USLP16) with a delivery time at least 2 hours from now. Repeat to have the orders of the test cases.
-6. For TC-02 and TC-05, change the data in SQL\*Plus after the checkout (for example `UPDATE PRODUCT SET stock = 0 WHERE ...;` or `UPDATE ROBOT SET battery_level = 15 WHERE ...;` and `COMMIT;`).
+* **Stations with a place:** S003 on area 253 (Weeel, level 0) and S005 on area 8 (level 1).
+* **Robots (READY):** R0013 in S003 (78%), R0002 in S005 (72%). For TC-03 also R0019 (91%) and R0014 (45%) in S005.
+* **Products:** 2 (Pack de água, 9 kg, Continente) and 3 (Cafeteira, 3.5 kg, Worten) with stock 20; 4 (Cafeteira, FNAC) with stock 0.
+* **Orders** (delivery spot area 254, Wizink, level 0; O00069 set to `CANCELLED` so that only these are in verification):
 
-Write the ids used (orders, robots, station) in the execution log.
+  | Order | Customer | Delivery | Lines |
+  | :--- | :--- | :--- | :--- |
+  | O90001 | C0102 | 13:00 | 1 × product 4 (no stock) |
+  | O90002 | C0175 | 13:00 | 1 × product 3, 1 × product 2 |
+  | O90003 | C0154 | 16:00 | 3 × product 2 (27 kg) |
+  | O90004 | C0096 | 16:00 | 1 × product 3 |
+  | O90005 | C0102 | 19:00 | 1 × product 3 |
+
+  ```sql
+  UPDATE ROBOT_STATION SET area_id = 253 WHERE station_id = 'S003';
+  UPDATE ROBOT_STATION SET area_id = 8 WHERE station_id = 'S005';
+  UPDATE ROBOT_STATION s SET level_id = (SELECT level_id FROM AREA WHERE area_id = s.area_id) WHERE station_id IN ('S003','S005');
+  UPDATE PRODUCT SET stock = 20 WHERE product_id IN (2, 3);
+  INSERT INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id)
+  VALUES ('O90001', SYSDATE, TRUNC(SYSDATE,'HH24') + 4/24, NULL, 'PENDING', 254, 'C0102');
+  -- O90002 to O90005 in the same way; ORDER_ITEM 101 to 106 as in the table
+  COMMIT;
+  ```
+* **Clean up:** the database is recreated with the three scripts.
+
+SQL used to check the results:
+
+```sql
+SELECT order_id, order_status, cancel_reason FROM CUSTOMER_ORDER WHERE order_id LIKE 'O9%' ORDER BY 1;
+SELECT order_id, sub_order_id, robot_id, start_time, return_time FROM SUB_ORDER WHERE order_id LIKE 'O9%' ORDER BY 1, 2;
+SELECT s.sub_order_id, s.sequence_number, s.stop_type, a.name, s.estimated_arrival, s.estimated_battery
+FROM STOP s JOIN AREA a ON a.area_id = s.area_id
+WHERE s.sub_order_id IN (SELECT sub_order_id FROM SUB_ORDER WHERE order_id LIKE 'O9%')
+ORDER BY s.sub_order_id, s.sequence_number;
+SELECT product_id, stock FROM PRODUCT WHERE product_id IN (2, 3);
+```
 
 ---
 
 ## 📋 Test Matrix
 
-Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
+Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 
 | Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| **TC-01** (AC1) | Orders to process | Functional | Test data | 1. Option 14 | The `PENDING` orders, by delivery time, with customer and spot; a number is asked | ⏳ | | |
-| **TC-02** (AC2, AC8) | Not enough stock | Functional | Order with a product whose stock was lowered below the quantity | 1. Option 14 2. Choose the order | "Order ... cannot be fulfilled: There is not enough stock of ..."; status `CANCELLED` with `cancel_reason`; email in `emails/outbox.txt`; no question y/n | ⏳ | | |
-| **TC-03** (AC3) | Order split between robots | Functional | Order heavier than one robot (for example more than 30 kg of regular products) | 1. Option 14 2. Choose the order | "The order needs 2 robot(s)." and one plan per robot, each one with its products | ⏳ | | |
-| **TC-04** (AC4, AC5) | Path with a level change | Functional | Order with shops on two levels | 1. Option 14 2. Choose the order | Plan: start at the station, shops, elevator (enter) and elevator (exit) on the two levels, delivery, back at the station; arrival at the delivery = delivery time of the order | ⏳ | | |
-| **TC-05** (AC6) | No robot with enough battery | Functional | Every free robot of the class below 20% | 1. Option 14 2. Choose the order | Cancelled: "No robot is available with enough battery."; email | ⏳ | | |
-| **TC-06** (AC4, AC6) | Times and battery of the plan | Functional | TC-04 | 1. Read the plan | Time and battery at every stop; battery goes down along the trip; first battery ≥ 20%; last battery ≥ 0% | ⏳ | | |
-| **TC-07** (A7) | Answer `n` | Functional | Valid order | 1. Option 14 2. Choose the order 3. `n` | "Nothing was saved. The order stays in verification."; still `PENDING`; no sub-orders, no email | ⏳ | | |
-| **TC-08** (AC7, AC9) | Order processed | Functional | Valid order | 1. Option 14 2. Choose the order 3. `y` | "Order ... will be delivered on ... at ..." with the products of each robot; status `ASSIGNED`; rows in `SUB_ORDER` (robot, start, return) and `STOP`; `PRODUCT.stock` lowered; same text in `emails/outbox.txt` | ⏳ | | |
-| **TC-09** (D3) | Robot already reserved | Functional | TC-08 done; a second order at the same delivery time that needs the same robot, and no other robot of the class | 1. Option 14 2. Choose the second order | The reserved robot is not used; the order is cancelled ("No regular robot is available." or "No robot is available for this order.") | ⏳ | | |
-| **TC-10** (A1, D10) | Delivery time too soon | Functional | Order whose delivery time is less than 60 minutes plus the trip from now (change `delivery_time` in SQL\*Plus) | 1. Option 14 2. Choose the order | Cancelled: "The order cannot be prepared and delivered by HH:mm." | ⏳ | | |
-| **TC-11** | No orders | Functional | No `PENDING` order | 1. Option 14 | "There are no orders to process." | ⏳ | | |
-| **TC-12** | Invalid number and Enter | Functional | TC-01 | 1. `99` 2. `abc` 3. Enter | "Invalid option." twice; Enter goes back to the menu | ⏳ | | |
-| **TC-13** (D15) | Feature flag off | Functional | — | 1. Run with `-Dfeature.processOrders=false` 2. Option 14 | "This feature is not available yet." | ⏳ | | |
-| **TC-14** (NFR10) | Anonymous-block tests | PL/SQL | Scripts run | 1. Run the nine test scripts | Only `PASS`, no `FAIL` | ⏳ | | |
-| **TC-15** (NFR11) | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS, 0 failures | ⏳ | | |
+| **TC-01** (AC1) | Orders to process | Functional | Test data | 1. Option 14 | The `PENDING` orders, by delivery time, with customer and spot; a number is asked | 🟢 | 2026-12-07 | — |
+| **TC-02** (AC2, AC8) | Not enough stock | Functional | O90001 (product 4 with stock 0) | 1. Option 14 2. Choose O90001 | "Order ... cannot be fulfilled: There is not enough stock of ..."; status `CANCELLED` with `cancel_reason`; email in `emails/outbox.txt`; no question y/n | 🟢 | 2026-12-07 | — |
+| **TC-03** (AC3) | Order split between robots | Functional | O90003 (27 kg); R0019 and R0014 READY | 1. Option 14 2. Choose O90003 3. `y` | "The order needs 2 robot(s)." and one plan per robot, each one with its products | 🟡 | 2026-12-07 | BUG-02, BUG-03 |
+| **TC-04** (AC4, AC5) | Path with a level change | Functional | O90004; R0002 in S005 (level 1) | 1. Option 14 2. Choose O90004 | Plan: start at the station, shops, elevator (enter) and elevator (exit) on the two levels, delivery, back at the station; arrival at the delivery = delivery time of the order | 🟡 | 2026-12-07 | BUG-03 |
+| **TC-05** (AC6) | No robot with enough battery | Functional | R0013 and R0002 at 10% | 1. Option 14 2. Choose O90005 | Cancelled: "No robot is available with enough battery."; email | 🟢 | 2026-12-07 | — |
+| **TC-06** (AC4, AC6) | Times and battery of the plan | Functional | TC-04 | 1. Read the plan | Time and battery at every stop; battery goes down along the trip; first battery ≥ 20%; last battery ≥ 0% | 🟢 | 2026-12-07 | — |
+| **TC-07** (A7) | Answer `n` | Functional | O90002 | 1. Option 14 2. Choose O90002 3. `n` | "Nothing was saved. The order stays in verification."; still `PENDING`; no sub-orders, no email | 🟢 | 2026-12-07 | — |
+| **TC-08** (AC7, AC9) | Order processed | Functional | O90002 | 1. Option 14 2. Choose O90002 3. `y` | "Order ... will be delivered on ... at ..." with the products of each robot; status `ASSIGNED`; rows in `SUB_ORDER` (robot, start, return) and `STOP`; `PRODUCT.stock` lowered; same text in `emails/outbox.txt` | 🟢 | 2026-12-07 | — |
+| **TC-09** (D3) | Robot already reserved | Functional | TC-08 done (R0013 reserved 12:24 to 13:11) | 1. Option 14 2. Choose O90003 | The reserved robot is not used | 🟡 | 2026-12-07 | BUG-02 |
+| **TC-10** (A1, D10) | Delivery time too soon | Functional | O90004 with `delivery_time = SYSDATE + 10/1440` | 1. Option 14 2. Choose O90004 | Cancelled: "The order cannot be prepared and delivered by HH:mm." | 🟢 | 2026-12-07 | — |
+| **TC-11** | No orders | Functional | No `PENDING` order | 1. Option 14 | "There are no orders to process." | 🟢 | 2026-12-07 | — |
+| **TC-12** | Invalid number and Enter | Functional | TC-01 | 1. `99` 2. `abc` 3. Enter | "Invalid option." twice; Enter goes back to the menu | 🟢 | 2026-12-07 | — |
+| **TC-13** (D15) | Feature flag off | Functional | — | 1. Run with `-Dfeature.processOrders=false` 2. Option 14 | "This feature is not available yet." | 🟢 | 2026-12-07 | — |
+| **TC-14** (NFR10) | Anonymous-block tests | PL/SQL | Scripts run | 1. Run the nine test scripts | Only `PASS`, no `FAIL` | 🟡 | 2026-12-07 | BUG-01 |
+| **TC-15** (NFR11) | Unit tests | Automated | — | 1. `clean verify` | BUILD SUCCESS, 0 failures | 🟡 | 2026-12-07 | BUG-05 |
+| **TC-16** (AC7, D12) | Save an order with a level change | Functional | TC-03 and TC-04 | 1. Answer `y` to the plan of O90004 and of O90003 | Order `ASSIGNED` with its sub-orders and stops; if saving fails, nothing is saved | 🔴 | 2026-12-07 | BUG-03, BUG-04 |
 
 ### Execution Log
 
-* **TC-01 (AC1):**
-* **TC-02 (AC2, AC8):**
-* **TC-03 (AC3):**
-* **TC-04 (AC4, AC5):**
-* **TC-05 (AC6):**
-* **TC-06 (AC4, AC6):**
-* **TC-07 (A7):**
-* **TC-08 (AC7, AC9):**
-* **TC-09 (D3):**
-* **TC-10 (A1, D10):**
-* **TC-11:**
-* **TC-12:**
-* **TC-13 (D15):**
-* **TC-14 (NFR10):**
-* **TC-15 (NFR11):**
-
-SQL to check the results of TC-02, TC-07 and TC-08 (replace the order id):
-
-```sql
-SELECT order_id, order_status, cancel_reason FROM CUSTOMER_ORDER WHERE order_id = 'O....';
-SELECT sub_order_id, robot_id, refrigerated, start_time, return_time FROM SUB_ORDER WHERE order_id = 'O....';
-SELECT s.sub_order_id, s.sequence_number, s.stop_type, a.name, s.estimated_arrival, s.estimated_battery
-FROM STOP s JOIN AREA a ON a.area_id = s.area_id
-WHERE s.sub_order_id IN (SELECT sub_order_id FROM SUB_ORDER WHERE order_id = 'O....')
-ORDER BY s.sub_order_id, s.sequence_number;
-```
+* **TC-01 (AC1):** O90001 to O90005 listed by delivery time (13:00, 13:00, 16:00, 16:00, 19:00), each with its customer and `level 0, near Wizink`.
+* **TC-02 (AC2, AC8):** `Order O90001 cannot be fulfilled: There is not enough stock of Cafeteira.`; `CANCELLED` with that `cancel_reason`; email to `c0102@test.invalid`; no question y/n.
+* **TC-03 (AC3):** `The order needs 2 robot(s).`; R0019 carries 2 × Pack de água and R0002 carries 1; both start at S005 (level 1) at 15:32, go down by `elevator -2`, visit Continente, deliver at 15:59 and come back by `elevator -3` at 16:17 (R0019 91.0% → 82.2%, R0002 72.0% → 63.2%). R0014 (45%) was not chosen. R0013, free at 16:00, was not considered (BUG-02). Answering `y` gave `Error: Error saving the order O90003` (BUG-03).
+* **TC-04 (AC4, AC5):** plan of O90004 with R0002: start at S005 level 1 at 15:40, `elevator -2` (enter) level 1 and (exit) level 0, Worten at 15:46, delivery near Wizink at 16:00 (= delivery time), back at S005 at 16:17. The plan is right, but it cannot be saved (TC-16).
+* **TC-05 (AC6):** with R0013 and R0002 at 10%: `Order O90005 cannot be fulfilled: No robot is available with enough battery.`; `CANCELLED`; email. Batteries restored (78% and 72%).
+* **TC-06 (AC4, AC6):** in TC-04 the battery goes down at every stop, from 72% to 64.6%; time and battery at every stop.
+* **TC-07 (A7):** O90002 with `n`: `Nothing was saved. The order stays in verification.`; still `PENDING`; no sub-order and no email.
+* **TC-08 (AC7, AC9):** O90002 with `y`: `ASSIGNED`; `SUB_ORDER` 6 with R0013, start 12:24:01, return 13:11:11; `STOP` 1 shop Worten 12:26 (77.66%), 2 shop Continente 12:44 (74.23%), 3 delivery Wizink 13:00 (71.17%); stock of products 2 and 3 from 20 to 19; email `Order O90002 will be delivered on 2026-12-07 at 13:00 at level 0, near Wizink. Robot R0013 brings: 1 x Pack de agua, 1 x Cafeteira`, the same text shown in the console.
+* **TC-09 (D3):** R0013 was not used for O90003, but only because of BUG-02: the robot is left out even when its trip does not overlap the new one, so this test cannot show that D3 works.
+* **TC-10 (A1, D10):** a first try with O00069 was cancelled for stock (`Televisor 55`), because the stock is checked first. With O90004 due 10 minutes later: `Order O90004 cannot be fulfilled: The order cannot be prepared and delivered by 09:43.`; `CANCELLED` with that reason.
+* **TC-11:** `There are no orders to process.`
+* **TC-12:** `99` and `abc` gave `Invalid option.`; Enter went back to the menu.
+* **TC-13 (D15):** with `-Dfeature.processOrders=false`, option 14 printed `This feature is not available yet.`
+* **TC-14 (NFR10):** `04-functions.sql` did not create `fn_get_free_robots` (BUG-01); after running `@database/functions/fn_get_free_robots.sql` by hand, the nine scripts gave 36 `PASS` and no `FAIL`.
+* **TC-15 (NFR11):** the 70 tests of the story pass; the build ends in `BUILD FAILURE` because of one test of another story (BUG-05).
+* **TC-16 (AC7, D12):** O90004 and O90003 gave `Error: Error saving the order ...`. Both stayed `PENDING`, with no `SUB_ORDER` rows and the stock unchanged, so the rollback of D12 works.
 
 ---
 
@@ -125,11 +136,16 @@ ORDER BY s.sub_order_id, s.sequence_number;
 
 | Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| | | | | | | |
+| BUG-01 | `database/04-functions.sql` line 41 was `@database/functions/fn_get_free_robots.sqlata@database/...`, so SQL\*Plus gave `SP2-0310` and `fn_get_free_robots` was not created. | High | High | Fixed | `8dc289e` | ⏳ |
+| BUG-02 | `OrderProcessingService` (line 71) looks for free robots from **now** to the delivery time + 2 h. A robot with an earlier trip in that window is left out even when the trips do not overlap (R0013, busy 12:24 to 13:11, was not used for a delivery at 16:00, so O90003 was cancelled with `No robot is available for this order.`). This goes against D3: a robot is reserved only during its trip. | High | High | Open | — | ⏳ |
+| BUG-03 | `fn_add_stop` finds an elevator stop by the elevator name **and the level**, but the elevators of the map only have areas on levels -4 to -2. A stop at an elevator on level 0 or 1 is not found (`-20003`), so no order with a level change can be saved (O90003, O90004). | High | High | Open | — | ⏳ |
+| BUG-04 | When saving fails, the console only shows `Error: Error saving the order O....`, without the reason from the database. | Low | Medium | Open | — | ⏳ |
+| BUG-05 | `BackOfficeConsoleUITest.option10SearchesTheLoadedMap` fails on Windows with `JAVA_TOOL_OPTIONS=-Dfile.encoding=IBM850` (accent of "O Boticário"). Not USLP17; already reported in the USLP15 QA. | Medium | Medium | Open | — | ⏳ |
+| BUG-06 | The Generative AI section of `readme.md` was changed to `Claude (Anthropic) Claude, used as support for the documentation and the design.`: the word "Claude" is repeated and the link to `doc/ai-usage-log.md` was removed. | Low | Low | Open | — | ⏳ |
 
 **Known limitations (from the readme):**
 * Shops visited by nearest neighbour: good order, not always the best.
-* An elevator is assumed to serve every level at one point.
+* An elevator is assumed to serve every level at one point (this is what BUG-03 breaks when saving).
 * Straight lines between points; no charging between trips.
 * The battery rule (A3) is the team's reading of the statement until the forum answers.
 * The stations of the base data have no place, so their robots are not used.
@@ -141,49 +157,50 @@ ORDER BY s.sub_order_id, s.sequence_number;
 * **Related App:** JavaApp (`app-two`, `shared-library`) and `database/`
 * **Related Code:** `com.example.delivery` (`MallPoint`, `TripRules`, `SubOrderSplitter`, `RoutePlanner`, `TripPlanner`, `TripPlan`, `RobotChooser`, `OrderProcessingService`), `JdbcOrderProcessingDao`, `ProcessOrdersUI`, `BackOfficeConsoleUI`, the nine PL/SQL functions of the readme
 * **Automated Tests:** `MallPointTest` (7), `TripRulesTest` (6), `SubOrderSplitterTest` (9), `RoutePlannerTest` (6), `TripPlannerTest` (6), `RobotChooserTest` (8), `OrderProcessingServiceTest` (9, Mockito), `JdbcOrderProcessingDaoTest` (9, Mockito), `ProcessOrdersUITest` (8, fakes), `BackOfficeProcessOptionTest` (2): 70 tests; nine anonymous-block test scripts
-* **Execution:** `mvn -B clean verify` and the nine test scripts
+* **Execution:** `clean verify` (JDK 21) and the nine test scripts
 * **Author result:** all tests passing; anonymous blocks with only `PASS` (2026-12-07)
-* **QA result:** _(to fill)_
+* **QA result:** 70 of 70 Java tests and 36 of 36 anonymous-block checks passing (TC-14, TC-15). The tests do not catch BUG-02 and BUG-03: the free-robot window and the elevator areas of the real map are not tested.
 
 ---
 
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:**
-* **Passed:**
-* **Failed:**
-* **Blocked:**
+* **Total Executed:** 16 of 16
+* **Passed:** 10
+* **Passed with remarks:** 5 (TC-03, TC-04, TC-09, TC-14, TC-15)
+* **Failed:** 1 (TC-16)
+* **Blocked:** 0
 
 **Verdict per acceptance criterion**
 
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC1 - Orders to process | ⏳ | TC-01, TC-11, TC-12 | |
-| AC2 - Stock | ⏳ | TC-02 | |
-| AC3 - Sub-orders and robots | ⏳ | TC-03 | |
-| AC4 - Path and duration | ⏳ | TC-04, TC-06 | |
-| AC5 - Start of each trip | ⏳ | TC-04, TC-10 | |
-| AC6 - Robots with enough battery | ⏳ | TC-05, TC-06, TC-09 | |
-| AC7 - Order processed | ⏳ | TC-08 | |
-| AC8 - Order cancelled | ⏳ | TC-02, TC-05, TC-10 | |
-| AC9 - Message and plan shown | ⏳ | TC-03, TC-08 | |
+| AC1 - Orders to process | 🟢 PASS | TC-01, TC-11, TC-12 | |
+| AC2 - Stock | 🟢 PASS | TC-02 | |
+| AC3 - Sub-orders and robots | 🟡 REMARKS | TC-03 | Split right, but robots with an earlier trip are left out (BUG-02) |
+| AC4 - Path and duration | 🟢 PASS | TC-04, TC-06 | |
+| AC5 - Start of each trip | 🟢 PASS | TC-04, TC-10 | |
+| AC6 - Robots with enough battery | 🟡 REMARKS | TC-05, TC-06, TC-09 | D3 cannot be shown because of BUG-02 |
+| AC7 - Order processed | 🟡 REMARKS | TC-08, TC-16 | Works on one level (TC-08); with a level change it is not saved yet (BUG-03, bugfix) |
+| AC8 - Order cancelled | 🟢 PASS | TC-02, TC-05, TC-10 | |
+| AC9 - Message and plan shown | 🟢 PASS | TC-03, TC-08 | |
 
 ### Code Review
 
-* [ ] Javadoc on classes and methods
-* [ ] DAO pattern and PL/SQL API only: no SQL in Java, no procedures, collections or records (NFR08, NFR09)
-* [ ] No `COMMIT` inside the functions
-* [ ] Saving a processed order is one transaction (D12)
-* [ ] No business rules in the UI: it only prints the result and the messages
-* [ ] Unit tests isolate the database (NFR11)
-* [ ] Feature flag works (TC-13)
-* [ ] No failing tests in `main` (TC-15)
+* [x] Javadoc on classes and methods
+* [x] DAO pattern and PL/SQL API only: no SQL in Java, no procedures, collections or records (NFR08, NFR09)
+* [x] No `COMMIT` inside the functions
+* [x] Saving a processed order is one transaction (D12, TC-16)
+* [x] No business rules in the UI: it only prints the result and the messages
+* [x] Unit tests isolate the database (NFR11)
+* [x] Feature flag works (TC-13)
+* [ ] No failing tests in `main`: one failure in another story (TC-15, BUG-05)
 
 ### Final QA Recommendation
 
-> _(to fill: Pass / Pass with remarks / Fail, and why)_
+> USLP17 is approved with remarks. The plan of each robot, the stock check, the cancellations, the emails and the rollback work, and the 70 Java tests and the anonymous blocks pass. Two bugs stay open and were agreed with the author to be fixed in a bugfix: any order whose robot has to change level cannot be saved (BUG-03), and a robot with an earlier trip is never used even when it is free (BUG-02), so valid orders are cancelled. After the bugfix, TC-03, TC-09 and TC-16 must be run again. BUG-04 and BUG-06 are small; BUG-05 belongs to another story.
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved** (with remarks; BUG-02 and BUG-03 in a bugfix)
 * **Signed By:** Carlos Pires
-* **Date:**
+* **Date:** 2026-12-07
