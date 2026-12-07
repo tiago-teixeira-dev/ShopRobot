@@ -32,6 +32,13 @@ class MaintenanceOperator {
   phone [0..1]
 }
 
+' SystemOperator is the person that processes the new orders and exports the processed ones (USLP17, USLP18)
+class SystemOperator {
+  operatorId {unique}
+  name
+  email {unique}
+}
+
 ' Merchant is the person that manages the products of is store
 class Merchant {
   merchantId {unique}
@@ -140,6 +147,7 @@ class Order {
   deliveryTime
   deliveredAt [0..1]
   status
+  cancelReason [0..1]
 }
 
 class OrderItem {
@@ -148,15 +156,27 @@ class OrderItem {
 }
 
 ' SubOrder is the sub-order that is assigned to a robot for delivery, because it can be divided by many robots
+' startTime and returnTime are the trip of its robot: they reserve the robot (USLP17)
 class SubOrder {
   subOrderId {unique}
   refrigerated
+  startTime [0..1]
+  returnTime [0..1]
 }
 
-' Stop is the planing of stops during the delivery process
+' Stop is the planing of stops during the delivery process (shops, elevators, delivery spot)
 class Stop {
   sequenceNumber
+  type
+  levelNumber
   estimatedArrival [0..1]
+  estimatedBattery [0..1]
+}
+
+enum StopType {
+  SHOP
+  ELEVATOR
+  DELIVERY
 }
 
 enum OrderStatus {
@@ -177,9 +197,10 @@ class Robot {
   state
 }
 
+' RobotStation is registered near a place (area) of the map, whose level and point locate it (USLP14)
 class RobotStation {
   stationId {unique}
-  name [0..1]
+  name {unique}
   capacity
 }
 
@@ -207,6 +228,8 @@ enum MovementType {
 RetailerCompany "1" -- "0..*" ShoppingLocation
 RetailerCompany "1" -- "1..*" RetailerAdministrator
 ShoppingLocation "1" -- "0..*" MaintenanceOperator
+ShoppingLocation "1" -- "0..*" SystemOperator
+SystemOperator "0..1" -- "0..*" Order : processes >
 
 ShoppingLocation "1" *-- "1..*" Level
 Level "1" *-- "0..*" Area
@@ -221,22 +244,25 @@ Merchant "0..1" -- "1..*" Shop
 Shop "1" -- "0..*" Product
 
 Customer "1" -- "0..1" ShoppingCart
+Customer "0..*" -- "0..1" Area : delivery spot >
 ShoppingCart "1" *-- "0..*" CartItem
 CartItem "0..*" -- "1" Product
 
 Customer "1" -- "0..*" Order
 Order "1" *-- "1..*" OrderItem
 OrderItem "0..*" -- "1" Product
-Order "0..*" -- "1" Area
+Order "0..*" -- "1" Area : delivered at >
 Order "1" *-- "1..*" SubOrder
 SubOrder "0..1" -- "1..*" OrderItem
 SubOrder "1" *-- "1..*" Stop
 Stop "0..*" -- "1" Area
 Order ..> OrderStatus
+Stop ..> StopType
 
 ShoppingLocation "1" -- "0..*" Robot
 Level "1" -- "0..*" RobotStation
 Robot "0..*" -- "0..1" RobotStation
+RobotStation "0..*" -- "0..1" Area : near >
 SubOrder "0..*" -- "0..1" Robot
 Robot "1" -- "0..*" StationMovement
 RobotStation "1" -- "0..*" StationMovement
