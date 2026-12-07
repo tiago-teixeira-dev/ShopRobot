@@ -104,6 +104,21 @@ public final class NavigationReducer {
      * @throws IllegalArgumentException if a relevant vertex is not in the detailed graph
      */
     public static ReducedNavigationGraph reduce(Graph<NavVertex, NavEdge> detailed, Collection<NavVertex> relevant) {
+        Graph<NavVertex, ReducedEdge> reduced = reducedGraph(detailed, relevant);
+        return withMatrix(detailed, reduced);
+    }
+
+    /**
+     * First step of {@link #reduce(Graph, Collection)}: the reduced graph alone, with one bounded search from each
+     * relevant vertex (AC1, AC4, AC5). Package-private so that the empirical study can time each step.
+     *
+     * @param detailed the detailed graph
+     * @param relevant the vertices to keep
+     * @return the reduced graph, its vertices added in the order of their ids
+     * @throws IllegalArgumentException if a relevant vertex is not in the detailed graph
+     */
+    static Graph<NavVertex, ReducedEdge> reducedGraph(Graph<NavVertex, NavEdge> detailed,
+                                                      Collection<NavVertex> relevant) {
         Set<NavVertex> kept = new HashSet<>(relevant);
         for (NavVertex vertex : kept) {
             if (!detailed.validVertex(vertex)) {
@@ -122,8 +137,20 @@ public final class NavigationReducer {
         for (NavVertex start : ordered) {
             linksFrom(detailed, kept, start, reduced);
         }
+        return reduced;
+    }
 
-        // AC6: only after the reduced graph is built
+    /**
+     * Second step of {@link #reduce(Graph, Collection)}: the distance matrix of the reduced graph, only after the
+     * graph is built (AC6), and the report (AC8). Package-private so that the empirical study can time each step.
+     *
+     * @param detailed the detailed graph (for the report)
+     * @param reduced  the reduced graph of {@link #reducedGraph}
+     * @return the reduced graph with its matrix and report
+     */
+    static ReducedNavigationGraph withMatrix(Graph<NavVertex, NavEdge> detailed,
+                                             Graph<NavVertex, ReducedEdge> reduced) {
+        List<NavVertex> ordered = reduced.vertices();
         Map<NavVertex, Integer> index = new HashMap<>();
         for (int i = 0; i < ordered.size(); i++) {
             index.put(ordered.get(i), i);
@@ -132,7 +159,7 @@ public final class NavigationReducer {
 
         ReductionReport report = new ReductionReport(detailed.numVertices(), links(detailed),
                 reduced.numVertices(), links(reduced));
-        return new ReducedNavigationGraph(reduced, kept, index, upperMatrix, report);
+        return new ReducedNavigationGraph(reduced, new HashSet<>(ordered), index, upperMatrix, report);
     }
 
     /**

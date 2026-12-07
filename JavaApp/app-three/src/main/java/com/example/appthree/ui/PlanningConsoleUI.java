@@ -159,7 +159,7 @@ public class PlanningConsoleUI {
     /**
      * Builds the reduced graph and its matrix of USEI12 right after the network is loaded (AC7), unless its feature
      * flag is off. Complexity: O(R x E_r log V) for the links plus O(R x (E_R + R) log R) for the matrix (see
-     * {@link NavigationReducer}); about 2 s for Small and 2 minutes for Large.
+     * {@link NavigationReducer}); about 2 s for Small and 1.5 minutes for Large (#368).
      *
      * @param nav the network just loaded
      */
@@ -167,7 +167,7 @@ public class PlanningConsoleUI {
         if ("false".equalsIgnoreCase(System.getProperty(REDUCED_GRAPH_FLAG, "true"))) {
             return;
         }
-        out.println("Building the reduced graph and the distance matrix (about 2 minutes for the Large dataset)...");
+        out.println("Building the reduced graph and the distance matrix (about 1.5 minutes for the Large dataset)...");
         long start = System.nanoTime();
         reducedGraph = NavigationReducer.reduce(nav);
         out.println(String.format(Locale.ROOT, "Reduced graph ready in %.1f s.", (System.nanoTime() - start) / 1e9));
