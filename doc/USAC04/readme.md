@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Issue:** #421 (sub-issues #422 to #426; #426 is the QA)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (readme and C unit tests #422 written first, behind the flag `FEATURE_USAC04`; code #423 and #424 still to do)
+* **Status:** In progress (readme and C unit tests #422 written first, behind the flag `FEATURE_USAC04`; reading of the file #423 done; station and capacity checks #424 still to do)
 
 ---
 
