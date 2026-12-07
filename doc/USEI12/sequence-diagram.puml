@@ -1,0 +1,84 @@
+@startuml
+title USEI12 - Reduced navigation graph and distance matrix (Planning options 1 and 3)
+autonumber
+
+actor "System Operator" as O
+participant "PlanningConsoleUI" as P
+participant "NavigationGraph\n(USEI11)" as N
+participant "NavigationReducer" as R
+participant "ReducedNavigationGraph" as G
+participant "ReducedGraphUI" as UI
+
+== Option 1: load the network (USEI11), the reduced graph is built once (AC7) ==
+
+O -> P : option 1, dataset
+activate P
+P -> N : from(NavigationReader.read(folder))
+activate N
+N --> P : NavigationGraph
+deactivate N
+P -> P : reducedGraph = null\n(the old one no longer applies)
+P --> O : sizes of the detailed graph (USEI11)
+
+alt feature.reducedGraph = false
+  P -> P : skip
+else
+  P --> O : "Building the reduced graph and the distance matrix (about 1.5 minutes for the Large dataset)..."
+  P -> R : reduce(nav)
+  activate R
+
+  R -> N : locations(), spaces(), verticesOf(s), connections(reference)
+  R -> R : relevantVertices(nav)\nlocations ∪ vertices of 2+ spaces ∪ ends of vertical edges (AC2)
+
+  loop for each relevant vertex, by id
+    R -> R : linksFrom(start)\nbounded Dijkstra on the reference graph:\ndoes not expand other relevant vertices (AC5)
+    R -> R : addEdge(start, reached, ReducedEdge(path, length))\nreal path of the detailed graph (AC1, AC4)
+  end
+
+  R -> R : index (vertex -> row) and adjacency arrays
+  loop for each row i
+    R -> R : Dijkstra from i on the reduced graph\nfills cells (i, j > i) of the half matrix (AC3, AC6)
+  end
+
+  R -> G ** : new(graph, relevant, index, upperMatrix, report)
+  R --> P : ReducedNavigationGraph
+  deactivate R
+  P --> O : "Reduced graph ready in X s."
+end
+deactivate P
+
+== Option 3: sizes and distance between two locations ==
+
+O -> P : option 3
+activate P
+alt feature.reducedGraph = false
+  P --> O : "This feature is not available yet."
+else
+  P -> UI : run(nav, reducedGraph)
+  activate UI
+  alt no network loaded
+    UI --> O : "Load the navigation graph first."
+  else
+    UI -> G : report()
+    G --> UI : ReductionReport
+    UI --> O : sizes of both graphs and vertex reduction % (AC8)
+    loop until Enter
+      O -> UI : from location, to location
+      UI -> N : locations(), vertex(vertexId)
+      alt unknown location
+        UI --> O : "Unknown location: X"
+      else
+        UI -> G : distance(from, to)
+        G --> UI : cell of the half matrix (O(1))
+        alt infinite
+          UI --> O : "No path from A to B."
+        else
+          UI --> O : "Shortest distance from A to B: d m"
+        end
+      end
+    end
+  end
+  deactivate UI
+end
+deactivate P
+@enduml
