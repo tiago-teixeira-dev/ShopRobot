@@ -14,8 +14,8 @@ import java.util.Set;
  * Chooses one robot for each sub-order and plans its trip (USLP17 AC6, D4, D6).
  *
  * <p>A robot can take a sub-order if it is of the same class (refrigerated or not), carries its weight and
- * volume, is not used yet by this order, has enough battery (AC6) and can reach the first shop after the
- * 60 minutes of preparation (A1). Among those, the shortest trip wins (the latest start), then the highest
+ * volume, is not used yet by this order, has enough battery (AC6), can reach the first shop after the
+ * 60 minutes of preparation (A1) and is free for the whole trip, from its start to its return (D3). Among those, the shortest trip wins (the latest start), then the highest
  * battery, then the smallest id.</p>
  */
 public class RobotChooser {
@@ -24,16 +24,29 @@ public class RobotChooser {
 
     private final RoutePlanner routes;
     private final TripPlanner trips;
+    private final RobotCalendar calendar;
 
     /**
-     * Creates the chooser.
+     * Creates a chooser where every robot is free (no reservations).
      *
      * @param routes plans the route of a robot
      * @param trips  plans the times and the battery of a route
      */
     public RobotChooser(RoutePlanner routes, TripPlanner trips) {
+        this(routes, trips, RobotCalendar.ALWAYS_FREE);
+    }
+
+    /**
+     * Creates the chooser.
+     *
+     * @param routes   plans the route of a robot
+     * @param trips    plans the times and the battery of a route
+     * @param calendar tells if a robot is free for the whole window of its trip (D3)
+     */
+    public RobotChooser(RoutePlanner routes, TripPlanner trips, RobotCalendar calendar) {
         this.routes = routes;
         this.trips = trips;
+        this.calendar = calendar;
     }
 
     /**
@@ -60,6 +73,7 @@ public class RobotChooser {
             TripPlan bestPlan = null;
             boolean anyCandidate = false;
             boolean anyBattery = false;
+            boolean anyInTime = false;
 
             for(AvailableRobot robot : byId) {
                 if(used.contains(robot.robotId()) || robot.refrigerated() != load.refrigerated() || robot.maxWeight() < weight(load) || robot.maxVolume() < volume(load)) {
@@ -77,6 +91,10 @@ public class RobotChooser {
                 if (!plan.preparedInTime(processedAt)) {
                     continue;
                 }
+                anyInTime = true;
+                if (!calendar.isFree(robot.robotId(), plan.start(), plan.returnTime())) {
+                    continue;
+                }
 
                 if(bestPlan == null || plan.start().isAfter(bestPlan.start()) || (plan.start().equals(bestPlan.start()) && robot.battery() > bestRobot.battery())) {
                     bestRobot = robot;
@@ -90,6 +108,9 @@ public class RobotChooser {
                 }
                 if (!anyBattery) {
                     throw new OrderRejectedException("No robot is available with enough battery.");
+                }
+                if (anyInTime) {
+                    throw new OrderRejectedException("No robot is free for the whole trip.");
                 }
                 throw new OrderRejectedException("The order cannot be prepared and delivered by "
                         + deliveryTime.format(HOUR) + ".");

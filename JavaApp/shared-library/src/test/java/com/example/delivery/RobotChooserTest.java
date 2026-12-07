@@ -8,10 +8,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests of {@link RobotChooser} (USLP17 AC6, D6): one robot per sub-order, the shortest trip first,
- * only robots with enough battery and in time for the preparation.
+ * Tests of {@link RobotChooser} (USLP17 AC6, D3, D6): one robot per sub-order, the shortest trip first,
+ * only robots with enough battery, in time for the preparation and free for the whole trip.
  */
 class RobotChooserTest {
 
@@ -132,5 +133,43 @@ class RobotChooserTest {
                 List.of(robot("R0002", 80, 25, false, NEAR_STATION)), MORNING);
 
         assertEquals(DELIVERY, result.get(0).plan().stops().get(2).time());
+    }
+
+    /**
+     * Tests that a robot with a reserved trip in the window of its trip is not used, and that the next
+     * robot is chosen (D3). The calendar also receives the exact window of the trip.
+     */
+    @Test
+    void D3_robotReservedDuringTheTripIsNotUsed() {
+        List<LocalDateTime> windows = new java.util.ArrayList<>();
+        RobotCalendar calendar = (robotId, start, end) -> {
+            windows.add(start);
+            windows.add(end);
+            return !robotId.equals("R0002");
+        };
+        RobotChooser withCalendar = new RobotChooser(new RoutePlanner(List.of()), new TripPlanner(), calendar);
+
+        List<RobotAssignment> result = withCalendar.choose(List.of(load(5, false)),
+                List.of(robot("R0002", 80, 25, false, NEAR_STATION), robot("R0001", 80, 25, false, FAR_STATION)),
+                "FNAC", SPOT, DELIVERY, MORNING);
+
+        assertEquals("R0001", result.get(0).robot().robotId());
+        assertTrue(windows.contains(result.get(0).plan().start()));
+        assertTrue(windows.contains(result.get(0).plan().returnTime()));
+    }
+
+    /**
+     * Tests the reason when every robot is reserved during the trip (D3, AC8).
+     */
+    @Test
+    void D3_noFreeRobotIsRejected() {
+        RobotChooser withCalendar = new RobotChooser(new RoutePlanner(List.of()), new TripPlanner(),
+                (robotId, start, end) -> false);
+
+        OrderRejectedException e = assertThrows(OrderRejectedException.class,
+                () -> withCalendar.choose(List.of(load(5, false)),
+                        List.of(robot("R0002", 80, 25, false, NEAR_STATION)), "FNAC", SPOT, DELIVERY, MORNING));
+
+        assertEquals("No robot is free for the whole trip.", e.getMessage());
     }
 }

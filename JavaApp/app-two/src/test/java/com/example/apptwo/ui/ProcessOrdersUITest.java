@@ -60,6 +60,11 @@ class ProcessOrdersUITest {
         }
 
         @Override
+        public boolean isRobotFree(String robotId, LocalDateTime start, LocalDateTime end) {
+            return true;
+        }
+
+        @Override
         public List<Elevator> findElevators() {
             return List.of();
         }

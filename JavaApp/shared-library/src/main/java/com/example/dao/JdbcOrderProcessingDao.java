@@ -23,6 +23,7 @@ import java.util.List;
  * <ul>
  *   <li>{@code fn_get_orders_to_process()}, {@code fn_get_order_lines(p_order_id)},
  *       {@code fn_get_free_robots(p_start, p_end)} and {@code fn_get_elevators()} return cursors;</li>
+ *   <li>{@code fn_is_robot_free(p_robot_id, p_start, p_end)} returns 1 (free) or 0 (reserved);</li>
  *   <li>{@code fn_create_sub_order(p_order_id, p_robot_id, p_refrigerated, p_start, p_return)} returns the new id
  *       and reserves the robot;</li>
  *   <li>{@code fn_add_sub_order_item(p_sub_order_id, p_order_item_id, p_quantity)} takes the stock out;</li>
@@ -87,6 +88,11 @@ public class JdbcOrderProcessingDao extends PlsqlDao implements OrderProcessingD
     }
 
     @Override
+    public boolean isRobotFree(String robotId, LocalDateTime start, LocalDateTime end) {
+        return callForInt("fn_is_robot_free", robotId, Timestamp.valueOf(start), Timestamp.valueOf(end)) == 1;
+    }
+
+    @Override
     public List<Elevator> findElevators() {
         return callForList("fn_get_elevators", rs -> new Elevator(
                 rs.getString("name"),
@@ -96,12 +102,37 @@ public class JdbcOrderProcessingDao extends PlsqlDao implements OrderProcessingD
 
     @Override
     public void saveProcessed(OrderToProcess order, List<RobotAssignment> assignments) {
-        inTransaction("Error saving the order " + order.orderId(), con -> {
-            for (RobotAssignment a : assignments) {
-                saveAssignment(con, order.orderId(), a);
-            }
-            callForInt(con, "fn_set_order_assigned", order.orderId());
-        });
+        String description = "Error saving the order " + order.orderId();
+        try {
+            inTransaction(description, con -> {
+                for (RobotAssignment a : assignments) {
+                    saveAssignment(con, order.orderId(), a);
+                }
+                callForInt(con, "fn_set_order_assigned", order.orderId());
+            });
+        } catch (DaoException e) {
+            throw new DaoException(description + ": " + reason(e), e.getCause());
+        }
+    }
+
+    /**
+     * The reason of a database error, to show it to the System Operator: the first line of the message
+     * of the cause, without the Oracle code (for example "Place not found on level 0: FNAC").
+     *
+     * @param e the error of the transaction
+     * @return the reason, or "unknown error" when there is no message
+     */
+    static String reason(DaoException e) {
+        Throwable cause = e.getCause() != null ? e.getCause() : e;
+        String message = cause.getMessage();
+        if (message == null || message.isBlank()) {
+            return "unknown error";
+        }
+        String firstLine = message.lines().findFirst().orElse(message).trim();
+        if (firstLine.matches("ORA-\\d{5}: .*")) {
+            firstLine = firstLine.substring(11);
+        }
+        return firstLine;
     }
 
     /**

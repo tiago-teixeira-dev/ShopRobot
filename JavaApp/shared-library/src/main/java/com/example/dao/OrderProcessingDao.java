@@ -44,6 +44,17 @@ public interface OrderProcessingDao {
     List<AvailableRobot> findFreeRobots(LocalDateTime start, LocalDateTime end);
 
     /**
+     * D3: tells if a robot has no reserved trip that overlaps the window of a planned trip.
+     *
+     * @param robotId id of the robot
+     * @param start   time the robot leaves its station
+     * @param end     time the robot is back at its station
+     * @return true if the robot is free in the whole window
+     * @throws DaoException if it cannot be read
+     */
+    boolean isRobotFree(String robotId, LocalDateTime start, LocalDateTime end);
+
+    /**
      * The elevators of the mall (D8).
      *
      * @return the elevators (never null)

@@ -48,7 +48,7 @@ else
     alt quantity > stock (AC2)
       S --> UI : ProcessingResult(reason)
     else stock for every line
-      S -> D : findFreeRobots(now, delivery time + 2 h)
+      S -> D : findFreeRobots(delivery time, delivery time + 10 min)
       D -> DB : fn_get_free_robots
       DB --> D : free robots with the point of their station
       D --> S : List<AvailableRobot>
@@ -78,7 +78,11 @@ else
           TP -> TP : start worked back from the delivery time (AC5),\ntime and battery at each stop (AC4, AC6)
           TP --> RC : TripPlan
           deactivate TP
-          RC -> RC : enoughBattery() and preparedInTime(now)?\nkeep the latest start (D6)
+          RC -> RC : enoughBattery() and preparedInTime(now)?
+          RC -> D : isRobotFree(robot, start, return) (D3)
+          D -> DB : fn_is_robot_free
+          DB --> D : 1 or 0
+          RC -> RC : free: keep the latest start (D6)
         end
       end
       RC --> S : List<RobotAssignment>
@@ -124,9 +128,9 @@ else
           D -> DB : COMMIT
         else a call failed
           D -> DB : ROLLBACK
-          D --> S : DaoException
+          D --> S : DaoException("Error saving the order ...: <reason>")
           S --> UI : DaoException
-          UI --> O : "Error: ..."
+          UI --> O : "Error: Error saving the order ...: <reason>"
         end
         deactivate D
         S -> E : send(email, "ShopRobot order ...", message)

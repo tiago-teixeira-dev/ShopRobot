@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -60,6 +61,23 @@ class OrderProcessingServiceTest {
         when(dao.findLines("O0012")).thenReturn(List.of(line("Milk 1L", 2, 1, 10)));
         when(dao.findFreeRobots(any(), any())).thenReturn(List.of(robot("R0002", 80)));
         when(dao.findElevators()).thenReturn(List.of());
+        when(dao.isRobotFree(anyString(), any(), any())).thenReturn(true);
+    }
+
+    /**
+     * D3: the robots are read for the time every trip is at the delivery spot, and a robot reserved
+     * during its own trip is skipped (QA #343: a robot with an earlier trip in the day can still be used).
+     */
+    @Test
+    void D3_robotsReadAtTheSpotAndReservedRobotSkipped() {
+        when(dao.findFreeRobots(any(), any())).thenReturn(List.of(robot("R0002", 80), robot("R0013", 80)));
+        when(dao.isRobotFree(eq("R0002"), any(), any())).thenReturn(false);
+
+        ProcessingResult result = service.plan(ORDER, NOW);
+
+        verify(dao).findFreeRobots(DELIVERY, DELIVERY.plusMinutes(TripRules.WAIT_AT_SPOT_MIN));
+        assertTrue(result.processed());
+        assertEquals("R0013", result.assignments().get(0).robot().robotId());
     }
 
     /**

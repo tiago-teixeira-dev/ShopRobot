@@ -23,6 +23,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -236,6 +237,40 @@ class JdbcOrderProcessingDaoTest {
 
         verify(connection).rollback();
         verify(connection, never()).commit();
+    }
+
+    /**
+     * D3: fn_is_robot_free receives the robot and the window of the trip; 1 is free, 0 is reserved.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void isRobotFreeCallsTheFunctionWithTheWindow() throws SQLException {
+        when(statement.getInt(1)).thenReturn(1, 0);
+
+        assertTrue(dao.isRobotFree("R0013", START, DELIVERY));
+        assertFalse(dao.isRobotFree("R0013", START, DELIVERY));
+
+        verify(connection, times(2)).prepareCall("{? = call fn_is_robot_free(?, ?, ?)}");
+        verify(statement, times(2)).setObject(2, "R0013");
+        verify(statement, times(2)).setObject(3, Timestamp.valueOf(START));
+        verify(statement, times(2)).setObject(4, Timestamp.valueOf(DELIVERY));
+    }
+
+    /**
+     * The error of a failed save tells the reason, the first line of the Oracle message without its code.
+     *
+     * @throws SQLException never, the objects are mocks
+     */
+    @Test
+    void saveErrorShowsTheReason() throws SQLException {
+        when(statement.execute()).thenThrow(
+                new SQLException("ORA-20003: Place not found on level 0: NorteShopping Lift\nORA-06512: at line 1"));
+
+        DaoException e = assertThrows(DaoException.class, () -> dao.saveProcessed(order(), List.of(assignment())));
+
+        assertEquals("Error saving the order O0012: Place not found on level 0: NorteShopping Lift", e.getMessage());
+        verify(connection).rollback();
     }
 
     /**

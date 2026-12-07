@@ -20,9 +20,6 @@ import java.util.List;
  */
 public class OrderProcessingService {
 
-    /** Hours after the delivery time in which the robots must be free (the return trip fits in it). */
-    static final int WINDOW_HOURS = 2;
-
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -68,9 +65,13 @@ public class OrderProcessingService {
             }
         }
         try {
-            List<AvailableRobot> robots = dao.findFreeRobots(now, order.deliveryTime().plusHours(WINDOW_HOURS));
+            // every trip is at the delivery spot from the delivery time to the end of the wait (D3);
+            // the exact window of each trip is checked by the chooser once the trip is planned
+            LocalDateTime atSpot = order.deliveryTime();
+            List<AvailableRobot> robots = dao.findFreeRobots(atSpot, atSpot.plusMinutes(TripRules.WAIT_AT_SPOT_MIN));
             List<SubOrderLoad> loads = splitter.split(lines, robots);
-            RobotChooser chooser = new RobotChooser(new RoutePlanner(dao.findElevators()), new TripPlanner());
+            RobotChooser chooser = new RobotChooser(new RoutePlanner(dao.findElevators()), new TripPlanner(),
+                    dao::isRobotFree);
             List<RobotAssignment> assignments = chooser.choose(loads, robots, order.spotName(), order.spot(),
                     order.deliveryTime(), now);
             return new ProcessingResult(order, assignments, null);

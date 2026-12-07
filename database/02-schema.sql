@@ -241,6 +241,8 @@ CREATE TABLE STOP (
     -- USLP17: kind of stop and battery expected when the robot gets there
                       stop_type VARCHAR2(10) CHECK (stop_type IN ('shop','elevator','delivery')),
                       estimated_battery NUMBER(5,2) CHECK (estimated_battery BETWEEN 0 AND 100),
+    -- USLP17: level of the stop (an elevator stop may be on an area of another level of that elevator)
+                      level_number NUMBER(4,2),
                       PRIMARY KEY (stop_id)
 );
 
