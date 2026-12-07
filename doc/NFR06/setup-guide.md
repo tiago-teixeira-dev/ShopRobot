@@ -126,21 +126,46 @@ SQL\*Plus is enough for the project. If you prefer a graphical tool, use **Oracl
 
 The SID `XE` is the root container of Oracle XE. The project user lives in `XEPDB1`.
 
-## 10. Next step: tables and base data
+## 10. Next step: tables, base data, functions and tests
 
-The tables and the base data are created by the scripts in `database/` (#208), run as SHOPROBOT in this order:
+The database is created by the scripts in `database/`, run as SHOPROBOT, **always in this order**:
+
+| Order | Script | What it does | Expected output |
+| :---: | :--- | :--- | :--- |
+| 1 | `02-schema.sql` | Removes the tables and creates them again | `TABLES_CREATED 23` and `FOREIGN_KEYS 31` |
+| 2 | `03-base-data.sql` | Inserts the base data and commits | `Commit complete.` |
+| 3 | `04-functions.sql` | Creates every PL/SQL function of the API (NFR08) | `Function created.` for each one and `No errors.` at the end |
+| 4 | `tests/test-fn_....sql` | Tests each function with anonymous blocks (NFR10); each block ends with `ROLLBACK` | Only `PASS` lines, no `FAIL` |
 
 ```sql
 CONNECT SHOPROBOT/password@localhost:1521/XEPDB1
 @database/02-schema.sql
 @database/03-base-data.sql
+@database/04-functions.sql
+@database/tests/test-fn_get_levels.sql
 ```
 
-Run SQL\*Plus from the repository folder so that the paths are found. See [readme.md](./readme.md) (#210) for the details.
+Run the test script of each function in `database/tests/` (one file per function, `test-<function>.sql`), one at a time, and check that every line says `PASS`. The tests leave the database as it was, so they can be run again at any time.
 
-Expected output: `02-schema.sql` ends by showing 23 tables and 29 foreign keys. If a statement fails, the script stops and SQL\*Plus closes: read the error, fix it and run the scripts again.
+Notes:
 
-`02-schema.sql` removes the tables first, so all their data is lost. Run `03-base-data.sql` only after it: on tables that already have the data, it stops with `ORA-00001`.
+- Run SQL\*Plus from the **repository folder**, so that `@database/...` is found (also the paths inside `04-functions.sql`).
+- `02-schema.sql` removes the tables first, so all their data is lost. Run `03-base-data.sql` right after it: on tables that already have the data, it stops with `ORA-00001`.
+- After `02-schema.sql` always run `03-base-data.sql` **and** `04-functions.sql` again: the functions depend on the tables and must be compiled against the new ones.
+- After a `git pull` that changes `database/`, run the three scripts again; the applications fail if a function is missing or out of date.
+- If a statement fails, the script stops and SQL\*Plus closes: read the error, fix it and run the scripts again.
+
+### Oracle XE in Docker (Linux)
+
+Members on Linux can run Oracle XE in Docker (container `oracle-xe`, service `XEPDB1`). The scripts are copied into the container and run from `/tmp`, from the repository folder of the computer:
+
+```bash
+docker start oracle-xe
+docker cp database/. oracle-xe:/tmp/database/
+docker exec -it -w /tmp oracle-xe sqlplus SHOPROBOT@XEPDB1
+```
+
+Then run the scripts of the table above. Copy the folder again after every change: the container keeps the old copy.
 
 ---
 
@@ -157,4 +182,7 @@ Expected output: `02-schema.sql` ends by showing 23 tables and 29 foreign keys. 
 | `ORA-01950: no privileges on tablespace` | Run as SYSTEM: `ALTER USER SHOPROBOT QUOTA UNLIMITED ON USERS;` |
 | The account is locked | Run as SYSTEM: `ALTER USER SHOPROBOT ACCOUNT UNLOCK;` |
 | IntelliJ IDEA asks to "Unlock Ultimate" when running SQL | The free version does not run SQL. Use SQL\*Plus (step 6) or one of the tools in step 9. |
+| `SP2-0310: unable to open file "database/..."` | SQL\*Plus is not in the repository folder (or, in Docker, the folder was not copied to `/tmp/database`, or the files cannot be read: run `chmod a+r` on them before `docker cp`). |
+| `ORA-00904` or `PLS-00905 object ... is invalid` after a `git pull` | A function uses a column that the old tables do not have. Run `02-schema.sql`, `03-base-data.sql` and `04-functions.sql` again. |
+| A `CREATE TABLE` stops in the middle in `02-schema.sql` | A comment inside the statement ends with `;`: SQL\*Plus takes it as the end of the statement. Remove the `;` from the comment. |
 | The applications do not see the variables | Close and open again the terminal and IntelliJ IDEA after `setx`. |

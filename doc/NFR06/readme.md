@@ -65,11 +65,14 @@ Copied from the "Done when" list of issue #198.
    sqlplus SHOPROBOT@//localhost:1521/XEPDB1
    @database/02-schema.sql
    @database/03-base-data.sql
+   @database/04-functions.sql
    ```
+
+   Then run the test script of each function, `@database/tests/test-<function>.sql`: every line must say `PASS` (NFR10). Step 10 of the [setup guide](./setup-guide.md) has the expected output of each script and the Docker version.
 
 3. Run the applications as described in `doc/USLP03` and `doc/USLP05`.
 
-`02-schema.sql` removes the 23 tables first, so all their data is lost. To go back to the base data, run both scripts again.
+`02-schema.sql` removes the 23 tables first, so all their data is lost. To go back to the base data, run the three scripts again; `04-functions.sql` must always be run after `02-schema.sql`, because the functions are compiled against the tables.
 
 ---
 
@@ -113,7 +116,7 @@ Run on 2026-11-03, on Oracle XE 21c, on João Teixeira's computer.
 
 ## 🧩 Related Modules & Classes
 
-* **Scripts:** [02-schema.sql](../../database/02-schema.sql), [03-base-data.sql](../../database/03-base-data.sql)
+* **Scripts:** [02-schema.sql](../../database/02-schema.sql), [03-base-data.sql](../../database/03-base-data.sql), [04-functions.sql](../../database/04-functions.sql), tests in [database/tests](../../database/tests)
 * **Code:** `DatabaseConfig.java`; `JdbcLevelDao`, `JdbcShopDao`, `JdbcShoppingImportDao` (used on Oracle XE)
 * **Tests:** `DatabaseConfigTest`, `TestDatabase` (H2 helper), `app-two` `MainTest`
 * **Docs:** [setup guide](./setup-guide.md), [pair session](./pair-session-206.md)
