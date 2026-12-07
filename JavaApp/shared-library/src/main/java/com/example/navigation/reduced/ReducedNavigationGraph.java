@@ -3,6 +3,7 @@ package com.example.navigation.reduced;
 import com.example.graph.Graph;
 import com.example.navigation.NavVertex;
 
+import java.util.Collections;
 import java.util.Set;
 
 /**
@@ -13,11 +14,18 @@ import java.util.Set;
  */
 public final class ReducedNavigationGraph {
 
+    private final Graph<NavVertex, ReducedEdge> graph;
+    private final Set<NavVertex> relevant;
+
     /**
      * Creates the reduced graph. Built by {@link NavigationReducer}.
+     *
+     * @param graph    the reduced graph
+     * @param relevant the relevant vertices (the vertices of the graph)
      */
-    ReducedNavigationGraph() {
-        // fields are added in #365 and #366
+    ReducedNavigationGraph(Graph<NavVertex, ReducedEdge> graph, Set<NavVertex> relevant) {
+        this.graph = graph;
+        this.relevant = Collections.unmodifiableSet(relevant);
     }
 
     /**
@@ -26,7 +34,7 @@ public final class ReducedNavigationGraph {
      * @return an undirected graph of the ESINF lessons
      */
     public Graph<NavVertex, ReducedEdge> graph() {
-        throw new UnsupportedOperationException("USEI12 in progress: implemented in #365");
+        return graph;
     }
 
     /**
@@ -35,7 +43,7 @@ public final class ReducedNavigationGraph {
      * @return the vertices, also those with no link
      */
     public Set<NavVertex> relevantVertices() {
-        throw new UnsupportedOperationException("USEI12 in progress: implemented in #365");
+        return relevant;
     }
 
     /**

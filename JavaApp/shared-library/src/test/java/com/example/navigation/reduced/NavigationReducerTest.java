@@ -80,8 +80,8 @@ class NavigationReducerTest {
     private static void assertRealPath(Graph<NavVertex, NavEdge> detailed, Set<NavVertex> relevant,
                                        Edge<NavVertex, ReducedEdge> link) {
         List<NavVertex> path = link.getWeight().path();
-        assertEquals(link.getVOrig(), path.get(0), "the path starts at one end of the link");
-        assertEquals(link.getVDest(), path.get(path.size() - 1), "the path ends at the other end");
+        assertEquals(Set.of(link.getVOrig(), link.getVDest()), Set.of(path.get(0), path.get(path.size() - 1)),
+                "the path goes from one end of the link to the other (in either direction)");
         double length = 0;
         for (int i = 0; i + 1 < path.size(); i++) {
             Edge<NavVertex, NavEdge> step = detailed.edge(path.get(i), path.get(i + 1));
@@ -97,7 +97,6 @@ class NavigationReducerTest {
     // ---------------------------------------------------------------- reduced graph (#365)
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #365")
     @DisplayName("AC1 Given no relevant vertex, when reduced, then the reduced graph is empty")
     void givenNoRelevantVertex_whenReduced_thenEmpty() {
         ReducedNavigationGraph reduced = NavigationReducer.reduce(line(), Set.of());
@@ -108,7 +107,6 @@ class NavigationReducerTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #365")
     @DisplayName("AC1 AC5 Given a line with relevant 1, 3 and 5, when reduced, then 1-3 and 3-5, and no 1-5")
     void givenLine_whenReduced_thenStopsAtTheRelevantVertices() {
         ReducedNavigationGraph reduced = NavigationReducer.reduce(line(), Set.of(v(1), v(3), v(5)));
@@ -124,7 +122,6 @@ class NavigationReducerTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #365")
     @DisplayName("AC4 AC5 Given the example, when reduced, then each link is a real path with no relevant vertex inside")
     void givenExample_whenReduced_thenEachLinkIsARealPath() {
         Graph<NavVertex, NavEdge> detailed = example();
@@ -143,7 +140,6 @@ class NavigationReducerTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #365")
     @DisplayName("AC3 Given two separate parts and a lonely vertex, when reduced, then no link between them")
     void givenDisconnectedRelevantVertices_whenReduced_thenNoLinkBetweenThem() {
         Graph<NavVertex, NavEdge> detailed = new MapGraph<>(false);
@@ -164,7 +160,6 @@ class NavigationReducerTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #365")
     @DisplayName("AC3 AC4 Given two paths of the same length, when reduced, then one link with that length")
     void givenEqualPaths_whenReduced_thenOneLinkWithThatLength() {
         Graph<NavVertex, NavEdge> detailed = new MapGraph<>(false);
@@ -182,7 +177,6 @@ class NavigationReducerTest {
     }
 
     @Test
-    @Disabled("USEI12 in progress: enabled in #365")
     @DisplayName("Given a relevant vertex that is not in the detailed graph, when reduced, then it is refused")
     void givenRelevantVertexOutsideTheGraph_whenReduced_thenRefused() {
         assertThrows(IllegalArgumentException.class, () -> NavigationReducer.reduce(line(), Set.of(v(1), v(99))));
