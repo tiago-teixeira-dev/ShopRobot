@@ -4,8 +4,8 @@
 * **Author (DEV):** Tiago Teixeira
 * **QA Lead / Owner:** Carlos Pires
 * **Target Environment:** Windows 11, JDK 21 (IntelliJ IDEA 2025.3); Oracle XE 21c installed locally (`localhost:1521/XEPDB1`, user `SHOPROBOT`), database recreated with `02-schema.sql`, `03-base-data.sql` and `04-functions.sql`; the `DB_` variables set (NFR06).
-* **Build / Release Version:** Sprint 3, `main` at `0225dc1`; TC-10 and TC-13 run again at `d65fef2` (no change to the code of the story), tested on 2026-12-07
-* **QA Status:** 🟡 **Passed with remarks** (orders with a level change cannot be saved and a robot with an earlier trip is never used: to be fixed in a bugfix by the author)
+* **Build / Release Version:** Sprint 3, `main` at `0225dc1`; TC-10 and TC-13 run again at `d65fef2`; re-test after the bugfix #469 at `38204bd` (TC-03, TC-08, TC-09, TC-14, TC-15, TC-16), tested on 2026-12-07
+* **QA Status:** 🟢 **Passed** (BUG-01 to BUG-04 and BUG-06 fixed and re-tested; only BUG-05 remains, from another story)
 
 ---
 
@@ -96,20 +96,20 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
 | **TC-01** (AC1) | Orders to process | Functional | Test data | 1. Option 14 | The `PENDING` orders, by delivery time, with customer and spot; a number is asked | 🟢 | 2026-12-07 | — |
 | **TC-02** (AC2, AC8) | Not enough stock | Functional | O90001 (product 4 with stock 0) | 1. Option 14 2. Choose O90001 | "Order ... cannot be fulfilled: There is not enough stock of ..."; status `CANCELLED` with `cancel_reason`; email in `emails/outbox.txt`; no question y/n | 🟢 | 2026-12-07 | — |
-| **TC-03** (AC3) | Order split between robots | Functional | O90003 (27 kg); R0019 and R0014 READY | 1. Option 14 2. Choose O90003 3. `y` | "The order needs 2 robot(s)." and one plan per robot, each one with its products | 🟡 | 2026-12-07 | BUG-02, BUG-03 |
-| **TC-04** (AC4, AC5) | Path with a level change | Functional | O90004; R0002 in S005 (level 1) | 1. Option 14 2. Choose O90004 | Plan: start at the station, shops, elevator (enter) and elevator (exit) on the two levels, delivery, back at the station; arrival at the delivery = delivery time of the order | 🟡 | 2026-12-07 | BUG-03 |
+| **TC-03** (AC3) | Order split between robots | Functional | O90003 (27 kg); R0019 and R0014 READY | 1. Option 14 2. Choose O90003 3. `y` | "The order needs 2 robot(s)." and one plan per robot, each one with its products | 🟢 | 2026-12-07 | BUG-02, BUG-03 (fixed) |
+| **TC-04** (AC4, AC5) | Path with a level change | Functional | O90004; R0002 in S005 (level 1) | 1. Option 14 2. Choose O90004 | Plan: start at the station, shops, elevator (enter) and elevator (exit) on the two levels, delivery, back at the station; arrival at the delivery = delivery time of the order | 🟢 | 2026-12-07 | BUG-03 (fixed) |
 | **TC-05** (AC6) | No robot with enough battery | Functional | R0013 and R0002 at 10% | 1. Option 14 2. Choose O90005 | Cancelled: "No robot is available with enough battery."; email | 🟢 | 2026-12-07 | — |
 | **TC-06** (AC4, AC6) | Times and battery of the plan | Functional | TC-04 | 1. Read the plan | Time and battery at every stop; battery goes down along the trip; first battery ≥ 20%; last battery ≥ 0% | 🟢 | 2026-12-07 | — |
 | **TC-07** (A7) | Answer `n` | Functional | O90002 | 1. Option 14 2. Choose O90002 3. `n` | "Nothing was saved. The order stays in verification."; still `PENDING`; no sub-orders, no email | 🟢 | 2026-12-07 | — |
 | **TC-08** (AC7, AC9) | Order processed | Functional | O90002 | 1. Option 14 2. Choose O90002 3. `y` | "Order ... will be delivered on ... at ..." with the products of each robot; status `ASSIGNED`; rows in `SUB_ORDER` (robot, start, return) and `STOP`; `PRODUCT.stock` lowered; same text in `emails/outbox.txt` | 🟢 | 2026-12-07 | — |
-| **TC-09** (D3) | Robot already reserved | Functional | TC-08 done (R0013 reserved 12:24 to 13:11) | 1. Option 14 2. Choose O90003 | The reserved robot is not used | 🟡 | 2026-12-07 | BUG-02 |
+| **TC-09** (D3) | Robot already reserved | Functional | TC-08 done (R0013 reserved 12:24 to 13:11) | 1. Option 14 2. Choose O90003 | The reserved robot is not used | 🟢 | 2026-12-07 | BUG-02 (fixed) |
 | **TC-10** (A1, D10) | Delivery time too soon | Functional | O90004 with `delivery_time = SYSDATE + 10/1440` | 1. Option 14 2. Choose O90004 | Cancelled: "The order cannot be prepared and delivered by HH:mm." | 🟢 | 2026-12-07 | — |
 | **TC-11** | No orders | Functional | No `PENDING` order | 1. Option 14 | "There are no orders to process." | 🟢 | 2026-12-07 | — |
 | **TC-12** | Invalid number and Enter | Functional | TC-01 | 1. `99` 2. `abc` 3. Enter | "Invalid option." twice; Enter goes back to the menu | 🟢 | 2026-12-07 | — |
 | **TC-13** (D15) | Feature flag off | Functional | — | 1. Run with `-Dfeature.processOrders=false` 2. Option 14 | "This feature is not available yet." | 🟢 | 2026-12-07 | — |
-| **TC-14** (NFR10) | Anonymous-block tests | PL/SQL | Scripts run | 1. Run the nine test scripts | Only `PASS`, no `FAIL` | 🟡 | 2026-12-07 | BUG-01 |
+| **TC-14** (NFR10) | Anonymous-block tests | PL/SQL | Scripts run | 1. Run the nine test scripts | Only `PASS`, no `FAIL` | 🟢 | 2026-12-07 | BUG-01 (fixed) |
 | **TC-15** (NFR11) | Unit tests | Automated | — | 1. `clean verify` | BUILD SUCCESS, 0 failures | 🟡 | 2026-12-07 | BUG-05 |
-| **TC-16** (AC7, D12) | Save an order with a level change | Functional | TC-03 and TC-04 | 1. Answer `y` to the plan of O90004 and of O90003 | Order `ASSIGNED` with its sub-orders and stops; if saving fails, nothing is saved | 🔴 | 2026-12-07 | BUG-03, BUG-04 |
+| **TC-16** (AC7, D12) | Save an order with a level change | Functional | TC-03 and TC-04 | 1. Answer `y` to the plan of O90004 and of O90003 | Order `ASSIGNED` with its sub-orders and stops; if saving fails, nothing is saved | 🟢 | 2026-12-07 | BUG-03, BUG-04 (fixed) |
 
 ### Execution Log
 
@@ -130,22 +130,33 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 * **TC-15 (NFR11):** the 70 tests of the story pass; the build ends in `BUILD FAILURE` because of one test of another story (BUG-05).
 * **TC-16 (AC7, D12):** O90004 and O90003 gave `Error: Error saving the order ...`. Both stayed `PENDING`, with no `SUB_ORDER` rows and the stock unchanged, so the rollback of D12 works.
 
+**Re-test after the bugfix #469 (`f62efb3`, `38204bd`), 2026-12-07 15:00.** Database recreated with the three scripts; options 12 and 7; same stations, stock 20; O90002, O90004 and O90005 due at 19:00 and O90003 (3 × Pack de água) at 22:00.
+
+* **TC-14:** `04-functions.sql` created every function (`No errors.`, BUG-01 fixed); `test-fn_add_stop.sql` 6 `PASS` (new: elevator without an area on the level, level kept), `test-fn_is_robot_free.sql` 2 `PASS` (new function), `test-fn_get_free_robots.sql` 3 `PASS`.
+* **TC-15:** `shared-library` 760 tests, 0 failures (`RobotChooserTest` 10, `OrderProcessingServiceTest` 10, `JdbcOrderProcessingDaoTest` 11); `app-one` 69, 0 failures; `app-two` 174, 1 failure (BUG-05, another story).
+* **TC-08:** O90002 → R0013 (S003), 18:24 to 19:11, Worten, Continente, Wizink at 19:00; `ASSIGNED`.
+* **TC-09:** with R0002 in `MAINTENANCE`, O90004 (same time as O90002) was cancelled with `No regular robot is available.`: R0013, reserved 18:24 to 19:11, was not used.
+* **TC-16 / TC-04:** O90005 → R0002 from S005 (level 1): `elevator -2` enter (level 1) and exit (level 0), Worten, Wizink at 19:00, `elevator -3` back; **saved**, `ASSIGNED`. The `STOP` rows keep `level_number` 1 and 0 for the elevator stops (BUG-03 fixed).
+* **TC-03:** O90003 at 22:00: `The order needs 2 robot(s).`; R0013 (2 × Pack de água, 21:37 to 22:11) and R0002 (1 × Pack de água, 21:32 to 22:17, with the elevators); **both already had a trip at 19:00** and were used, because the trips do not overlap (BUG-02 fixed); saved, `ASSIGNED`, sub-orders 8 and 9.
+* **Database after the re-test:** O90002, O90003 and O90005 `ASSIGNED`, O90004 `CANCELLED` with its reason; 4 sub-orders (6 to 9) and 17 stops; stock of product 2 from 20 to 16 and of product 3 from 20 to 18, as expected.
+
 ---
 
 ## 🐞 Defect & Bug Tracking
 
 | Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| BUG-01 | `database/04-functions.sql` line 41 was `@database/functions/fn_get_free_robots.sqlata@database/...`, so SQL\*Plus gave `SP2-0310` and `fn_get_free_robots` was not created. | High | High | Fixed | `8dc289e` | ⏳ |
-| BUG-02 | `OrderProcessingService` (line 71) looks for free robots from **now** to the delivery time + 2 h. A robot with an earlier trip in that window is left out even when the trips do not overlap (R0013, busy 12:24 to 13:11, was not used for a delivery at 16:00, so O90003 was cancelled with `No robot is available for this order.`). This goes against D3: a robot is reserved only during its trip. | High | High | Open | — | ⏳ |
-| BUG-03 | `fn_add_stop` finds an elevator stop by the elevator name **and the level**, but the elevators of the map only have areas on levels -4 to -2. A stop at an elevator on level 0 or 1 is not found (`-20003`), so no order with a level change can be saved (O90003, O90004). | High | High | Open | — | ⏳ |
-| BUG-04 | When saving fails, the console only shows `Error: Error saving the order O....`, without the reason from the database. | Low | Medium | Open | — | ⏳ |
+| BUG-01 | `database/04-functions.sql` line 41 was `@database/functions/fn_get_free_robots.sqlata@database/...`, so SQL\*Plus gave `SP2-0310` and `fn_get_free_robots` was not created. | High | High | Fixed | `8dc289e` | ✅ |
+| BUG-02 | `OrderProcessingService` (line 71) looks for free robots from **now** to the delivery time + 2 h. A robot with an earlier trip in that window is left out even when the trips do not overlap (R0013, busy 12:24 to 13:11, was not used for a delivery at 16:00, so O90003 was cancelled with `No robot is available for this order.`). This goes against D3: a robot is reserved only during its trip. | High | High | Fixed | `f62efb3` (#469) | ✅ |
+| BUG-03 | `fn_add_stop` finds an elevator stop by the elevator name **and the level**, but the elevators of the map only have areas on levels -4 to -2. A stop at an elevator on level 0 or 1 is not found (`-20003`), so no order with a level change can be saved (O90003, O90004). | High | High | Fixed | `f62efb3` (#469) | ✅ |
+| BUG-04 | When saving fails, the console only shows `Error: Error saving the order O....`, without the reason from the database. | Low | Medium | Fixed | `f62efb3` (#469) | ✅ (code review: the reason of the database is added to the message) |
 | BUG-05 | `BackOfficeConsoleUITest.option10SearchesTheLoadedMap` fails on Windows with `JAVA_TOOL_OPTIONS=-Dfile.encoding=IBM850` (accent of "O Boticário"). Not USLP17; already reported in the USLP15 QA. | Medium | Medium | Open | — | ⏳ |
-| BUG-06 | The Generative AI section of `readme.md` was changed to `Claude (Anthropic) Claude, used as support for the documentation and the design.`: the word "Claude" is repeated and the link to `doc/ai-usage-log.md` was removed. | Low | Low | Open | — | ⏳ |
+| BUG-06 | The Generative AI section of `readme.md` was changed to `Claude (Anthropic) Claude, used as support for the documentation and the design.`: the word "Claude" is repeated and the link to `doc/ai-usage-log.md` was removed. | Low | Low | Fixed | `f62efb3` (#469) | ✅ |
+| BUG-07 | The commit of the bugfix (`f62efb3`) says `(#NUMERO)` instead of `#469`, so it is not linked to the issue. | Low | Low | Open | — | — |
 
 **Known limitations (from the readme):**
 * Shops visited by nearest neighbour: good order, not always the best.
-* An elevator is assumed to serve every level at one point (this is what BUG-03 breaks when saving).
+* An elevator is assumed to serve every level at one point; when the elevator has no area on a level, the stop uses another area of it and keeps its level in `STOP.level_number` (bugfix #469).
 * Straight lines between points; no charging between trips.
 * The battery rule (A3) is the team's reading of the statement until the forum answers.
 * The stations of the base data have no place, so their robots are not used.
@@ -159,7 +170,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 * **Automated Tests:** `MallPointTest` (7), `TripRulesTest` (6), `SubOrderSplitterTest` (9), `RoutePlannerTest` (6), `TripPlannerTest` (6), `RobotChooserTest` (8), `OrderProcessingServiceTest` (9, Mockito), `JdbcOrderProcessingDaoTest` (9, Mockito), `ProcessOrdersUITest` (8, fakes), `BackOfficeProcessOptionTest` (2): 70 tests; nine anonymous-block test scripts
 * **Execution:** `clean verify` (JDK 21) and the nine test scripts
 * **Author result:** all tests passing; anonymous blocks with only `PASS` (2026-12-07)
-* **QA result:** 70 of 70 Java tests and 36 of 36 anonymous-block checks passing (TC-14, TC-15). The tests do not catch BUG-02 and BUG-03: the free-robot window and the elevator areas of the real map are not tested.
+* **QA result:** after the bugfix #469, the 760 tests of `shared-library` pass (the USLP17 ones now 73, with `RobotChooserTest` 10, `OrderProcessingServiceTest` 10, `JdbcOrderProcessingDaoTest` 11) and the anonymous blocks of `fn_add_stop`, `fn_is_robot_free` and `fn_get_free_robots` give only `PASS` (TC-14, TC-15).
 
 ---
 
@@ -167,9 +178,9 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 
 ### Execution Results
 * **Total Executed:** 16 of 16
-* **Passed:** 10
-* **Passed with remarks:** 5 (TC-03, TC-04, TC-09, TC-14, TC-15)
-* **Failed:** 1 (TC-16)
+* **Passed:** 15
+* **Passed with remarks:** 1 (TC-15, BUG-05 of another story)
+* **Failed:** 0 (TC-16 failed before the bugfix #469 and passed in the re-test)
 * **Blocked:** 0
 
 **Verdict per acceptance criterion**
@@ -178,11 +189,11 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 | :--- | :--- | :--- | :--- |
 | AC1 - Orders to process | 🟢 PASS | TC-01, TC-11, TC-12 | |
 | AC2 - Stock | 🟢 PASS | TC-02 | |
-| AC3 - Sub-orders and robots | 🟡 REMARKS | TC-03 | Split right, but robots with an earlier trip are left out (BUG-02) |
+| AC3 - Sub-orders and robots | 🟢 PASS | TC-03 | Robots with an earlier trip are used again after the bugfix #469 |
 | AC4 - Path and duration | 🟢 PASS | TC-04, TC-06 | |
 | AC5 - Start of each trip | 🟢 PASS | TC-04, TC-10 | |
-| AC6 - Robots with enough battery | 🟡 REMARKS | TC-05, TC-06, TC-09 | D3 cannot be shown because of BUG-02 |
-| AC7 - Order processed | 🟡 REMARKS | TC-08, TC-16 | Works on one level (TC-08); with a level change it is not saved yet (BUG-03, bugfix) |
+| AC6 - Robots with enough battery | 🟢 PASS | TC-05, TC-06, TC-09 | A reserved robot is not used (D3) |
+| AC7 - Order processed | 🟢 PASS | TC-08, TC-16 | Saved on one level and with a level change (bugfix #469) |
 | AC8 - Order cancelled | 🟢 PASS | TC-02, TC-05, TC-10 | |
 | AC9 - Message and plan shown | 🟢 PASS | TC-03, TC-08 | |
 
@@ -199,8 +210,8 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 
 ### Final QA Recommendation
 
-> USLP17 is approved with remarks. The plan of each robot, the stock check, the cancellations, the emails and the rollback work, and the 70 Java tests and the anonymous blocks pass. Two bugs stay open and were agreed with the author to be fixed in a bugfix: any order whose robot has to change level cannot be saved (BUG-03), and a robot with an earlier trip is never used even when it is free (BUG-02), so valid orders are cancelled. After the bugfix, TC-03, TC-09 and TC-16 must be run again. BUG-04 and BUG-06 are small; BUG-05 belongs to another story.
+> USLP17 is approved. In the first run, orders with a level change could not be saved (BUG-03) and a robot with an earlier trip was never used (BUG-02). The author fixed both in the bugfix #469, together with BUG-04 and BUG-06, and the re-test passed: TC-03, TC-09 and TC-16 now pass, the stops keep their level, and the 760 Java tests and the anonymous blocks pass. Only BUG-05 (another story) and BUG-07 (commit message) remain.
 
-* [x] **QA Sign-off Approved** (with remarks; BUG-02 and BUG-03 in a bugfix)
+* [x] **QA Sign-off Approved**
 * **Signed By:** Carlos Pires
 * **Date:** 2026-12-07
