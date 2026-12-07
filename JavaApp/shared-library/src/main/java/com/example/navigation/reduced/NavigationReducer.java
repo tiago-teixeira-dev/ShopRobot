@@ -39,15 +39,16 @@ public final class NavigationReducer {
     /**
      * Chooses the relevant vertices of the reference graph of USEI11 (AC2).
      *
-     * @param navigation the navigation graph of USEI11
-     * <p>A vertex connects spaces when it belongs to two or more spaces ({@code vertex_spaces.csv}: the statement
-     * calls them shared vertices) or when it is an end of a segment between two spaces or two levels.</p>
+     * <p>As answered in the forum ("Relevant vertices in USEI12", 02/12), they are the union of: every vertex of
+     * {@code locations.csv} (entrances, main entrances, robot stations and delivery spots); every vertex of two or
+     * more spaces in {@code vertex_spaces.csv} (the shared vertices, which link adjacent spaces); and both ends of
+     * every vertical edge (between levels). Only the vertices of the reference graph count.</p>
      *
      * <p>Complexity: O(L + S x V_s + E), with L the locations, S the spaces, V_s the vertices of a space and E the
      * edges of the reference graph; each one is looked at once, and the sets and maps are hash based (O(1)).</p>
      *
-     * @return the vertices of the reference graph that are an entrance, a robot station, a delivery spot, or that
-     * connect two spaces or two levels
+     * @param navigation the navigation graph of USEI11
+     * @return the vertices of the reference graph that are a location, a shared vertex or an end of a vertical edge
      */
     public static Set<NavVertex> relevantVertices(NavigationGraph navigation) {
         Graph<NavVertex, NavEdge> reference = navigation.referenceGraph();
@@ -74,9 +75,9 @@ public final class NavigationReducer {
             }
         });
 
-        // 3. both ends of a segment between two spaces or between two levels
+        // 3. both ends of a vertical edge (between two levels)
         for (Edge<NavVertex, NavEdge> edge : reference.edges()) {
-            if (edge.getWeight().kind() != EdgeKind.INSIDE_SPACE) {
+            if (edge.getWeight().kind() == EdgeKind.BETWEEN_LEVELS) {
                 relevant.add(edge.getVOrig());
                 relevant.add(edge.getVDest());
             }

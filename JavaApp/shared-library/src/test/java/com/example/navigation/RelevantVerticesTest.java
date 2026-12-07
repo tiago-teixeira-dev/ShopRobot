@@ -17,7 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link NavFixture} (this test is in this package because the fixture is package-private).
  *
  * <p>In the reference graph (V1 to V6): V1 is an entrance and a robot station, V2 a delivery spot, V4 an
- * entrance; V2 and V3 are in S1 and S2, V5 in S2 and S3; V3-V4 joins S1 and S2 and V5-V6 joins two levels.
+ * entrance; V2 and V3 are in S1 and S2, V5 in S2 and S3 (shared vertices); V5-V6 is a vertical edge. V3-V4 joins
+ * S1 and S2 on the same level, which alone does not make a vertex relevant (forum, 02/12): V3 and V4 are relevant for
+ * the other reasons.
  * The station of V7 is in a removed part.</p>
  *
  * <p>Written first (TDD) in #363.</p>
@@ -53,6 +55,20 @@ class RelevantVerticesTest {
 
         assertFalse(ids(relevant).contains(10));
         assertTrue(ids(relevant).containsAll(Set.of(1, 2)));
+    }
+
+    @Test
+    @DisplayName("AC2 Given a vertex of one space at the end of a horizontal segment between two spaces, then not relevant")
+    void givenEndOfHorizontalSegmentBetweenSpaces_whenChosen_thenNotRelevant() throws Exception {
+        NavFixture fixture = NavFixture.mall();
+        fixture.vertices.add("11,-8.6,41.1,11.0,0.0,0.0,0.0");
+        fixture.edges.add("10,1,11,1.0,S1,S2,horizontal");
+        fixture.vertexSpaces.add("11,S1");
+
+        Set<NavVertex> relevant = NavigationReducer.relevantVertices(fixture.graph());
+
+        assertFalse(ids(relevant).contains(11), "only the ends of vertical edges count (forum, 02/12)");
+        assertTrue(ids(relevant).containsAll(Set.of(5, 6)), "the ends of the vertical edge V5-V6");
     }
 
     @Test
