@@ -160,8 +160,20 @@ static const char *parse_line(char *line, Robot *robot, char *problem, int size)
     return NULL;
 }
 
+/* Station with the id, or NULL if it was not loaded */
+static const Station *find_station(const Station *stations, int station_count, const char *id)
+{
+    for (int i = 0; i < station_count; i++) {
+        if (strcmp(stations[i].id, id) == 0) {
+            return &stations[i];
+        }
+    }
+    return NULL;
+}
+
 /* Reads the header and the robots into a dynamic array; 0 on the first wrong line */
-static int read_rows(FILE *f, Robot **list, int *n, char *error, int error_size)
+static int read_rows(FILE *f, const Station *stations, int station_count, Robot **list, int *n,
+                     char *error, int error_size)
 {
     char line[ROBOTS_LINE_SIZE];
     char problem[96];
@@ -206,6 +218,16 @@ static int read_rows(FILE *f, Robot **list, int *n, char *error, int error_size)
                 return 0;
             }
         }
+        const Station *station = find_station(stations, station_count, robot->station_id);
+        if (station == NULL) {
+            set_error(error, error_size, "line %d: station %s was not loaded", line_no, robot->station_id);
+            return 0;
+        }
+        if (count_robots_in_station(*list, *n, robot->station_id) >= station->max_capacity) {
+            set_error(error, error_size, "line %d: station %s is full (capacity %d)", line_no, station->id,
+                      station->max_capacity);
+            return 0;
+        }
         (*n)++;
     }
 
@@ -228,8 +250,6 @@ int load_robots(const char *path, const Station *stations, int station_count,
     FILE *f;
     int ok;
 
-    (void) stations;        /* the stations are checked in #424 */
-    (void) station_count;
     if (robots != NULL) {
         *robots = NULL;
     }
@@ -243,13 +263,17 @@ int load_robots(const char *path, const Station *stations, int station_count,
         set_error(error, error_size, "missing argument");
         return 0;
     }
+    if (stations == NULL || station_count <= 0) {
+        set_error(error, error_size, "load the stations first (USAC03)");
+        return 0;
+    }
 
     f = fopen(path, "r");
     if (f == NULL) {
         set_error(error, error_size, "cannot open the file %s", path);
         return 0;
     }
-    ok = read_rows(f, &list, &n, error, error_size);
+    ok = read_rows(f, stations, station_count, &list, &n, error, error_size);
     fclose(f);
 
     if (!ok) {

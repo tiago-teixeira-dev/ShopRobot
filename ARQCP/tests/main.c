@@ -160,7 +160,6 @@ void test_csv_split_empty_line_is_one_empty_field(void);
 void test_csv_strip_eol_removes_the_line_break(void);
 
 // test_robots.c and test_count_robots_in_station.c (USAC04)
-#ifdef FEATURE_USAC04
 void test_robots_valid_file_loads_every_robot(void);
 void test_robots_every_status_and_the_limits_are_accepted(void);
 void test_robots_text_fields_are_cleaned_with_trim_string(void);
@@ -192,7 +191,6 @@ void test_count_robots_in_station_counts_the_robots_of_the_station(void);
 void test_count_robots_in_station_counts_only_the_first_robots(void);
 void test_count_robots_in_station_compares_the_whole_id(void);
 void test_count_robots_in_station_empty_or_invalid_arguments_return_0(void);
-#endif
 
 int main(void)
 {
@@ -352,7 +350,6 @@ int main(void)
     RUN_TEST(test_csv_split_more_fields_than_the_maximum_returns_minus_1);
     RUN_TEST(test_csv_split_empty_line_is_one_empty_field);
     RUN_TEST(test_csv_strip_eol_removes_the_line_break);
-#ifdef FEATURE_USAC04
     RUN_TEST(test_robots_valid_file_loads_every_robot);
     RUN_TEST(test_robots_every_status_and_the_limits_are_accepted);
     RUN_TEST(test_robots_text_fields_are_cleaned_with_trim_string);
@@ -384,7 +381,6 @@ int main(void)
     RUN_TEST(test_count_robots_in_station_counts_only_the_first_robots);
     RUN_TEST(test_count_robots_in_station_compares_the_whole_id);
     RUN_TEST(test_count_robots_in_station_empty_or_invalid_arguments_return_0);
-#endif
 
     return UNITY_END();
 }

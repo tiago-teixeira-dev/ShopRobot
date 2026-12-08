@@ -8,8 +8,6 @@
 
 /* USAC04 - tests of the robots import - Carlos Pires */
 
-#ifdef FEATURE_USAC04
-
 #define TEST_FILE "test_robots_tmp.csv"
 #define HEADER "robot_id;battery;status;station_id;level;longitude;latitude;max_weight_kg;max_volume_l;cooling\n"
 
@@ -511,5 +509,3 @@ void test_robots_console_end_of_input_returns_0(void)
     fclose(in);
     fclose(out);
 }
-
-#endif

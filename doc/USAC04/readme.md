@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Issue:** #421 (sub-issues #422 to #426; #426 is the QA)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (readme and C unit tests #422 written first, behind the flag `FEATURE_USAC04`; reading of the file #423 done; station and capacity checks #424 still to do)
+* **Status:** In progress (DEV done: #422 to #425; 31 tests pass on the PC and `count_robots_in_station` was run on RV32 with QEMU; `make run` in the class VM still to be run; waiting for QA #426 and for the robot control application menu)
 
 ---
 
@@ -200,7 +200,7 @@ The offsets are written in the struct because the assembly function reads `stati
 | D6 | `trim_string` (Sprint 2) is applied to `robot_id`, `status` and `station_id` before they are checked. | Reuses the Sprint 2 function (§7.4.2.1). |
 | D7 | `import_robots_from_console` receives the input and output streams. | Tested with temporary files, without a keyboard (as USAC03, D6). |
 | D8 | The fleet loaded is owned by the caller (`Robot *` and `count`); a successful import frees the old array and stores the new one, a rejected file changes nothing. | Forum 03/12: each file is a scenario and replaces the previous one. |
-| D9 | The tests are written before the code (#422), so the test files and their `RUN_TEST` are inside `#ifdef FEATURE_USAC04` until #423 and #424 are done; then the flag is removed. The menu option must be behind a flag until the robot control application exists. | `main` keeps building with no failing tests (DoD); same idea as USAC02 (D5) and USAC03 (D7). |
+| D9 | The tests were written before the code (#422) behind `#ifdef FEATURE_USAC04`, so that `main` kept building; the flag was removed in #424, when the code was complete. The menu option must be behind a flag until the robot control application exists. | No failing tests in `main` (DoD); same idea as USAC02 (D5) and USAC03 (D7). |
 
 ---
 
@@ -273,13 +273,9 @@ In the class VM, from the `ARQCP` folder:
 make clean && make run
 ```
 
-While the flag is still in the code, the USAC04 tests only run with:
-
-```
-make clean && make run CFLAGS="-Wall -Wextra -fanalyzer -g -DFEATURE_USAC04"
-```
-
 The prototype of the assembly function is in `src/robots.h`, next to the `Robot` struct it uses.
+
+Result on 08/12/2026: **31 tests, 0 failures** on a PC (host C compiler, Unity, `-Wall -Wextra -fanalyzer`, AddressSanitizer without errors), with C stand-ins for `trim_string` and `count_robots_in_station`, because the PC has no RISC-V toolchain. `count_robots_in_station.s` itself was assembled for RV32IMD and run with `qemu-riscv32` on the cases of `test_count_robots_in_station.c` (12 checks, 0 failures). `make clean && make run` in the class VM is **still to be run**.
 
 ---
 
@@ -292,7 +288,7 @@ See `qa-readme.md` (#426, to be done by another team member).
 ## 🧩 Related Modules & Classes
 
 * New: `src/robots.h`, `src/robots.c`, `src/count_robots_in_station.s`, `tests/test_robots.c`, `tests/test_count_robots_in_station.c`
-* Changed: `tests/main.c` (31 `RUN_TEST`, inside `#ifdef FEATURE_USAC04` until the code is done)
+* Changed: `tests/main.c` (31 `RUN_TEST`)
 * Used from USAC03: `Station`, `load_stations`, `csv_split`, `csv_strip_eol`
 * Sprint 2 assembly used: `trim_string.s`
 * Used by: USAC05 (robot registered), robot control application menu (`import_robots_from_console`)
@@ -309,11 +305,11 @@ See `qa-readme.md` (#426, to be done by another team member).
 ### 🏁 Definition of Done (DoD)
 
 * [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #426).
-* [ ] **C unit tests written first** and passing (`make run` in the class VM), no failing tests in `main`.
-* [ ] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
-* [ ] **Every array dynamically allocated and freed** (§7.4.2.1).
-* [ ] **Sprint 2 assembly functions used** (`trim_string`) and one assembly function with a struct (`count_robots_in_station`).
-* [ ] **Console input refuses wrong input** (§5.2.3).
+* [ ] **C unit tests written first** and passing (`make run` in the class VM), no failing tests in `main`: written first; 31 tests pass on the PC; `make run` in the VM still to be run.
+* [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
+* [x] **Every array dynamically allocated and freed** (§7.4.2.1).
+* [x] **Sprint 2 assembly functions used** (`trim_string`) and one assembly function with a struct (`count_robots_in_station`).
+* [x] **Console input refuses wrong input** (§5.2.3).
 * [ ] **Available from the robot control application menu** (`import_robots_from_console`, when the application exists).
 * [ ] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
 * [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.

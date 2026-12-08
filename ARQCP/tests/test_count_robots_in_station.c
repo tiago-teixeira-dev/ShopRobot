@@ -5,8 +5,6 @@
 
 /* USAC04 - tests of count_robots_in_station - Carlos Pires */
 
-#ifdef FEATURE_USAC04
-
 static const Robot FLEET[4] = {
     {"R0001", "S001", "READY", 0, 80, 0, -8.65, 41.18, 20, 60},
     {"R0002", "S002", "BUSY", 1, 70, 1, -8.65, 41.18, 25, 80},
@@ -52,5 +50,3 @@ void test_count_robots_in_station_empty_or_invalid_arguments_return_0(void)
     TEST_ASSERT_EQUAL_INT(0, count_robots_in_station(NULL, 4, "S001"));
     TEST_ASSERT_EQUAL_INT(0, count_robots_in_station(FLEET, 4, NULL));
 }
-
-#endif
