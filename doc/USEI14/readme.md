@@ -4,7 +4,7 @@
 - **Story Points:** M (6.5 h: DEV 5.5 h + QA 1 h)
 - **Sub-issues:** #381 to #386 (#386 is the QA, by Gonçalo Leite)
 - **Module / Component:** `ESINF` / `shared-library` (`com.example.graph`: `Algorithms.kruskal`, `UnionFind`; `com.example.navigation.cable`), `app-three` (Planning application, option 2)
-- **Status:** In progress (#381 to #384 done)
+- **Status:** Done (DEV, #381 to #385); waiting for the QA (#386, Gonçalo Leite)
 
 ---
 
@@ -44,7 +44,7 @@ The cables follow the walkable segments (edges) of the detailed navigation graph
 
 | ID | Assumption | Reason |
 | :--- | :--- | :--- |
-| A1 | USEI11 keeps two graphs: `referenceGraph()`, only the **largest connected component** (one part), and `originalGraph()`, everything read from the files (several parts). The option can run on either one. | The statement asks for several parts (AC3), but the other planning features use the reference graph. Both graphs exist in `NavigationGraph` (confirmed in the code). Still **to ask in the forum** which one the statement means. |
+| A1 | USEI11 keeps two graphs: `referenceGraph()`, only the **largest connected component** (one part), and `originalGraph()`, everything read from the files (several parts). The option runs on the **reference graph** by default (Enter or `1`); the original graph is an extra (`2`). | **Forum answer:** USEI14 uses the reference graph, like the other planning features; the original graph is kept as an extra, because it is the one that shows AC3 (several parts) working. Both graphs exist in `NavigationGraph`. |
 | A2 | Vertical segments (elevators between levels) are segments like the others: they can carry a cable and their length is their `distance_m`. | `edges.csv` gives a length to every segment, horizontal or vertical. |
 | A3 | Several records between the same two vertices never reach USEI14: USEI11 (`NavigationGraph.mergeSegments`) already merges them into **one** segment that keeps all its spaces, and when their lengths differ it leaves all of them out and reports them as invalid records (teacher's answer in the forum). The lesson `MapGraph` also refuses a second edge between the same two vertices. | So there is no "shortest of several segments" to choose, and the planned test `parallelSegmentsUseTheShortest` was dropped. |
 | A4 | A vertex with no segment is a part on its own, with no cable (length 0). | It is a connected component of one vertex. |
@@ -53,10 +53,12 @@ The cables follow the walkable segments (edges) of the detailed navigation graph
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - Detailed graph:** Given I am a System Planner and the detailed graph of USEI11, When I plan the cables, Then the plan uses that graph.
-- [ ] **AC2 - Least total length:** Given I am a System Planner, When the plan is computed, Then the chosen existing segments keep every part of the graph connected with the smallest total length.
-- [ ] **AC3 - Several parts:** Given I am a System Planner and a graph with several separate parts, When the plan is computed, Then a minimum set is found for each part and I see the number of parts.
-- [ ] **AC4 - Plan shown:** Given I am a System Planner, When the plan is ready, Then I see the chosen segments and the total length in metres.
+- [x] **AC1 - Detailed graph:** Given I am a System Planner and the detailed graph of USEI11, When I plan the cables, Then the plan uses that graph.
+- [x] **AC2 - Least total length:** Given I am a System Planner, When the plan is computed, Then the chosen existing segments keep every part of the graph connected with the smallest total length.
+- [x] **AC3 - Several parts:** Given I am a System Planner and a graph with several separate parts, When the plan is computed, Then a minimum set is found for each part and I see the number of parts.
+- [x] **AC4 - Plan shown:** Given I am a System Planner, When the plan is ready, Then I see the chosen segments and the total length in metres.
+
+The boxes mark the acceptance criteria implemented by the developer; the verification is in [qa-readme.md](./qa-readme.md).
 
 ---
 
@@ -144,18 +146,19 @@ public static CablePlan CablePlanner.plan(Graph<NavVertex, NavEdge> graph)
 Example of the summary:
 
 ```
-Cable plan (original graph, Small dataset)
-Segments chosen: 812 of 1490
-Parts: 3
-Total length: 6542.31 m
-  Part 1: 790 vertices, 789 segments, 6390.02 m
-  Part 2:  22 vertices,  21 segments,  151.29 m
-  Part 3:   3 vertices,   2 segments,    1.00 m
+Graph: 1 Reference graph (largest part), 2 Original graph (all parts) [1]: 1
+Cable plan (reference graph)
+Segments chosen: 5359 of 13453
+Parts: 1
+Total length: 16422.70 m
+  Part 1: 5360 vertices, 5359 segments, 16422.70 m
 The full plan was saved in output/usei14-cable-plan.csv.
-Show every chosen segment? (y/n)
+Show every chosen segment? (y/n): y
+  Part 1  E<id>  V<a> - V<b>  <length> m  (<spaces>)
+  ...
 ```
 
-(The numbers are only an example; the real ones come from the datasets.)
+(Small dataset. With graph `2`, the original graph, the plan has 18 parts and 5 836 segments, 18 299.24 m; see the empirical study.)
 
 ---
 
@@ -176,7 +179,7 @@ Show every chosen segment? (y/n)
 
 - **Straight segments of the navigation graph:** the real path of a cable tray (walls, ceilings) is not modelled; the length is the length of the walkable segment.
 - **One minimum forest:** when several exist (equal lengths), only one is shown (D4).
-- **Which graph (A1):** the answer of the forum may remove option 2.
+- **Which graph (A1):** the reference graph is the default, as the forum answered; the original graph stays as an extra choice.
 
 ---
 
@@ -200,7 +203,9 @@ The tests were written first (#381) against stubs that threw `UnsupportedOperati
 | `KruskalTest` (4) | minimum forest of a generic graph with three parts, same parts as the graph, directed graph refused, graph not changed |
 | `CablePlannerTest` (14) | AC2: one component, a 4×4 grid gives a spanning tree, total length equal to a brute-force minimum on 40 random graphs (fixed seed, so repeatable); AC3: the three parts of the example below, segments = V − parts, parts numbered like USEI11; single vertex, empty graph, equal lengths always give the same choice, segment with the larger id first (D4), each segment counted once, null and directed graph refused, graph not changed |
 | `CablePlanOnNavigationGraphTest` (2) | AC1 on the USEI11 graph (`NavFixture`): original graph (3 parts numbered like `components()`, 16.5 m) and reference graph (1 part) |
-| `CablePlanCsvWriterTest`, `CablePlanUITest` | planned with #383 |
+| `CablePlanCsvWriterTest` (4) | header and one line per segment with its part, folder created, file replaced |
+| `CablePlanUITest` (8) | summary of the reference and the original graph, CSV saved, segments shown only on `y`, invalid graph option, no graph loaded |
+| `PlanningCablePlanOptionTest` (4) | option 2 in the Planning menu, before and after loading the graph, feature flag off |
 
 Small example used in the tests (lengths in metres):
 
@@ -290,27 +295,29 @@ Planning option 2 (USEI14)
 
 ## 🔄 Sequence Diagram
 
-To be added with the code (`sequence-diagram.puml` + `sequence-diagram.svg`, #385).
+![Sequence diagram of USEI14](./sequence-diagram.svg)
+
+Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ---
 
 ## 🤖 Generative AI Use
 
 - **Tool:** Claude (Anthropic).
-- **Purpose:** support for this documentation (structure, decisions, complexity and planned tests) and for the code of #381 and #382 (tests, `UnionFind`, `Algorithms.kruskal`, `CablePlanner`). The author reviewed every decision and changed some of them (Kruskal in `Algorithms`, ties by the smaller and larger vertex id, comments on every test helper).
+- **Purpose:** support for this documentation (structure, decisions, complexity, tests and sequence diagram) and for the code of #381 to #384 (tests, `UnionFind`, `Algorithms.kruskal`, `CablePlanner`, `CablePlanCsvWriter`, `CablePlanUI`, option 2, benchmark). The author reviewed every decision and changed some of them (Kruskal in `Algorithms`, ties by the smaller and larger vertex id, comments on every test helper).
 
 ---
 
 ## 🏁 Definition of Done (DoD)
 
 - [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI14/qa-readme.md`, #386)
-- [ ] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`), including boundary cases and infeasible requests (§7.2.3.3)
-- [ ] Unfinished code behind a feature flag, no failing tests in `main` (D8)
+- [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`), including boundary cases and infeasible requests (§7.2.3.3)
+- [x] Unfinished code behind a feature flag (`feature.cablePlan`, D8); the 44 USEI14 tests pass (the only failure in `main` on Windows is `option10SearchesTheLoadedMap`, of another story)
 - [x] Graph built with the classes of the ESINF lessons (§7.2.3.3)
-- [ ] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
+- [x] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
 - [x] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
 - [ ] `doc/USEI14/qa-readme.md` complete
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
-- [ ] Available from the Planning application menu
-- [ ] Images and figures in SVG (NFR05)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] Available from the Planning application menu
+- [x] Images and figures in SVG (NFR05)
 - [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues

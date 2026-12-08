@@ -1,0 +1,60 @@
+@startuml
+title USEI14 - Cable infrastructure (Planning option 2)
+autonumber
+
+actor "System Planner" as O
+participant "PlanningConsoleUI" as P
+participant "CablePlanUI" as UI
+participant "NavigationGraph\n(USEI11)" as N
+participant "CablePlanner" as C
+participant "Algorithms" as A
+participant "UnionFind" as U
+participant "CablePlanCsvWriter" as W
+
+O -> P : option 2
+activate P
+alt feature.cablePlan = false
+  P --> O : "This feature is not available yet."
+else
+  P -> UI : run(navigationGraph)
+  activate UI
+  alt no graph loaded
+    UI --> O : "Load the navigation graph first."
+  else
+    UI --> O : "Graph: 1 Reference graph (largest part), 2 Original graph (all parts) [1]"
+    O -> UI : 1 or 2 (A1)
+    UI -> N : referenceGraph() or originalGraph()
+    N --> UI : Graph<NavVertex, NavEdge>
+    UI -> C : plan(graph)
+    activate C
+    C -> C : refuse a null or directed graph (D10)
+    C -> A : kruskal(graph, SHORTEST_FIRST)
+    activate A
+    A -> A : forest = new MapGraph(false) with every vertex
+    A -> A : sort the edges: length, then smaller and larger vertex id (D4)
+    A -> U ** : new UnionFind(vertices)
+    loop for each edge, shortest first
+      A -> U : union(a, b)
+      U --> A : true if a and b were not connected yet (D2)
+      opt true
+        A -> A : forest.addEdge(a, b, segment)
+      end
+    end
+    A --> C : forest (minimum spanning forest, AC2)
+    deactivate A
+    C -> A : connectedComponents(forest)
+    A --> C : parts (AC3)
+    C -> C : CablePart per part, numbered like USEI11 (D3)
+    C --> UI : CablePlan
+    deactivate C
+    UI --> O : segments chosen, parts, total length and length per part (AC4)
+    UI -> W : write(plan, output/usei14-cable-plan.csv)
+    W --> UI : file written (D7)
+    UI --> O : "Show every chosen segment? (y/n)"
+    O -> UI : y
+    UI --> O : every chosen segment (part, edge, vertices, length, spaces)
+  end
+  deactivate UI
+end
+deactivate P
+@enduml
