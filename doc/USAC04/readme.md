@@ -40,7 +40,7 @@ The answers given in the USAC03 threads apply to every import of Sprint 3 (USAC0
 | ID | Assumption | Reason |
 | :--- | :--- | :--- |
 | A1 | Any error, also a station that was not loaded (AC3) or a full station (AC4), **rejects the whole file**. | Same rule as USAC03; each file is a scenario (forum 03/12), so a half-loaded fleet would be a different scenario. Decided with the team. |
-| A2 | A robot **without a station** (empty `station_id`) is an error ("missing data"), even if it is `BUSY`. | AC3: each robot is in one existing station. USLP18 (A3) exports a `BUSY` robot with empty station, level and point: to agree with the USLP18 developer (Tiago Teixeira) that the export does not send robots without a station. |
+| A2 | A robot **without a station** (empty `station_id`) is an error ("missing data"), even if it is `BUSY`. | AC3: each robot is in one existing station. Agreed with the USLP18 developer (Tiago Teixeira): since the bugfix #470, the export writes every robot with the station it belongs to, so a robot without a station only comes from a wrong file. |
 | A3 | The robot id is "R" and four digits (`R0002`) and is unique in the file. The station id follows USAC03 ("S" and three digits). | Semantic validation (forum); ids of the database and of USLP15. |
 | A4 | `battery` from 0 to 100; `status` is one of `READY`, `BUSY`, `CHARGING`, `MAINTENANCE`; `cooling` is `0` or `1`. | The values of the database (`ROBOT` table) and of the contract. |
 | A5 | `max_weight_kg` greater than 0 and at most 30; `max_volume_l` greater than 0 and at most 80. | The limits of the fleet in USLP15 (AC2). |
@@ -85,7 +85,7 @@ The answers given in the USAC03 threads apply to every import of Sprint 3 (USAC0
 ### Upstream (required before starting)
 
 * **USAC03** (João Teixeira): `Station`, `load_stations`, `csv_split`, `csv_strip_eol`.
-* **USLP18** (Tiago Teixeira): the file format; A2 to agree with him.
+* **USLP18** (Tiago Teixeira): the file format; every robot exported with its station since the bugfix #470 (A2).
 * **NFR12** (Sprint 2): `trim_string`.
 
 ### Downstream (impacted by this story)
@@ -209,7 +209,7 @@ The offsets are written in the struct because the assembly function reads `stati
 * No stations loaded: rejected before the file is opened (A7).
 * File that does not exist, empty file, header only: rejected (A8).
 * Wrong header, blank line, a field missing or one too many: rejected.
-* Robot `BUSY` with empty station, level and point (USLP18 A3): rejected as missing data (A2).
+* Robot with empty station, level and point (as USLP18 wrote a `BUSY` robot before the bugfix #470): rejected as missing data (A2).
 * Station `S009` not loaded: rejected at that line (AC3).
 * Station with capacity 6 and 7 robots in the file: the 7th robot is the line rejected (AC4).
 * Same robot id twice: rejected.
@@ -311,6 +311,6 @@ See `qa-readme.md` (#426, to be done by another team member).
 * [x] **Sprint 2 assembly functions used** (`trim_string`) and one assembly function with a struct (`count_robots_in_station`).
 * [x] **Console input refuses wrong input** (§5.2.3).
 * [ ] **Available from the robot control application menu** (`import_robots_from_console`, when the application exists).
-* [ ] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
+* [x] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
 * [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
 * [x] **Generative AI use declared** (§3.6).
