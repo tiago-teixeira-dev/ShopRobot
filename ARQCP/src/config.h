@@ -1,0 +1,10 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+/* Feature flags of the robot control application (DoD: unfinished code behind a feature flag).
+ * 1 = the option is available, 0 = the option says "This feature is not available yet." */
+
+/* USAC08 - Simulate an order delivery trip - João Teixeira */
+#define FEATURE_TRIP_SIMULATION 1
+
+#endif

@@ -192,6 +192,56 @@ void test_count_robots_in_station_counts_only_the_first_robots(void);
 void test_count_robots_in_station_compares_the_whole_id(void);
 void test_count_robots_in_station_empty_or_invalid_arguments_return_0(void);
 
+// test_update_battery.c (USAC08 AC7)
+void test_battery_moving_60_seconds_uses_60000_units(void);
+void test_battery_eight_hours_moving_empties_a_full_battery(void);
+void test_battery_stopped_uses_40_percent_less(void);
+void test_battery_moving_and_stopped_are_added(void);
+void test_battery_refrigerated_uses_110_percent(void);
+void test_battery_refrigerated_out_of_range_uses_120_percent(void);
+void test_battery_never_goes_below_zero_and_returns_0(void);
+void test_battery_null_pointer_returns_0(void);
+void test_battery_negative_value_returns_0_and_keeps_the_charge(void);
+void test_battery_cost_matches_update_battery(void);
+
+// test_trip_sim.c (USAC08)
+void test_trip_order_without_table_does_not_start_and_names_the_step(void);
+void test_trip_order_without_steps_does_not_start(void);
+void test_trip_each_step_uses_the_table_assigned_to_its_type(void);
+void test_trip_random_value_picks_the_entry_of_the_step_table(void);
+void test_trip_positive_penalty_adds_minutes_to_the_real_time(void);
+void test_trip_positive_penalty_uses_battery_at_the_rate_of_the_step(void);
+void test_action_immobilised_calls_antonio_even_with_battery(void);
+void test_action_battery_below_needed_returns_to_station(void);
+void test_action_battery_equal_to_needed_continues(void);
+void test_trip_stops_at_the_first_abort_and_logs_it(void);
+void test_trip_low_battery_after_an_event_returns_to_the_station(void);
+void test_trip_without_problems_continues_to_the_end(void);
+void test_trip_regular_robot_has_factor_100(void);
+void test_trip_refrigerated_robot_uses_110_percent(void);
+void test_trip_refrigerated_out_of_range_uses_120_percent(void);
+void test_trip_refrigerated_reads_the_sensors_also_when_immobilised(void);
+void test_sensors_five_readings_median_in_range_gives_110(void);
+void test_sensors_both_medians_out_of_range_gives_120(void);
+void test_sensors_only_one_median_out_of_range_gives_110(void);
+void test_sensors_bad_reading_is_retried(void);
+void test_sensors_bad_reading_is_retried_then_aborts(void);
+void test_log_has_one_line_per_step_with_the_usac09_format(void);
+void test_result_shows_success_real_expected_and_difference(void);
+void test_result_of_an_aborted_trip_says_why(void);
+void test_trip_same_random_sequence_gives_same_trip(void);
+void test_trip_with_many_steps_grows_the_log_without_leaks(void);
+void test_trip_console_asks_the_order_and_refuses_wrong_input(void);
+void test_trip_console_end_of_input_returns_minus_1(void);
+void test_trip_console_simulates_and_writes_the_log_file(void);
+
+// test_pico_sensors.c (USAC08 AC8, Pico)
+void test_pico_source_sends_gth_and_reads_the_json_line(void);
+void test_pico_source_without_reply_returns_0(void);
+void test_pico_source_error_reply_fails_extract_data(void);
+void test_pico_source_gives_five_readings_to_read_step_factor(void);
+void test_pico_open_missing_device_returns_0(void);
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -381,6 +431,56 @@ int main(void)
     RUN_TEST(test_count_robots_in_station_counts_only_the_first_robots);
     RUN_TEST(test_count_robots_in_station_compares_the_whole_id);
     RUN_TEST(test_count_robots_in_station_empty_or_invalid_arguments_return_0);
+
+    // test_update_battery.c (USAC08 AC7)
+    RUN_TEST(test_battery_moving_60_seconds_uses_60000_units);
+    RUN_TEST(test_battery_eight_hours_moving_empties_a_full_battery);
+    RUN_TEST(test_battery_stopped_uses_40_percent_less);
+    RUN_TEST(test_battery_moving_and_stopped_are_added);
+    RUN_TEST(test_battery_refrigerated_uses_110_percent);
+    RUN_TEST(test_battery_refrigerated_out_of_range_uses_120_percent);
+    RUN_TEST(test_battery_never_goes_below_zero_and_returns_0);
+    RUN_TEST(test_battery_null_pointer_returns_0);
+    RUN_TEST(test_battery_negative_value_returns_0_and_keeps_the_charge);
+    RUN_TEST(test_battery_cost_matches_update_battery);
+
+    // test_trip_sim.c (USAC08)
+    RUN_TEST(test_trip_order_without_table_does_not_start_and_names_the_step);
+    RUN_TEST(test_trip_order_without_steps_does_not_start);
+    RUN_TEST(test_trip_each_step_uses_the_table_assigned_to_its_type);
+    RUN_TEST(test_trip_random_value_picks_the_entry_of_the_step_table);
+    RUN_TEST(test_trip_positive_penalty_adds_minutes_to_the_real_time);
+    RUN_TEST(test_trip_positive_penalty_uses_battery_at_the_rate_of_the_step);
+    RUN_TEST(test_action_immobilised_calls_antonio_even_with_battery);
+    RUN_TEST(test_action_battery_below_needed_returns_to_station);
+    RUN_TEST(test_action_battery_equal_to_needed_continues);
+    RUN_TEST(test_trip_stops_at_the_first_abort_and_logs_it);
+    RUN_TEST(test_trip_low_battery_after_an_event_returns_to_the_station);
+    RUN_TEST(test_trip_without_problems_continues_to_the_end);
+    RUN_TEST(test_trip_regular_robot_has_factor_100);
+    RUN_TEST(test_trip_refrigerated_robot_uses_110_percent);
+    RUN_TEST(test_trip_refrigerated_out_of_range_uses_120_percent);
+    RUN_TEST(test_trip_refrigerated_reads_the_sensors_also_when_immobilised);
+    RUN_TEST(test_sensors_five_readings_median_in_range_gives_110);
+    RUN_TEST(test_sensors_both_medians_out_of_range_gives_120);
+    RUN_TEST(test_sensors_only_one_median_out_of_range_gives_110);
+    RUN_TEST(test_sensors_bad_reading_is_retried);
+    RUN_TEST(test_sensors_bad_reading_is_retried_then_aborts);
+    RUN_TEST(test_log_has_one_line_per_step_with_the_usac09_format);
+    RUN_TEST(test_result_shows_success_real_expected_and_difference);
+    RUN_TEST(test_result_of_an_aborted_trip_says_why);
+    RUN_TEST(test_trip_same_random_sequence_gives_same_trip);
+    RUN_TEST(test_trip_with_many_steps_grows_the_log_without_leaks);
+    RUN_TEST(test_trip_console_asks_the_order_and_refuses_wrong_input);
+    RUN_TEST(test_trip_console_end_of_input_returns_minus_1);
+    RUN_TEST(test_trip_console_simulates_and_writes_the_log_file);
+
+    // test_pico_sensors.c (USAC08 AC8, Pico)
+    RUN_TEST(test_pico_source_sends_gth_and_reads_the_json_line);
+    RUN_TEST(test_pico_source_without_reply_returns_0);
+    RUN_TEST(test_pico_source_error_reply_fails_extract_data);
+    RUN_TEST(test_pico_source_gives_five_readings_to_read_step_factor);
+    RUN_TEST(test_pico_open_missing_device_returns_0);
 
     return UNITY_END();
 }
