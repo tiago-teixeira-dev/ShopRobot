@@ -4,10 +4,30 @@
 #include "asm.h"
 #include "csv_line.h"
 #include "menu.h"
+#include "trip_replay.h"
 
 /* #480 - Robot Control App menu (skeleton): console UI of §5.2.3 - Tiago Teixeira */
 
 #define MENU_LINE_SIZE 64
+
+/* USAC01: fills the global event table with insert_event (same indexes as step_events.h).
+ * Returns 1 on success, 0 if the table could not be filled. */
+static int fill_event_table(AppState *state)
+{
+    static char *names[] = {
+        "Nothing", "Crash", "Delay", "Flat tire", "Hardware failure", "Out-of-service elevator",
+        "Obstacle", "Order not ready", "Customer not at the spot", "Elevator full"
+    };
+    int index = 0;
+
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        if (!insert_event(state->events, TABLE_SIZE, &index, names[i])) {
+            return 0;
+        }
+    }
+    state->event_count = index;
+    return 1;
+}
 
 void app_state_init(AppState *state)
 {
@@ -79,18 +99,21 @@ int run_menu(FILE *in, FILE *out, AppState *state)
         show_menu(out);
         option = read_menu_option(in, out, MENU_LAST_OPTION);
         switch (option) {
-        /* To link a story: take its number out of this list and add its own case, e.g.
-         *   case 7:
-         *       replay_trip_from_console(in, out, state->events, state->event_count);
-         *       break;
-         */
+        /* To link a story: take its number out of the "not linked yet" list and add its own
+         * case that calls its *_from_console function, like case 7. */
+        case 7:                              /* USAC09 - Tiago Teixeira */
+            if (state->event_count == 0 && !fill_event_table(state)) {
+                fprintf(out, "The event table could not be prepared.\n");
+                break;
+            }
+            replay_trip_from_console(in, out, state->events, state->event_count);
+            break;
         case 1:                              /* USAC03 */
         case 2:                              /* USAC04 */
         case 3:                              /* USAC05 */
         case 4:                              /* USAC06 */
         case 5:                              /* USAC07 */
         case 6:                              /* USAC08 */
-        case 7:                              /* USAC09 */
         case 8:                              /* USAC10 */
             fprintf(out, "This option is not linked yet.\n");
             break;
