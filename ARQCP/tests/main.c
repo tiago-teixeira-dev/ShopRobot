@@ -242,6 +242,27 @@ void test_pico_source_error_reply_fails_extract_data(void);
 void test_pico_source_gives_five_readings_to_read_step_factor(void);
 void test_pico_open_missing_device_returns_0(void);
 
+// test_trip_replay.c (USAC09)
+void test_trip_replay_light_command_each_light(void);
+void test_trip_replay_is_moving_step(void);
+void test_trip_replay_format_step_moving(void);
+void test_trip_replay_format_step_stationary(void);
+void test_trip_replay_format_event_name_penalty_action(void);
+void test_trip_replay_format_event_each_action(void);
+void test_trip_replay_format_event_unknown_index(void);
+void test_trip_replay_light_for_step_rules(void);
+void test_trip_replay_light_at_end_rules(void);
+void test_trip_replay_load_valid_log(void);
+void test_trip_replay_reads_what_usac08_writes(void);
+void test_trip_replay_load_many_steps_grow_the_array(void);
+void test_trip_replay_load_invalid_line_is_rejected(void);
+void test_trip_replay_load_missing_or_empty_log(void);
+void test_trip_replay_replay_shows_steps_events_and_lights(void);
+void test_trip_replay_aborted_trip_lights(void);
+void test_trip_replay_q_stops_the_replay(void);
+void test_trip_replay_console_refuses_wrong_input_and_asks_again(void);
+void test_trip_replay_end_of_input_and_null_arguments(void);
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -481,6 +502,27 @@ int main(void)
     RUN_TEST(test_pico_source_error_reply_fails_extract_data);
     RUN_TEST(test_pico_source_gives_five_readings_to_read_step_factor);
     RUN_TEST(test_pico_open_missing_device_returns_0);
+
+    // USAC09 - trip replay
+    RUN_TEST(test_trip_replay_light_command_each_light);
+    RUN_TEST(test_trip_replay_is_moving_step);
+    RUN_TEST(test_trip_replay_format_step_moving);
+    RUN_TEST(test_trip_replay_format_step_stationary);
+    RUN_TEST(test_trip_replay_format_event_name_penalty_action);
+    RUN_TEST(test_trip_replay_format_event_each_action);
+    RUN_TEST(test_trip_replay_format_event_unknown_index);
+    RUN_TEST(test_trip_replay_light_for_step_rules);
+    RUN_TEST(test_trip_replay_light_at_end_rules);
+    RUN_TEST(test_trip_replay_load_valid_log);
+    RUN_TEST(test_trip_replay_reads_what_usac08_writes);
+    RUN_TEST(test_trip_replay_load_many_steps_grow_the_array);
+    RUN_TEST(test_trip_replay_load_invalid_line_is_rejected);
+    RUN_TEST(test_trip_replay_load_missing_or_empty_log);
+    RUN_TEST(test_trip_replay_replay_shows_steps_events_and_lights);
+    RUN_TEST(test_trip_replay_aborted_trip_lights);
+    RUN_TEST(test_trip_replay_q_stops_the_replay);
+    RUN_TEST(test_trip_replay_console_refuses_wrong_input_and_asks_again);
+    RUN_TEST(test_trip_replay_end_of_input_and_null_arguments);
 
     return UNITY_END();
 }

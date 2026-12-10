@@ -6,5 +6,8 @@
 
 /* USAC08 - Simulate an order delivery trip - João Teixeira */
 #define FEATURE_TRIP_SIMULATION 1
+/* USAC09 - Replay a completed delivery trip with the robot's lights - Tiago Teixeira */
+#define FEATURE_TRIP_REPLAY 0
+#define FEATURE_TRIP_REPLAY 1
 
 #endif
