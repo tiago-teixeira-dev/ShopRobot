@@ -1,8 +1,7 @@
 -- Saves a new customer, used by JdbcCustomerDao.register (USLP10).
 -- The new id is 'C' + 4 digits: the number of customers + 1, moving on while that id is used
 -- (175 customers -> C0176). Returns the new id. No COMMIT.
-CREATE OR REPLACE FUNCTION fn_register_customer(p_email IN CUSTOMER.email%TYPE,
-                                                p_name  IN CUSTOMER.name%TYPE)
+CREATE OR REPLACE FUNCTION fn_register_customer(p_email IN CUSTOMER.email%TYPE, p_name  IN CUSTOMER.name%TYPE)
 RETURN CUSTOMER.customer_id%TYPE
 IS
     v_count       NUMBER;
