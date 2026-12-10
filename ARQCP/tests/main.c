@@ -264,6 +264,37 @@ void test_trip_replay_console_refuses_wrong_input_and_asks_again(void);
 void test_trip_replay_end_of_input_and_null_arguments(void);
 void test_trip_replay_sends_the_light_bytes_to_the_pico(void);
 
+// test_orders.c (USAC05)
+#ifdef FEATURE_USAC05
+void test_orders_givenValidFile_whenLoaded_thenEverySubOrderIsLoaded(void);
+void test_orders_givenValidFile_whenLoaded_thenFieldsKeepTheirValues(void);
+void test_orders_givenCrlfAndNoFinalLineBreak_whenLoaded_thenEveryLineIsLoaded(void);
+void test_orders_givenManySubOrders_whenLoaded_thenTheArrayGrows(void);
+void test_orders_givenSpacesAroundFields_whenLoaded_thenTheyAreCleanedWithTrimString(void);
+void test_orders_givenLoadedOrders_whenPrinted_thenEachOrderShowsItsSubOrders(void);
+void test_orders_givenStartAfterDeliveryTime_whenLoaded_thenSubOrderIsAccepted(void);
+void test_orders_givenFebruary29OfALeapYear_whenLoaded_thenItIsAccepted(void);
+void test_orders_givenWrongHeader_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenMissingEmptyOrHeaderOnlyFile_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenWrongNumberOfFields_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenEmptyField_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenOrderIdWithSymbolsOrTooLong_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenSubOrderIdNotAPositiveNumber_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenInvalidTime_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenInvalidEmail_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenRepeatedSubOrder_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenTooLongLineOrText_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenValidLinesBeforeAWrongLine_whenLoaded_thenNothingIsKept(void);
+void test_orders_givenUnregisteredRobot_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenNoRobotsLoaded_whenLoaded_thenFileIsRejected(void);
+void test_orders_givenNullArguments_whenLoaded_thenReturns0AndFreeAcceptsNull(void);
+void test_orders_givenAPath_whenImportedFromConsole_thenTheOrdersAreListed(void);
+void test_orders_givenEmptyPath_whenImportedFromConsole_thenTheDefaultFileIsUsed(void);
+void test_orders_givenOrdersLoaded_whenNewValidFileImported_thenOldOrdersAreReplaced(void);
+void test_orders_givenRejectedFile_whenImportedFromConsole_thenOldOrdersAreKept(void);
+void test_orders_givenEndOfInput_whenImportedFromConsole_thenReturns0(void);
+#endif
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -525,6 +556,35 @@ int main(void)
     RUN_TEST(test_trip_replay_console_refuses_wrong_input_and_asks_again);
     RUN_TEST(test_trip_replay_end_of_input_and_null_arguments);
     RUN_TEST(test_trip_replay_sends_the_light_bytes_to_the_pico);
+#ifdef FEATURE_USAC05
+    RUN_TEST(test_orders_givenValidFile_whenLoaded_thenEverySubOrderIsLoaded);
+    RUN_TEST(test_orders_givenValidFile_whenLoaded_thenFieldsKeepTheirValues);
+    RUN_TEST(test_orders_givenCrlfAndNoFinalLineBreak_whenLoaded_thenEveryLineIsLoaded);
+    RUN_TEST(test_orders_givenManySubOrders_whenLoaded_thenTheArrayGrows);
+    RUN_TEST(test_orders_givenSpacesAroundFields_whenLoaded_thenTheyAreCleanedWithTrimString);
+    RUN_TEST(test_orders_givenLoadedOrders_whenPrinted_thenEachOrderShowsItsSubOrders);
+    RUN_TEST(test_orders_givenStartAfterDeliveryTime_whenLoaded_thenSubOrderIsAccepted);
+    RUN_TEST(test_orders_givenFebruary29OfALeapYear_whenLoaded_thenItIsAccepted);
+    RUN_TEST(test_orders_givenWrongHeader_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenMissingEmptyOrHeaderOnlyFile_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenWrongNumberOfFields_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenEmptyField_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenOrderIdWithSymbolsOrTooLong_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenSubOrderIdNotAPositiveNumber_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenInvalidTime_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenInvalidEmail_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenRepeatedSubOrder_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenTooLongLineOrText_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenValidLinesBeforeAWrongLine_whenLoaded_thenNothingIsKept);
+    RUN_TEST(test_orders_givenUnregisteredRobot_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenNoRobotsLoaded_whenLoaded_thenFileIsRejected);
+    RUN_TEST(test_orders_givenNullArguments_whenLoaded_thenReturns0AndFreeAcceptsNull);
+    RUN_TEST(test_orders_givenAPath_whenImportedFromConsole_thenTheOrdersAreListed);
+    RUN_TEST(test_orders_givenEmptyPath_whenImportedFromConsole_thenTheDefaultFileIsUsed);
+    RUN_TEST(test_orders_givenOrdersLoaded_whenNewValidFileImported_thenOldOrdersAreReplaced);
+    RUN_TEST(test_orders_givenRejectedFile_whenImportedFromConsole_thenOldOrdersAreKept);
+    RUN_TEST(test_orders_givenEndOfInput_whenImportedFromConsole_thenReturns0);
+#endif
 
     return UNITY_END();
 }
