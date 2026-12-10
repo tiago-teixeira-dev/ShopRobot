@@ -1,0 +1,55 @@
+@startuml
+title USAC05 - Get the orders from export-orders-robot.csv
+autonumber
+
+actor "Maintenance Operator" as O
+participant "import_orders_from_console\n(orders.c)" as UI
+participant "load_orders\n(orders.c)" as L
+participant "csv_line.c\n(USAC03)" as CSV
+participant "trim_string.s\n(Sprint 2 assembly)" as T
+collections "Robot[]\n(USAC04)" as R
+
+O -> UI : import the orders file
+activate UI
+UI --> O : "Path of export-orders-robot.csv [export-orders-robot.csv]: "
+O -> UI : path, or Enter for the default path (A7)
+UI -> L : load_orders(path, robots, robot_count, &loaded, &n, error)
+activate L
+alt no robots loaded (AC3)
+  L --> UI : 0, "load the robots first (USAC04)"
+else robots loaded
+  L -> L : fopen(path)
+  loop each line (fgets, 256 bytes)
+    L -> CSV : csv_strip_eol(line)
+    alt line 1
+      L -> L : strcmp(line, ORDERS_HEADER)
+    else sub-order line
+      opt array full
+        L -> L : realloc (8, 16, 32, ... positions) (D4)
+      end
+      L -> CSV : csv_split(line, ';', fields, 7)
+      CSV --> L : number of fields
+      loop each of the 7 fields
+        L -> T : trim_string(field)
+      end
+      L -> L : check: not empty, order id, sub-order id,\ntimes, name, email (AC2, A2 to A4)
+      L -> R : robot_registered(robots, robot_count, robot_id) (AC3)
+      R --> L : 1 or 0
+      L -> L : (order id, sub-order id) not repeated (A2)
+    end
+  end
+  L -> L : fclose(f)
+end
+alt any error (AC2, AC3)
+  L -> L : free(list)
+  L --> UI : 0, *orders = NULL, *count = 0, "line N: <problem>"
+  UI --> O : "The file was rejected: line N: <problem>"\n(the orders loaded before are kept, A6)
+else every line is right
+  L --> UI : 1, array of SubOrder and its count
+  deactivate L
+  UI -> UI : free_orders(old orders) (A6)
+  UI -> UI : print_orders(out, orders, count)
+  UI --> O : "N orders, M sub-orders" and each order with its sub-orders (AC1)
+end
+deactivate UI
+@enduml
