@@ -8,7 +8,6 @@ import com.example.navigation.route.DeliveryRoute;
 import com.example.navigation.route.DeliveryRoutePlanner;
 import com.example.navigation.route.RouteResult;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -103,8 +102,7 @@ class DeliveryRoutePlannerTest {
     // ---------------------------------------------------------------- order of the stores
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("AC2 AC7 Given 3 stores and K = 3, when planned, then the shortest order S2, S3, S4 with 15 m, optimal")
+        @DisplayName("AC2 AC7 Given 3 stores and K = 3, when planned, then the shortest order S2, S3, S4 with 15 m, optimal")
     void givenKStores_whenPlanned_thenShortestOrder() {
         DeliveryRoute route = route(3, List.of("S4", "S2", "S3"));
 
@@ -115,8 +113,7 @@ class DeliveryRoutePlannerTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("AC2 Given 3 stores and K = 2 (K + 1 stores), when planned, then an approximate route that visits every store")
+        @DisplayName("AC2 Given 3 stores and K = 2 (K + 1 stores), when planned, then an approximate route that visits every store")
     void givenMoreThanKStores_whenPlanned_thenApproximate() {
         DeliveryRoute route = route(2, List.of("S4", "S2", "S3"));
 
@@ -127,8 +124,7 @@ class DeliveryRoutePlannerTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("AC2 Given 2 stores and K = 2, when planned, then the shortest route")
+        @DisplayName("AC2 Given 2 stores and K = 2, when planned, then the shortest route")
     void givenExactlyKStores_whenPlanned_thenOptimal() {
         DeliveryRoute route = route(2, List.of("S3", "S2"));
 
@@ -138,8 +134,7 @@ class DeliveryRoutePlannerTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("Given one store, when planned, then station, its main entrance, spot")
+        @DisplayName("Given one store, when planned, then station, its main entrance, spot")
     void givenOneStore_whenPlanned_thenThroughItsMainEntrance() {
         DeliveryRoute route = route(3, List.of("S3"));
 
@@ -149,8 +144,7 @@ class DeliveryRoutePlannerTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("Given a repeated store, when planned, then it is visited once")
+        @DisplayName("Given a repeated store, when planned, then it is visited once")
     void givenRepeatedStore_whenPlanned_thenVisitedOnce() {
         DeliveryRoute route = route(3, List.of("S2", "S2"));
 
@@ -161,8 +155,7 @@ class DeliveryRoutePlannerTest {
     // ---------------------------------------------------------------- route on the detailed graph
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("AC1 AC5 Given 3 stores, when planned, then the route of the detailed graph goes through each main entrance")
+        @DisplayName("AC1 AC5 Given 3 stores, when planned, then the route of the detailed graph goes through each main entrance")
     void givenStores_whenPlanned_thenFullRouteThroughTheMainEntrances() {
         DeliveryRoute route = route(3, List.of("S4", "S2", "S3"));
 
@@ -178,8 +171,7 @@ class DeliveryRoutePlannerTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("AC7 Given 3 stores, when planned, then the spaces crossed in order")
+        @DisplayName("AC7 Given 3 stores, when planned, then the spaces crossed in order")
     void givenStores_whenPlanned_thenSpacesInOrder() {
         DeliveryRoute route = route(3, List.of("S4", "S2", "S3"));
 
@@ -189,8 +181,7 @@ class DeliveryRoutePlannerTest {
     // ---------------------------------------------------------------- no route and invalid requests
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("AC6 Given a store in a part removed from the graph, when planned, then no route")
+        @DisplayName("AC6 Given a store in a part removed from the graph, when planned, then no route")
     void givenStoreOutsideTheReferenceGraph_whenPlanned_thenNoRoute() {
         RouteResult result = new DeliveryRoutePlanner(nav, reduced, 3).plan("STATION_A", List.of("S2", "S5"),
                 "DELIVERY_A");
@@ -200,8 +191,18 @@ class DeliveryRoutePlannerTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("AC6 Given a store with no main entrance, when planned, then no route")
+        @DisplayName("AC6 Given a space id that is not in the reference graph, when planned, then no route")
+    void givenUnknownStore_whenPlanned_thenNoRoute() {
+        RouteResult result = new DeliveryRoutePlanner(nav, reduced, 3).plan("STATION_A", List.of("S99"),
+                "DELIVERY_A");
+
+        assertTrue(result.optionalRoute().isEmpty(), "USEI11 keeps only the spaces of the reference graph, so an"
+                + " unknown id and a store of a removed part look the same");
+        assertTrue(result.noRouteReason().contains("S99"), result.noRouteReason());
+    }
+
+    @Test
+        @DisplayName("AC6 Given a store with no main entrance, when planned, then no route")
     void givenStoreWithoutMainEntrance_whenPlanned_thenNoRoute() {
         RouteResult result = new DeliveryRoutePlanner(nav, reduced, 3).plan("STATION_A", List.of("S6"),
                 "DELIVERY_A");
@@ -211,15 +212,12 @@ class DeliveryRoutePlannerTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("Given no store, an unknown id or an id of the wrong kind, when planned, then refused")
+        @DisplayName("Given no store, an unknown station or spot, or an id of the wrong kind, when planned, then refused")
     void givenInvalidRequest_whenPlanned_thenRefused() {
         DeliveryRoutePlanner planner = new DeliveryRoutePlanner(nav, reduced, 3);
 
         assertThrows(IllegalArgumentException.class, () -> planner.plan("STATION_A", List.of(), "DELIVERY_A"),
                 "a sub-order has at least one store");
-        assertThrows(IllegalArgumentException.class, () -> planner.plan("STATION_A", List.of("S99"), "DELIVERY_A"),
-                "unknown space");
         assertThrows(IllegalArgumentException.class, () -> planner.plan("STATION_A", List.of("S1"), "DELIVERY_A"),
                 "a corridor is not a store");
         assertThrows(IllegalArgumentException.class, () -> planner.plan("NOPE", List.of("S2"), "DELIVERY_A"),
@@ -231,8 +229,7 @@ class DeliveryRoutePlannerTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #375")
-    @DisplayName("Given no graph or a negative K, when the planner is created, then refused")
+        @DisplayName("Given no graph or a negative K, when the planner is created, then refused")
     void givenInvalidPlanner_whenCreated_thenRefused() {
         assertThrows(IllegalArgumentException.class, () -> new DeliveryRoutePlanner(null, reduced, 3));
         assertThrows(IllegalArgumentException.class, () -> new DeliveryRoutePlanner(nav, null, 3));
