@@ -1,0 +1,165 @@
+#include <stdio.h>
+#include <string.h>
+#include "asm.h"
+#include "unity.h"
+#include "../src/menu.h"
+
+/* #480 - unit tests of the robot control app menu (skeleton) - Tiago Teixeira */
+
+/* Writes `keys` to a temporary file and rewinds it: what the user types */
+static FILE *typed(const char *keys)
+{
+    FILE *in = tmpfile();
+    TEST_ASSERT_NOT_NULL(in);
+    fputs(keys, in);
+    rewind(in);
+    return in;
+}
+
+/* Reads everything written to a temporary file */
+static void read_all(FILE *f, char *out, size_t size)
+{
+    rewind(f);
+    size_t n = fread(out, 1, size - 1, f);
+    out[n] = '\0';
+}
+
+/* Reads one option from `keys` with options 0..max; `text` gets what was printed */
+static int option_from(const char *keys, int max, char *text, size_t size)
+{
+    FILE *in = typed(keys);
+    FILE *out = tmpfile();
+    TEST_ASSERT_NOT_NULL(out);
+
+    int option = read_menu_option(in, out, max);
+
+    read_all(out, text, size);
+    fclose(in);
+    fclose(out);
+    return option;
+}
+
+/* A valid option is returned */
+void test_menu_reads_a_valid_option(void)
+{
+    char text[512];
+    TEST_ASSERT_EQUAL_INT(2, option_from("2\n", MENU_LAST_OPTION, text, sizeof(text)));
+    TEST_ASSERT_EQUAL_INT(0, option_from("0\n", MENU_LAST_OPTION, text, sizeof(text)));
+    TEST_ASSERT_EQUAL_INT(MENU_LAST_OPTION, option_from("8\n", MENU_LAST_OPTION, text, sizeof(text)));
+}
+
+/* §5.2.3 - text instead of a number is refused and asked again */
+void test_menu_refuses_text_and_asks_again(void)
+{
+    char text[512];
+
+    TEST_ASSERT_EQUAL_INT(1, option_from("abc\n1x\n1\n", MENU_LAST_OPTION, text, sizeof(text)));
+
+    TEST_ASSERT_NOT_NULL(strstr(text, "Invalid option"));
+}
+
+/* §5.2.3 - numbers out of the list and empty lines are refused */
+void test_menu_refuses_out_of_range_and_empty_lines(void)
+{
+    char text[512];
+
+    TEST_ASSERT_EQUAL_INT(3, option_from("9\n-1\n\n3\n", MENU_LAST_OPTION, text, sizeof(text)));
+
+    TEST_ASSERT_NOT_NULL(strstr(text, "Invalid option"));
+}
+
+/* Spaces around the number are cleaned with trim_string */
+void test_menu_trims_the_spaces(void)
+{
+    char text[512];
+    TEST_ASSERT_EQUAL_INT(4, option_from("   4   \n", MENU_LAST_OPTION, text, sizeof(text)));
+}
+
+/* The end of the input returns -1 */
+void test_menu_end_of_input_returns_minus_1(void)
+{
+    char text[512];
+    TEST_ASSERT_EQUAL_INT(-1, option_from("", MENU_LAST_OPTION, text, sizeof(text)));
+    TEST_ASSERT_EQUAL_INT(-1, option_from("abc\n", MENU_LAST_OPTION, text, sizeof(text)));
+}
+
+/* The menu shows every option and 0 exits */
+void test_menu_shows_the_options_and_0_exits(void)
+{
+    char text[2048];
+    AppState state;
+    FILE *in = typed("0\n");
+    FILE *out = tmpfile();
+    TEST_ASSERT_NOT_NULL(out);
+    app_state_init(&state);
+
+    TEST_ASSERT_EQUAL_INT(0, run_menu(in, out, &state));
+
+    read_all(out, text, sizeof(text));
+    TEST_ASSERT_NOT_NULL(strstr(text, "Robot Control App"));
+    TEST_ASSERT_NOT_NULL(strstr(text, "1) Load the robot stations (USAC03)"));
+    TEST_ASSERT_NOT_NULL(strstr(text, "7) Replay a trip (USAC09)"));
+    TEST_ASSERT_NOT_NULL(strstr(text, "0) Exit"));
+    app_state_free(&state);
+    fclose(in);
+    fclose(out);
+}
+
+/* An option not linked yet says so and the menu comes back */
+void test_menu_option_not_linked_yet_comes_back_to_the_menu(void)
+{
+    char text[4096];
+    AppState state;
+    FILE *in = typed("3\n0\n");
+    FILE *out = tmpfile();
+    TEST_ASSERT_NOT_NULL(out);
+    app_state_init(&state);
+
+    TEST_ASSERT_EQUAL_INT(0, run_menu(in, out, &state));
+
+    read_all(out, text, sizeof(text));
+    TEST_ASSERT_NOT_NULL(strstr(text, "This option is not linked yet."));
+    TEST_ASSERT_NOT_NULL(strstr(strstr(text, "not linked yet."), "0) Exit"));   /* menu again */
+    app_state_free(&state);
+    fclose(in);
+    fclose(out);
+}
+
+/* The end of the input leaves the menu like 0 */
+void test_menu_end_of_input_leaves_the_menu(void)
+{
+    AppState state;
+    FILE *in = typed("");
+    FILE *out = tmpfile();
+    TEST_ASSERT_NOT_NULL(out);
+    app_state_init(&state);
+
+    TEST_ASSERT_EQUAL_INT(0, run_menu(in, out, &state));
+
+    app_state_free(&state);
+    fclose(in);
+    fclose(out);
+}
+
+/* The shared state starts empty and is freed without errors, also twice and NULL */
+void test_menu_app_state_starts_empty_and_is_freed(void)
+{
+    AppState state;
+    app_state_init(&state);
+
+    TEST_ASSERT_NULL(state.stations);
+    TEST_ASSERT_EQUAL_INT(0, state.station_count);
+    TEST_ASSERT_NULL(state.robots);
+    TEST_ASSERT_EQUAL_INT(0, state.robot_count);
+
+    app_state_free(&state);
+    app_state_free(&state);
+    app_state_free(NULL);
+}
+
+/* Null arguments do not crash */
+void test_menu_null_arguments(void)
+{
+    TEST_ASSERT_EQUAL_INT(-1, read_menu_option(NULL, NULL, MENU_LAST_OPTION));
+    TEST_ASSERT_EQUAL_INT(-1, run_menu(NULL, NULL, NULL));
+}

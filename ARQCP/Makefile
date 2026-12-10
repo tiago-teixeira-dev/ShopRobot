@@ -8,13 +8,18 @@ SRC_OBJS  = $(patsubst src/%.s,build/src/%.o,$(wildcard src/*.s)) \
 TEST_OBJS = $(patsubst tests/%.c,build/tests/%.o,$(wildcard tests/*.c)) \
             $(patsubst tests/%.s,build/tests/%.o,$(wildcard tests/*.s))
 
-# Programs that run one story each until the menu of the app exists
+# #480: the Robot Control App with its menu (make app)
+APP_OBJS      = build/app/robot_control_main.o
+# Programs that run one story each until the story is linked to the menu
 # USAC08: trip simulation (with the Pico); USAC09: trip replay (lights on the Pico)
 TRIP_SIM_OBJS = build/app/trip_sim_main.o
 REPLAY_OBJS   = build/app/trip_replay_main.o
 
 # make: builds every assembly function
 all: $(SRC_OBJS)
+
+robot_control.elf: $(SRC_OBJS) $(APP_OBJS)
+	$(CC) $(CFLAGS) $(ARCHFLAGS) $^ -o $@
 
 trip_sim.elf: $(SRC_OBJS) $(TRIP_SIM_OBJS)
 	$(CC) $(CFLAGS) $(ARCHFLAGS) $^ -o $@
@@ -48,6 +53,10 @@ build/tests/%.o: tests/%.s
 run: tests.elf
 	qemu-riscv32 -L $(LIBRV32) ./tests.elf
 
+# #480: the Robot Control App menu
+app: robot_control.elf
+	qemu-riscv32 -L $(LIBRV32) ./robot_control.elf
+
 # USAC08: simulate a trip (option 1 uses the Pico on /dev/ttyACM0, see doc/PICO)
 trip: trip_sim.elf
 	qemu-riscv32 -L $(LIBRV32) ./trip_sim.elf
@@ -73,6 +82,6 @@ export GDBINIT
 	@echo "$$GDBINIT" > .gdbinit
 
 clean:
-	rm -rf build tests.elf trip_sim.elf trip_replay.elf .gdbinit
+	rm -rf build tests.elf robot_control.elf trip_sim.elf trip_replay.elf .gdbinit
 
-.PHONY: all run trip replay debug clean
+.PHONY: all run app trip replay debug clean

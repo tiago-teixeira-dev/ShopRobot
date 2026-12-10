@@ -292,6 +292,17 @@ void test_orders_givenEmptyPath_whenImportedFromConsole_thenTheDefaultFileIsUsed
 void test_orders_givenOrdersLoaded_whenNewValidFileImported_thenOldOrdersAreReplaced(void);
 void test_orders_givenRejectedFile_whenImportedFromConsole_thenOldOrdersAreKept(void);
 void test_orders_givenEndOfInput_whenImportedFromConsole_thenReturns0(void);
+// test_menu.c (#480)
+void test_menu_reads_a_valid_option(void);
+void test_menu_refuses_text_and_asks_again(void);
+void test_menu_refuses_out_of_range_and_empty_lines(void);
+void test_menu_trims_the_spaces(void);
+void test_menu_end_of_input_returns_minus_1(void);
+void test_menu_shows_the_options_and_0_exits(void);
+void test_menu_option_not_linked_yet_comes_back_to_the_menu(void);
+void test_menu_end_of_input_leaves_the_menu(void);
+void test_menu_app_state_starts_empty_and_is_freed(void);
+void test_menu_null_arguments(void);
 
 int main(void)
 {
@@ -581,6 +592,18 @@ int main(void)
     RUN_TEST(test_orders_givenOrdersLoaded_whenNewValidFileImported_thenOldOrdersAreReplaced);
     RUN_TEST(test_orders_givenRejectedFile_whenImportedFromConsole_thenOldOrdersAreKept);
     RUN_TEST(test_orders_givenEndOfInput_whenImportedFromConsole_thenReturns0);
+
+    // #480 - robot control app menu
+    RUN_TEST(test_menu_reads_a_valid_option);
+    RUN_TEST(test_menu_refuses_text_and_asks_again);
+    RUN_TEST(test_menu_refuses_out_of_range_and_empty_lines);
+    RUN_TEST(test_menu_trims_the_spaces);
+    RUN_TEST(test_menu_end_of_input_returns_minus_1);
+    RUN_TEST(test_menu_shows_the_options_and_0_exits);
+    RUN_TEST(test_menu_option_not_linked_yet_comes_back_to_the_menu);
+    RUN_TEST(test_menu_end_of_input_leaves_the_menu);
+    RUN_TEST(test_menu_app_state_starts_empty_and_is_freed);
+    RUN_TEST(test_menu_null_arguments);
 
     return UNITY_END();
 }
