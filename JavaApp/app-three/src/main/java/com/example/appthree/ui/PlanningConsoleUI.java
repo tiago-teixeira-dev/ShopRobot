@@ -40,6 +40,9 @@ public class PlanningConsoleUI {
     /** Feature flag of the reduced graph and its distance matrix (USEI12), built when the network is loaded. */
     public static final String REDUCED_GRAPH_FLAG = "feature.reducedGraph";
 
+    /** Feature flag of the delivery route of a sub-order (USEI13). */
+    public static final String DELIVERY_ROUTE_FLAG = "feature.deliveryRoute";
+
     static final String INVALID_OPTION = "Invalid option! Please try again.";
     static final String NOT_AVAILABLE = "This feature is not available yet.";
     static final String GOODBYE = "Goodbye!";
@@ -98,6 +101,7 @@ public class PlanningConsoleUI {
             out.println("1. Load the navigation graph");
             out.println("2. Plan the cable infrastructure");
             out.println("3. Reduced graph and distance matrix");
+            out.println("4. Delivery route of a sub-order");
             out.println("0. Exit");
             out.print("Option: ");
             String option = readLine();
@@ -109,6 +113,7 @@ public class PlanningConsoleUI {
                 case "1" -> loadNavigationGraph();
                 case "2" -> planCables();
                 case "3" -> showReducedGraph();
+                case "4" -> planDeliveryRoute();
                 default -> out.println(INVALID_OPTION);
             }
         }
@@ -182,6 +187,21 @@ public class PlanningConsoleUI {
             return;
         }
         new ReducedGraphUI(in, out).run(navigationGraph, reducedGraph);
+    }
+
+    // ------------------------------------------------------------------ option 4
+
+    /**
+     * Plans the delivery route of a sub-order (USEI13) over the reduced graph of USEI12, unless its feature flag is
+     * off. Complexity: O(2^m · m²) up to K stores (Held-Karp), O(m²) per 2-opt pass above K, plus one Dijkstra on the
+     * detailed graph per leg of the route.
+     */
+    private void planDeliveryRoute() {
+        if ("false".equalsIgnoreCase(System.getProperty(DELIVERY_ROUTE_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new DeliveryRouteUI(in, out).run(navigationGraph, reducedGraph);
     }
 
     // ------------------------------------------------------------------ option 2
