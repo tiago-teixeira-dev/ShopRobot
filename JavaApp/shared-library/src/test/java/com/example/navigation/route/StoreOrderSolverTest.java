@@ -1,6 +1,5 @@
 package com.example.navigation.route;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -204,7 +203,6 @@ class StoreOrderSolverTest {
     // ---------------------------------------------------------------- heuristic (#374)
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #374")
     @DisplayName("AC2 Given the example, when the heuristic is used, then 2-opt corrects the nearest neighbour: 10 m, approximate")
     void givenExample_whenHeuristic_thenTwoOptImprovesTheNearestNeighbour() {
         StoreOrder order = StoreOrderSolver.heuristic(example()).orElseThrow();
@@ -215,7 +213,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #374")
     @DisplayName("AC2 Given 40 random sets of up to 7 stores, when the heuristic is used, then every store once and never shorter than the optimum")
     void givenRandomStores_whenHeuristic_thenValidAndNotShorterThanTheOptimum() {
         Random random = new Random(13);
@@ -230,7 +227,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #374")
     @DisplayName("AC2 Given 60 stores, when the heuristic is used, then a route that visits every store in less than 2 s")
     void givenManyStores_whenHeuristic_thenFast() {
         double[][] d = randomPoints(new Random(60), 62);
@@ -242,7 +238,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #374")
     @DisplayName("AC6 Given a store in another part of the graph, when the heuristic is used, then no route")
     void givenUnreachableStore_whenHeuristic_thenNoRoute() {
         double[][] d = example();
@@ -257,7 +252,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #374")
     @DisplayName("Given a wrong matrix, when the heuristic is used, then refused")
     void givenWrongMatrix_whenHeuristic_thenRefused() {
         assertThrows(IllegalArgumentException.class, () -> StoreOrderSolver.heuristic(null));

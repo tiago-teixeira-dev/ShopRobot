@@ -131,12 +131,92 @@ public final class StoreOrderSolver {
     /**
      * A good order of the stores, not always the shortest (AC2, above K stores): nearest neighbour, then 2-opt.
      *
-     * @param distances the distance matrix of the stops (n × n, n ≥ 2)
+     * <p><b>Nearest neighbour:</b> from the station, always go to the closest store not yet visited (the smaller
+     * stop on a tie), then to the spot. <b>2-opt:</b> the route station → stores → spot is improved by reversing a
+     * part of the stores, {@code a b … c e} → {@code a c … b e}, while some reversal makes it shorter. Only the two
+     * joins change, so each reversal is checked in O(1): it pays off when d(a, c) + d(b, e) &lt; d(a, b) + d(c, e).
+     * This needs the same distance both ways, which the matrix of USEI12 has (undirected graph).</p>
+     *
+     * <p>Complexity: nearest neighbour O(m²); each 2-opt pass O(m²) (all pairs of positions), repeated while it
+     * improves, which in practice is a few passes. Memory O(m).</p>
+     *
+     * @param distances the distance matrix of the stops (n × n, n ≥ 2), the same distance both ways
      * @return an order that visits every store, or empty if no route visits every store (AC6)
      * @throws IllegalArgumentException if the matrix is not square or has fewer than 2 stops
      */
     public static Optional<StoreOrder> heuristic(double[][] distances) {
-        throw new UnsupportedOperationException("USEI13 in progress: implemented in #374");
+        int n = validate(distances);
+        int spot = n - 1;
+
+        // route[0] is the station, route[n - 1] the spot, route[1 .. n - 2] the stores in visiting order
+        int[] route = new int[n];
+        boolean[] visited = new boolean[n];
+        int current = 0;
+        for (int position = 1; position < spot; position++) {
+            int next = -1;
+            for (int store = 1; store < spot; store++) {
+                if (!visited[store] && distances[current][store] < INF
+                        && (next < 0 || distances[current][store] < distances[current][next])) {
+                    next = store;
+                }
+            }
+            if (next < 0) {
+                return Optional.empty();                      // no store left can be reached (AC6)
+            }
+            visited[next] = true;
+            route[position] = next;
+            current = next;
+        }
+        route[spot] = spot;
+        if (distances[current][spot] == INF) {
+            return Optional.empty();                          // the spot cannot be reached (AC6)
+        }
+
+        twoOpt(distances, route);
+
+        List<Integer> stores = new ArrayList<>(n - 2);
+        double total = 0;
+        for (int position = 1; position < n; position++) {
+            total += distances[route[position - 1]][route[position]];
+            if (position < spot) {
+                stores.add(route[position]);
+            }
+        }
+        return Optional.of(new StoreOrder(stores, total, false));
+    }
+
+    /**
+     * Improves the route in place with 2-opt: reverses the stores at positions i to j while it shortens the route.
+     * The station (position 0) and the spot (last position) never move.
+     */
+    private static void twoOpt(double[][] d, int[] route) {
+        int last = route.length - 2;                          // position of the last store
+        boolean improved = true;
+        while (improved) {
+            improved = false;
+            for (int i = 1; i < last; i++) {
+                for (int j = i + 1; j <= last; j++) {
+                    int a = route[i - 1];
+                    int b = route[i];
+                    int c = route[j];
+                    int e = route[j + 1];
+                    double change = d[a][c] + d[b][e] - d[a][b] - d[c][e];
+                    if (change < -1e-9) {                     // shorter by more than rounding errors
+                        reverse(route, i, j);
+                        improved = true;
+                    }
+                }
+            }
+        }
+    }
+
+    /** Reverses the positions i to j of the route. */
+    private static void reverse(int[] route, int i, int j) {
+        for (; i < j; i++, j--) {
+            int swap = route[i];
+            route[i] = route[j];
+            route[j] = swap;
+        }
     }
 
     /**
