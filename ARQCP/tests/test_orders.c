@@ -8,7 +8,6 @@
 
 /* USAC05 - tests of the orders import - João Teixeira */
 
-#ifdef FEATURE_USAC05
 
 #define TEST_FILE "test_orders_tmp.csv"
 #define HEADER "order_id;sub_order_id;start_time;delivery_time;robot_id;customer_name;customer_email\n"
@@ -460,4 +459,3 @@ void test_orders_givenEndOfInput_whenImportedFromConsole_thenReturns0(void)
     TEST_ASSERT_EQUAL_INT(0, count);
 }
 
-#endif

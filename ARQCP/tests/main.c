@@ -265,7 +265,6 @@ void test_trip_replay_end_of_input_and_null_arguments(void);
 void test_trip_replay_sends_the_light_bytes_to_the_pico(void);
 
 // test_orders.c (USAC05)
-#ifdef FEATURE_USAC05
 void test_orders_givenValidFile_whenLoaded_thenEverySubOrderIsLoaded(void);
 void test_orders_givenValidFile_whenLoaded_thenFieldsKeepTheirValues(void);
 void test_orders_givenCrlfAndNoFinalLineBreak_whenLoaded_thenEveryLineIsLoaded(void);
@@ -293,7 +292,6 @@ void test_orders_givenEmptyPath_whenImportedFromConsole_thenTheDefaultFileIsUsed
 void test_orders_givenOrdersLoaded_whenNewValidFileImported_thenOldOrdersAreReplaced(void);
 void test_orders_givenRejectedFile_whenImportedFromConsole_thenOldOrdersAreKept(void);
 void test_orders_givenEndOfInput_whenImportedFromConsole_thenReturns0(void);
-#endif
 
 int main(void)
 {
@@ -556,7 +554,6 @@ int main(void)
     RUN_TEST(test_trip_replay_console_refuses_wrong_input_and_asks_again);
     RUN_TEST(test_trip_replay_end_of_input_and_null_arguments);
     RUN_TEST(test_trip_replay_sends_the_light_bytes_to_the_pico);
-#ifdef FEATURE_USAC05
     RUN_TEST(test_orders_givenValidFile_whenLoaded_thenEverySubOrderIsLoaded);
     RUN_TEST(test_orders_givenValidFile_whenLoaded_thenFieldsKeepTheirValues);
     RUN_TEST(test_orders_givenCrlfAndNoFinalLineBreak_whenLoaded_thenEveryLineIsLoaded);
@@ -584,7 +581,6 @@ int main(void)
     RUN_TEST(test_orders_givenOrdersLoaded_whenNewValidFileImported_thenOldOrdersAreReplaced);
     RUN_TEST(test_orders_givenRejectedFile_whenImportedFromConsole_thenOldOrdersAreKept);
     RUN_TEST(test_orders_givenEndOfInput_whenImportedFromConsole_thenReturns0);
-#endif
 
     return UNITY_END();
 }
