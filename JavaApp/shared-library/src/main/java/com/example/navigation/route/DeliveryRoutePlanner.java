@@ -32,6 +32,14 @@ import java.util.TreeSet;
  */
 public final class DeliveryRoutePlanner {
 
+    /**
+     * K measured in #376 ({@code DeliveryRouteStudy}, AC3 and AC4): the largest number of stores for which the
+     * shortest route was found for every one of 10 random sub-orders in at most 30 seconds, in the Small, Medium
+     * and Large datasets (max heap 4 GB). With 24 stores the slowest took about 12 s; with 25 the table of
+     * Held-Karp (6.4 GB) does not fit in the heap, so memory, not time, sets the limit.
+     */
+    public static final int K = 24;
+
     /** Type of the spaces that are stores, in {@code spaces.csv}. */
     static final String STORE = "store";
 
