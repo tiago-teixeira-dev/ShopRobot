@@ -124,7 +124,6 @@ class StoreOrderSolverTest {
     // ---------------------------------------------------------------- exact method (#373)
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #373")
     @DisplayName("AC2 Given the example, when the shortest order is found, then 2, 1, 3 with 10 m")
     void givenExample_whenOptimal_thenShortestOrder() {
         StoreOrder order = StoreOrderSolver.optimal(example()).orElseThrow();
@@ -135,7 +134,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #373")
     @DisplayName("Given no store, when the shortest order is found, then station straight to the spot")
     void givenNoStore_whenOptimal_thenStationToSpot() {
         StoreOrder order = StoreOrderSolver.optimal(line(0, 4)).orElseThrow();
@@ -145,7 +143,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #373")
     @DisplayName("Given one store, when the shortest order is found, then station, store, spot")
     void givenOneStore_whenOptimal_thenThroughTheStore() {
         StoreOrder order = StoreOrderSolver.optimal(line(0, -3, 4)).orElseThrow();
@@ -155,7 +152,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #373")
     @DisplayName("AC2 Given 40 random sets of up to 7 stores, when the shortest order is found, then it equals trying every order")
     void givenRandomStores_whenOptimal_thenSameAsEveryOrder() {
         Random random = new Random(13);                     // fixed seed: the same sets every run
@@ -172,7 +168,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #373")
     @DisplayName("AC6 Given a store in another part of the graph, when the shortest order is found, then no route")
     void givenUnreachableStore_whenOptimal_thenNoRoute() {
         double[][] d = example();
@@ -187,7 +182,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #373")
     @DisplayName("AC6 Given a spot in another part of the graph and no store, when the shortest order is found, then no route")
     void givenUnreachableSpot_whenOptimal_thenNoRoute() {
         double[][] d = {{0, INF}, {INF, 0}};
@@ -196,7 +190,6 @@ class StoreOrderSolverTest {
     }
 
     @Test
-    @Disabled("USEI13 in progress: enabled in #373")
     @DisplayName("Given a wrong matrix or too many stores, when the shortest order is found, then refused")
     void givenWrongMatrix_whenOptimal_thenRefused() {
         assertThrows(IllegalArgumentException.class, () -> StoreOrderSolver.optimal(null));
