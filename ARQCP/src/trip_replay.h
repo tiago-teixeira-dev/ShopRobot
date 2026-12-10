@@ -52,6 +52,12 @@ const char *light_name(Light light);
  * shown, 0 if an argument is NULL. */
 int replay_trip(FILE *in, FILE *out, const TripLog *log, char *event_table[], int n_events);
 
+/* Bugfix #479: the same replay, and each light change is also written to the Pico (the serial
+ * port of pico_sensors_open, USAC08). With pico_fd -1 the commands are only shown in the console.
+ * Returns the number of steps shown, 0 if an argument is NULL. */
+int replay_trip_with_pico(FILE *in, FILE *out, const TripLog *log, char *event_table[],
+                          int n_events, int pico_fd);
+
 /* Menu option: asks the log path (fgets + trim_string; empty or not found is refused and asked
  * again), loads it, replays it and frees it. With FEATURE_TRIP_REPLAY 0 it only says that the
  * feature is not available. Returns 1 if a trip was replayed, 0 if the input ended. */

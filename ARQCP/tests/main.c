@@ -262,6 +262,7 @@ void test_trip_replay_aborted_trip_lights(void);
 void test_trip_replay_q_stops_the_replay(void);
 void test_trip_replay_console_refuses_wrong_input_and_asks_again(void);
 void test_trip_replay_end_of_input_and_null_arguments(void);
+void test_trip_replay_sends_the_light_bytes_to_the_pico(void);
 
 int main(void)
 {
@@ -523,6 +524,7 @@ int main(void)
     RUN_TEST(test_trip_replay_q_stops_the_replay);
     RUN_TEST(test_trip_replay_console_refuses_wrong_input_and_asks_again);
     RUN_TEST(test_trip_replay_end_of_input_and_null_arguments);
+    RUN_TEST(test_trip_replay_sends_the_light_bytes_to_the_pico);
 
     return UNITY_END();
 }

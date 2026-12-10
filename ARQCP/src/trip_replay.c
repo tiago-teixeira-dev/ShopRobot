@@ -1,9 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "asm.h"
 #include "config.h"
 #include "csv_line.h"
+#include "pico_sensors.h"
 #include "trip_sim.h"
 #include "trip_replay.h"
 
@@ -14,6 +16,7 @@
 #define REPLAY_HEADER "step;type;from;to;level;minutes;battery;event;penalty;action"
 #define REPLAY_FIRST_CAPACITY 8
 #define BATTERY_FULL_TENTHS 1000        /* 100.0% */
+#define NO_PICO (-1)
 
 /* Writes `text` in `error` if there is room for it */
 static void set_error(char *error, int size, const char *text)
@@ -358,13 +361,24 @@ const char *light_name(Light light)
     }
 }
 
-/* "[LIGHT] sli 0x90 (YB - moving or stopped during a trip)" (A4: printed, there is no Pico) */
-static void show_light(FILE *out, Light light)
+/* #479: sends the sli byte to the Pico (if there is one) and shows it in the console */
+static void show_light(FILE *out, Light light, int pico_fd)
 {
-    fprintf(out, "[LIGHT] sli 0x%02x (%s)\n", light_command(light), light_name(light));
+    unsigned char byte = light_command(light);
+
+    if (pico_fd != NO_PICO && write(pico_fd, &byte, 1) != 1) {
+        fprintf(out, "Pico: the light command could not be sent.\n");
+    }
+    fprintf(out, "[LIGHT] sli 0x%02x (%s)\n", byte, light_name(light));
 }
 
 int replay_trip(FILE *in, FILE *out, const TripLog *log, char *event_table[], int n_events)
+{
+    return replay_trip_with_pico(in, out, log, event_table, n_events, NO_PICO);
+}
+
+int replay_trip_with_pico(FILE *in, FILE *out, const TripLog *log, char *event_table[],
+                          int n_events, int pico_fd)
 {
     char text[REPLAY_LINE_SIZE];
     char key[32];
@@ -381,7 +395,7 @@ int replay_trip(FILE *in, FILE *out, const TripLog *log, char *event_table[], in
 
         light = light_for_step(line);            /* D4: a command only when the light changes */
         if (light != current) {
-            show_light(out, light);
+            show_light(out, light, pico_fd);
             current = light;
         }
         format_step(line, text, sizeof(text));
@@ -399,7 +413,7 @@ int replay_trip(FILE *in, FILE *out, const TripLog *log, char *event_table[], in
     }
     light = light_at_end(log);
     if (light != current) {
-        show_light(out, light);
+        show_light(out, light, pico_fd);
     }
     fprintf(out, "End of the replay.\n");
     return shown;
@@ -410,6 +424,8 @@ int replay_trip_from_console(FILE *in, FILE *out, char *event_table[], int n_eve
     char path[REPLAY_LINE_SIZE];
     char error[128];
     TripLog log;
+    PicoSensors pico;
+    int pico_fd = NO_PICO;
 
     if (in == NULL || out == NULL) {
         return 0;
@@ -435,7 +451,15 @@ int replay_trip_from_console(FILE *in, FILE *out, char *event_table[], int n_eve
         }
         break;
     }
-    replay_trip(in, out, &log, event_table, n_events);
+    if (pico_sensors_open(&pico, PICO_DEFAULT_DEVICE, PICO_MIN_INTERVAL_MS)) {   /* #479 */
+        pico_fd = pico.fd;
+    } else {
+        fprintf(out, "Pico not connected: the lights are shown in the console.\n");
+    }
+    replay_trip_with_pico(in, out, &log, event_table, n_events, pico_fd);
+    if (pico_fd != NO_PICO) {
+        pico_sensors_close(&pico);
+    }
     trip_log_free(&log);
     return 1;
 }

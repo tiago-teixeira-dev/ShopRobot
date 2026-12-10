@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #include "asm.h"
 #include "unity.h"
 #include "../src/trip_sim.h"
@@ -434,4 +436,39 @@ void test_trip_replay_end_of_input_and_null_arguments(void)
     TEST_ASSERT_EQUAL_INT(0, replay_trip(in, out, NULL, test_events, TEST_EVENTS_COUNT));
     fclose(in);
     fclose(out);
+}
+
+/* Bugfix - with the Pico connected, each light change is sent as the sli byte (aborted trip) */
+void test_trip_replay_sends_the_light_bytes_to_the_pico(void)
+{
+    int sv[2];
+    unsigned char got[8];
+    char text[2048];
+    char error[128];
+    TripLog log;
+    FILE *in = tmpfile();
+    FILE *out = tmpfile();
+    TEST_ASSERT_NOT_NULL(in);
+    TEST_ASSERT_NOT_NULL(out);
+    TEST_ASSERT_EQUAL_INT(0, socketpair(AF_UNIX, SOCK_STREAM, 0, sv));   /* sv[1] plays the Pico */
+    write_file(ABORTED);
+    TEST_ASSERT_EQUAL_INT(1, load_trip_log(TEST_FILE, &log, error, sizeof(error)));
+    fputs("\n\n", in);
+    rewind(in);
+
+    TEST_ASSERT_EQUAL_INT(2, replay_trip_with_pico(in, out, &log, test_events, TEST_EVENTS_COUNT,
+                                                   sv[0]));
+
+    TEST_ASSERT_EQUAL_INT(3, (int) read(sv[1], got, sizeof(got)));
+    TEST_ASSERT_EQUAL_HEX8(0x90, got[0]);                                 /* YB */
+    TEST_ASSERT_EQUAL_HEX8(0x81, got[1]);                                 /* RB */
+    TEST_ASSERT_EQUAL_HEX8(0x82, got[2]);                                 /* RS */
+    read_all(out, text, sizeof(text));
+    TEST_ASSERT_NOT_NULL(strstr(text, "[LIGHT] sli 0x90"));               /* also shown */
+    close(sv[0]);
+    close(sv[1]);
+    fclose(in);
+    fclose(out);
+    trip_log_free(&log);
+    remove(TEST_FILE);
 }
