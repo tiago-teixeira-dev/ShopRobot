@@ -86,7 +86,7 @@ Each team member fills in their own row as their stories are done.
 | Team Member | LAPR3 | BDDAD | ESINF | ARQCP | FSIAP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Carlos Pires** | [USLP15](./USLP15/qa-readme.md), [USLP17](./USLP17/qa-readme.md) | | | | |
-| **Gonçalo Leite** | | | | | |
+| **Gonçalo Leite** | | | [USEI11](./USEI11/qa-readme.md) | | |
 | **João Teixeira** | [USLP13](./USLP13/qa-readme.md) | | | | |
 | **Tiago Teixeira** | [USLP14](./USLP14/qa-readme.md) | | | | |
 
