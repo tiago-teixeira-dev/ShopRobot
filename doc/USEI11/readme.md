@@ -2,7 +2,7 @@
 
 - **Priority:** P1
 - **Module / Component:** `ESINF`
-- **Status:** In QA (QA #361 by Gonçalo Leite is still to be done; it will be linked in a `qa-readme.md`)
+- **Status:** QA done by Gonçalo Leite ([qa-readme.md](./qa-readme.md), passed with remarks); BUG-01 fixed, waiting for the re-test of TC-10
 
 ---
 
@@ -52,7 +52,7 @@ Summary of AC1 to AC9 of the issue #353; each one has its tests in the table of 
 - [x] **AC8 - What was removed:** Given the removal, When it is reported, Then the number and the percentage of vertices, edges, spaces and locations removed are shown.
 - [x] **AC9 - One map for all:** Given a loaded graph, When another planning feature asks for it, Then it gets the same reference graph.
 
-Verified by the DEV (see Validation). QA (#361) is still to be done.
+Verified by the DEV (see Validation) and by the QA (#361, see [qa-readme.md](./qa-readme.md)).
 
 ---
 
@@ -62,7 +62,7 @@ Verified by the DEV (see Validation). QA (#361) is still to be done.
 | :--- | :--- | :--- |
 | **D1** | The graph is `Graph<NavVertex, NavEdge>`, implemented by `MapGraph` (undirected) of the ESINF lessons. `NavVertex` is the vertex; `NavEdge` is the **weight** of the edge and holds the id, the length, the kind and the spaces. | DoD: graph built with the lesson classes. The weight carries the data of the segment, so USEI14 to USEI16 read it from the graph itself. |
 | **D2** | Rows of `edges.csv` that describe the same two vertices (in any direction) become **one** connection. It keeps the id of the first row and **all** the spaces (`space_id` and `other_space_id`) of its rows. If the lengths differ (tolerance 1e-6 m), the rows are inconsistent: **every** row of that segment is left out of the graph and reported as an invalid record; neither the shortest nor the first length is chosen. | AC1; statement §7.2.3.1; teacher's answer in the forum ("USEI11 - Repeated edge records, excluded locations and edge percentage"). In the three datasets repeated rows always have the same length (checked). |
-| **D3** | Kind of a connection (AC2): `BETWEEN_LEVELS` if any of its rows is `vertical`; else `BETWEEN_SPACES` if any row has `other_space_id`; else `INSIDE_SPACE`. | `edges.csv` marks the vertical segments and fills `other_space_id` for the segments that join two spaces. |
+| **D3** | Kind of a connection (AC2): `BETWEEN_LEVELS` if any of its rows is `vertical`; else `BETWEEN_SPACES` if any row has `other_space_id` **or the merged rows list two or more spaces**; else `INSIDE_SPACE`. | `edges.csv` marks the vertical segments with `type`. In the three datasets `other_space_id` is filled only in the vertical rows; a segment between two spaces comes as repeated rows with the same vertices and a different `space_id` (found by the QA, BUG-01), so the spaces of the merged rows decide. |
 | **D4** | A vertex **belongs to** a space when it is in `vertex_spaces.csv` (forum: the internal subgraph uses these vertices). A space **touches** a vertex when it belongs to it, when a location of the space is there, or when a segment that lists the space ends there. A space stays in the reference graph if it touches a vertex of the largest part. | `vertex_spaces.csv` is the source named by the teacher; the extra "touches" rule only avoids losing a space that is described by the other files and keeps the graph without broken links. In the three datasets both give the same result (checked). |
 | **D4b** | **Internal map of a space** (AC3): the vertices of the space in `vertex_spaces.csv` that are in the reference graph, and the **horizontal** segments of the space with both ends among them (shared ones included). **Vertical segments are never in it**, but they stay in the reference graph. | Forum answer to the thread "USEI11". |
 | **D4c** | Counts of removed edges use the connections **after** validation and merging, not the rows of the file; merged repeats and rejected rows are not "removed". All location types outside the largest part are removed. Unreachable spaces are computed on the original graph with all the stations (15 spaces); 19 spaces are removed. | Forum answers, same two threads. |
@@ -161,7 +161,7 @@ These numbers were also counted with an independent script (not the Java code) a
 
 - Only the **largest** part is kept, as the statement asks. Two of the 10 robot stations are in small parts and are removed with them.
 - Straight segments: the length is `distance_m`; there is no path around obstacles inside a space.
-- `distance_m` is only checked to be greater than 0, not against the 3D distance of the two vertices (a forum thread about it is still unanswered).
+- `distance_m` is only checked to be greater than 0, not against the 3D distance of the two vertices (forum answer of 2026-12-04: not required; `distance_m` must be a finite number greater than 0).
 - A space that is in no row of `vertex_spaces.csv`, no location and no segment is removed (it cannot be reached).
 - Memory is about 1.8 KB per vertex (both graphs, rows and maps).
 - The graph is kept only while the application runs; it is built again at the next load.
@@ -185,7 +185,7 @@ These numbers were also counted with an independent script (not the Java code) a
 | AC | Tests |
 | :--- | :--- |
 | AC1 | `NavigationGraphTest`: `givenFiveValidFiles_whenLoaded_thenEveryConnectionAndLengthIsKept`, `givenRepeatedRecordsOfASegment_whenLoaded_thenOneConnectionKeepsAllSpaces`, `givenSameSegmentInOppositeDirection_whenLoaded_thenOneConnection`, `givenRepeatedSegmentWithDifferentLengths_whenLoaded_thenEveryRowIsLeftOutAndReported`, `givenRepeatedSegmentWithEqualLengthsWithinTolerance_whenLoaded_thenOneConnection` |
-| AC2 | `givenGraph_whenConnectionsAreCounted_thenInsideSpacesBetweenSpacesAndBetweenLevelsExist`, `givenTwoSpaces_whenTheyShareAVertex_thenTheyAreLinked` |
+| AC2 | `givenGraph_whenConnectionsAreCounted_thenInsideSpacesBetweenSpacesAndBetweenLevelsExist`, `givenSegmentOfTwoSpacesWithoutOtherSpaceId_whenLoaded_thenItIsBetweenSpaces`, `givenTwoSpaces_whenTheyShareAVertex_thenTheyAreLinked` |
 | AC3 | `givenSpace_whenAsked_thenEntrancesAndInternalMapAreFound`, `givenSpaceWithElevator_whenInternalMapAsked_thenVerticalSegmentsAreNotInIt`, `givenUnknownSpace_whenAsked_thenNothingIsFound` |
 | AC4 | `givenGraph_whenLookingForLocations_thenStationsDeliverySpotsAndMainEntranceAreFound` |
 | AC5 | `NavigationReaderTest` (15 tests: invalid records, invalid references, empty and missing files) |
@@ -197,7 +197,7 @@ These numbers were also counted with an independent script (not the Java code) a
 | Graph classes | `ConnectedComponentsTest` (9 tests, including a path of 50 000 vertices to prove there is no stack overflow) |
 | Planning option | `PlanningConsoleUITest` (9 tests: report, graph for other features, nothing loaded, unknown folder, 30 invalid rows, invalid folder name, flag off, unknown option, input ends) |
 
-61 tests of this story (`ConnectedComponentsTest` 9, `NavigationReaderTest` 15, `NavigationGraphTest` 25, `NavigationDatasetsTest` 3, `PlanningConsoleUITest` 9), all passing on 03/12/2026 (`mvn test`, JDK 21, `DB_URL` empty).
+62 tests of this story (`ConnectedComponentsTest` 9, `NavigationReaderTest` 15, `NavigationGraphTest` 26, `NavigationDatasetsTest` 3, `PlanningConsoleUITest` 9), all passing on 10/12/2026 after the fix of BUG-01 (`mvn test`, JDK 21, `DB_URL` empty).
 
 ### How to run
 
@@ -253,13 +253,13 @@ From Small to Large, vertices grow 6.9 times and rows 8.0 times; time grows 8.9 
 - Unreachable spaces on the original graph with all stations: 15; spaces excluded from the operational network: 19 (D4c).
 - Internal subgraph of a space: no vertical edges (D4b).
 - USEI14 must use the reference graph (largest part); the original graph is kept by this story but is only an extra.
-- Still unanswered (thread of Tiago Pinto, 2DJ02): whether `distance_m` must be checked against the 3D distance of the vertices. Not implemented: only `distance_m > 0` is checked.
+- Answered on 2026-12-04 (thread of Tiago Pinto, 2DJ02): `distance_m` does not have to be checked against the 3D distance of the vertices. Implemented as asked: only a finite `distance_m > 0` is checked.
 
 ---
 
 # 🧪 QA & Test Documentation
 
-QA #361 (Gonçalo Leite) is still to be done; the `qa-readme.md` will be added with it.
+QA #361 (Gonçalo Leite): see [qa-readme.md](./qa-readme.md) (22 test cases, one defect, BUG-01, fixed in the code and in D3).
 
 ---
 

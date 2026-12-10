@@ -283,8 +283,11 @@ public final class NavigationGraph {
                 }
                 vertical |= row.vertical();
             }
+            // In the datasets other_space_id is filled only in the vertical rows; a segment between two spaces
+            // comes as repeated rows with another space_id, so two or more spaces also mean "between spaces".
+            boolean betweenSpaces = otherSpace || spaceIds.size() > 1;
             EdgeKind kind = vertical ? EdgeKind.BETWEEN_LEVELS
-                    : otherSpace ? EdgeKind.BETWEEN_SPACES : EdgeKind.INSIDE_SPACE;
+                    : betweenSpaces ? EdgeKind.BETWEEN_SPACES : EdgeKind.INSIDE_SPACE;
             result.add(new NavEdge(first.edgeId(), a, b, first.distanceM(), kind, new ArrayList<>(spaceIds)));
         }
         return result;

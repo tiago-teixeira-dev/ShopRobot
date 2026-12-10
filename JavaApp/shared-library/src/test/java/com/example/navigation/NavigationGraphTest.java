@@ -124,12 +124,27 @@ class NavigationGraphTest {
     void givenGraph_whenConnectionsAreCounted_thenInsideSpacesBetweenSpacesAndBetweenLevelsExist() throws Exception {
         NavigationGraph nav = NavFixture.mall().graph();
 
-        assertEquals(3, nav.connectionCount(EdgeKind.INSIDE_SPACE));
-        assertEquals(1, nav.connectionCount(EdgeKind.BETWEEN_SPACES));
+        assertEquals(2, nav.connectionCount(EdgeKind.INSIDE_SPACE)); // 1-2 and 4-5
+        assertEquals(2, nav.connectionCount(EdgeKind.BETWEEN_SPACES)); // 3-4 (other_space_id) and 2-3 (rows of S1 and S2)
         assertEquals(1, nav.connectionCount(EdgeKind.BETWEEN_LEVELS));
         assertEquals(EdgeKind.BETWEEN_LEVELS, segment(nav.referenceGraph(), 5, 6).kind());
         assertEquals(EdgeKind.BETWEEN_SPACES, segment(nav.referenceGraph(), 3, 4).kind());
         assertEquals(1.0, nav.vertex(6).level(), "the vertex keeps its level");
+    }
+
+    @Test
+    @DisplayName("AC2 Given a segment written as two rows of different spaces and no other_space_id, when loaded, then it is between spaces")
+    void givenSegmentOfTwoSpacesWithoutOtherSpaceId_whenLoaded_thenItIsBetweenSpaces() throws Exception {
+        NavFixture f = NavFixture.mall();
+        f.edges.add("8,2,1,2.0,S2,,horizontal"); // segment 1-2 again, now listed by S2 too (as in the real datasets)
+
+        NavigationGraph nav = f.graph();
+
+        assertEquals(EdgeKind.BETWEEN_SPACES, segment(nav.referenceGraph(), 1, 2).kind());
+        assertEquals(Set.of("S1", "S2"), Set.copyOf(segment(nav.referenceGraph(), 1, 2).spaceIds()));
+        assertEquals(1, nav.connectionCount(EdgeKind.INSIDE_SPACE));
+        assertEquals(3, nav.connectionCount(EdgeKind.BETWEEN_SPACES));
+        assertEquals(1, nav.connectionCount(EdgeKind.BETWEEN_LEVELS));
     }
 
     // ---------------------------------------------------------------- AC3

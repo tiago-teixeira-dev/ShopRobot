@@ -32,6 +32,7 @@ class NavigationDatasetsTest {
         assertEquals(keptVertices, nav.referenceGraph().numVertices());
         assertEquals(keptConnections, nav.connections(nav.referenceGraph()));
         assertEquals(24, nav.connectionCount(EdgeKind.BETWEEN_LEVELS), "the elevator segments are in the largest part");
+        assertTrue(nav.connectionCount(EdgeKind.BETWEEN_SPACES) > 0, "segments listed by two spaces are between spaces");
         assertEquals(353, nav.removal().spaces().original());
         assertEquals(334, nav.removal().spaces().kept());
         assertEquals(1015, nav.removal().locations().original());
