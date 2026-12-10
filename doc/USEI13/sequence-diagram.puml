@@ -1,0 +1,68 @@
+@startuml
+title USEI13 - Delivery route of a sub-order (Planning option 4)
+autonumber
+
+actor "System Operator" as O
+participant "PlanningConsoleUI" as P
+participant "DeliveryRouteUI" as UI
+participant "DeliveryRoutePlanner" as DP
+participant "NavigationGraph\n(USEI11)" as N
+participant "ReducedNavigationGraph\n(USEI12)" as R
+participant "StoreOrderSolver" as S
+
+O -> P : option 4
+activate P
+alt feature.deliveryRoute = false
+  P --> O : "This feature is not available yet."
+else
+  P -> UI : run(nav, reducedGraph)
+  activate UI
+  alt no network loaded (option 1)
+    UI --> O : "Load the navigation graph first."
+  else
+    UI -> N : robotStations(), deliverySpots()
+    UI --> O : list of stations and delivery spots
+    O -> UI : station, stores (S0044, S0098, ...), delivery spot
+    UI -> DP ** : new(nav, reduced, K = 24)
+    UI -> DP : plan(station, stores, spot)
+    activate DP
+    DP -> N : robotStations(), deliverySpots(), space(id)
+    alt unknown station or spot, no store, or a space that is not a store
+      DP --> UI : IllegalArgumentException
+      UI --> O : "Error: ..."
+    else
+      loop for each store (once)
+        DP -> N : mainEntranceOf(store)  (AC1)
+      end
+      alt a store not in the reference graph or without main entrance
+        DP --> UI : RouteResult.none(reason)
+        UI --> O : "No route: ..." (AC6)
+      else
+        loop for each pair of stops
+          DP -> R : distance(a, b)  (O(1), matrix of USEI12)
+        end
+        alt m <= K
+          DP -> S : optimal(matrix)  (Held-Karp, AC2)
+        else
+          DP -> S : heuristic(matrix)  (nearest neighbour + 2-opt, AC2)
+        end
+        S --> DP : StoreOrder (stores, metres, optimal?) or empty
+        alt empty
+          DP --> UI : RouteResult.none(reason)
+          UI --> O : "No route: ..." (AC6)
+        else
+          loop for each leg (station -> store -> ... -> spot)
+            DP -> DP : shortestPath(reference graph, a, b)\nDijkstra on the detailed graph (AC5)
+          end
+          DP -> DP : spaces crossed (segments of the route)
+          DP --> UI : RouteResult.found(DeliveryRoute)
+          UI --> O : optimal or approximate, store order, distance (m),\ntime (s), spaces and points crossed (AC7)
+        end
+      end
+    end
+    deactivate DP
+  end
+  deactivate UI
+end
+deactivate P
+@enduml

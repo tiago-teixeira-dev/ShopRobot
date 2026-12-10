@@ -1,8 +1,8 @@
 # [USEI12] Reduced navigation graph and shortest-path distance matrix
 
-- **Priority:** see issue #362
-- **Story Points:** see issue #362
-- **Sub-issues:** #363 to #370 (#370 is the QA, by a team member other than the author)
+- **Priority:** P0
+- **Story Points:** L (10.5 h)
+- **Sub-issues:** #363 to #370 (#370 is the QA, by João Teixeira)
 - **Module / Component:** `ESINF` / `shared-library` (`com.example.navigation.reduced`), `app-three` (Planning application, option 3)
 - **Status:** In progress (#363 to #369 done, QA #370 to do)
 
