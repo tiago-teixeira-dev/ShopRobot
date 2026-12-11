@@ -1,0 +1,47 @@
+@startuml
+title USAC04 - Load the initial fleet of robots from export-robots.csv
+
+actor "Maintenance Operator" as op
+participant "import_robots_from_console\n(robots.c)" as con
+participant "load_robots /\nread_rows (robots.c)" as rob
+participant "csv_split\n(USAC03)" as csv
+participant "trim_string\n(asm, Sprint 2)" as trim
+participant "count_robots_in_station\n(asm, struct Robot)" as cnt
+database "Station[]\n(USAC03)" as st
+
+op -> con : option "Load the robots"
+loop until a path is typed (§5.2.3)
+  con -> op : "Path of export-robots.csv: "
+  op -> con : path (empty: "Invalid path: type the path of the file.")
+end
+con -> rob : load_robots(path, stations, n, &loaded, &count, error)
+alt no stations loaded
+  rob --> con : 0, "load the stations first (USAC03)"
+else
+  rob -> rob : fopen(path), fgets the header and check it (AC2)
+  loop each line of the file
+    alt array full
+      rob -> rob : list = realloc(list, 2 x size)  (8, 16, 32, ...)
+    end
+    rob -> csv : csv_split(line) into 10 fields
+    rob -> trim : trim_string(id), trim_string(status), trim_string(station)
+    rob -> rob : parse_line: empty fields, numbers (is_decimal + strtod),\nranges, status, id R + 4 digits (AC2)
+    rob -> rob : repeated robot id?
+    rob -> st : find_station(stations, n, station_id) (AC3)
+    rob -> cnt : count_robots_in_station(list, n_read, station_id)
+    cnt -> cnt : for each robot: compare the bytes at offset 8,\nnext robot = +80 bytes
+    cnt --> rob : robots already in that station
+    alt any check failed (station missing, full >= max_capacity, wrong field)
+      rob -> rob : free(list)
+      rob --> con : 0, "line N: <reason>" (AC2, AC3, AC4)
+    end
+  end
+  rob --> con : 1, robots and count (AC1)
+end
+alt rejected
+  con -> op : "The file was rejected: <reason>" (the fleet loaded before stays)
+else loaded
+  con -> con : free_robots(old fleet), keep the new one
+  con -> op : "N robots" and the table of the fleet (print_robots)
+end
+@enduml

@@ -188,6 +188,12 @@ The offsets are written in the struct because the assembly function reads `stati
 | `print_robots(out, robots, count)` | `src/robots.c` | Writes the fleet (AC1). |
 | `import_robots_from_console(in, out, stations, station_count, &robots, &count)` | `src/robots.c` | Console option: asks the path (refuses an empty one), imports, shows the fleet or the error. A new file replaces the fleet in `*robots` (A7); a rejected one leaves it. For the menu of the robot control application. |
 
+### Sequence diagram
+
+![Sequence diagram of USAC04](./sequence-diagram.svg)
+
+Source: [sequence-diagram.puml](./sequence-diagram.puml)
+
 ### Decisions
 
 | ID | Decision | Reason |
@@ -287,7 +293,7 @@ See `qa-readme.md` (#426, to be done by another team member).
 
 ## 🧩 Related Modules & Classes
 
-* New: `src/robots.h`, `src/robots.c`, `src/count_robots_in_station.s`, `tests/test_robots.c`, `tests/test_count_robots_in_station.c`
+* New: `src/robots.h`, `src/robots.c`, `src/count_robots_in_station.s`, `tests/test_robots.c`, `tests/test_count_robots_in_station.c`, `doc/USAC04/sequence-diagram.puml` and `.svg`
 * Changed: `tests/main.c` (31 `RUN_TEST`)
 * Used from USAC03: `Station`, `load_stations`, `csv_split`, `csv_strip_eol`
 * Sprint 2 assembly used: `trim_string.s`
@@ -312,5 +318,6 @@ See `qa-readme.md` (#426, to be done by another team member).
 * [x] **Console input refuses wrong input** (§5.2.3).
 * [ ] **Available from the robot control application menu** (`import_robots_from_console`, when the application exists).
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
+* [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
 * [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
 * [x] **Generative AI use declared** (§3.6).
