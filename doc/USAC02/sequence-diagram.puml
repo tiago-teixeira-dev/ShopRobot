@@ -1,0 +1,50 @@
+@startuml
+title USAC02 - Create, read and free the step event tables
+
+participant "Caller\n(USAC07 / menu)" as caller
+participant "step_events.c" as se
+participant "insert_step_event\n(asm)" as ins
+participant "get_step_event\n(asm)" as get
+participant "get_event\n(asm)" as gev
+database "event_table\n(USAC01)" as evt
+
+== Create the four tables ==
+caller -> se : create_step_event_tables(&n)
+se -> se : tables = calloc(4, sizeof(StepEventTable))
+loop moving, pausing, stopping, changing
+  se -> se : init_table(t, id, type, description)\nt->events = malloc(16 * sizeof(int)), count = 0
+  se -> se : fill_<type>(t)
+  loop each event of the type, `times` times
+    se -> ins : insert_step_event(t->events, 16, &t->count, event, penalty)
+    ins -> ins : entry = event << 16 | (penalty & 0xFFFF)\nevents[count] = entry, count++
+    ins --> se : 1 (0 if the table is full)
+  end
+end
+se -> se : every table has count == 16? (AC4)
+alt something failed (no memory, full or not full)
+  se -> se : free_step_event_tables(tables, 4)
+  se --> caller : NULL, *n = 0
+else all four tables filled
+  se --> caller : tables, *n = 4
+end
+
+== Find the table of a step (USAC07) ==
+caller -> se : find_step_event_table(tables, 4, type)
+se --> caller : table of that type, or NULL
+
+== List the tables ==
+caller -> se : print_step_event_tables(tables, 4, event_table, n_events)
+loop each table, each of its 16 entries
+  se -> se : format_step_event(t, i, ...)
+  se -> get : get_step_event(t->events, 16, i, &event, &penalty)
+  get --> se : event = entry >> 16, penalty = low 16 bits
+  se -> gev : get_event(event_table, n_events, event)
+  gev -> evt : event_table[event]
+  gev --> se : name (NULL: "Unknown event N")
+  se --> caller : "i | 0x... | name | penalty"
+end
+
+== Free ==
+caller -> se : free_step_event_tables(tables, 4)
+se -> se : free(t->events) of each table, then free(tables)
+@enduml

@@ -139,6 +139,12 @@ typedef struct {
 | `format_step_event(...)` | One entry as text: `get_step_event` + `get_event` (name). |
 | `print_step_event_tables(...)` / `show_step_event_tables(...)` | Console listing; `show_` creates, prints and frees (menu option). |
 
+### Sequence diagram
+
+![Sequence diagram of USAC02](./sequence-diagram.svg)
+
+Source: [sequence-diagram.puml](./sequence-diagram.puml)
+
 ### Decisions
 
 | ID | Decision | Reason |
@@ -208,7 +214,7 @@ See [qa-readme.md](./qa-readme.md) (#415, to be done by another team member).
 
 ## 🧩 Related Modules & Classes
 
-* New: `src/step_events.h`, `src/step_events.c`, `tests/test_step_events.c`
+* New: `src/step_events.h`, `src/step_events.c`, `tests/test_step_events.c`, `doc/USAC02/sequence-diagram.puml` and `.svg`
 * Changed: `tests/main.c` (17 `RUN_TEST`), `Makefile` (C files of `src/`)
 * Sprint 2 assembly used: `insert_step_event.s`, `get_step_event.s`, `get_event.s`
 * Used by: USAC07 (`find_step_event_table`), USAC08 (`events` + `get_step_event`), robot control application menu (`show_step_event_tables`)
@@ -231,5 +237,6 @@ See [qa-readme.md](./qa-readme.md) (#415, to be done by another team member).
 * [x] **Sprint 2 assembly functions used** (`insert_step_event`, `get_step_event`, `get_event`).
 * [ ] **Available from the robot control application menu** (`show_step_event_tables`, when the application exists).
 * [ ] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
+* [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
 * [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
 * [x] **Generative AI use declared** (§3.6).
