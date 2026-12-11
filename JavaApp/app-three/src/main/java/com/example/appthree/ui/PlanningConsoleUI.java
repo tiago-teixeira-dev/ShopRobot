@@ -46,6 +46,9 @@ public class PlanningConsoleUI {
     /** Feature flag of the night cleaning route of a space (USEI16). */
     public static final String NIGHT_CLEANING_FLAG = "feature.nightCleaning";
 
+    /** Feature flag of the maximum flow between two spaces (USEI15). */
+    public static final String MAX_FLOW_FLAG = "feature.maxFlow";
+
     static final String INVALID_OPTION = "Invalid option! Please try again.";
     static final String NOT_AVAILABLE = "This feature is not available yet.";
     static final String GOODBYE = "Goodbye!";
@@ -114,6 +117,7 @@ public class PlanningConsoleUI {
             out.println("2. Plan the cable infrastructure");
             out.println("3. Reduced graph and distance matrix");
             out.println("4. Delivery route of a sub-order");
+            out.println("5. Maximum flow between two spaces");
             out.println("6. Night cleaning route of a space");
             out.println("0. Exit");
             out.print("Option: ");
@@ -127,6 +131,7 @@ public class PlanningConsoleUI {
                 case "2" -> planCables();
                 case "3" -> showReducedGraph();
                 case "4" -> planDeliveryRoute();
+                case "5" -> computeMaxFlow();
                 case "6" -> planNightCleaning();
                 default -> out.println(INVALID_OPTION);
             }
@@ -216,6 +221,20 @@ public class PlanningConsoleUI {
             return;
         }
         new DeliveryRouteUI(in, out).run(navigationGraph, reducedGraph);
+    }
+
+    // ------------------------------------------------------------------ option 5
+
+    /**
+     * Computes the maximum robot flow between two spaces (USEI15) on the loaded graph, unless its feature flag
+     * is off (D9). Complexity: O(n + m) to build the network plus O(V · E²) for the flow (see {@code MaxFlow}).
+     */
+    private void computeMaxFlow() {
+        if ("false".equalsIgnoreCase(System.getProperty(MAX_FLOW_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new MaxFlowUI(in, out).run(navigationGraph);
     }
 
     // ------------------------------------------------------------------ option 6
