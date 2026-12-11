@@ -258,4 +258,14 @@ class StoreOrderSolverTest {
         assertThrows(IllegalArgumentException.class, () -> StoreOrderSolver.heuristic(new double[][]{{0}}));
         assertThrows(IllegalArgumentException.class, () -> StoreOrderSolver.heuristic(new double[][]{{0, 1}, {1}}));
     }
+
+    @Test
+    @DisplayName("B1 The table of the exact method has 2^m x m doubles: 3 GB for 24 stores, 1.5 GB for 23")
+    void givenStores_whenTableSize_thenTwoToTheMTimesMDoubles() {
+        assertEquals(0L, StoreOrderSolver.exactTableBytes(0));
+        assertEquals(2L * 1 * 8, StoreOrderSolver.exactTableBytes(1));
+        assertEquals(1_543_503_872L, StoreOrderSolver.exactTableBytes(23));
+        assertEquals(3_221_225_472L, StoreOrderSolver.exactTableBytes(24));
+        assertEquals(Long.MAX_VALUE, StoreOrderSolver.exactTableBytes(StoreOrderSolver.MAX_EXACT_STORES + 1));
+    }
 }

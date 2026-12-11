@@ -4,7 +4,7 @@
 - **Story Points:** L (11 h: DEV 9.5 h + QA 1.5 h)
 - **Sub-issues:** #372 to #379 (#379 is the QA, by Tiago Teixeira)
 - **Module / Component:** `ESINF` / `shared-library` (`com.example.navigation.route`), `app-three` (Planning application, option 4)
-- **Status:** In progress (#372 to #378 done, QA #379 to do)
+- **Status:** In progress (#372 to #378 done; QA #379 failed on TC-05, bug B1, now fixed: waiting for the QA to run TC-05 and TC-15 again)
 
 ---
 
@@ -75,7 +75,8 @@ For a sub-order, the System Operator gives the robot station, the stores to visi
 | **D4** | **Heuristic above K: nearest neighbour, then 2-opt** (`StoreOrderSolver.heuristic`). 2-opt reverses a block of stores (`a b … c e` → `a c … b e`) while that makes the route shorter; each try costs O(1) because only two joins change. The station and the spot never move. | Very fast (at most 0.06 s in the study) and on average 1 % to 5 % longer than the optimum (k-study). The nearest neighbour alone makes clear mistakes (going forward and then coming back), which 2-opt corrects. |
 | **D5** | **Route on the detailed graph:** one **Dijkstra** on the reference graph of USEI11 between each two stops in a row (with hash maps, stopping when the destination leaves the queue); the legs are joined. | AC5. The matrix of USEI12 keeps only distances (keeping the next vertex of every pair would add n² ints, about 400 MB in Large). m + 1 short searches are cheap compared with the order. |
 | **D6** | **K = 24** (`DeliveryRoutePlanner.K`), measured in #376 with 10 random sub-orders for each number of stores in the three datasets. With 25 stores the table of Held-Karp needs 6.4 GB and does not fit in the 4 GB heap. | AC3, AC4. See the empirical study. |
-| **D7** | Exact method if m ≤ min(K, `MAX_EXACT_STORES` = 25), heuristic otherwise. The result says which one was used (`optimal`). | AC2, AC7. |
+| **D7** | Exact method if m ≤ min(K, `MAX_EXACT_STORES` = 25) **and its table fits in the free heap**, heuristic otherwise. The result says which one was used (`optimal`). | AC2, AC7. |
+| **D11** | **Fix of bug B1 (QA #379):** before Held-Karp, `DeliveryRoutePlanner.usesExactMethod(m)` compares the size of the table (`StoreOrderSolver.exactTableBytes(m)` = 2^m · m · 8 bytes) plus 64 MB with the free heap (`maxMemory` minus the heap in use; one `System.gc()` and a second look when it seems not to fit). If it does not fit, the heuristic is used and the UI says why ("not enough memory for the exact method … e.g. -Xmx6g"). An `OutOfMemoryError` of Held-Karp is also caught and the heuristic is used. | With K = 24 fixed, 24 stores needed 3 GB: on a machine with a 2.9 GB heap the whole Planning application stopped with `Java heap space` and the loaded graph was lost. Now it never stops; the exact method is used whenever the machine can, so the real K is the memory of the machine (23 there, 24 with 4 GB or more). |
 | **D8** | **Spaces crossed** = the spaces of each **segment** walked (`space_id` and `other_space_id` of `edges.csv`), written again only when they change. For a segment between two spaces, the space the route is already in comes first. | AC7. The spaces of the **vertices** would list the store at every border vertex the route passes along a corridor (about twice as many spaces for a route with one store in Small). |
 | **D9** | `plan` returns a `RouteResult`: the route, or the reason why there is none (AC6). Invalid input (unknown station or spot, no store, a space that is not a store, negative K, no graph) throws `IllegalArgumentException`; the UI prints `Error: …`. | "No route" is a normal answer, not an error of the caller; a typing error is. |
 | **D10** | Option **4** of the Planning application, "Delivery route of a sub-order", behind the feature flag `feature.deliveryRoute` (on by default). It lists the stations and the spots, asks the station, the stores (separated by commas or spaces) and the spot. | Planning decision: graph features in `shared-library`, options in the Planning application. |
@@ -101,11 +102,15 @@ For a sub-order, the System Operator gives the robot station, the stores to visi
 // com.example.navigation.route
 public static Optional<StoreOrder> StoreOrderSolver.optimal(double[][] distances)    // Held-Karp
 public static Optional<StoreOrder> StoreOrderSolver.heuristic(double[][] distances)  // nearest neighbour + 2-opt
+public static long StoreOrderSolver.exactTableBytes(int stores)                    // 2^m · m · 8 bytes (B1)
 public record StoreOrder(List<Integer> stores, double distanceM, boolean optimal)
 
 public final class DeliveryRoutePlanner {
     public static final int K = 24;
     public DeliveryRoutePlanner(NavigationGraph navigation, ReducedNavigationGraph reduced, int k)
+    public DeliveryRoutePlanner(NavigationGraph navigation, ReducedNavigationGraph reduced, int k,
+                                LongSupplier freeMemory)                          // tests of bug B1
+    public boolean usesExactMethod(int stores)                                     // m ≤ K and the table fits (B1)
     public RouteResult plan(String stationId, List<String> storeIds, String spotId)
 }
 public record DeliveryRoute(List<String> storeOrder, List<NavVertex> vertices, List<String> spaces,
@@ -177,13 +182,14 @@ Points crossed (182): 5839 -> 5206 -> 5200 -> ...
 - **No store, unknown station or spot, station given as spot (or the reverse), a corridor given as a store:** "Error: …".
 - **Feature flag off:** "This feature is not available yet.".
 - **More than 25 stores with K set higher:** the planner uses the heuristic anyway (D7); `optimal` refuses more than 25 stores.
+- **K stores or fewer but not enough free heap for the table (bug B1):** heuristic, "Approximate route (not enough memory for the exact method with N stores: heuristic; … e.g. -Xmx6g)"; the application and the loaded graph stay (D11).
 
 ---
 
 ## 🚧 Known Limitations
 
-- **K is limited by memory, not by time:** the Held-Karp table is 2^m · m doubles (3 GB for 24 stores). With a larger heap (`-Xmx8g`) K could be 25 (about 25 s); 26 would need 13 GB and about 50 s. K depends on the heap of the machine.
-- **The heuristic gives no guarantee:** on average 1 % to 5 % longer than the optimum, but up to 23 % in one set of 14 stores of the study. It is only used above 24 stores.
+- **K is limited by memory, not by time:** the Held-Karp table is 2^m · m doubles (1.5 GB for 23 stores, 3 GB for 24). K = 24 needs a heap of about 3.2 GB or more (the default heap is ¼ of the RAM, so about 13 GB of RAM, or `-Xmx4g`); with less, the exact method stops where the table no longer fits and the heuristic is used (D11). With `-Xmx8g` K could be 25 (about 25 s); 26 would need 13 GB and about 50 s.
+- **The heuristic gives no guarantee:** on average 1 % to 5 % longer than the optimum, but up to 23 % in one set of 14 stores of the study. It is only used above 24 stores, or when the table of the exact method does not fit in the heap (D11).
 - **Spaces crossed:** some segments of the datasets that run along the border of a corridor and a store are labelled with both spaces, so the store can appear in the list (e.g. `S0008 -> S0297 -> S0008`) although the robot does not go into it.
 - **Unknown store id and store of a removed part look the same** (A4): both give "No route" with the same message.
 - **Length, not time:** the speed of the robot, the capacity of the spaces and other robots are not modelled.
@@ -197,7 +203,8 @@ Points crossed (182): 5839 -> 5206 -> 5200 -> ...
 | :--- | :--- | :--- |
 | **TC-01** (AC2, AC7) | Small; option 4; `STATION_L0`; `S0018, S0020, S0030, S0040, S0045`; `DELIVERY_L0` | Optimal route, `S0018 -> S0020 -> S0045 -> S0040 -> S0030`, 648.31 m |
 | **TC-02** (AC2) | Same with the 26 stores with a main entrance from `S0018` to `S0045` | Approximate route, 845.51 m, about 0.01 s |
-| **TC-03** (AC4) | Same with the first 24 of those stores | Optimal route in about 10 s |
+| **TC-03** (AC4) | Same with the first 24 of those stores | Optimal route in about 10 s (heap of 4 GB or more, e.g. `MAVEN_OPTS=-Xmx6g`) |
+| **TC-03b** (B1) | TC-03 with `MAVEN_OPTS=-Xmx2964m` (the heap of the QA machine) | "Approximate route (not enough memory for the exact method with 24 stores …)", 805.28 m, about 0.03 s; the menu comes back and the graph is still loaded. With 23 stores (without `S0043`): optimal, 777.02 m, about 5.6 s |
 | **TC-04** (AC6) | Stores `S0044, S9999` | "No route: The store S9999 is not in the reference graph …" |
 | **TC-05** | Station `NOPE`; then no store | "Error: Unknown robot station: NOPE"; "Error: A sub-order has at least one store." |
 | **TC-06** | Option 4 before option 1 | "Load the navigation graph first." |
@@ -216,8 +223,8 @@ The tests of the solver and of the planner were written first (#372) with `@Disa
 
 | Test class | Tests |
 | :--- | :--- |
-| `StoreOrderSolverTest` (12) | Exact (#373): stops on a line where the best route goes back first (order 2, 1, 3, 10 m); no store; one store; **40 random sets of up to 7 stores equal to trying every order**; store or spot unreachable → empty (AC6); wrong matrix and 40 stores refused. Heuristic (#374): 2-opt corrects the nearest neighbour on the line example (12 m → 10 m), marked approximate; 40 random sets: every store once and never shorter than the optimum; 60 stores in less than 2 s; unreachable store → empty; wrong matrix refused. |
-| `DeliveryRoutePlannerTest` (12) | On a small mall written as the five files (corridor V1–V5, stores S2, S3, S4 with main entrances V6, V7, V8, store S5 in a removed part, store S6 without main entrance): K stores → shortest order S2, S3, S4 with 15 m, optimal (AC2, AC7); K + 1 stores → approximate; exactly K stores → optimal; one store; repeated store; **route 1, 2, 6, 2, 3, 4, 7, 4, 5, 8, 5 through each main entrance, every step a segment of the detailed graph and their sum equal to the distance** (AC1, AC5); spaces S1, S2, S1, S3, S1, S4, S1 (AC7); store of a removed part, unknown space and store without main entrance → no route (AC6); invalid requests and planner refused. |
+| `StoreOrderSolverTest` (13) | Exact (#373): stops on a line where the best route goes back first (order 2, 1, 3, 10 m); no store; one store; **40 random sets of up to 7 stores equal to trying every order**; store or spot unreachable → empty (AC6); wrong matrix and 40 stores refused. Heuristic (#374): 2-opt corrects the nearest neighbour on the line example (12 m → 10 m), marked approximate; 40 random sets: every store once and never shorter than the optimum; 60 stores in less than 2 s; unreachable store → empty; wrong matrix refused. Bug B1: size of the table (3 221 225 472 bytes for 24 stores, 1 543 503 872 for 23). |
+| `DeliveryRoutePlannerTest` (15) | On a small mall written as the five files (corridor V1–V5, stores S2, S3, S4 with main entrances V6, V7, V8, store S5 in a removed part, store S6 without main entrance): K stores → shortest order S2, S3, S4 with 15 m, optimal (AC2, AC7); K + 1 stores → approximate; exactly K stores → optimal; one store; repeated store; **route 1, 2, 6, 2, 3, 4, 7, 4, 5, 8, 5 through each main entrance, every step a segment of the detailed graph and their sum equal to the distance** (AC1, AC5); spaces S1, S2, S1, S3, S1, S4, S1 (AC7); store of a removed part, unknown space and store without main entrance → no route (AC6); invalid requests and planner refused. Bug B1: K stores with no free memory → approximate route with every store; with enough memory → optimal; with the 2964 MB heap of the QA machine the exact method goes up to 23 stores, with 6 GB up to 24. |
 | `PlanningDeliveryRouteOptionTest` (6) | Option 4 with Small: no graph loaded; flag off; two stores → optimal route with the same order, distance and spaces as the planner (AC7); 25 stores → approximate (AC2); unreachable store → "No route" (AC6); unknown station and no store → "Error". |
 
 ---

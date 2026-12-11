@@ -21,13 +21,15 @@ import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.LongSupplier;
 
 /**
  * Plans the delivery route of a sub-order (USEI13): from the robot station, through the main entrance of every
  * store of the sub-order, to the delivery spot.
  *
  * <p>The order of the stores is chosen with the distance matrix of USEI12: the shortest order up to K stores
- * (Held-Karp), a heuristic above K (AC2). The chosen order is then rebuilt on the detailed (reference) graph of
+ * (Held-Karp), a heuristic above K (AC2) or when the table of Held-Karp does not fit in the free memory (bug B1 of
+ * the QA). The chosen order is then rebuilt on the detailed (reference) graph of
  * USEI11, vertex by vertex (AC5).</p>
  */
 public final class DeliveryRoutePlanner {
@@ -37,8 +39,15 @@ public final class DeliveryRoutePlanner {
      * shortest route was found for every one of 10 random sub-orders in at most 30 seconds, in the Small, Medium
      * and Large datasets (max heap 4 GB). With 24 stores the slowest took about 12 s; with 25 the table of
      * Held-Karp (6.4 GB) does not fit in the heap, so memory, not time, sets the limit.
+     *
+     * <p>K = 24 needs about 3.1 GB of heap for the table. With less free memory (QA #379, bug B1: 2.9 GB of heap,
+     * where the real K was 23), {@link #usesExactMethod(int)} chooses the heuristic instead of stopping the
+     * application with {@code OutOfMemoryError}.</p>
      */
     public static final int K = 24;
+
+    /** Memory left free besides the table of Held-Karp: the graphs, the distance matrix and the route. */
+    static final long MEMORY_MARGIN_BYTES = 64L * 1024 * 1024;
 
     /** Type of the spaces that are stores, in {@code spaces.csv}. */
     static final String STORE = "store";
@@ -46,6 +55,8 @@ public final class DeliveryRoutePlanner {
     private final NavigationGraph navigation;
     private final ReducedNavigationGraph reduced;
     private final int k;
+    /** Free heap in bytes, read before Held-Karp (bug B1); a fixed value in the tests. */
+    private final LongSupplier freeMemory;
     /** The spaces of each vertex of the reference graph, ordered by id (for the spaces crossed, AC7). */
     private final Map<NavVertex, Set<String>> spacesOfVertex = new HashMap<>();
 
@@ -58,15 +69,33 @@ public final class DeliveryRoutePlanner {
      * @throws IllegalArgumentException if a graph is null or k is negative
      */
     public DeliveryRoutePlanner(NavigationGraph navigation, ReducedNavigationGraph reduced, int k) {
+        this(navigation, reduced, k, DeliveryRoutePlanner::freeHeapBytes);
+    }
+
+    /**
+     * Creates a planner that reads the free memory from {@code freeMemory} (used by the tests of bug B1).
+     *
+     * @param navigation the navigation graph of USEI11
+     * @param reduced    its reduced graph and distance matrix (USEI12)
+     * @param k          up to this number of stores the shortest route is found, if its table fits in memory
+     * @param freeMemory the free heap in bytes
+     * @throws IllegalArgumentException if a graph or {@code freeMemory} is null or k is negative
+     */
+    public DeliveryRoutePlanner(NavigationGraph navigation, ReducedNavigationGraph reduced, int k,
+                                LongSupplier freeMemory) {
         if (navigation == null || reduced == null) {
             throw new IllegalArgumentException("Load the navigation graph first.");
         }
         if (k < 0) {
             throw new IllegalArgumentException("K cannot be negative: " + k);
         }
+        if (freeMemory == null) {
+            throw new IllegalArgumentException("The free memory is needed.");
+        }
         this.navigation = navigation;
         this.reduced = reduced;
         this.k = k;
+        this.freeMemory = freeMemory;
         for (NavSpace space : navigation.spaces()) {
             for (NavVertex vertex : navigation.verticesOf(space.id())) {
                 spacesOfVertex.computeIfAbsent(vertex, v -> new TreeSet<>()).add(space.id());
@@ -78,7 +107,8 @@ public final class DeliveryRoutePlanner {
      * Plans the route of a sub-order.
      *
      * <p>Steps: (1) the stops: the station, the main entrance of each store and the spot; (2) their distance matrix,
-     * read from USEI12 in O(1) per pair; (3) the order of the stores, exact up to K stores and heuristic above K;
+     * read from USEI12 in O(1) per pair; (3) the order of the stores, exact up to K stores (if its table fits in memory, bug B1) and heuristic
+     * otherwise;
      * (4) the route on the detailed graph, one shortest path (Dijkstra) between each two stops in a row.</p>
      *
      * @param stationId the location id of the robot station (e.g. {@code STATION_L-4})
@@ -130,9 +160,18 @@ public final class DeliveryRoutePlanner {
 
         // 3. the order of the stores (AC2)
         int m = stores.size();
-        Optional<StoreOrder> order = m <= Math.min(k, StoreOrderSolver.MAX_EXACT_STORES)
-                ? StoreOrderSolver.optimal(distances)
-                : StoreOrderSolver.heuristic(distances);
+        Optional<StoreOrder> order;
+        if (usesExactMethod(m)) {
+            try {
+                order = StoreOrderSolver.optimal(distances);
+            } catch (OutOfMemoryError e) {
+                // the table did not fit after all (memory used by another thread): the heuristic, and the loaded
+                // graph is kept (bug B1); the failed table was never created, so its memory is free again
+                order = StoreOrderSolver.heuristic(distances);
+            }
+        } else {
+            order = StoreOrderSolver.heuristic(distances);
+        }
         if (order.isEmpty()) {
             return RouteResult.none("No route from " + stationId + " through every store to " + spotId
                     + ": some store or the delivery spot cannot be reached.");
@@ -157,6 +196,32 @@ public final class DeliveryRoutePlanner {
         double seconds = (System.nanoTime() - start) / 1e9;
         return RouteResult.found(new DeliveryRoute(storeOrder, vertices, spacesCrossed(vertices),
                 order.get().distanceM(), seconds, order.get().optimal()));
+    }
+
+    /**
+     * Whether the shortest order is found with the exact method (Held-Karp) for a sub-order with the given number of
+     * stores: only up to K stores (AC2) and when its table ({@link StoreOrderSolver#exactTableBytes(int)}) plus a
+     * margin fits in the free heap (bug B1). Otherwise the heuristic is used, so the application never stops.
+     *
+     * @param stores the number of stores of the sub-order
+     * @return true for the exact method, false for the heuristic
+     */
+    public boolean usesExactMethod(int stores) {
+        if (stores > Math.min(k, StoreOrderSolver.MAX_EXACT_STORES)) {
+            return false;
+        }
+        long needed = StoreOrderSolver.exactTableBytes(stores) + MEMORY_MARGIN_BYTES;
+        if (needed <= freeMemory.getAsLong()) {
+            return true;
+        }
+        System.gc();                     // part of the used heap may be garbage not collected yet: look again
+        return needed <= freeMemory.getAsLong();
+    }
+
+    /** The heap that can still be used: the maximum heap minus the heap in use. */
+    static long freeHeapBytes() {
+        Runtime runtime = Runtime.getRuntime();
+        return runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory());
     }
 
     /**

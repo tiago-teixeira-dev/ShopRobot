@@ -234,5 +234,45 @@ class DeliveryRoutePlannerTest {
         assertThrows(IllegalArgumentException.class, () -> new DeliveryRoutePlanner(null, reduced, 3));
         assertThrows(IllegalArgumentException.class, () -> new DeliveryRoutePlanner(nav, null, 3));
         assertThrows(IllegalArgumentException.class, () -> new DeliveryRoutePlanner(nav, reduced, -1));
+        assertThrows(IllegalArgumentException.class, () -> new DeliveryRoutePlanner(nav, reduced, 3, null));
+    }
+
+    // ---------------------------------------------------------------- memory (QA #379, bug B1)
+
+    private static final long MB = 1024L * 1024;
+
+    @Test
+    @DisplayName("B1 Given K stores but no free memory for the table, when planned, then an approximate route and no crash")
+    void givenKStoresButNoMemory_whenPlanned_thenApproximate() {
+        RouteResult result = new DeliveryRoutePlanner(nav, reduced, 3, () -> 0L)
+                .plan("STATION_A", List.of("S4", "S2", "S3"), "DELIVERY_A");
+
+        DeliveryRoute route = result.route();
+        assertEquals(Set.of("S2", "S3", "S4"), Set.copyOf(route.storeOrder()));
+        assertTrue(route.distanceM() >= 15.0 - DELTA, "never shorter than the optimum");
+        assertFalse(route.optimal());
+    }
+
+    @Test
+    @DisplayName("B1 Given K stores and enough free memory, when planned, then the shortest route")
+    void givenKStoresAndMemory_whenPlanned_thenOptimal() {
+        RouteResult result = new DeliveryRoutePlanner(nav, reduced, 3, () -> Long.MAX_VALUE)
+                .plan("STATION_A", List.of("S4", "S2", "S3"), "DELIVERY_A");
+
+        assertEquals(List.of("S2", "S3", "S4"), result.route().storeOrder());
+        assertTrue(result.route().optimal());
+    }
+
+    @Test
+    @DisplayName("B1 With the 2964 MB heap of the QA machine the exact method goes up to 23 stores; with 6 GB up to 24 (K)")
+    void givenTheHeapOfTheQaMachine_whenChecked_thenExactUpTo23Stores() {
+        DeliveryRoutePlanner qaMachine = new DeliveryRoutePlanner(nav, reduced, DeliveryRoutePlanner.K, () -> 2964 * MB);
+        DeliveryRoutePlanner sixGb = new DeliveryRoutePlanner(nav, reduced, DeliveryRoutePlanner.K, () -> 6144 * MB);
+
+        assertTrue(qaMachine.usesExactMethod(1));
+        assertTrue(qaMachine.usesExactMethod(23));
+        assertFalse(qaMachine.usesExactMethod(24));
+        assertTrue(sixGb.usesExactMethod(24));
+        assertFalse(sixGb.usesExactMethod(25), "more than K stores: always the heuristic");
     }
 }

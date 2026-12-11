@@ -1,0 +1,35 @@
+@startuml
+title USAC07 - Assign a step event table to each route step (console option)
+
+actor "Maintenance Operator" as op
+participant "assign_step_tables_from_console\n(step_assign.c)" as con
+participant "assign_step_tables\n(step_assign.c)" as assign
+participant "find_step_event_table\n(step_events.c, USAC02)" as find
+collections "Route[] / RouteStep[]\n(USAC06)" as routes
+collections "StepEventTable[]\n(USAC02)" as tables
+
+op -> con : option 5
+alt no routes loaded
+  con -> op : "Load the routes first (USAC06)."
+else routes loaded
+  con -> assign : assign_step_tables(routes, tables, report = out)
+  loop every step of every route
+    assign -> assign : type = route_step_table_type(step)\nMove->moving, Shop->pausing,\nDelivery->stopping, Elevator->changing
+    assign -> find : find_step_event_table(tables, n, type)
+    find -> tables : table of that type?
+    alt found
+      assign -> routes : step.table_id = table.id
+    else none
+      assign -> routes : step.table_id = 0
+      assign -> op : "Order O, sub-order S, step N (Type):\nno step event table for ..." (AC1)
+    end
+  end
+  assign --> con : steps without a table
+  con -> op : every step with its table (step_table_of)
+  alt 0 steps without a table
+    con -> op : "Every step has its step event table: R routes, S steps."
+  else
+    con -> op : "N steps have no step event table."
+  end
+end
+@enduml

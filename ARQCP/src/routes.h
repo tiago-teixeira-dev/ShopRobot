@@ -36,6 +36,7 @@ typedef struct {
     char to[ROUTE_NAME_SIZE];
     double level;                       /* level where the step ends (the new level for an elevator) */
     int minutes;                        /* stop: 10 / 5 / 10; move: time from the file (see readme) */
+    int table_id;                       /* USAC07: id of the step event table of its type, 0 = none yet */
 } RouteStep;
 
 /* Route of one sub-order */

@@ -348,6 +348,20 @@ void test_routes_console_empty_path_uses_the_default_file(void);
 void test_routes_console_rejected_file_keeps_the_routes(void);
 #endif
 
+// test_step_assign.c (USAC07), run when FEATURE_STEP_TABLES is 1
+#if FEATURE_STEP_TABLES
+void test_step_assign_each_step_type_uses_the_table_of_its_type(void);
+void test_step_assign_every_step_gets_the_table_of_its_type(void);
+void test_step_assign_step_without_a_table_of_its_type_is_reported(void);
+void test_step_assign_without_tables_every_step_is_reported(void);
+void test_step_assign_again_replaces_the_tables(void);
+void test_step_assign_loaded_steps_start_without_a_table(void);
+void test_step_assign_null_arguments(void);
+void test_step_assign_print_lists_every_step_with_its_table(void);
+void test_step_assign_console_assigns_every_step(void);
+void test_step_assign_console_reports_steps_without_a_table(void);
+#endif
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -690,6 +704,20 @@ int main(void)
     RUN_TEST(test_routes_console_imports_and_replaces_the_routes);
     RUN_TEST(test_routes_console_empty_path_uses_the_default_file);
     RUN_TEST(test_routes_console_rejected_file_keeps_the_routes);
+#endif
+
+    // test_step_assign.c (USAC07)
+#if FEATURE_STEP_TABLES
+    RUN_TEST(test_step_assign_each_step_type_uses_the_table_of_its_type);
+    RUN_TEST(test_step_assign_every_step_gets_the_table_of_its_type);
+    RUN_TEST(test_step_assign_step_without_a_table_of_its_type_is_reported);
+    RUN_TEST(test_step_assign_without_tables_every_step_is_reported);
+    RUN_TEST(test_step_assign_again_replaces_the_tables);
+    RUN_TEST(test_step_assign_loaded_steps_start_without_a_table);
+    RUN_TEST(test_step_assign_null_arguments);
+    RUN_TEST(test_step_assign_print_lists_every_step_with_its_table);
+    RUN_TEST(test_step_assign_console_assigns_every_step);
+    RUN_TEST(test_step_assign_console_reports_steps_without_a_table);
 #endif
 
     return UNITY_END();

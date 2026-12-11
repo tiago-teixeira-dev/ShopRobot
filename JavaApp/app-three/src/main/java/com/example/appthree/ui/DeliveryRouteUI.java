@@ -79,9 +79,14 @@ public class DeliveryRouteUI {
 
     /** Prints the route (AC7). */
     private void print(DeliveryRoute route) {
-        out.println(route.optimal()
-                ? "Optimal route (" + DeliveryRoutePlanner.K + " stores or fewer: exact method)"
-                : "Approximate route (more than " + DeliveryRoutePlanner.K + " stores: heuristic)");
+        if (route.optimal()) {
+            out.println("Optimal route (" + DeliveryRoutePlanner.K + " stores or fewer: exact method)");
+        } else if (route.storeOrder().size() > DeliveryRoutePlanner.K) {
+            out.println("Approximate route (more than " + DeliveryRoutePlanner.K + " stores: heuristic)");
+        } else {                                             // bug B1: the table of the exact method did not fit
+            out.println("Approximate route (not enough memory for the exact method with " + route.storeOrder().size()
+                    + " stores: heuristic; for the exact route start the application with more heap, e.g. -Xmx6g)");
+        }
         out.println("Store order: " + String.join(" -> ", route.storeOrder()));
         out.println(String.format(Locale.ROOT, "Total distance: %.2f m", route.distanceM()));
         out.println(String.format(Locale.ROOT, "Computation time: %.3f s", route.seconds()));
