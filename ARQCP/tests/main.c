@@ -1,4 +1,5 @@
 #include "unity.h"
+#include "../src/config.h"
 
 // Unity calls these before and after each test;
 void setUp(void) {}
@@ -304,6 +305,20 @@ void test_menu_end_of_input_leaves_the_menu(void);
 void test_menu_app_state_starts_empty_and_is_freed(void);
 void test_menu_null_arguments(void);
 
+// test_events.c (USAC01), run when FEATURE_EVENT_TABLE is 1
+#if FEATURE_EVENT_TABLE
+void test_events_load_puts_every_event_at_its_index(void);
+void test_events_load_twice_keeps_one_copy(void);
+void test_events_table_has_room_for_50_events(void);
+void test_events_name_is_trimmed(void);
+void test_events_clean_name_is_kept(void);
+void test_events_name_is_a_copy(void);
+void test_events_invalid_names_are_refused(void);
+void test_events_free_empties_the_table(void);
+void test_events_print_lists_every_event(void);
+void test_events_print_empty_table_or_null_output(void);
+#endif
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -604,6 +619,20 @@ int main(void)
     RUN_TEST(test_menu_end_of_input_leaves_the_menu);
     RUN_TEST(test_menu_app_state_starts_empty_and_is_freed);
     RUN_TEST(test_menu_null_arguments);
+
+    // test_events.c (USAC01)
+#if FEATURE_EVENT_TABLE
+    RUN_TEST(test_events_load_puts_every_event_at_its_index);
+    RUN_TEST(test_events_load_twice_keeps_one_copy);
+    RUN_TEST(test_events_table_has_room_for_50_events);
+    RUN_TEST(test_events_name_is_trimmed);
+    RUN_TEST(test_events_clean_name_is_kept);
+    RUN_TEST(test_events_name_is_a_copy);
+    RUN_TEST(test_events_invalid_names_are_refused);
+    RUN_TEST(test_events_free_empties_the_table);
+    RUN_TEST(test_events_print_lists_every_event);
+    RUN_TEST(test_events_print_empty_table_or_null_output);
+#endif
 
     return UNITY_END();
 }
