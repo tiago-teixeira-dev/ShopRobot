@@ -25,31 +25,52 @@ public record CleaningRoute(NavLocation station, NavLocation entrance, List<Rout
 
     /** Returns the length of the way out in metres. Complexity: O(n) steps. */
     public double wayOutLengthM() {
-        throw new UnsupportedOperationException("Implemented in #399");
+        return lengthOf(wayOut);
     }
 
     /** Returns the length of the tour inside the space in metres. Complexity: O(n) steps. */
     public double tourLengthM() {
-        throw new UnsupportedOperationException("Implemented in #399");
+        return lengthOf(tour);
     }
 
     /** Returns the length of the repeated steps of the tour in metres. Complexity: O(n) steps. */
     public double repeatedLengthM() {
-        throw new UnsupportedOperationException("Implemented in #399");
+        double length = 0;
+        for (RouteStep step : tour) {
+            if (step.repeated()) {
+                length += step.lengthM();
+            }
+        }
+        return length;
     }
 
     /** Returns the number of repeated steps of the tour. Complexity: O(n) steps. */
     public int repeatedSteps() {
-        throw new UnsupportedOperationException("Implemented in #399");
+        int count = 0;
+        for (RouteStep step : tour) {
+            if (step.repeated()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /** Returns the length of the way back in metres. Complexity: O(n) steps. */
     public double wayBackLengthM() {
-        throw new UnsupportedOperationException("Implemented in #399");
+        return lengthOf(wayBack);
     }
 
     /** Returns the total length of the route in metres. Complexity: O(n) steps. */
     public double totalLengthM() {
-        throw new UnsupportedOperationException("Implemented in #399");
+        return lengthOf(wayOut) + lengthOf(tour) + lengthOf(wayBack);
+    }
+
+    /** Returns the sum of the lengths of the steps in metres. Complexity: O(n) steps. */
+    private static double lengthOf(List<RouteStep> steps) {
+        double length = 0;
+        for (RouteStep step : steps) {
+            length += step.lengthM();
+        }
+        return length;
     }
 }

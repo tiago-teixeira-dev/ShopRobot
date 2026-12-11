@@ -3,7 +3,6 @@ package com.example.navigation.cleaning;
 import com.example.navigation.NavigationGraph;
 import com.example.navigation.NavigationReadException;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -46,8 +45,7 @@ class CleaningRoutePlannerTest {
     }
 
     /** AC2: the nearest entrance by length (5-6-3, 2 m), not the one with fewer segments (5-1, 4 m). */
-    @Disabled("USEI16: enabled with #399")
-    @Test
+        @Test
     void ac2_nearestEntrance() {
         CleaningRoute route = CleaningRoutePlanner.plan(nav, "S1", "STATION_A");
 
@@ -57,8 +55,7 @@ class CleaningRoutePlannerTest {
     }
 
     /** D1: with two entrances at the same length, the one on the vertex with the smaller id. */
-    @Disabled("USEI16: enabled with #399")
-    @Test
+        @Test
     void ac2_tieGoesToTheSmallerVertexId() {
         CleaningRoute route = CleaningRoutePlanner.plan(nav, "S1", "STATION_MID");
 
@@ -66,8 +63,7 @@ class CleaningRoutePlannerTest {
     }
 
     /** AC2: the way back is the way out reversed. */
-    @Disabled("USEI16: enabled with #399")
-    @Test
+        @Test
     void ac2_wayBackIsTheWayOutReversed() {
         CleaningRoute route = CleaningRoutePlanner.plan(nav, "S1", "STATION_A");
 
@@ -76,8 +72,7 @@ class CleaningRoutePlannerTest {
     }
 
     /** AC3, D3: an Eulerian space is walked once around, from the entrance back to it, with nothing repeated. */
-    @Disabled("USEI16: enabled with #399")
-    @Test
+        @Test
     void ac3_alreadyEulerianSpace() {
         CleaningRoute route = CleaningRoutePlanner.plan(nav, "S1", "STATION_A");
 
@@ -90,8 +85,7 @@ class CleaningRoutePlannerTest {
     }
 
     /** AC3, D5: a path with two odd ends is walked there and back, so every segment is repeated once. */
-    @Disabled("USEI16: enabled with #399")
-    @Test
+        @Test
     void ac3_oddVerticesAreMadeEven() {
         CleaningRoute route = CleaningRoutePlanner.plan(nav, "S3", "STATION_A");
 
@@ -105,8 +99,7 @@ class CleaningRoutePlannerTest {
     }
 
     /** AC3: every segment of the map of the space is in the tour at least once. */
-    @Disabled("USEI16: enabled with #399")
-    @Test
+        @Test
     void ac3_everySegmentAtLeastOnce() {
         CleaningRoute route = CleaningRoutePlanner.plan(nav, "S3", "STATION_A");
 
@@ -118,8 +111,7 @@ class CleaningRoutePlannerTest {
     }
 
     /** D1: a station on the entrance has an empty way out and way back. */
-    @Disabled("USEI16: enabled with #399")
-    @Test
+        @Test
     void stationAtTheEntrance() {
         CleaningRoute route = CleaningRoutePlanner.plan(nav, "S1", "STATION_IN");
 
@@ -164,8 +156,7 @@ class CleaningRoutePlannerTest {
     }
 
     /** The navigation graph is not changed by the planning. */
-    @Disabled("USEI16: enabled with #399")
-    @Test
+        @Test
     void graphIsNotChanged() {
         int vertices = nav.referenceGraph().numVertices();
         int edges = nav.referenceGraph().numEdges();

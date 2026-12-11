@@ -1,7 +1,6 @@
 package com.example.navigation.cleaning;
 
 import com.example.navigation.NavEdge;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -15,7 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Disabled("USEI16: enabled with #399")
 class EulerCircuitTest {
 
     /** Checks that the steps follow each other and start and end at the start vertex. */
