@@ -1,6 +1,10 @@
 package com.example.navigation.cleaning;
 
+import com.example.navigation.NavLocation;
 import com.example.navigation.NavigationGraph;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Plans the night cleaning route of one space for one robot (USEI16): the nearest entrance from the station,
@@ -24,6 +28,76 @@ public final class CleaningRoutePlanner {
      * Complexity: O((V + E) log V + k (Vs + Es) log Vs).
      */
     public static CleaningRoute plan(NavigationGraph nav, String spaceId, String stationId) {
-        throw new UnsupportedOperationException("Implemented in #397, #398 and #399");
+        if (nav.space(spaceId).isEmpty()) {
+            throw new NoCleaningRouteException(String.format(UNKNOWN_SPACE, spaceId));
+        }
+        NavLocation station = stationOf(nav, stationId);
+        SpaceMesh mesh = SpaceMesh.of(nav.internalMapOf(spaceId));
+        if (mesh.edges().isEmpty()) {
+            throw new NoCleaningRouteException(String.format(NO_SEGMENTS, spaceId));
+        }
+        List<NavLocation> entrances = nav.entrancesOf(spaceId);
+        if (entrances.isEmpty()) {
+            throw new NoCleaningRouteException(String.format(NO_ENTRANCE, spaceId));
+        }
+        EntranceAccess access = nearestEntrance(nav, station, entrances);
+        if (!mesh.isConnected()) {
+            throw new NoCleaningRouteException(String.format(NOT_CONNECTED, spaceId));
+        }
+        List<RouteStep> tour = EulerCircuit.from(Eulerizer.eulerize(mesh), access.entrance().vertexId());
+        return new CleaningRoute(station, access.entrance(), access.wayOut(), tour, access.wayBack());
+    }
+
+    /**
+     * Returns the entrance nearest to the station on the reference graph (ties: smaller vertex id, then smaller
+     * location id), the way to it and the same way back (AC2, D1). Refuses an empty list or entrances that are
+     * not reached. Complexity: O((V + E) log V + n), n entrances.
+     */
+    public static EntranceAccess nearestEntrance(NavigationGraph nav, NavLocation station,
+                                                 List<NavLocation> entrances) {
+        ShortestPaths paths = ShortestPaths.from(nav.referenceGraph(), nav.vertex(station.vertexId()));
+        NavLocation best = null;
+        double bestDistance = Double.POSITIVE_INFINITY;
+        for (NavLocation entrance : entrances) {
+            double distance = paths.distanceTo(nav.vertex(entrance.vertexId()));
+            if (distance < bestDistance || distance == bestDistance && distance < Double.POSITIVE_INFINITY
+                    && isBefore(entrance, best)) {
+                best = entrance;
+                bestDistance = distance;
+            }
+        }
+        if (best == null) {
+            throw new IllegalArgumentException("no entrance is reached from " + station.id());
+        }
+        List<RouteStep> wayOut = paths.stepsTo(nav.vertex(best.vertexId()), false);
+        return new EntranceAccess(best, wayOut, reversed(wayOut));
+    }
+
+    /** Returns the robot station with that id, or throws the reason of D7. Complexity: O(L) locations. */
+    private static NavLocation stationOf(NavigationGraph nav, String stationId) {
+        for (NavLocation location : nav.robotStations()) {
+            if (location.id().equals(stationId)) {
+                return location;
+            }
+        }
+        throw new NoCleaningRouteException(String.format(UNKNOWN_STATION, stationId));
+    }
+
+    /** Tells if the entrance wins the tie against the best one so far (D1). Complexity: O(1). */
+    private static boolean isBefore(NavLocation entrance, NavLocation best) {
+        if (entrance.vertexId() != best.vertexId()) {
+            return entrance.vertexId() < best.vertexId();
+        }
+        return entrance.id().compareTo(best.id()) < 0;
+    }
+
+    /** Returns the same steps walked backwards. Complexity: O(n) steps. */
+    private static List<RouteStep> reversed(List<RouteStep> steps) {
+        List<RouteStep> back = new ArrayList<>();
+        for (int i = steps.size() - 1; i >= 0; i--) {
+            RouteStep step = steps.get(i);
+            back.add(new RouteStep(step.toVertex(), step.fromVertex(), step.edge(), step.repeated()));
+        }
+        return back;
     }
 }

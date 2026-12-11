@@ -67,7 +67,7 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 
 | ID | Decision | Reason |
 | :--- | :--- | :--- |
-| **D1** | **Nearest entrance (AC2):** one **Dijkstra** from the station vertex on the reference graph (lengths ≥ 0). The entrance with the smallest distance wins; ties → smallest vertex id. The way back is the **same path reversed**. | One run gives the distance to every entrance at once. Dijkstra is correct because all lengths are non-negative. Own Dijkstra with a `PriorityQueue` and `HashMap`s on the lesson `Graph`: `Algorithms.shortestPath` of the lesson classes is not implemented yet and its `key()` lookup is O(V). |
+| **D1** | **Nearest entrance (AC2):** one **Dijkstra** from the station vertex on the reference graph (lengths ≥ 0). The entrance with the smallest distance wins; ties → smallest vertex id, then smallest location id. The way back is the **same path reversed**. | One run gives the distance to every entrance at once. Dijkstra is correct because all lengths are non-negative. Own Dijkstra with a `PriorityQueue` and `HashMap`s on the lesson `Graph`: `Algorithms.shortestPath` of the lesson classes is not implemented yet and its `key()` lookup is O(V). |
 | **D2** | **Internal mesh (A1):** the new small graph returned by `internalMapOf` (`MapGraph` of the lesson classes), wrapped by `SpaceMesh`. The reference graph is not changed. | DoD: graph built with the ESINF classes; other stories use the reference graph. |
 | **D3** | **Eulerian check (AC3):** (1) the mesh is connected, ignoring vertices without edges: one BFS from the entrance reaches every vertex with degree > 0; (2) count the vertices with **odd degree**. Eulerian ⇔ connected and 0 odd vertices. | Euler's theorem for undirected graphs. Both checks are O(V + E). |
 | **D4** | The circuit is built on a **multigraph** (adjacency lists of edge uses), because Eulerization adds copies of existing edges and the lesson `MapGraph` keeps one edge per pair of vertices. Each use keeps the original edge, so the result lists real paths. | A repeated path must appear twice in the tour. |
@@ -87,6 +87,8 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 | :--- | :--- | :--- |
 | `SpaceMesh` | `shared-library`, `com.example.navigation.cleaning` | `of(nav.internalMapOf(spaceId))`: internal mesh of a space (A1, D2); `edges()`, `oddVertices()`, `isConnected()`, `isEulerian()` (D3). |
 | `EdgeUse` (record) | `shared-library`, `com.example.navigation.cleaning` | One use of a segment in the multigraph, marked *repeated* when added by the Eulerization (D4). |
+| `ShortestPaths` | `shared-library`, `com.example.navigation.cleaning` | Own Dijkstra (`PriorityQueue` and `HashMap`s) on a lesson `Graph`: distances and the steps of the shortest path (D1, D11). Used for the way to the entrance and for the Eulerization. |
+| `EntranceAccess` (record) | `shared-library`, `com.example.navigation.cleaning` | Nearest entrance, way out and way back (AC2, D1), returned by `CleaningRoutePlanner.nearestEntrance`. |
 | `Eulerizer` | `shared-library`, `com.example.navigation.cleaning` | Pairs the odd vertices and adds the repeated edges (D5). |
 | `EulerCircuit` | `shared-library`, `com.example.navigation.cleaning` | Hierholzer from a start vertex on the multigraph (D4, D6). |
 | `CleaningRoutePlanner` | `shared-library`, `com.example.navigation.cleaning` | `plan(graph, spaceId, stationId)`: entrance (D1), mesh, Eulerization, circuit, way back; the reasons of D7. |
@@ -217,13 +219,15 @@ Show the whole route? (y/n)
 
 ### Automated tests (TDD #396)
 
-Written first in #396 against skeletons that throw `UnsupportedOperationException`; each class has `@Disabled` until the sub-issue that implements it (#397, #398, #399), so the `main` build stays green.
+Written first in #396 against skeletons that throw `UnsupportedOperationException`; each test has `@Disabled` until the sub-issue that implements it (#397, #398, #399), so the `main` build stays green. #397 added `ShortestPathsTest` and `NearestEntranceTest` and enabled the D7 checks of the unknown space and station.
 
 | Test class | Tests |
 | :--- | :--- |
 | `SpaceMeshTest` | `edgesAreListedOnceByEdgeId`, `squareIsEulerian`, `pathHasTwoOddVertices`, `connectedIgnoringVerticesWithoutSegments`, `separatePiecesAreNotConnected`, `mapWithoutSegments` |
 | `EulerizerTest` | `alreadyEulerianAddsNothing`, `pathOfTwoSegmentsRepeatsBoth`, `singleSegmentIsRepeated`, `pairsTheClosestOddVertices`, `afterEulerizationEveryVertexIsEven`, `separatePiecesAreRefused` |
 | `EulerCircuitTest` | `squareIsWalkedOnceAround`, `startsAndEndsAtTheChosenVertex`, `everyUseIsWalkedOnce`, `longCycleHasNoStackOverflow`, `noUsesGiveAnEmptyTour`, `oddVerticesOrUnknownStartAreRefused` |
+| `ShortestPathsTest` (#397) | `shortestByLengthNotBySegments`, `stepsKeepTheSegmentsAndTheMark`, `sourceHasNoSteps`, `otherPartIsNotReached`, `sourceOutsideTheGraphReachesNothing`, `graphIsNotChanged` |
+| `NearestEntranceTest` (#397) | `ac2_nearestEntranceByLength`, `ac2_wayBackIsTheWayOutReversed`, `wayCrossesOtherSpaces`, `tieGoesToTheSmallerVertexId`, `tieDoesNotDependOnTheOrder`, `sameVertexGoesToTheSmallerLocationId`, `stationAtTheEntrance`, `noEntranceIsRefused`, `graphIsNotChanged` |
 | `CleaningRoutePlannerTest` | `ac2_nearestEntrance`, `ac2_tieGoesToTheSmallerVertexId`, `ac2_wayBackIsTheWayOutReversed`, `ac3_alreadyEulerianSpace`, `ac3_oddVerticesAreMadeEven`, `ac3_everySegmentAtLeastOnce`, `stationAtTheEntrance`, `ac4_spaceNotConnected`, `ac4_noEntrance`, `ac4_noSegments`, `ac4_unknownSpaceOrStation`, `ac4_reasonsAreCheckedInOrder`, `graphIsNotChanged` |
 | `CleaningRouteCsvWriterTest` (#400) | `writesTheThreeParts` |
 | `CleaningRouteUITest` (#400) | `AC5_routeIsPrinted`, `invalidChoiceAsksAgain`, `flagOffShowsMessage` |
