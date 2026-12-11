@@ -1,0 +1,84 @@
+@startuml
+title USEI15 - Maximum robot flow between two spaces (Planning option 5)
+autonumber
+
+actor "System Planner" as O
+participant "PlanningConsoleUI" as P
+participant "MaxFlowUI" as UI
+participant "NavigationGraph\n(USEI11)" as N
+participant "TrafficNetwork" as T
+participant "MapGraph\n(ESINF lessons)" as G
+participant "MaxFlow" as M
+
+O -> P : option 5
+activate P
+alt feature.maxFlow = false
+  P --> O : "This feature is not available yet."
+else
+  P -> UI : run(navigationGraph)
+  activate UI
+  alt no graph loaded
+    UI --> O : "Load the spaces first." (D10)
+  else
+    UI -> T : of(navigationGraph)
+    activate T
+    T -> N : spaces()
+    N --> T : spaces with capacityRobotsPerMin
+    loop for each space
+      T -> N : linkedSpaces(id)
+      N --> T : linked space ids (A3)
+    end
+    T -> G ** : new MapGraph(true)
+    loop for each space v
+      T -> G : addEdge(v.in, v.out, capacity of v) (D1)
+    end
+    loop for each link u - v (u != v)
+      T -> G : addEdge(u.out, v.in, INFINITE) (D2)
+      G --> T : false if the link was already added
+      opt true
+        T -> G : addEdge(v.out, u.in, INFINITE)
+      end
+    end
+    T --> UI : network (AC1, AC2)
+    deactivate T
+    UI --> O : "Network built: n spaces, m links"
+    loop until a valid origin (Enter goes back)
+      UI --> O : "Origin space"
+      O -> UI : space id
+      UI --> O : "Unknown space: X." if it is not in the network
+    end
+    loop until a valid destination (Enter goes back)
+      UI --> O : "Destination space"
+      O -> UI : space id
+      UI --> O : "Unknown space: X." or "Origin and destination must be different." (AC3)
+    end
+    UI -> M : compute(network, origin, destination)
+    activate M
+    M -> M : refuse a null network, unknown or equal spaces (D10)
+    M -> M : source = origin.in, sink = destination.out (D3)
+    M -> M : flow = new HashMap<Edge, Double>() (D5)
+    M -> G : edges()
+    G --> M : every arc
+    M -> M : incomingArcs: arcs that enter each node, listed once
+    loop while the BFS reaches the sink (D4, Edmonds-Karp)
+      M -> G : outgoingEdges(u)
+      G --> M : arcs with residual = capacity - flow > EPS (D8)
+      M -> M : reverse arcs with flow > EPS
+      M -> M : bottleneck = min residual on the path
+      M -> M : add the bottleneck on forward arcs, take it from reverse arcs
+    end
+    M -> M : last BFS: reachable nodes S
+    M -> M : cut = spaces with v.in in S and v.out not in S (D6)
+    M -> M : flow per space = flow of v.in -> v.out, largest first (D7)
+    M --> UI : FlowResult(maxFlow, flowPerSpace, cutSpaces)
+    deactivate M
+    alt maximum flow 0
+      UI --> O : "No path from A to B: maximum flow 0." (A4)
+    else
+      UI --> O : maximum flow, flow per space, bottleneck (AC4, AC5)
+    end
+  end
+  deactivate UI
+end
+deactivate P
+@enduml
