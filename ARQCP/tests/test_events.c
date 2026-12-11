@@ -5,7 +5,7 @@
 #include "../src/config.h"
 
 /* USAC01 - unit tests of the event table - Gonçalo Leite
- * Written before the code (#405): they run when FEATURE_EVENT_TABLE is 1. */
+ * Written before the code (#405); they run when FEATURE_EVENT_TABLE is 1. */
 
 #if FEATURE_EVENT_TABLE
 
@@ -167,6 +167,29 @@ void test_events_print_empty_table_or_null_output(void)
 
     TEST_ASSERT_EQUAL_INT(1, load_event_table());
     TEST_ASSERT_EQUAL_INT(0, print_event_table(NULL));
+    free_event_table();
+}
+
+/* Console option: an empty table is loaded first, then listed with its size */
+void test_events_console_loads_and_lists_the_table(void)
+{
+    char text[1024];
+    FILE *out = tmpfile();
+    TEST_ASSERT_NOT_NULL(out);
+
+    free_event_table();
+    TEST_ASSERT_EQUAL_INT(1, show_event_table_from_console(out));
+    TEST_ASSERT_EQUAL_INT(DEFAULT_EVENTS_COUNT, event_count);
+
+    rewind(out);
+    size_t n = fread(text, 1, sizeof(text) - 1, out);
+    text[n] = '\0';
+    fclose(out);
+
+    TEST_ASSERT_NOT_NULL(strstr(text, "Event table (10 of 50):\n0 - Nothing\n"));
+    TEST_ASSERT_NOT_NULL(strstr(text, "9 - Elevator full\n"));
+    TEST_ASSERT_EQUAL_INT(0, show_event_table_from_console(NULL));
+
     free_event_table();
 }
 

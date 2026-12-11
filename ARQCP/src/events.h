@@ -29,4 +29,8 @@ void free_event_table(void);
 /* Writes one line per event, "index - name" (console option); returns the number of lines */
 int print_event_table(FILE *out);
 
+/* Console option of the robot control application: loads the table if it is empty, then prints
+ * "Event table (n of 50):" and the events. Returns 1 on success, 0 if out is NULL or loading fails. */
+int show_event_table_from_console(FILE *out);
+
 #endif
