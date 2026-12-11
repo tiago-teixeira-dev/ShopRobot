@@ -219,7 +219,7 @@ Show the whole route? (y/n)
 
 ### Automated tests (TDD #396)
 
-Written first in #396 against skeletons that throw `UnsupportedOperationException`; each test has `@Disabled` until the sub-issue that implements it (#397, #398, #399), so the `main` build stays green. #397 added `ShortestPathsTest` and `NearestEntranceTest` and enabled the D7 checks of the unknown space and station.
+Written first in #396 against skeletons that throw `UnsupportedOperationException`; each test has `@Disabled` until the sub-issue that implements it (#397, #398, #399), so the `main` build stays green. #397 added `ShortestPathsTest` and `NearestEntranceTest` and enabled the D7 checks of the unknown space and station. #398 enabled `SpaceMeshTest`, `EulerizerTest` and the D7 checks of a space without segments, without entrance and not connected; the rest is enabled with #399.
 
 | Test class | Tests |
 | :--- | :--- |

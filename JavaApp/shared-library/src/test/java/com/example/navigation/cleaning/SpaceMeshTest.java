@@ -2,7 +2,6 @@ package com.example.navigation.cleaning;
 
 import com.example.navigation.NavEdge;
 import com.example.navigation.NavVertex;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Disabled("USEI16: enabled with #398")
 class SpaceMeshTest {
 
     /** Each segment once, although the lesson graph keeps both directions. */
