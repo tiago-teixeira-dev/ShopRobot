@@ -45,7 +45,7 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 
 | ID | Assumption | Reason |
 | :--- | :--- | :--- |
-| A1 | The **internal mesh** of a space = the edges whose `space_id` is that space and whose `other_space_id` is empty (horizontal edges). Vertical edges (elevators) join two spaces and are not part of the mesh. | `edges.csv`: `other_space_id` is filled only for the connections between spaces. |
+| A1 | The **internal mesh** of a space = `NavigationGraph.internalMapOf(space)` of USEI11: the vertices of the space in `vertex_spaces.csv` that are in the reference graph, and the horizontal segments of the space whose two ends are among them (including the ones shared with a neighbour space). Vertical segments (elevators) are never in it. | Answer of the teacher in the forum; the same map is used by every story. |
 | A2 | The **entrances** of a space are the locations of type `entrance` or `main_entrance` of that space (`locations.csv`). The **station** is a location of type `robot_station`. | Statement §7.2.3.1 (`locations.csv`). |
 | A3 | The path from the station to the entrance uses the **whole reference graph** of USEI11 (it may cross other spaces and elevators); its length is the sum of `distance_m`. | The station is usually in another space. |
 | A4 | **Eulerization** only repeats edges of the **space's own mesh**. If the mesh is **not connected**, it cannot be made Eulerian inside the space, and no route exists (AC4). | The robot must stay inside the space while cleaning; joining two separate parts would need paths of other spaces. |
@@ -67,13 +67,13 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 
 | ID | Decision | Reason |
 | :--- | :--- | :--- |
-| **D1** | **Nearest entrance (AC2):** one **Dijkstra** from the station vertex on the reference graph (lengths ≥ 0). The entrance with the smallest distance wins; ties → smallest vertex id. The way back is the **same path reversed**. | One run gives the distance to every entrance at once. Dijkstra is correct because all lengths are non-negative. Uses the shortest path algorithm of the ESINF lesson classes. |
-| **D2** | **Internal mesh (A1):** a new small graph with only the edges of the space (`MapGraph` of the lesson classes). The reference graph is not changed. | DoD: graph built with the ESINF classes; other stories use the reference graph. |
+| **D1** | **Nearest entrance (AC2):** one **Dijkstra** from the station vertex on the reference graph (lengths ≥ 0). The entrance with the smallest distance wins; ties → smallest vertex id. The way back is the **same path reversed**. | One run gives the distance to every entrance at once. Dijkstra is correct because all lengths are non-negative. Own Dijkstra with a `PriorityQueue` and `HashMap`s on the lesson `Graph`: `Algorithms.shortestPath` of the lesson classes is not implemented yet and its `key()` lookup is O(V). |
+| **D2** | **Internal mesh (A1):** the new small graph returned by `internalMapOf` (`MapGraph` of the lesson classes), wrapped by `SpaceMesh`. The reference graph is not changed. | DoD: graph built with the ESINF classes; other stories use the reference graph. |
 | **D3** | **Eulerian check (AC3):** (1) the mesh is connected, ignoring vertices without edges: one BFS from the entrance reaches every vertex with degree > 0; (2) count the vertices with **odd degree**. Eulerian ⇔ connected and 0 odd vertices. | Euler's theorem for undirected graphs. Both checks are O(V + E). |
 | **D4** | The circuit is built on a **multigraph** (adjacency lists of edge uses), because Eulerization adds copies of existing edges and the lesson `MapGraph` keeps one edge per pair of vertices. Each use keeps the original edge, so the result lists real paths. | A repeated path must appear twice in the tour. |
 | **D5** | **Eulerization (A5):** the number of odd vertices is always even. Compute the shortest distances between the odd vertices **inside the mesh** (one Dijkstra per odd vertex); repeatedly pair the two closest odd vertices that are not yet paired; for each pair, **add a copy of every edge of the shortest path** between them. After that, every vertex has even degree. | Adding a copy of a path changes the parity of only its two ends, so each pair fixes two odd vertices. Greedy pairing is simple and usually close to the optimum. |
 | **D6** | **Circuit:** **Hierholzer's algorithm**, iterative, starting at the chosen entrance: follow unused edges until stuck, then back up and splice the sub-tours. Every edge use is taken exactly once. | O(E); the iterative version (with a stack) avoids a `StackOverflowError` on the Large dataset. |
-| **D7** | **No route (AC4)**, checked in this order, the first one gives the message: unknown space; unknown station; space with no mesh edges; space with no entrance; no path from the station to any entrance; mesh not connected (A4). | One clear reason; each one is a test (sub-issue #396). |
+| **D7** | **No route (AC4)**, checked in this order, the first one gives the message: unknown space; unknown station (or a location that is not a robot station); space with no mesh edges; space with no entrance; mesh not connected (A4). Spaces and stations outside the reference graph are **unknown**: the reference graph is one connected part, so every entrance can be reached from every station. The messages are constants of `CleaningRoutePlanner`. | One clear reason; each one is a test (sub-issue #396). |
 | **D8** | **Result** `CleaningRoute` (record): station, entrance, way out (edges), tour (edges, each marked *repeated* or not), way back (edges), and the lengths: out, inside, repeated, back, total. | AC5; tested without the console. |
 | **D9** | Console: summary (entrance, lengths, number of edges, repeated edges), then the ordered list `# from → to  length  space  (repeated)` in three blocks: *To the entrance*, *Cleaning*, *Back to the station*. The full list is also written to `output/usei16-cleaning-route.csv`. | AC5; the Large dataset can give long tours (NFR03: integration through files). |
 | **D10** | Planning application option (in `app-three`), number agreed with USEI11. The spaces and the stations are listed numbered and chosen by number. Feature flag `feature.nightCleaning`. Off: "This feature is not available yet." | AC1; planning decision: options in the Planning application. |
@@ -85,13 +85,14 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 
 | Class | Module | Responsibility |
 | :--- | :--- | :--- |
-| `SpaceMesh` | `shared-library`, `com.example.graph.cleaning` | `of(graph, spaceId)`: internal mesh of a space (A1, D2); degrees, odd vertices, `isConnected()` (D3). |
-| `Eulerizer` | `shared-library`, `com.example.graph.cleaning` | Pairs the odd vertices and adds the repeated edges (D5). |
-| `EulerCircuit` | `shared-library`, `com.example.graph.cleaning` | Hierholzer from a start vertex on the multigraph (D4, D6). |
-| `CleaningRoutePlanner` | `shared-library`, `com.example.graph.cleaning` | `plan(graph, spaceId, stationId)`: entrance (D1), mesh, Eulerization, circuit, way back; the reasons of D7. |
-| `CleaningRoute`, `RouteStep` (records) | `shared-library`, `com.example.graph.cleaning` | Result of D8. |
-| `NoCleaningRouteException` | `shared-library`, `com.example.graph.cleaning` | Carries the reason of D7 (AC4). |
-| `CleaningRouteCsvWriter` | `shared-library`, `com.example.graph.cleaning` | Writes `output/usei16-cleaning-route.csv` (D9). |
+| `SpaceMesh` | `shared-library`, `com.example.navigation.cleaning` | `of(nav.internalMapOf(spaceId))`: internal mesh of a space (A1, D2); `edges()`, `oddVertices()`, `isConnected()`, `isEulerian()` (D3). |
+| `EdgeUse` (record) | `shared-library`, `com.example.navigation.cleaning` | One use of a segment in the multigraph, marked *repeated* when added by the Eulerization (D4). |
+| `Eulerizer` | `shared-library`, `com.example.navigation.cleaning` | Pairs the odd vertices and adds the repeated edges (D5). |
+| `EulerCircuit` | `shared-library`, `com.example.navigation.cleaning` | Hierholzer from a start vertex on the multigraph (D4, D6). |
+| `CleaningRoutePlanner` | `shared-library`, `com.example.navigation.cleaning` | `plan(graph, spaceId, stationId)`: entrance (D1), mesh, Eulerization, circuit, way back; the reasons of D7. |
+| `CleaningRoute`, `RouteStep` (records) | `shared-library`, `com.example.navigation.cleaning` | Result of D8. |
+| `NoCleaningRouteException` | `shared-library`, `com.example.navigation.cleaning` | Carries the reason of D7 (AC4). |
+| `CleaningRouteCsvWriter` | `shared-library`, `com.example.navigation.cleaning` | Writes `output/usei16-cleaning-route.csv` (D9). |
 | `CleaningRouteUI` | `app-three`, `com.example.appthree.ui` | Lists spaces and stations, asks the choice, prints the route (AC1, AC5). |
 | Planning menu (USEI11) | `app-three` | New option behind `feature.nightCleaning` (D10). |
 | `CleaningRouteBenchmark` | `shared-library`, `src/test` | Empirical study with the three datasets (#401). |
@@ -105,7 +106,7 @@ public final class CleaningRoutePlanner {
     public static CleaningRoute plan(NavigationGraph nav, String spaceId, String stationId) {
         // TODO D7: unknown space / station → NoCleaningRouteException
         // 1. Dijkstra from the station → nearest entrance of the space (D1)
-        // 2. mesh = SpaceMesh.of(nav, spaceId); no edges → exception
+        // 2. mesh = SpaceMesh.of(nav.internalMapOf(spaceId)); no edges → exception
         // 3. !mesh.isConnected() → exception (A4)
         // 4. multigraph = Eulerizer.eulerize(mesh)            (D5; nothing added if already Eulerian)
         // 5. tour = EulerCircuit.from(multigraph, entrance)    (D6)
@@ -137,7 +138,7 @@ public final class EulerCircuit {
 
 ### Upstream Dependencies (Required before starting)
 - **USEI11:** reference graph; edge `space_id` / `other_space_id`; entrances and robot stations; Planning application menu.
-- **ESINF lessons:** `Graph`, `MapGraph`, `Edge` classes and the shortest path algorithm (Dijkstra).
+- **ESINF lessons:** `Graph`, `MapGraph`, `Edge` classes; Dijkstra written for this story (D1).
 - **Datasets:** Small, Medium and Large CSV files in the repository.
 
 ### Downstream Dependencies (Impacted by this story)
@@ -185,10 +186,10 @@ Show the whole route? (y/n)
 - **Space already Eulerian:** no repeated edges; the tour uses each edge exactly once.
 - **Space with odd vertices:** repeated edges are added (D5) and marked *repeated*.
 - **Space with one edge (two odd vertices):** the edge is repeated: entrance → other end → entrance.
-- **Mesh not connected (A4):** "The space S… cannot be cleaned in one tour: its map has separate parts."
-- **Space without internal edges:** "The space S… has no paths to clean."
+- **Mesh not connected (A4):** "The map of S… is not connected, so one robot cannot clean it."
+- **Space without internal edges:** "The space S… has no segments to clean."
 - **Space without entrance:** "The space S… has no entrance."
-- **No path from the station to any entrance:** "No path from station L… to the space S…."
+- **Space or station outside the reference graph:** unknown (D7), so there is always a path from the station to the entrances.
 - **Station inside the space, at the entrance:** way out and back with 0 edges.
 - **Two entrances at the same distance:** the smallest vertex id (D1).
 - **Unknown space or station:** refused (D7).
@@ -210,20 +211,22 @@ Show the whole route? (y/n)
 | **TC-01** (AC1) | Load the Small dataset, open the option | Spaces and stations listed and chosen by number |
 | **TC-02** (AC2) | Space with two entrances | The entrance with the shorter path is used; way back = way out reversed |
 | **TC-03** (AC3) | Space with odd vertices | Repeated edges marked; every edge of the mesh appears at least once; tour starts and ends at the entrance |
-| **TC-04** (AC4) | Space with a map in separate parts | "cannot be cleaned in one tour" |
+| **TC-04** (AC4) | Space with a map in separate parts | "is not connected, so one robot cannot clean it" |
 | **TC-05** (AC5) | Answer `y` | Ordered list in three blocks; CSV written |
 | **TC-06** (D10) | `-Dfeature.nightCleaning=false` | "This feature is not available yet." |
 
-### Automated tests (planned, TDD #396)
+### Automated tests (TDD #396)
+
+Written first in #396 against skeletons that throw `UnsupportedOperationException`; each class has `@Disabled` until the sub-issue that implements it (#397, #398, #399), so the `main` build stays green.
 
 | Test class | Tests |
 | :--- | :--- |
-| `SpaceMeshTest` | `A1_onlyEdgesOfTheSpace`, `A1_verticalEdgesLeftOut`, `oddVertices`, `connectedIgnoringIsolatedVertices`, `notConnected` |
-| `EulerizerTest` | `alreadyEulerianAddsNothing`, `pathOfTwoEdgesRepeatsBoth`, `pairsTheClosestOddVertices`, `afterEulerizationAllDegreesEven` |
-| `EulerCircuitTest` | `squareCircuit`, `startsAndEndsAtTheStart`, `everyEdgeUseOnce`, `largeCycleNoStackOverflow` |
-| `CleaningRoutePlannerTest` | `AC2_nearestEntrance`, `AC2_wayBackIsWayOutReversed`, `AC3_everyEdgeOfTheSpaceAtLeastOnce`, `AC3_spaceAlreadyEulerian`, `AC3_spaceWithOddVertices`, `AC4_spaceNotConnected`, `AC4_noPathFromTheStation`, `AC4_spaceWithoutEntrance`, `AC4_unknownSpaceOrStation`, `stationAtTheEntrance`, `graphIsNotChanged` |
-| `CleaningRouteCsvWriterTest` | `writesTheThreeParts` |
-| `CleaningRouteUITest` | `AC5_routeIsPrinted`, `invalidChoiceAsksAgain`, `flagOffShowsMessage` |
+| `SpaceMeshTest` | `edgesAreListedOnceByEdgeId`, `squareIsEulerian`, `pathHasTwoOddVertices`, `connectedIgnoringVerticesWithoutSegments`, `separatePiecesAreNotConnected`, `mapWithoutSegments` |
+| `EulerizerTest` | `alreadyEulerianAddsNothing`, `pathOfTwoSegmentsRepeatsBoth`, `singleSegmentIsRepeated`, `pairsTheClosestOddVertices`, `afterEulerizationEveryVertexIsEven`, `separatePiecesAreRefused` |
+| `EulerCircuitTest` | `squareIsWalkedOnceAround`, `startsAndEndsAtTheChosenVertex`, `everyUseIsWalkedOnce`, `longCycleHasNoStackOverflow`, `noUsesGiveAnEmptyTour`, `oddVerticesOrUnknownStartAreRefused` |
+| `CleaningRoutePlannerTest` | `ac2_nearestEntrance`, `ac2_tieGoesToTheSmallerVertexId`, `ac2_wayBackIsTheWayOutReversed`, `ac3_alreadyEulerianSpace`, `ac3_oddVerticesAreMadeEven`, `ac3_everySegmentAtLeastOnce`, `stationAtTheEntrance`, `ac4_spaceNotConnected`, `ac4_noEntrance`, `ac4_noSegments`, `ac4_unknownSpaceOrStation`, `ac4_reasonsAreCheckedInOrder`, `graphIsNotChanged` |
+| `CleaningRouteCsvWriterTest` (#400) | `writesTheThreeParts` |
+| `CleaningRouteUITest` (#400) | `AC5_routeIsPrinted`, `invalidChoiceAsksAgain`, `flagOffShowsMessage` |
 
 Small examples used in the tests (lengths in metres, entrance A):
 
@@ -280,8 +283,8 @@ See Report at [QA & Test Documentation: USEI16 Night cleaning route](./qa-readme
 
 ## 🧩 Related Modules & Classes
 
-- **Graph module (`shared-library`, `com.example.graph.cleaning`):** `SpaceMesh`, `Eulerizer`, `EulerCircuit`, `CleaningRoutePlanner`, `CleaningRoute`, `RouteStep`, `NoCleaningRouteException`, `CleaningRouteCsvWriter`
-- **ESINF lesson classes:** `Graph`, `MapGraph`, `Edge`, shortest path (Dijkstra)
+- **Graph module (`shared-library`, `com.example.navigation.cleaning`):** `SpaceMesh`, `Eulerizer`, `EulerCircuit`, `CleaningRoutePlanner`, `CleaningRoute`, `RouteStep`, `NoCleaningRouteException`, `CleaningRouteCsvWriter`
+- **ESINF lesson classes:** `Graph`, `MapGraph`, `Edge` (own Dijkstra, D1)
 - **UI (`app-three`):** `CleaningRouteUI` (new), Planning menu (USEI11)
 - **Tests:** `SpaceMeshTest`, `EulerizerTest`, `EulerCircuitTest`, `CleaningRoutePlannerTest`, `CleaningRouteCsvWriterTest`, `CleaningRouteUITest`, `CleaningRouteBenchmark`
 
@@ -293,7 +296,7 @@ Planning option (USEI16)
    ├─ chooses the space and the station          ← AC1
    ├─ CleaningRoutePlanner.plan(nav, space, st)
    │  ├─ Dijkstra from the station → entrance    ← AC2
-   │  ├─ SpaceMesh.of(nav, space)                ← A1
+   │  ├─ SpaceMesh.of(internalMapOf(space))     ← A1
    │  │  └─ connected? odd vertices?             ← AC3 check
    │  ├─ Eulerizer.eulerize(mesh)                ← AC3 repeated edges
    │  ├─ EulerCircuit.from(mesh, entrance)       ← AC3 closed tour
