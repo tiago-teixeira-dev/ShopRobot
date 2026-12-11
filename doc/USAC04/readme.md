@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Issue:** #421 (sub-issues #422 to #426; #426 is the QA)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done: #422 to #425; 31 tests pass on the PC and `count_robots_in_station` was run on RV32 with QEMU; `make run` in the class VM still to be run; waiting for QA #426 and for the robot control application menu)
+* **Status:** In progress (DEV done: #422 to #425; 31 tests pass on the PC and `count_robots_in_station` was run on RV32 with QEMU; `make run` in the class VM: 290 tests, 0 failures; waiting for QA #426 and for the robot control application menu)
 
 ---
 
@@ -275,7 +275,7 @@ make clean && make run
 
 The prototype of the assembly function is in `src/robots.h`, next to the `Robot` struct it uses.
 
-Result on 08/12/2026: **31 tests, 0 failures** on a PC (host C compiler, Unity, `-Wall -Wextra -fanalyzer`, AddressSanitizer without errors), with C stand-ins for `trim_string` and `count_robots_in_station`, because the PC has no RISC-V toolchain. `count_robots_in_station.s` itself was assembled for RV32IMD and run with `qemu-riscv32` on the cases of `test_count_robots_in_station.c` (12 checks, 0 failures). `make clean && make run` in the class VM is **still to be run**.
+Result on 08/12/2026: **31 tests, 0 failures** on a PC (host C compiler, Unity, `-Wall -Wextra -fanalyzer`, AddressSanitizer without errors), with C stand-ins for `trim_string` and `count_robots_in_station`, because the PC has no RISC-V toolchain. `count_robots_in_station.s` itself was assembled for RV32IMD and run with `qemu-riscv32` on the cases of `test_count_robots_in_station.c` (12 checks, 0 failures). On 11/12/2026, `make clean && make run` in the class VM (RISC-V toolchain, `qemu-riscv32`): **290 tests, 0 failures, 0 ignored, OK**, every test `PASS`, including the 31 tests of USAC04. `make app` builds and starts the Robot Control App.
 
 ---
 
@@ -305,7 +305,7 @@ See `qa-readme.md` (#426, to be done by another team member).
 ### 🏁 Definition of Done (DoD)
 
 * [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #426).
-* [ ] **C unit tests written first** and passing (`make run` in the class VM), no failing tests in `main`: written first; 31 tests pass on the PC; `make run` in the VM still to be run.
+* [x] **C unit tests written first** and passing (`make run` in the class VM), no failing tests in `main`: written first; `make run` in the class VM on 11/12/2026: 290 tests, 0 failures, 0 ignored.
 * [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
 * [x] **Sprint 2 assembly functions used** (`trim_string`) and one assembly function with a struct (`count_robots_in_station`).
