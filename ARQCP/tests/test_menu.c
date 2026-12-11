@@ -2,7 +2,9 @@
 #include <string.h>
 #include "asm.h"
 #include "unity.h"
+#include "../src/config.h"
 #include "../src/menu.h"
+#include "../src/events.h"
 
 /* #480 - unit tests of the robot control app menu (skeleton) - Tiago Teixeira */
 
@@ -45,7 +47,7 @@ void test_menu_reads_a_valid_option(void)
     char text[512];
     TEST_ASSERT_EQUAL_INT(2, option_from("2\n", MENU_LAST_OPTION, text, sizeof(text)));
     TEST_ASSERT_EQUAL_INT(0, option_from("0\n", MENU_LAST_OPTION, text, sizeof(text)));
-    TEST_ASSERT_EQUAL_INT(MENU_LAST_OPTION, option_from("8\n", MENU_LAST_OPTION, text, sizeof(text)));
+    TEST_ASSERT_EQUAL_INT(MENU_LAST_OPTION, option_from("9\n", MENU_LAST_OPTION, text, sizeof(text)));
 }
 
 /* §5.2.3 - text instead of a number is refused and asked again */
@@ -63,7 +65,7 @@ void test_menu_refuses_out_of_range_and_empty_lines(void)
 {
     char text[512];
 
-    TEST_ASSERT_EQUAL_INT(3, option_from("9\n-1\n\n3\n", MENU_LAST_OPTION, text, sizeof(text)));
+    TEST_ASSERT_EQUAL_INT(3, option_from("10\n-1\n\n3\n", MENU_LAST_OPTION, text, sizeof(text)));
 
     TEST_ASSERT_NOT_NULL(strstr(text, "Invalid option"));
 }
@@ -99,6 +101,7 @@ void test_menu_shows_the_options_and_0_exits(void)
     TEST_ASSERT_NOT_NULL(strstr(text, "Robot Control App"));
     TEST_ASSERT_NOT_NULL(strstr(text, "1) Load the robot stations (USAC03)"));
     TEST_ASSERT_NOT_NULL(strstr(text, "7) Replay a trip (USAC09)"));
+    TEST_ASSERT_NOT_NULL(strstr(text, "9) List the events (USAC01)"));
     TEST_ASSERT_NOT_NULL(strstr(text, "0) Exit"));
     app_state_free(&state);
     fclose(in);
@@ -163,3 +166,28 @@ void test_menu_null_arguments(void)
     TEST_ASSERT_EQUAL_INT(-1, read_menu_option(NULL, NULL, MENU_LAST_OPTION));
     TEST_ASSERT_EQUAL_INT(-1, run_menu(NULL, NULL, NULL));
 }
+#if FEATURE_EVENT_TABLE
+/* USAC01 - option 9 loads and lists the event table; app_state_free empties it */
+void test_menu_option_9_lists_the_events(void)
+{
+    char text[4096];
+    AppState state;
+    FILE *in = typed("9\n0\n");
+    FILE *out = tmpfile();
+    TEST_ASSERT_NOT_NULL(out);
+    app_state_init(&state);
+    free_event_table();
+
+    TEST_ASSERT_EQUAL_INT(0, run_menu(in, out, &state));
+
+    read_all(out, text, sizeof(text));
+    TEST_ASSERT_NOT_NULL(strstr(text, "Event table (10 of 50):"));
+    TEST_ASSERT_NOT_NULL(strstr(text, "5 - Out-of-service elevator"));
+    TEST_ASSERT_EQUAL_INT(10, event_count);
+
+    app_state_free(&state);
+    TEST_ASSERT_EQUAL_INT(0, event_count);
+    fclose(in);
+    fclose(out);
+}
+#endif

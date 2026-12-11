@@ -304,6 +304,9 @@ void test_menu_option_not_linked_yet_comes_back_to_the_menu(void);
 void test_menu_end_of_input_leaves_the_menu(void);
 void test_menu_app_state_starts_empty_and_is_freed(void);
 void test_menu_null_arguments(void);
+#if FEATURE_EVENT_TABLE
+void test_menu_option_9_lists_the_events(void);
+#endif
 
 // test_events.c (USAC01)
 #if FEATURE_EVENT_TABLE
@@ -620,6 +623,9 @@ int main(void)
     RUN_TEST(test_menu_end_of_input_leaves_the_menu);
     RUN_TEST(test_menu_app_state_starts_empty_and_is_freed);
     RUN_TEST(test_menu_null_arguments);
+#if FEATURE_EVENT_TABLE
+    RUN_TEST(test_menu_option_9_lists_the_events);   // USAC01
+#endif
 
     // test_events.c (USAC01)
 #if FEATURE_EVENT_TABLE

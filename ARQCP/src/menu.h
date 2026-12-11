@@ -13,23 +13,23 @@
  * story; the rules stay in each story. To link a story: replace its line in the "not linked yet"
  * cases of run_menu with a case that calls its *_from_console function (see doc/ARQCP-MENU). */
 
-/* Options 1 to 8 (0 = exit) */
-#define MENU_LAST_OPTION 8
+/* Options 1 to 9 (0 = exit) */
+#define MENU_LAST_OPTION 9
 
 /* Data shared by the options: one option uses what another loaded (robots need the stations).
- * Each story adds its fields here when it links its option, and frees them in app_state_free. */
+ * Each story adds its fields here when it links its option, and frees them in app_state_free.
+ * The event table (USAC01) is not here: it is the global event_table of src/event_table.s
+ * (src/events.h), freed in app_state_free with free_event_table. */
 typedef struct {
     Station *stations;                      /* USAC03 */
     int station_count;
     Robot *robots;                          /* USAC04 */
     int robot_count;
-    char *events[TABLE_SIZE];               /* USAC01: global event table */
-    int event_count;
     StepEventTable *step_tables;            /* USAC02 */
     int step_table_count;
 } AppState;
 
-/* Empty state: no stations, no robots, no events, no step event tables */
+/* Empty state: no stations, no robots, no step event tables */
 void app_state_init(AppState *state);
 
 /* Frees everything the state holds and leaves it empty; NULL is accepted */

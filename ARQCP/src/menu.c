@@ -2,32 +2,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include "asm.h"
+#include "config.h"
 #include "csv_line.h"
+#include "events.h"
 #include "menu.h"
 #include "trip_replay.h"
 
 /* #480 - Robot Control App menu (skeleton): console UI of §5.2.3 - Tiago Teixeira */
 
 #define MENU_LINE_SIZE 64
-
-/* USAC01: fills the global event table with insert_event (same indexes as step_events.h).
- * Returns 1 on success, 0 if the table could not be filled. */
-static int fill_event_table(AppState *state)
-{
-    static char *names[] = {
-        "Nothing", "Crash", "Delay", "Flat tire", "Hardware failure", "Out-of-service elevator",
-        "Obstacle", "Order not ready", "Customer not at the spot", "Elevator full"
-    };
-    int index = 0;
-
-    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
-        if (!insert_event(state->events, TABLE_SIZE, &index, names[i])) {
-            return 0;
-        }
-    }
-    state->event_count = index;
-    return 1;
-}
 
 void app_state_init(AppState *state)
 {
@@ -44,6 +27,7 @@ void app_state_free(AppState *state)
     free_robots(state->robots);
     free_stations(state->stations);
     free_step_event_tables(state->step_tables, state->step_table_count);
+    free_event_table();                      /* USAC01: the global event table */
     app_state_init(state);                   /* empty again: a second free does nothing */
 }
 
@@ -61,6 +45,7 @@ void show_menu(FILE *out)
     fprintf(out, "6) Simulate a trip (USAC08)\n");
     fprintf(out, "7) Replay a trip (USAC09)\n");
     fprintf(out, "8) Batch simulation (USAC10)\n");
+    fprintf(out, "9) List the events (USAC01)\n");
     fprintf(out, "0) Exit\n");
 }
 
@@ -102,11 +87,18 @@ int run_menu(FILE *in, FILE *out, AppState *state)
         /* To link a story: take its number out of the "not linked yet" list and add its own
          * case that calls its *_from_console function, like case 7. */
         case 7:                              /* USAC09 - Tiago Teixeira */
-            if (state->event_count == 0 && !fill_event_table(state)) {
+            if (event_count == 0 && !load_event_table()) {         /* USAC01 */
                 fprintf(out, "The event table could not be prepared.\n");
                 break;
             }
-            replay_trip_from_console(in, out, state->events, state->event_count);
+            replay_trip_from_console(in, out, event_table, event_count);
+            break;
+        case 9:                              /* USAC01 - Gonçalo Leite */
+#if FEATURE_EVENT_TABLE
+            show_event_table_from_console(out);
+#else
+            fprintf(out, "This feature is not available yet.\n");
+#endif
             break;
         case 1:                              /* USAC03 */
         case 2:                              /* USAC04 */

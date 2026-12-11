@@ -16,8 +16,8 @@ Every ARQCP user story has "Available from the robot control application menu" i
 ## What it does
 
 - Shows the options of the robot control application and reads the choice.
-- Reads the option with `fgets` + `trim_string` (Sprint 2 assembly). Text, numbers out of the list and empty lines are refused with "Invalid option: type a number from 0 to 8." and asked again (§5.2.3).
-- Keeps the data shared by the options in an `AppState` (stations, robots, event table, step event tables), so one option can use what another loaded.
+- Reads the option with `fgets` + `trim_string` (Sprint 2 assembly). Text, numbers out of the list and empty lines are refused with "Invalid option: type a number from 0 to 9." and asked again (§5.2.3).
+- Keeps the data shared by the options in an `AppState` (stations, robots, step event tables), so one option can use what another loaded. The event table (USAC01) is the global `event_table` of `src/event_table.s`, also freed when the menu ends.
 - `0` (or the end of the input) leaves the menu; everything in `AppState` is freed.
 
 ```
@@ -30,8 +30,9 @@ Every ARQCP user story has "Available from the robot control application menu" i
 6) Simulate a trip (USAC08)
 7) Replay a trip (USAC09)
 8) Batch simulation (USAC10)
+9) List the events (USAC01)
 0) Exit
-Option (0 to 8):
+Option (0 to 9):
 ```
 
 ---
@@ -60,7 +61,7 @@ make run        # the unit tests
 1. **`src/menu.c`, `run_menu`:** take your number out of the "not linked yet" cases and add your own case calling your console function, e.g. USAC09:
    ```c
    case 7:
-       replay_trip_from_console(in, out, state->events, state->event_count);
+       replay_trip_from_console(in, out, event_table, event_count);
        break;
    ```
 2. **`src/menu.h`, `AppState`** (only if your story keeps data for other options): add your fields, and free them in `app_state_free` (`src/menu.c`).
@@ -75,10 +76,11 @@ make run        # the unit tests
 | 4 | USAC06 | to be created by the story |
 | 5 | USAC07 | to be created by the story |
 | 6 | USAC08 | `simulate_trip_from_console(...)`: needs the orders (USAC05/06) |
-| 7 | USAC09 | `replay_trip_from_console(in, out, state->events, state->event_count)` |
+| 7 | USAC09 | `replay_trip_from_console(in, out, event_table, event_count)` |
 | 8 | USAC10 | to be created by the story |
+| 9 | USAC01 | `show_event_table_from_console(out)` (linked) |
 
-The event table (USAC01) and the step event tables (USAC02) are filled by those stories when they link.
+The event table (USAC01) is the global `event_table` (`src/events.h`): option 9 lists it and option 7 loads it with `load_event_table` when it is empty. The step event tables (USAC02) are filled by that story when it links.
 
 ---
 
@@ -86,9 +88,9 @@ The event table (USAC01) and the step event tables (USAC02) are filled by those 
 
 | Test | Checks |
 | :--- | :--- |
-| `test_menu_reads_a_valid_option` | 0, 2 and 8 are accepted |
+| `test_menu_reads_a_valid_option` | 0, 2 and 9 are accepted |
 | `test_menu_refuses_text_and_asks_again` | `abc`, `1x` refused |
-| `test_menu_refuses_out_of_range_and_empty_lines` | `9`, `-1`, empty line refused |
+| `test_menu_refuses_out_of_range_and_empty_lines` | `10`, `-1`, empty line refused |
 | `test_menu_trims_the_spaces` | `   4   ` is 4 |
 | `test_menu_end_of_input_returns_minus_1` | end of the input |
 | `test_menu_shows_the_options_and_0_exits` | the options and 0 |
@@ -96,6 +98,7 @@ The event table (USAC01) and the step event tables (USAC02) are filled by those 
 | `test_menu_end_of_input_leaves_the_menu` | end of the input leaves |
 | `test_menu_app_state_starts_empty_and_is_freed` | empty state, freed twice and NULL |
 | `test_menu_null_arguments` | NULL arguments |
+| `test_menu_option_9_lists_the_events` | USAC01: option 9 loads and lists the event table; `app_state_free` empties it |
 
 Result: 230 tests, 0 failures (`make run`, 2026-12-10).
 
