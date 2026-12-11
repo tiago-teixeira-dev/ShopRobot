@@ -28,7 +28,7 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 - [ ] **ESINF lesson graph classes (with the shortest path algorithm) and the Small, Medium and Large datasets in the repository** (planning risk).
 - [x] **Inputs/Outputs Mapped:** see the sections below.
 - [x] **Estimation Complete:** Size L, sub-issues #396 to #403 (9.5 h).
-- [ ] **Planning application option number agreed with USEI11** (D10).
+- [x] **Planning application option number agreed with USEI11:** option 6 (D10).
 
 ---
 
@@ -76,7 +76,7 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 | **D7** | **No route (AC4)**, checked in this order, the first one gives the message: unknown space; unknown station (or a location that is not a robot station); space with no mesh edges; space with no entrance; mesh not connected (A4). Spaces and stations outside the reference graph are **unknown**: the reference graph is one connected part, so every entrance can be reached from every station. The messages are constants of `CleaningRoutePlanner`. | One clear reason; each one is a test (sub-issue #396). |
 | **D8** | **Result** `CleaningRoute` (record): station, entrance, way out (edges), tour (edges, each marked *repeated* or not), way back (edges), and the lengths: out, inside, repeated, back, total. | AC5; tested without the console. |
 | **D9** | Console: summary (entrance, lengths, number of edges, repeated edges), then the ordered list `# from → to  length  space  (repeated)` in three blocks: *To the entrance*, *Cleaning*, *Back to the station*. The full list is also written to `output/usei16-cleaning-route.csv`. | AC5; the Large dataset can give long tours (NFR03: integration through files). |
-| **D10** | Planning application option (in `app-three`), number agreed with USEI11. The spaces and the stations are listed numbered and chosen by number. Feature flag `feature.nightCleaning`. Off: "This feature is not available yet." | AC1; planning decision: options in the Planning application. |
+| **D10** | Planning application **option 6** (in `app-three`); option 5 is left for USEI15. The spaces and the stations are listed numbered and chosen by number. Feature flag `feature.nightCleaning`. Off: "This feature is not available yet." | AC1; planning decision: options in the Planning application. |
 | **D11** | Lengths are `double`, shown with 2 decimals; Dijkstra uses a `PriorityQueue` keyed by distance. | Same units as `distance_m`. |
 
 ---
@@ -95,8 +95,8 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 | `CleaningRoute`, `RouteStep` (records) | `shared-library`, `com.example.navigation.cleaning` | Result of D8. |
 | `NoCleaningRouteException` | `shared-library`, `com.example.navigation.cleaning` | Carries the reason of D7 (AC4). |
 | `CleaningRouteCsvWriter` | `shared-library`, `com.example.navigation.cleaning` | Writes `output/usei16-cleaning-route.csv` (D9). |
-| `CleaningRouteUI` | `app-three`, `com.example.appthree.ui` | Lists spaces and stations, asks the choice, prints the route (AC1, AC5). |
-| Planning menu (USEI11) | `app-three` | New option behind `feature.nightCleaning` (D10). |
+| `CleaningRouteUI` | `app-three`, `com.example.appthree.ui` | Lists the spaces with segments and the stations, asks one of each by number (Enter goes back, a wrong number asks again), prints the summary and, on `y`, the route; saves the CSV (AC1, AC5, D9). |
+| `PlanningConsoleUI` (USEI11) | `app-three` | Option 6 behind `feature.nightCleaning` (D10). |
 | `CleaningRouteBenchmark` | `shared-library`, `src/test` | Empirical study with the three datasets (#401). |
 
 ### Skeletons
@@ -162,24 +162,24 @@ public final class EulerCircuit {
 | Field Name | Data Type | Destination | Example / Description |
 | :--- | :--- | :--- | :--- |
 | Summary | text | Console | entrance, lengths, edges, repeated edges |
-| Ordered route | text | Console (on `y`) | `12  V0451 → V0452   2.00 m  S034 (repeated)` |
-| Full route | CSV | `output/usei16-cleaning-route.csv` | `part;order;from;to;distance_m;space_id;repeated` |
+| Ordered route | text | Console (on `y`) | `12  V451 -> V452  2.00 m  S0034 (repeated)` |
+| Full route | CSV | `output/usei16-cleaning-route.csv` | `part;order;from;to;distance_m;space_ids;repeated` (part: `out`, `cleaning`, `back`; `space_ids` separated by commas) |
 | Messages | text | Console | the reasons of D7 |
 
-Example of the summary:
+Example of the summary (Small dataset, space 4, station 1):
 
 ```
-Night cleaning route of space S034 (Continente) from station L0007
-Nearest entrance: V0451 (main entrance), 84.20 m from the station
-To the entrance:  9 edges,   84.20 m
-Cleaning:        57 edges,  131.50 m  (6 repeated edges, 14.00 m repeated)
-Back to station:  9 edges,   84.20 m
-Total:           75 edges,  299.90 m
+Night cleaning route of space S0004 Galleria (corridor) from station STATION_L-4
+Nearest entrance: ENT_S0004_5733 at V5733, 135.68 m from the station
+To the entrance: 30 segments, 135.68 m
+Cleaning:        480 segments, 1853.39 m (121 repeated, 253.35 m repeated)
+Back to station: 30 segments, 135.68 m
+Total:           540 segments, 2124.74 m
 The full route was saved in output/usei16-cleaning-route.csv.
-Show the whole route? (y/n)
+Show the whole route? (y/n):
 ```
 
-(The numbers are only an example; the real ones come from the datasets.)
+On the Small dataset, 330 of the 334 spaces have a route from the first station; the other 4 have no entrance.
 
 ---
 
@@ -216,6 +216,7 @@ Show the whole route? (y/n)
 | **TC-04** (AC4) | Space with a map in separate parts | "is not connected, so one robot cannot clean it" |
 | **TC-05** (AC5) | Answer `y` | Ordered list in three blocks; CSV written |
 | **TC-06** (D10) | `-Dfeature.nightCleaning=false` | "This feature is not available yet." |
+| **TC-07** (D10) | Option 6 before option 1 | "Load the navigation graph first." |
 
 ### Automated tests (TDD #396)
 
@@ -229,8 +230,9 @@ Written first in #396 against skeletons that throw `UnsupportedOperationExceptio
 | `ShortestPathsTest` (#397) | `shortestByLengthNotBySegments`, `stepsKeepTheSegmentsAndTheMark`, `sourceHasNoSteps`, `otherPartIsNotReached`, `sourceOutsideTheGraphReachesNothing`, `graphIsNotChanged` |
 | `NearestEntranceTest` (#397) | `ac2_nearestEntranceByLength`, `ac2_wayBackIsTheWayOutReversed`, `wayCrossesOtherSpaces`, `tieGoesToTheSmallerVertexId`, `tieDoesNotDependOnTheOrder`, `sameVertexGoesToTheSmallerLocationId`, `stationAtTheEntrance`, `noEntranceIsRefused`, `graphIsNotChanged` |
 | `CleaningRoutePlannerTest` | `ac2_nearestEntrance`, `ac2_tieGoesToTheSmallerVertexId`, `ac2_wayBackIsTheWayOutReversed`, `ac3_alreadyEulerianSpace`, `ac3_oddVerticesAreMadeEven`, `ac3_everySegmentAtLeastOnce`, `stationAtTheEntrance`, `ac4_spaceNotConnected`, `ac4_noEntrance`, `ac4_noSegments`, `ac4_unknownSpaceOrStation`, `ac4_reasonsAreCheckedInOrder`, `graphIsNotChanged` |
-| `CleaningRouteCsvWriterTest` (#400) | `writesTheThreeParts` |
-| `CleaningRouteUITest` (#400) | `AC5_routeIsPrinted`, `invalidChoiceAsksAgain`, `flagOffShowsMessage` |
+| `CleaningRouteCsvWriterTest` (#400) | `writesTheThreeParts`, `repeatedStepsAreMarked`, `createsTheFolder`, `blockedPathThrows` |
+| `CleaningRouteUITest` (#400) | `ac1_spacesAndStationsAreListed`, `ac2_ac3_summaryIsPrinted`, `ac5_routeIsPrinted`, `answerNo_stepsAreNotPrinted`, `d9_csvIsWritten`, `invalidChoiceAsksAgain`, `enterGoesBack`, `ac4_noRouteShowsTheReason`, `ac4_noEntranceShowsTheReason`, `noGraph_askToLoadFirst`, `fileCannotBeWritten_errorIsShown` |
+| `PlanningCleaningRouteOptionTest` (#400) | `givenNoGraphLoaded_whenOption6_thenAskToLoadFirst`, `givenFlagOff_whenOption6_thenNotAvailable`, `givenSmallDataset_whenSpaceAndStationChosen_thenRouteIsShownAndSaved` |
 
 Small examples used in the tests (lengths in metres, entrance A):
 
