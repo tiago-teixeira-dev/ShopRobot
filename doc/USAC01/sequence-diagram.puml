@@ -1,0 +1,39 @@
+@startuml
+title USAC01 - List the events (option 9 of the robot control application)
+
+actor "Maintenance Operator" as op
+participant "run_menu\n(menu.c)" as menu
+participant "events.c" as ev
+participant "insert_event\n(asm)" as ins
+participant "trim_string\n(asm)" as trim
+participant "get_event\n(asm)" as get
+database "event_table[50]\nevent_count\n(event_table.s)" as tab
+
+op -> menu : 9
+menu -> ev : show_event_table_from_console(out)
+alt event_count == 0
+  ev -> ev : load_event_table()
+  ev -> ev : free_event_table()
+  loop the 10 events, in the order of step_events.h
+    ev -> ev : add_event(name)\ncopy = malloc + strcpy
+    ev -> trim : trim_string(copy)
+    ev -> ins : insert_event(event_table, 50, &event_count, copy)
+    ins -> tab : event_table[event_count] = copy\nevent_count++
+    ins --> ev : 1 (0 if full: free(copy))
+  end
+end
+ev -> op : "Event table (10 of 50):"
+loop i = 0 .. event_count - 1
+  ev -> get : get_event(event_table, 50, i)
+  get -> tab : event_table[i]
+  get --> ev : name
+  ev -> op : "i - name"
+end
+ev --> menu : 1
+menu -> op : menu again
+
+== 0) Exit ==
+op -> menu : 0
+menu -> ev : app_state_free -> free_event_table()
+ev -> tab : free every name, entries = NULL, event_count = 0
+@enduml
