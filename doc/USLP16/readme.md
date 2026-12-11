@@ -29,7 +29,7 @@ The identified customer checks out the cart of USLP11 and USLP12. The system che
 - [x] **Estimation Complete:** Size L, sub-issues #325 to #332 (13 h).
 - [x] **Order status, order id format and reservation columns agreed with USLP17** (D2, D3, D8): `PENDING` is USLP17 D1; the columns `SUB_ORDER.start_time` and `return_time` are in `02-schema.sql` (USLP17 D2).
 - [x] **Shopping menu option agreed:** `2 - Place Order` (D1).
-- [ ] **Forum questions posted** (A1, A2, A6). Still to post; the code follows the assumptions.
+- [ ] **Forum questions posted** (A1, A2, A6). Not posted; the assumptions A1, A2 and A6 are written in this readme and the code follows them.
 
 ---
 
@@ -63,15 +63,15 @@ Rules kept from USLP12 (forum, Sprint 2): refrigerated and regular products are 
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - Identified customer:** Given I am a Customer who is not identified, When I try to check out, Then I must identify myself first.
-- [ ] **AC2 - Stock:** Given I am a Customer and a product of my cart does not have enough stock, When I check out, Then I am told which product it is and the order is not created.
-- [ ] **AC3 - Number of robots:** Given I am a Customer and my cart needs more than 3 robots in total or more than 1 refrigerated robot, When I check out, Then I am told that the order cannot be accepted.
-- [ ] **AC4 - Delivery location:** Given I am a Customer with a delivery spot, When I check out, Then my delivery spot is the delivery location of the order.
-- [ ] **AC5 - Estimated delivery time:** Given I am a Customer checking out, When the order is estimated, Then I see the estimated delivery time: 60 minutes to prepare the order, plus 10 minutes per shop visited, plus 5 minutes per level change, plus 10 minutes for the delivery.
-- [ ] **AC6 - Delivery time chosen:** Given I am a Customer checking out, When I choose a delivery time sooner than the estimate, Then it is refused and I am asked for another time.
-- [ ] **AC7 - Free robots:** Given I am a Customer and I chose a delivery time, When there are not enough free robots for the whole estimated delivery, Then I am told so and the order is not created.
-- [ ] **AC8 - Order confirmed:** Given I am a Customer and the checkout is valid, When the order is created, Then I see the order number, I am told that the order now moves to verification and processing, and that it should be delivered at my spot at the chosen time, from 5 minutes before to 10 minutes after, to be confirmed when the order is processed.
-- [ ] **AC9 - Email:** Given I am a Customer and my order was created, When the confirmation is shown, Then I also receive it by email.
+- [x] **AC1 - Identified customer:** Given I am a Customer who is not identified, When I try to check out, Then I must identify myself first.
+- [x] **AC2 - Stock:** Given I am a Customer and a product of my cart does not have enough stock, When I check out, Then I am told which product it is and the order is not created.
+- [x] **AC3 - Number of robots:** Given I am a Customer and my cart needs more than 3 robots in total or more than 1 refrigerated robot, When I check out, Then I am told that the order cannot be accepted.
+- [x] **AC4 - Delivery location:** Given I am a Customer with a delivery spot, When I check out, Then my delivery spot is the delivery location of the order.
+- [x] **AC5 - Estimated delivery time:** Given I am a Customer checking out, When the order is estimated, Then I see the estimated delivery time: 60 minutes to prepare the order, plus 10 minutes per shop visited, plus 5 minutes per level change, plus 10 minutes for the delivery.
+- [x] **AC6 - Delivery time chosen:** Given I am a Customer checking out, When I choose a delivery time sooner than the estimate, Then it is refused and I am asked for another time.
+- [x] **AC7 - Free robots:** Given I am a Customer and I chose a delivery time, When there are not enough free robots for the whole estimated delivery, Then I am told so and the order is not created.
+- [x] **AC8 - Order confirmed:** Given I am a Customer and the checkout is valid, When the order is created, Then I see the order number, I am told that the order now moves to verification and processing, and that it should be delivered at my spot at the chosen time, from 5 minutes before to 10 minutes after, to be confirmed when the order is processed.
+- [x] **AC9 - Email:** Given I am a Customer and my order was created, When the confirmation is shown, Then I also receive it by email.
 
 ---
 
@@ -380,7 +380,7 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests of this story in `main` (`feature.checkout`)
 - [ ] `doc/USLP16/readme.md` and `qa-readme.md` complete, with diagrams (`.puml` + SVG): readme done; `qa-readme.md` with the QA (#332)
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Shopping application menu (option 2)
 - [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
 - [x] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)
