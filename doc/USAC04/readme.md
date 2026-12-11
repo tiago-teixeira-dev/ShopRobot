@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Issue:** #421 (sub-issues #422 to #426; #426 is the QA)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done: #422 to #425; 31 tests pass on the PC and `count_robots_in_station` was run on RV32 with QEMU; `make run` in the class VM: 290 tests, 0 failures; linked to option 2 of the robot control application menu; waiting for QA #426)
+* **Status:** In progress (DEV done: #422 to #425; 31 tests pass on the PC and `count_robots_in_station` was run on RV32 with QEMU; `make run` in the class VM: 292 tests, 0 failures after the link to option 2; linked to option 2 of the robot control application menu; waiting for QA #426)
 
 ---
 
@@ -311,7 +311,7 @@ See `qa-readme.md` (#426, to be done by another team member).
 ### 🏁 Definition of Done (DoD)
 
 * [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #426).
-* [x] **C unit tests written first** and passing (`make run` in the class VM), no failing tests in `main`: written first; `make run` in the class VM on 11/12/2026: 290 tests, 0 failures, 0 ignored.
+* [x] **C unit tests written first** and passing (`make run` in the class VM), no failing tests in `main`: written first; `make run` in the class VM on 11/12/2026: 292 tests (with the 2 menu tests of option 2), 0 failures, 0 ignored.
 * [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
 * [x] **Sprint 2 assembly functions used** (`trim_string`) and one assembly function with a struct (`count_robots_in_station`).
