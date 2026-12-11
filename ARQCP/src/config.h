@@ -12,5 +12,7 @@
 #define FEATURE_EVENT_TABLE 1
 /* USAC06 - Get the order delivery routes from export-route.csv - Gonçalo Leite */
 #define FEATURE_ROUTES 1
+/* USAC07 - Assign a Step Event table to each route step - Gonçalo Leite (0 until #441 is done) */
+#define FEATURE_STEP_TABLES 0
 
 #endif

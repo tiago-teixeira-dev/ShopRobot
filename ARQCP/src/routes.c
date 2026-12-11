@@ -353,6 +353,7 @@ static void add_step(Route *route, RouteStepType type, const char *from, const c
     strcpy(s->to, to);
     s->level = level;
     s->minutes = minutes;
+    s->table_id = 0;                                        /* assigned by USAC07 */
 }
 
 /* Checks the time the robot arrives at a stop: never before it can get there (`earliest`) */
