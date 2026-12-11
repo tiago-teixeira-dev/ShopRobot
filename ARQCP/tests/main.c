@@ -323,6 +323,31 @@ void test_events_print_empty_table_or_null_output(void);
 void test_events_console_loads_and_lists_the_table(void);
 #endif
 
+// test_routes.c (USAC06), run when FEATURE_ROUTES is 1
+#if FEATURE_ROUTES
+void test_routes_sample_file_loads_every_route(void);
+void test_routes_steps_of_a_route_with_two_shops_and_two_level_changes(void);
+void test_routes_steps_of_a_route_with_one_shop(void);
+void test_routes_every_move_is_followed_by_its_stop(void);
+void test_routes_crlf_and_last_line_without_line_break_are_accepted(void);
+void test_routes_spaces_around_fields_are_cleaned_with_trim_string(void);
+void test_routes_wrong_header_or_empty_file_is_rejected(void);
+void test_routes_wrong_number_of_fields_or_empty_field_is_rejected(void);
+void test_routes_invalid_values_are_rejected(void);
+void test_routes_stop_order_out_of_sequence_is_rejected(void);
+void test_routes_elevator_lines_not_in_pairs_are_rejected(void);
+void test_routes_time_going_back_is_rejected(void);
+void test_routes_unknown_order_or_sub_order_is_rejected(void);
+void test_routes_robot_not_loaded_is_rejected(void);
+void test_routes_no_orders_or_robots_loaded_is_rejected(void);
+void test_routes_route_not_ending_at_the_delivery_spot_is_rejected(void);
+void test_routes_null_arguments_and_free_accept_null(void);
+void test_routes_print_lists_every_route_and_step(void);
+void test_routes_console_imports_and_replaces_the_routes(void);
+void test_routes_console_empty_path_uses_the_default_file(void);
+void test_routes_console_rejected_file_keeps_the_routes(void);
+#endif
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -640,6 +665,31 @@ int main(void)
     RUN_TEST(test_events_print_lists_every_event);
     RUN_TEST(test_events_print_empty_table_or_null_output);
     RUN_TEST(test_events_console_loads_and_lists_the_table);
+#endif
+
+    // test_routes.c (USAC06)
+#if FEATURE_ROUTES
+    RUN_TEST(test_routes_sample_file_loads_every_route);
+    RUN_TEST(test_routes_steps_of_a_route_with_two_shops_and_two_level_changes);
+    RUN_TEST(test_routes_steps_of_a_route_with_one_shop);
+    RUN_TEST(test_routes_every_move_is_followed_by_its_stop);
+    RUN_TEST(test_routes_crlf_and_last_line_without_line_break_are_accepted);
+    RUN_TEST(test_routes_spaces_around_fields_are_cleaned_with_trim_string);
+    RUN_TEST(test_routes_wrong_header_or_empty_file_is_rejected);
+    RUN_TEST(test_routes_wrong_number_of_fields_or_empty_field_is_rejected);
+    RUN_TEST(test_routes_invalid_values_are_rejected);
+    RUN_TEST(test_routes_stop_order_out_of_sequence_is_rejected);
+    RUN_TEST(test_routes_elevator_lines_not_in_pairs_are_rejected);
+    RUN_TEST(test_routes_time_going_back_is_rejected);
+    RUN_TEST(test_routes_unknown_order_or_sub_order_is_rejected);
+    RUN_TEST(test_routes_robot_not_loaded_is_rejected);
+    RUN_TEST(test_routes_no_orders_or_robots_loaded_is_rejected);
+    RUN_TEST(test_routes_route_not_ending_at_the_delivery_spot_is_rejected);
+    RUN_TEST(test_routes_null_arguments_and_free_accept_null);
+    RUN_TEST(test_routes_print_lists_every_route_and_step);
+    RUN_TEST(test_routes_console_imports_and_replaces_the_routes);
+    RUN_TEST(test_routes_console_empty_path_uses_the_default_file);
+    RUN_TEST(test_routes_console_rejected_file_keeps_the_routes);
 #endif
 
     return UNITY_END();

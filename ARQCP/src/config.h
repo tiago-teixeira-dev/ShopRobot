@@ -10,5 +10,7 @@
 #define FEATURE_TRIP_REPLAY 1
 /* USAC01 - Populate the Event Table - Gonçalo Leite */
 #define FEATURE_EVENT_TABLE 1
+/* USAC06 - Get the order delivery routes from export-route.csv - Gonçalo Leite (0 until #434 and #435 are done) */
+#define FEATURE_ROUTES 0
 
 #endif
