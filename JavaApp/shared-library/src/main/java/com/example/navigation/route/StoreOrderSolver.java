@@ -27,6 +27,23 @@ public final class StoreOrderSolver {
     }
 
     /**
+     * Bytes of the table of the exact method for m stores: 2^m × m distances of 8 bytes (bug B1 of the QA: for 24
+     * stores this is 3 GB, more than the default heap of a machine with 11 GB of RAM).
+     *
+     * @param stores the number of stores
+     * @return the bytes of the table; 0 for no store; {@code Long.MAX_VALUE} above {@link #MAX_EXACT_STORES}
+     */
+    public static long exactTableBytes(int stores) {
+        if (stores <= 0) {
+            return 0;
+        }
+        if (stores > MAX_EXACT_STORES) {
+            return Long.MAX_VALUE;
+        }
+        return (1L << stores) * stores * Double.BYTES;
+    }
+
+    /**
      * The shortest order of the stores (AC2), with the Held-Karp dynamic programming over the subsets of stores.
      *
      * <p>With m stores, {@code best[S][j]} is the length of the shortest route that starts at the station, visits
