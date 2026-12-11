@@ -44,7 +44,7 @@ The spaces of the mall form a network: two spaces are linked when robots can mov
 | ID | Assumption | Reason |
 | :--- | :--- | :--- |
 | A1 | A link has **no capacity of its own** (unlimited); only the spaces limit the flow. | The statement gives a capacity per space only. |
-| A2 | The capacities are non-negative numbers (they may have decimals). A space with capacity 0 blocks every path through it. | Robots per minute from the spaces file. |
+| A2 | The capacities are non-negative numbers. A space with capacity 0 blocks every path through it. | Robots per minute, column `capacity_robots_per_min` of `spaces.csv`. |
 | A3 | The links are the ones of the USEI11 graph: shared vertices on the same level and vertical edges (elevators, stairs) between levels. | Sub-issue #389. |
 | A4 | When no path exists, the maximum flow is 0 and the minimum cut has no space. | AC5 must still give an answer. |
 
