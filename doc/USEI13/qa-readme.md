@@ -4,8 +4,8 @@
 * **Author (DEV):** Gonçalo Leite
 * **QA Lead / Owner:** Tiago Teixeira
 * **Target Environment:** JDK 21; Maven; the Small, Medium and Large datasets in `JavaApp/data/esinf`. No database is needed.
-* **Build / Release Version:** Sprint 3, `main` at `________`, tested on ____-__-__
-* **QA Status:** ⏳ **To run**
+* **Build / Release Version:** Sprint 3, `main` at `f7bbc36`, tested on 2026-12-11 (Linux Mint, JDK 21.0.13, 4 processors, 11 GB of RAM, default max heap 2964 MB)
+* **QA Status:** 🔴 **Fail** (TC-05, bug B1); every other case passes
 
 ---
 
@@ -67,33 +67,41 @@ The expected values below were seen by the author with the Small dataset on 2026
 
 | Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| **TC-01** | Option 4 before loading | Functional | Application just started | 1. Option 4 | `Load the navigation graph first.` | ⏳ | | |
-| **TC-02** | Stations and spots listed | Functional | Small loaded | 1. Option 4 | `Robot stations: STATION_L-4, …, STATION_L1.5` (8) and `Delivery spots: DELIVERY_L-4, …, DELIVERY_L1.5` (8) | ⏳ | | |
-| **TC-03** (AC2, AC7) | Optimal route, 5 stores | Functional | Small loaded | 1. `STATION_L0` 2. `S0018, S0020, S0030, S0040, S0045` 3. `DELIVERY_L0` | `Optimal route (24 stores or fewer: exact method)`, `Store order: S0018 -> S0020 -> S0045 -> S0040 -> S0030`, `Total distance: 648.31 m`, a computation time, the spaces and the points crossed | ⏳ | | |
-| **TC-04** (AC2, AC7) | Optimal route, 3 stores on another level | Functional | Small loaded | 1. `STATION_L-4` 2. `S0044, S0098, S0210` 3. `DELIVERY_L-3` | `Optimal route`, `Store order: S0098 -> S0044 -> S0210`, `Total distance: 654.44 m`, `Spaces crossed (162)`, `Points crossed (182)` | ⏳ | | |
-| **TC-05** (AC2, AC4) | K stores: still exact | Functional / Performance | Small loaded | 1. `STATION_L0` 2. the 24 stores 3. `DELIVERY_L0` | `Optimal route`, `Total distance: 805.28 m`, computation time about 10 to 15 s (12.2 s on the author's machine), never more than 30 s | ⏳ | | |
-| **TC-06** (AC2) | K + 2 stores: heuristic | Functional | Small loaded | 1. `STATION_L0` 2. the 26 stores 3. `DELIVERY_L0` | `Approximate route (more than 24 stores: heuristic)`, 26 stores in the order, `Total distance: 845.51 m`, time about 0.01 s | ⏳ | | |
-| **TC-07** (A5) | Repeated store | Functional | Small loaded | 1. `STATION_L0` 2. `S0018 S0018 S0020` 3. `DELIVERY_L0` | `Store order: S0018 -> S0020` (S0018 once), `Total distance: 423.52 m` | ⏳ | | |
-| **TC-08** (AC6) | Unknown store | Functional | Small loaded | 1. `STATION_L-4` 2. `S0044, S9999` 3. `DELIVERY_L-3` | `No route: The store S9999 is not in the reference graph (unknown, or in a part of the mall that cannot be reached).` | ⏳ | | |
-| **TC-09** (AC6) | Store in a part removed by USEI11 | Functional | Small loaded | 1. `STATION_L0` 2. `S0257` 3. `DELIVERY_L0` | `No route: The store S0257 is not in the reference graph …` (its main entrance is in a removed part: option 1 shows `locations: 9 of 1015` removed) | ⏳ | | |
-| **TC-10** | Not a store | Functional | Small loaded | 1. `STATION_L0` 2. `S0001` 3. `DELIVERY_L0` | `Error: S0001 is a corridor, not a store.` | ⏳ | | |
-| **TC-11** | Wrong station or spot | Functional | Small loaded | 1. Station `NOPE` 2. Option 4 again with station `DELIVERY_L0` 3. Option 4 again with spot `STATION_L0` | `Error: Unknown robot station: NOPE`; `Error: Unknown robot station: DELIVERY_L0`; `Error: Unknown delivery spot: STATION_L0` | ⏳ | | |
-| **TC-12** (A5) | No store | Functional | Small loaded | 1. `STATION_L0` 2. Enter (empty) 3. `DELIVERY_L0` | `Error: A sub-order has at least one store.` | ⏳ | | |
-| **TC-13** (D10) | Feature flag off | Functional | Run with `-Dfeature.deliveryRoute=false` | 1. Option 4 | `This feature is not available yet.` | ⏳ | | |
-| **TC-14** (AC1, AC5) | Route through the main entrances | Functional | TC-03 | 1. In `locations.csv` find the `vertex_id` of `MAIN_S0018`, `MAIN_S0020`, `MAIN_S0045`, `MAIN_S0040`, `MAIN_S0030` 2. Look for them in `Points crossed` | They appear in that order; the points start at the vertex of `STATION_L0` and end at the vertex of `DELIVERY_L0` | ⏳ | | |
-| **TC-15** (AC3, AC4) | Study of K | Performance | — | 1. Run `DeliveryRouteStudy` (setup) on at least one dataset | 10 sets for each number of stores; all `yes` up to 24 stores (max about 12 s); 25 stores `no: out of memory`; `K = 24`; the same as `doc/USEI13/k-study.md` (times may differ by machine) | ⏳ | | |
-| **TC-16** (AC1 to AC7) | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; the 30 USEI13 tests pass (12 + 12 + 6), none disabled | ⏳ | | |
-| **TC-17** (AC2) | Held-Karp | Code Review | — | 1. Read `StoreOrderSolver.optimal` and its tests | Dynamic programming over the subsets (bits of an `int`), table of 2^m · m, order rebuilt from the table; compared with trying every order on 40 random sets in `StoreOrderSolverTest` | ⏳ | | |
-| **TC-18** (AC2) | Heuristic | Code Review | — | 1. Read `StoreOrderSolver.heuristic` | Nearest neighbour, then 2-opt that never moves the station or the spot; result marked `optimal = false` | ⏳ | | |
-| **TC-19** (AC5, AC6) | Route and no route | Code Review | — | 1. Read `DeliveryRoutePlanner.plan` | Distances of the stops from the matrix of USEI12; exact up to K, heuristic above; one Dijkstra per leg on the reference graph; `RouteResult.none` with the reason | ⏳ | | |
-| **TC-20** | ESINF lesson classes | Code Review | — | 1. Read `DeliveryRoutePlanner` | The detailed graph is the `Graph`/`MapGraph` of the lessons (USEI11) | ⏳ | | |
-| **TC-21** | No rules in the UI | Code Review | — | 1. Read `DeliveryRouteUI` and the option 4 part of `PlanningConsoleUI` | Only reads, calls `DeliveryRoutePlanner` and prints | ⏳ | | |
-| **TC-22** (DoD) | Technical report and study | Documentation | — | 1. Read `readme.md` and `k-study.md` | Data structures and algorithms with their reasons, time complexity, assumptions and limitations; K study with Small, Medium and Large | ⏳ | | |
-| **TC-23** (NFR05) | Sequence diagram | Documentation | — | 1. Compare `sequence-diagram.svg` with the code | It matches option 4 | ⏳ | | |
+| **TC-01** | Option 4 before loading | Functional | Application just started | 1. Option 4 | `Load the navigation graph first.` | 🟢 | 2026-12-11 |  |
+| **TC-02** | Stations and spots listed | Functional | Small loaded | 1. Option 4 | `Robot stations: STATION_L-4, …, STATION_L1.5` (8) and `Delivery spots: DELIVERY_L-4, …, DELIVERY_L1.5` (8) | 🟢 | 2026-12-11 |  |
+| **TC-03** (AC2, AC7) | Optimal route, 5 stores | Functional | Small loaded | 1. `STATION_L0` 2. `S0018, S0020, S0030, S0040, S0045` 3. `DELIVERY_L0` | `Optimal route (24 stores or fewer: exact method)`, `Store order: S0018 -> S0020 -> S0045 -> S0040 -> S0030`, `Total distance: 648.31 m`, a computation time, the spaces and the points crossed | 🟢 | 2026-12-11 |  |
+| **TC-04** (AC2, AC7) | Optimal route, 3 stores on another level | Functional | Small loaded | 1. `STATION_L-4` 2. `S0044, S0098, S0210` 3. `DELIVERY_L-3` | `Optimal route`, `Store order: S0098 -> S0044 -> S0210`, `Total distance: 654.44 m`, `Spaces crossed (162)`, `Points crossed (182)` | 🟢 | 2026-12-11 |  |
+| **TC-05** (AC2, AC4) | K stores: still exact | Functional / Performance | Small loaded | 1. `STATION_L0` 2. the 24 stores 3. `DELIVERY_L0` | `Optimal route`, `Total distance: 805.28 m`, computation time about 10 to 15 s (12.2 s on the author's machine), never more than 30 s | 🔴 | 2026-12-11 | B1 |
+| **TC-06** (AC2) | K + 2 stores: heuristic | Functional | Small loaded | 1. `STATION_L0` 2. the 26 stores 3. `DELIVERY_L0` | `Approximate route (more than 24 stores: heuristic)`, 26 stores in the order, `Total distance: 845.51 m`, time about 0.01 s | 🟢 | 2026-12-11 |  |
+| **TC-07** (A5) | Repeated store | Functional | Small loaded | 1. `STATION_L0` 2. `S0018 S0018 S0020` 3. `DELIVERY_L0` | `Store order: S0018 -> S0020` (S0018 once), `Total distance: 423.52 m` | 🟢 | 2026-12-11 |  |
+| **TC-08** (AC6) | Unknown store | Functional | Small loaded | 1. `STATION_L-4` 2. `S0044, S9999` 3. `DELIVERY_L-3` | `No route: The store S9999 is not in the reference graph (unknown, or in a part of the mall that cannot be reached).` | 🟢 | 2026-12-11 |  |
+| **TC-09** (AC6) | Store in a part removed by USEI11 | Functional | Small loaded | 1. `STATION_L0` 2. `S0257` 3. `DELIVERY_L0` | `No route: The store S0257 is not in the reference graph …` (its main entrance is in a removed part: option 1 shows `locations: 9 of 1015` removed) | 🟢 | 2026-12-11 |  |
+| **TC-10** | Not a store | Functional | Small loaded | 1. `STATION_L0` 2. `S0001` 3. `DELIVERY_L0` | `Error: S0001 is a corridor, not a store.` | 🟢 | 2026-12-11 |  |
+| **TC-11** | Wrong station or spot | Functional | Small loaded | 1. Station `NOPE` 2. Option 4 again with station `DELIVERY_L0` 3. Option 4 again with spot `STATION_L0` | `Error: Unknown robot station: NOPE`; `Error: Unknown robot station: DELIVERY_L0`; `Error: Unknown delivery spot: STATION_L0` | 🟢 | 2026-12-11 |  |
+| **TC-12** (A5) | No store | Functional | Small loaded | 1. `STATION_L0` 2. Enter (empty) 3. `DELIVERY_L0` | `Error: A sub-order has at least one store.` | 🟢 | 2026-12-11 |  |
+| **TC-13** (D10) | Feature flag off | Functional | Run with `-Dfeature.deliveryRoute=false` | 1. Option 4 | `This feature is not available yet.` | 🟢 | 2026-12-11 |  |
+| **TC-14** (AC1, AC5) | Route through the main entrances | Functional | TC-03 | 1. In `locations.csv` find the `vertex_id` of `MAIN_S0018`, `MAIN_S0020`, `MAIN_S0045`, `MAIN_S0040`, `MAIN_S0030` 2. Look for them in `Points crossed` | They appear in that order; the points start at the vertex of `STATION_L0` and end at the vertex of `DELIVERY_L0` | 🟢 | 2026-12-11 |  |
+| **TC-15** (AC3, AC4) | Study of K | Performance | — | 1. Run `DeliveryRouteStudy` (setup) on at least one dataset | 10 sets for each number of stores; all `yes` up to 24 stores (max about 12 s); 25 stores `no: out of memory`; `K = 24`; the same as `doc/USEI13/k-study.md` (times may differ by machine) | 🟡 | 2026-12-11 | B1 |
+| **TC-16** (AC1 to AC7) | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; the 30 USEI13 tests pass (12 + 12 + 6), none disabled | 🟢 | 2026-12-11 |  |
+| **TC-17** (AC2) | Held-Karp | Code Review | — | 1. Read `StoreOrderSolver.optimal` and its tests | Dynamic programming over the subsets (bits of an `int`), table of 2^m · m, order rebuilt from the table; compared with trying every order on 40 random sets in `StoreOrderSolverTest` | 🟢 | 2026-12-11 |  |
+| **TC-18** (AC2) | Heuristic | Code Review | — | 1. Read `StoreOrderSolver.heuristic` | Nearest neighbour, then 2-opt that never moves the station or the spot; result marked `optimal = false` | 🟢 | 2026-12-11 |  |
+| **TC-19** (AC5, AC6) | Route and no route | Code Review | — | 1. Read `DeliveryRoutePlanner.plan` | Distances of the stops from the matrix of USEI12; exact up to K, heuristic above; one Dijkstra per leg on the reference graph; `RouteResult.none` with the reason | 🟢 | 2026-12-11 |  |
+| **TC-20** | ESINF lesson classes | Code Review | — | 1. Read `DeliveryRoutePlanner` | The detailed graph is the `Graph`/`MapGraph` of the lessons (USEI11) | 🟢 | 2026-12-11 |  |
+| **TC-21** | No rules in the UI | Code Review | — | 1. Read `DeliveryRouteUI` and the option 4 part of `PlanningConsoleUI` | Only reads, calls `DeliveryRoutePlanner` and prints | 🟢 | 2026-12-11 |  |
+| **TC-22** (DoD) | Technical report and study | Documentation | — | 1. Read `readme.md` and `k-study.md` | Data structures and algorithms with their reasons, time complexity, assumptions and limitations; K study with Small, Medium and Large | 🟢 | 2026-12-11 |  |
+| **TC-23** (NFR05) | Sequence diagram | Documentation | — | 1. Compare `sequence-diagram.svg` with the code | It matches option 4 | 🟢 | 2026-12-11 |  |
 
 ### Execution Log
 
-* _To fill by the QA: outputs seen, test counts, time of TC-05 on the QA machine, K found in TC-15, anything different from the expected results._
+* The cases were run with a script that types the answers into the Planning application (`printf ... | mvn -q -pl app-three exec:java ...`); the outputs were kept with the QA.
+* **TC-01 to TC-04:** as expected. `Robot stations` and `Delivery spots`: 8 each. TC-03: `S0018 -> S0020 -> S0045 -> S0040 -> S0030`, `648.31 m`, 0.030 s. TC-04: `S0098 -> S0044 -> S0210`, `654.44 m`, `Spaces crossed (162)`, `Points crossed (182)`. Option 1 built the reduced graph in 5.3 s.
+* **TC-05 (default heap, 2964 MB):** after the delivery spot is typed, the whole Planning application stops: `Failed to execute goal ... exec-maven-plugin ... An exception occurred while executing the Java class. Java heap space`, exit code 1. The loaded graph is lost and the menu does not come back. Same result in a second run.
+* **TC-05 with `MAVEN_OPTS=-Xmx6g`:** `Optimal route`, `Total distance: 805.28 m` (as expected), `Computation time: 29.285 s` (the machine was using swap), back to the menu.
+* **TC-06:** `Approximate route`, 26 stores, `845.51 m`, 0.029 s. **TC-07:** `S0018 -> S0020`, `423.52 m`. **TC-08, TC-09:** the expected `No route: ...` messages. **TC-10, TC-11, TC-12:** the expected `Error: ...` messages. **TC-13:** `This feature is not available yet.`
+* **TC-14:** in the points of TC-03 the main entrances are at positions 76 (`MAIN_S0018`, vertex 5472), 90 (`MAIN_S0020`, 5464), 125 (`MAIN_S0045`, 5495), 141 (`MAIN_S0040`, 5534) and 165 (`MAIN_S0030`, 5581), in that order; the points start at 5847 (`STATION_L0`) and end at 5848 (`DELIVERY_L0`).
+* **TC-15 (Small, default heap):** all `yes` up to 23 stores (23 stores: average 14.2 s, max 19.8 s); 24 stores `no: out of memory`; **K (small) = 23** on this machine, not 24.
+* **TC-16:** `mvn -B clean verify` BUILD SUCCESS; `StoreOrderSolverTest` 12, `DeliveryRoutePlannerTest` 12, `PlanningDeliveryRouteOptionTest` 6, all passing (shared-library 877 tests, app-three 56, 0 failures).
+* **Code review:** `optimal` keeps one table of 2^m · m doubles indexed by the bits of an `int` and rebuilds the order from it; `heuristic` is nearest neighbour then 2-opt between positions 1 and n − 2 (station and spot never move), `optimal = false`; `plan` takes the distances from the matrix of USEI12, uses `optimal` when m ≤ min(K, 25) and `heuristic` above, one Dijkstra per leg on `navigation.referenceGraph()`, `RouteResult.none` with the reason; `DeliveryRouteUI` only reads, calls the planner and prints.
 
 ---
 
@@ -101,7 +109,7 @@ The expected values below were seen by the author with the Small dataset on 2026
 
 | Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| | | | | | | |
+| B1 | **The application stops with `Java heap space` for 24 stores (TC-05).** `K = 24` is fixed in `DeliveryRoutePlanner`, but the Held-Karp table for 24 stores needs about 3 GB (2^24 · 24 doubles). With the default heap of the JVM on a machine with less than about 13 GB of RAM (here 11 GB, heap 2964 MB), `StoreOrderSolver.optimal` throws `OutOfMemoryError`, which nobody catches: the whole Planning application ends and the loaded graph is lost. AC4 asks for a K that the system can always solve. Suggested fix: before Held-Karp, compare the size of the table (2^m · m · 8 bytes) with `Runtime.getRuntime().maxMemory()` and use the heuristic when it does not fit (or choose K from the memory at start-up); and/or document the `-Xmx` needed to run the Planning application. | High | High | Open | | |
 
 **Known limitations (from the readme):**
 * K = 24 is limited by the memory (4 GB heap), not by the 30 s: with 25 stores the table of Held-Karp needs 6.4 GB. On a machine with a smaller heap, K may be lower.
@@ -119,44 +127,45 @@ The expected values below were seen by the author with the Small dataset on 2026
 * **Automated Tests:** `StoreOrderSolverTest` (12), `DeliveryRoutePlannerTest` (12), `PlanningDeliveryRouteOptionTest` (6)
 * **Execution:** `mvn -B clean verify` (JDK 21)
 * **Author result:** all the tests above passing (2026-12-10; full build 1068 tests, 0 failures)
-* **QA result:** _to fill (see TC-16)_
+* **QA result:** all 30 USEI13 tests pass (TC-16); full build: BUILD SUCCESS, 0 failures
 
 ---
 
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:** __ of 23
-* **Passed:** __
-* **Failed:** __
-* **Blocked:** __
+* **Total Executed:** 23 of 23
+* **Passed:** 21
+* **Failed:** 1 (TC-05)
+* **Passed with remarks:** 1 (TC-15)
+* **Blocked:** 0
 
-**Verdict per acceptance criterion** (to fill)
+**Verdict per acceptance criterion**
 
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC1 - Store visited at its main entrance | | TC-14, TC-16 | |
-| AC2 - Best route up to K stores | | TC-03 to TC-06, TC-17, TC-18 | |
-| AC3 - K measured with different store sets | | TC-15 | |
-| AC4 - Value of K | | TC-05, TC-15 | |
-| AC5 - Full route on the detailed graph | | TC-14, TC-16, TC-19 | |
-| AC6 - No route | | TC-08, TC-09, TC-19 | |
-| AC7 - Route result | | TC-03, TC-04 | |
+| AC1 - Store visited at its main entrance | 🟢 Pass | TC-14, TC-16 | |
+| AC2 - Best route up to K stores | 🔴 Fail | TC-03 to TC-06, TC-17, TC-18 | B1: with 24 stores the application stops on a machine with the default heap |
+| AC3 - K measured with different store sets | 🟢 Pass | TC-15 | |
+| AC4 - Value of K | 🔴 Fail | TC-05, TC-15 | B1: K = 24 is fixed but holds only with a heap of about 4 GB; here K = 23 |
+| AC5 - Full route on the detailed graph | 🟢 Pass | TC-14, TC-16, TC-19 | |
+| AC6 - No route | 🟢 Pass | TC-08, TC-09, TC-19 | |
+| AC7 - Route result | 🟢 Pass | TC-03, TC-04 | |
 
 ### Code Review
 
 * [ ] Javadoc on classes and public methods
-* [ ] Graphs of the ESINF lesson classes (TC-20)
-* [ ] No business rules in the UI (TC-21)
-* [ ] Feature flag works (TC-13)
-* [ ] Technical report and study of K complete (TC-22)
-* [ ] Diagram in SVG matches the code (NFR05, TC-23)
-* [ ] No failing tests in `main` (TC-16)
+* [x] Graphs of the ESINF lesson classes (TC-20)
+* [x] No business rules in the UI (TC-21)
+* [x] Feature flag works (TC-13)
+* [x] Technical report and study of K complete (TC-22)
+* [x] Diagram in SVG matches the code (NFR05, TC-23)
+* [x] No failing tests in `main` (TC-16)
 
 ### Final QA Recommendation
 
-> _To fill by the QA._
+> **Fail.** Every case except TC-05 passes: the routes, the distances, the no-route and error messages, the feature flag and the 30 unit tests are as expected. TC-05 fails because, with K = 24 fixed, a sub-order of 24 stores stops the whole Planning application with `Java heap space` on a machine with the default heap (bug B1). With `-Xmx6g` the same case gives the expected optimal route. To pass: handle the memory (bug B1) and run TC-05 and TC-15 again.
 
 * [ ] **QA Sign-off Approved**
-* **Signed By:**
-* **Date:**
+* **Signed By:** Tiago Teixeira
+* **Date:** 2026-12-11
