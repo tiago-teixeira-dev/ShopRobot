@@ -43,6 +43,9 @@ public class PlanningConsoleUI {
     /** Feature flag of the delivery route of a sub-order (USEI13). */
     public static final String DELIVERY_ROUTE_FLAG = "feature.deliveryRoute";
 
+    /** Feature flag of the night cleaning route of a space (USEI16). */
+    public static final String NIGHT_CLEANING_FLAG = "feature.nightCleaning";
+
     static final String INVALID_OPTION = "Invalid option! Please try again.";
     static final String NOT_AVAILABLE = "This feature is not available yet.";
     static final String GOODBYE = "Goodbye!";
@@ -52,10 +55,13 @@ public class PlanningConsoleUI {
 
     static final String DEFAULT_CABLE_PLAN_FILE = "output/usei14-cable-plan.csv";
 
+    static final String DEFAULT_CLEANING_ROUTE_FILE = "output/usei16-cleaning-route.csv";
+
     private final BufferedReader in;
     private final PrintStream out;
     private final Path dataRoot;
     private final Path cablePlanFile;
+    private final Path cleaningRouteFile;
     private NavigationGraph navigationGraph;
     private ReducedNavigationGraph reducedGraph;
 
@@ -68,10 +74,16 @@ public class PlanningConsoleUI {
     }
 
     public PlanningConsoleUI(InputStream in, PrintStream out, Path dataRoot, Path cablePlanFile) {
+        this(in, out, dataRoot, cablePlanFile, Path.of(DEFAULT_CLEANING_ROUTE_FILE));
+    }
+
+    public PlanningConsoleUI(InputStream in, PrintStream out, Path dataRoot, Path cablePlanFile,
+                             Path cleaningRouteFile) {
         this.in = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
         this.out = out;
         this.dataRoot = dataRoot;
         this.cablePlanFile = cablePlanFile;
+        this.cleaningRouteFile = cleaningRouteFile;
     }
 
     /**
@@ -102,6 +114,7 @@ public class PlanningConsoleUI {
             out.println("2. Plan the cable infrastructure");
             out.println("3. Reduced graph and distance matrix");
             out.println("4. Delivery route of a sub-order");
+            out.println("6. Night cleaning route of a space");
             out.println("0. Exit");
             out.print("Option: ");
             String option = readLine();
@@ -114,6 +127,7 @@ public class PlanningConsoleUI {
                 case "2" -> planCables();
                 case "3" -> showReducedGraph();
                 case "4" -> planDeliveryRoute();
+                case "6" -> planNightCleaning();
                 default -> out.println(INVALID_OPTION);
             }
         }
@@ -202,6 +216,20 @@ public class PlanningConsoleUI {
             return;
         }
         new DeliveryRouteUI(in, out).run(navigationGraph, reducedGraph);
+    }
+
+    // ------------------------------------------------------------------ option 6
+
+    /**
+     * Plans the night cleaning route of a space (USEI16) on the loaded graph, unless its feature flag is off.
+     * Complexity: O((V + E) log V + k (Vs + Es) log Vs) (see {@code CleaningRoutePlanner}).
+     */
+    private void planNightCleaning() {
+        if ("false".equalsIgnoreCase(System.getProperty(NIGHT_CLEANING_FLAG, "true"))) {
+            out.println(NOT_AVAILABLE);
+            return;
+        }
+        new CleaningRouteUI(in, out, cleaningRouteFile).run(navigationGraph);
     }
 
     // ------------------------------------------------------------------ option 2
