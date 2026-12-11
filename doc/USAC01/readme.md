@@ -1,8 +1,9 @@
 # [USAC01] Populate the Event Table
 
-* **Priority:** not set on the board
-* **Story Points:** Size S (3 h: DEV 2.5 h + QA 0.5 h)
-* **Issue:** #404 (sub-issues #405 to #409; #409 is the QA)
+* **Priority:** P1
+* **Story Points:** Size S (estimate 3 h: DEV 2.5 h + QA 0.5 h)
+* **Spent:** 1.4 h (#405 0.2 h, #406 0.5 h, #407 0.5 h, #408 0.2 h)
+* **Issue:** #404 (sub-issues #405 to #409; #409 is the QA, by Carlos Pires)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
 * **Status:** In progress (DEV done and linked to the menu; waiting for QA #409)
 
@@ -196,7 +197,7 @@ make app
 
 ## 🧪 QA & Test Documentation
 
-See [qa-readme.md](./qa-readme.md) (#409, to be done by another team member).
+See [qa-readme.md](./qa-readme.md) (#409, Carlos Pires).
 
 ---
 

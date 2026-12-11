@@ -1,0 +1,47 @@
+@startuml
+title USAC06 - Import export-route.csv (console option of the robot control application)
+
+actor "Maintenance Operator" as op
+participant "import_routes_from_console\n(routes.c)" as con
+participant "load_routes\n(routes.c)" as load
+participant "csv_split /\ncsv_strip_eol" as csv
+participant "trim_string\n(asm)" as trim
+participant "build_steps\n(routes.c)" as steps
+collections "SubOrder[]\n(USAC05)" as orders
+collections "Robot[]\n(USAC04)" as robots
+
+op -> con : path (Enter = export-route.csv)
+con -> trim : trim_string(path)
+con -> load : load_routes(path, orders, robots, ...)
+alt no orders or no robots loaded
+  load --> con : 0, "load the orders/robots first"
+end
+loop every line after the header
+  load -> csv : csv_strip_eol, csv_split(line, ';')
+  load -> trim : trim_string(each of the 9 fields)
+  load -> load : check the values (AC2)
+  load -> orders : sub-order of the line loaded? (AC3)
+  load -> robots : robot of the sub-order loaded? (first stop, AC3)
+  load -> load : stop_order 1, 2, 3 ... ; route not repeated
+  load -> load : realloc of the stops when full
+end
+load -> load : calloc of the routes (one per sub-order)
+loop every route
+  load -> steps : build_steps(route, its stops, sub-order)
+  steps -> steps : delivery only at the end (AC4)
+  steps -> steps : malloc of the steps
+  loop every stop (an elevator is two lines)
+    steps -> steps : Move from the last place\n(minutes = expected_time - time it left)
+    steps -> steps : Shop 10 / Elevator 5 / Delivery 10 min (AC5)
+  end
+end
+load -> load : free(stops)
+alt any error
+  load --> con : 0 + "line N: reason" (everything freed)
+  con -> op : "The file was rejected: ..." (routes loaded before are kept)
+else file accepted
+  load --> con : 1, routes
+  con -> con : free_routes(old routes)
+  con -> op : "Routes loaded: N" + steps of each route
+end
+@enduml
