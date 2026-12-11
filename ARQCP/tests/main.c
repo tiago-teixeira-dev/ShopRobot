@@ -305,7 +305,7 @@ void test_menu_end_of_input_leaves_the_menu(void);
 void test_menu_app_state_starts_empty_and_is_freed(void);
 void test_menu_null_arguments(void);
 
-// test_events.c (USAC01), run when FEATURE_EVENT_TABLE is 1
+// test_events.c (USAC01)
 #if FEATURE_EVENT_TABLE
 void test_events_load_puts_every_event_at_its_index(void);
 void test_events_load_twice_keeps_one_copy(void);
@@ -317,6 +317,7 @@ void test_events_invalid_names_are_refused(void);
 void test_events_free_empties_the_table(void);
 void test_events_print_lists_every_event(void);
 void test_events_print_empty_table_or_null_output(void);
+void test_events_console_loads_and_lists_the_table(void);
 #endif
 
 int main(void)
@@ -632,6 +633,7 @@ int main(void)
     RUN_TEST(test_events_free_empties_the_table);
     RUN_TEST(test_events_print_lists_every_event);
     RUN_TEST(test_events_print_empty_table_or_null_output);
+    RUN_TEST(test_events_console_loads_and_lists_the_table);
 #endif
 
     return UNITY_END();

@@ -26,9 +26,10 @@ int add_event(const char *name)
         return 0;
     }
     strcpy(copy, name);
+    trim_string(copy);              /* Sprint 2: no spaces at the ends nor twice between words */
 
     /* insert_event saves the pointer in event_table[event_count] and moves event_count on;
-     * it returns 0 when the table is full. An empty name is not an event. */
+     * it returns 0 when the table is full. An empty name (or only spaces) is not an event. */
     if (copy[0] == '\0' || !insert_event(event_table, TABLE_SIZE, &event_count, copy)) {
         free(copy);
         return 0;
@@ -54,5 +55,36 @@ int load_event_table(void)
             return 0;
         }
     }
+    return 1;
+}
+
+int print_event_table(FILE *out)
+{
+    int lines = 0;
+
+    if (out == NULL) {
+        return 0;
+    }
+    for (int i = 0; i < event_count; i++) {
+        char *name = get_event(event_table, TABLE_SIZE, i);   /* Sprint 2: read an entry */
+        if (name != NULL) {
+            fprintf(out, "%d - %s\n", i, name);
+            lines++;
+        }
+    }
+    return lines;
+}
+
+int show_event_table_from_console(FILE *out)
+{
+    if (out == NULL) {
+        return 0;
+    }
+    if (event_count == 0 && !load_event_table()) {
+        fprintf(out, "The event table could not be prepared.\n");
+        return 0;
+    }
+    fprintf(out, "Event table (%d of %d):\n", event_count, TABLE_SIZE);
+    print_event_table(out);
     return 1;
 }

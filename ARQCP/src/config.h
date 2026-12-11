@@ -8,7 +8,7 @@
 #define FEATURE_TRIP_SIMULATION 1
 /* USAC09 - Replay a completed delivery trip with the robot's lights - Tiago Teixeira */
 #define FEATURE_TRIP_REPLAY 1
-/* USAC01 - Populate the Event Table - Gonçalo Leite (0 until the code of #406 and #407 is done) */
-#define FEATURE_EVENT_TABLE 0
+/* USAC01 - Populate the Event Table - Gonçalo Leite */
+#define FEATURE_EVENT_TABLE 1
 
 #endif
