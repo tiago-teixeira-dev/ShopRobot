@@ -341,16 +341,96 @@ static int read_stops(FILE *f, const SubOrder *orders, int order_count, const Ro
     return 1;
 }
 
-/* #435: builds the steps of a route from its stops. For now the route has no steps. */
+/* ---------- steps of a route (AC4, AC5) ---------- */
+
+/* Adds a step at the end of the route (the array already has room for it) */
+static void add_step(Route *route, RouteStepType type, const char *from, const char *to,
+                     double level, int minutes)
+{
+    RouteStep *s = &route->steps[route->n_steps++];
+    s->type = type;
+    strcpy(s->from, from);
+    strcpy(s->to, to);
+    s->level = level;
+    s->minutes = minutes;
+}
+
+/* Checks the time the robot arrives at a stop: never before it can get there (`earliest`) */
+static int check_arrival(const Stop *stop, long earliest, char *error, int error_size)
+{
+    if (stop->minute < earliest) {
+        set_error(error, error_size, "line %d: expected_time is before the robot can arrive (%02ld:%02ld)",
+                  stop->line_no, (earliest % (24 * 60)) / 60, earliest % 60);
+        return 0;
+    }
+    return 1;
+}
+
+/* Builds the steps of a route from its stops (AC5): it starts at the station of the robot at the
+ * start time of the sub-order, and every stop is a move to the place followed by the stop there:
+ * shop 10 min, elevator 5 min (two lines: enter and leave), delivery spot 10 min (the last stop, AC4).
+ * A move takes the minutes from leaving the last place to the expected time of the next stop. */
 static int build_steps(Route *route, const Stop *stops, int n_stops, const SubOrder *sub,
                        char *error, int error_size)
 {
-    (void) route;
-    (void) stops;
-    (void) n_stops;
-    (void) sub;
-    (void) error;
-    (void) error_size;
+    const Stop *last = &stops[n_stops - 1];
+    long leave;                                             /* time the robot leaves `here` */
+    const char *here = route->station_id;
+
+    for (int i = 0; i < n_stops - 1; i++) {                 /* AC4: the delivery only at the end */
+        if (stops[i].type == ROUTE_STEP_DELIVERY) {
+            set_error(error, error_size, "line %d: the delivery spot must be the last stop of the route",
+                      stops[i + 1].line_no);
+            return 0;
+        }
+    }
+    if (last->type != ROUTE_STEP_DELIVERY) {
+        set_error(error, error_size, "line %d: the route of sub-order %d of order %s does not end at the delivery spot",
+                  last->line_no, route->sub_order_id, route->order_id);
+        return 0;
+    }
+    if (!time_to_minutes(sub->start_time, &leave)) {         /* checked by USAC05; checked again */
+        set_error(error, error_size, "start time of sub-order %d of order %s is not valid",
+                  route->sub_order_id, route->order_id);
+        return 0;
+    }
+
+    route->steps = malloc((size_t) n_stops * 2 * sizeof(RouteStep));   /* at most 2 steps per stop */
+    if (route->steps == NULL) {
+        set_error(error, error_size, "not enough memory");
+        return 0;
+    }
+
+    int i = 0;
+    while (i < n_stops) {
+        const Stop *stop = &stops[i];
+        if (!check_arrival(stop, leave, error, error_size)) {
+            return 0;
+        }
+        add_step(route, ROUTE_STEP_MOVE, here, stop->name, stop->level, (int) (stop->minute - leave));
+
+        if (stop->type == ROUTE_STEP_ELEVATOR) {
+            const Stop *next_level = i + 1 < n_stops ? &stops[i + 1] : NULL;     /* the line on the new level */
+            if (next_level == NULL || next_level->type != ROUTE_STEP_ELEVATOR
+                || strcmp(next_level->name, stop->name) != 0 || next_level->level == stop->level) {
+                set_error(error, error_size, "line %d: an elevator line must be followed by the line of "
+                          "the same elevator on the new level", stop->line_no + 1);
+                return 0;
+            }
+            if (!check_arrival(next_level, stop->minute + ELEVATOR_MINUTES, error, error_size)) {
+                return 0;
+            }
+            add_step(route, ROUTE_STEP_ELEVATOR, stop->name, stop->name, next_level->level, ELEVATOR_MINUTES);
+            leave = next_level->minute;
+            i += 2;
+        } else {
+            int minutes = stop->type == ROUTE_STEP_SHOP ? SHOP_MINUTES : DELIVERY_MINUTES;
+            add_step(route, stop->type, stop->name, stop->name, stop->level, minutes);
+            leave = stop->minute + minutes;
+            i++;
+        }
+        here = stop->name;
+    }
     return 1;
 }
 
