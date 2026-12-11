@@ -304,6 +304,8 @@ void test_menu_option_not_linked_yet_comes_back_to_the_menu(void);
 void test_menu_end_of_input_leaves_the_menu(void);
 void test_menu_app_state_starts_empty_and_is_freed(void);
 void test_menu_null_arguments(void);
+void test_menu_option_2_without_stations_asks_for_them_first(void);  // USAC04
+void test_menu_option_2_loads_the_robots(void);                       // USAC04
 #if FEATURE_EVENT_TABLE
 void test_menu_option_9_lists_the_events(void);
 #endif
@@ -662,6 +664,8 @@ int main(void)
     RUN_TEST(test_menu_end_of_input_leaves_the_menu);
     RUN_TEST(test_menu_app_state_starts_empty_and_is_freed);
     RUN_TEST(test_menu_null_arguments);
+    RUN_TEST(test_menu_option_2_without_stations_asks_for_them_first);   // USAC04
+    RUN_TEST(test_menu_option_2_loads_the_robots);                       // USAC04
 #if FEATURE_EVENT_TABLE
     RUN_TEST(test_menu_option_9_lists_the_events);   // USAC01
 #endif

@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "asm.h"
 #include "unity.h"
@@ -166,6 +167,66 @@ void test_menu_null_arguments(void)
     TEST_ASSERT_EQUAL_INT(-1, read_menu_option(NULL, NULL, MENU_LAST_OPTION));
     TEST_ASSERT_EQUAL_INT(-1, run_menu(NULL, NULL, NULL));
 }
+/* USAC04 - option 2 without stations asks to load them first and keeps no robots */
+void test_menu_option_2_without_stations_asks_for_them_first(void)
+{
+    char text[2048];
+    AppState state;
+    FILE *in = typed("2\n0\n");
+    FILE *out = tmpfile();
+    TEST_ASSERT_NOT_NULL(out);
+    app_state_init(&state);
+
+    TEST_ASSERT_EQUAL_INT(0, run_menu(in, out, &state));
+
+    read_all(out, text, sizeof(text));
+    TEST_ASSERT_NOT_NULL(strstr(text, "Load the robot stations first (option 1)."));
+    TEST_ASSERT_NULL(state.robots);
+    TEST_ASSERT_EQUAL_INT(0, state.robot_count);
+    app_state_free(&state);
+    fclose(in);
+    fclose(out);
+}
+
+/* USAC04 - option 2 imports the robots into the state, with the stations already loaded */
+void test_menu_option_2_loads_the_robots(void)
+{
+    char text[4096];
+    AppState state;
+    const char *file = "test_menu_robots_tmp.csv";
+    FILE *f = fopen(file, "wb");
+    TEST_ASSERT_NOT_NULL(f);
+    fputs("robot_id;battery;status;station_id;level;longitude;latitude;max_weight_kg;max_volume_l;cooling\n"
+          "R0002;87.00;READY;S001;0;-8.65600000;41.18000000;25.00;80.00;0\n"
+          "R0005;64.50;READY;S002;1;-8.65300000;41.18200000;25.00;80.00;1\n", f);
+    fclose(f);
+
+    app_state_init(&state);
+    state.stations = calloc(2, sizeof(Station));          /* as option 1 would leave them */
+    TEST_ASSERT_NOT_NULL(state.stations);
+    strcpy(state.stations[0].id, "S001");
+    state.stations[0].max_capacity = 10;
+    strcpy(state.stations[1].id, "S002");
+    state.stations[1].max_capacity = 8;
+    state.station_count = 2;
+
+    FILE *in = typed("2\ntest_menu_robots_tmp.csv\n0\n");
+    FILE *out = tmpfile();
+    TEST_ASSERT_NOT_NULL(out);
+
+    TEST_ASSERT_EQUAL_INT(0, run_menu(in, out, &state));
+
+    read_all(out, text, sizeof(text));
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(text, "2 robots"), text);
+    TEST_ASSERT_EQUAL_INT(2, state.robot_count);
+    TEST_ASSERT_EQUAL_STRING("R0005", state.robots[1].id);
+    app_state_free(&state);                               /* frees the robots and the stations */
+    TEST_ASSERT_NULL(state.robots);
+    remove(file);
+    fclose(in);
+    fclose(out);
+}
+
 #if FEATURE_EVENT_TABLE
 /* USAC01 - option 9 loads and lists the event table; app_state_free empties it */
 void test_menu_option_9_lists_the_events(void)

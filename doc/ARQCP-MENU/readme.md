@@ -71,7 +71,7 @@ make run        # the unit tests
 | Option | Story | Console function to call |
 | :---: | :--- | :--- |
 | 1 | USAC03 | `import_stations_from_console(in, out, &state->stations, &state->station_count)` |
-| 2 | USAC04 | `import_robots_from_console(in, out, state->stations, state->station_count, &state->robots, &state->robot_count)` |
+| 2 | USAC04 | `import_robots_from_console(in, out, state->stations, state->station_count, &state->robots, &state->robot_count)` (linked; without stations: "Load the robot stations first (option 1).") |
 | 3 | USAC05 | to be created by the story |
 | 4 | USAC06 | to be created by the story |
 | 5 | USAC07 | to be created by the story |

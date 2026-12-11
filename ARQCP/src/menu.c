@@ -93,6 +93,14 @@ int run_menu(FILE *in, FILE *out, AppState *state)
             }
             replay_trip_from_console(in, out, event_table, event_count);
             break;
+        case 2:                              /* USAC04 - Carlos Pires */
+            if (state->station_count == 0) {                       /* robots need their stations */
+                fprintf(out, "Load the robot stations first (option 1).\n");
+                break;
+            }
+            import_robots_from_console(in, out, state->stations, state->station_count,
+                                       &state->robots, &state->robot_count);
+            break;
         case 9:                              /* USAC01 - Gonçalo Leite */
 #if FEATURE_EVENT_TABLE
             show_event_table_from_console(out);
@@ -101,7 +109,6 @@ int run_menu(FILE *in, FILE *out, AppState *state)
 #endif
             break;
         case 1:                              /* USAC03 */
-        case 2:                              /* USAC04 */
         case 3:                              /* USAC05 */
         case 4:                              /* USAC06 */
         case 5:                              /* USAC07 */

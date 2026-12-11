@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Issue:** #421 (sub-issues #422 to #426; #426 is the QA)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done: #422 to #425; 31 tests pass on the PC and `count_robots_in_station` was run on RV32 with QEMU; `make run` in the class VM: 290 tests, 0 failures; waiting for QA #426 and for the robot control application menu)
+* **Status:** In progress (DEV done: #422 to #425; 31 tests pass on the PC and `count_robots_in_station` was run on RV32 with QEMU; `make run` in the class VM: 290 tests, 0 failures; linked to option 2 of the robot control application menu; waiting for QA #426)
 
 ---
 
@@ -294,7 +294,7 @@ See `qa-readme.md` (#426, to be done by another team member).
 ## 🧩 Related Modules & Classes
 
 * New: `src/robots.h`, `src/robots.c`, `src/count_robots_in_station.s`, `tests/test_robots.c`, `tests/test_count_robots_in_station.c`, `doc/USAC04/sequence-diagram.puml` and `.svg`
-* Changed: `tests/main.c` (31 `RUN_TEST`)
+* Changed: `tests/main.c` (31 `RUN_TEST`, plus 2 of the menu), `src/menu.c` (option 2), `tests/test_menu.c` (`test_menu_option_2_without_stations_asks_for_them_first`, `test_menu_option_2_loads_the_robots`)
 * Used from USAC03: `Station`, `load_stations`, `csv_split`, `csv_strip_eol`
 * Sprint 2 assembly used: `trim_string.s`
 * Used by: USAC05 (robot registered), robot control application menu (`import_robots_from_console`)
@@ -316,7 +316,7 @@ See `qa-readme.md` (#426, to be done by another team member).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
 * [x] **Sprint 2 assembly functions used** (`trim_string`) and one assembly function with a struct (`count_robots_in_station`).
 * [x] **Console input refuses wrong input** (§5.2.3).
-* [ ] **Available from the robot control application menu** (`import_robots_from_console`, when the application exists).
+* [x] **Available from the robot control application menu**: option 2 calls `import_robots_from_console` with the stations and the robots of `AppState`; without stations it says "Load the robot stations first (option 1)." Option 1 (USAC03) still has to be linked to load the stations from the menu.
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
 * [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
