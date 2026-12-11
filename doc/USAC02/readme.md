@@ -4,7 +4,7 @@
 * **Story Points:** Size S (4.5 h: DEV 4 h + QA 0.5 h)
 * **Issue:** #410 (sub-issues #411 to #415; #415 is the QA)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done; waiting for QA #415 and for the robot control application menu)
+* **Status:** Done (DEV #411 to #414; QA #415 passed by Gonçalo Leite on 10/12/2026, see [qa-readme.md](./qa-readme.md)); only the menu option is still open, because the step event tables are used when option 5 (USAC07) is linked
 
 ---
 
@@ -230,13 +230,13 @@ See [qa-readme.md](./qa-readme.md) (#415, to be done by another team member).
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #415).
+* [x] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #415): passed (all four ACs), by Gonçalo Leite.
 * [x] **C unit tests written first** and passing (`make run`), no failing tests in `main`.
 * [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
 * [x] **Sprint 2 assembly functions used** (`insert_step_event`, `get_step_event`, `get_event`).
-* [ ] **Available from the robot control application menu** (`show_step_event_tables`, when the application exists).
-* [ ] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
+* [ ] **Available from the robot control application menu** (`show_step_event_tables`, when the application exists): the menu exists, but the step event tables are only used when option 5 (USAC07) is linked.
+* [x] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
 * [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
 * [x] **Generative AI use declared** (§3.6).
