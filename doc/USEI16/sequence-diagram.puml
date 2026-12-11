@@ -1,0 +1,68 @@
+@startuml
+title USEI16 - Night cleaning route of one space (Planning option 6)
+autonumber
+
+actor "Maintenance Operator" as O
+participant "PlanningConsoleUI" as P
+participant "CleaningRouteUI" as UI
+participant "NavigationGraph\n(USEI11)" as N
+participant "CleaningRoutePlanner" as C
+participant "ShortestPaths" as D
+participant "SpaceMesh" as M
+participant "Eulerizer" as Z
+participant "EulerCircuit" as H
+participant "CleaningRouteCsvWriter" as W
+
+O -> P : option 6
+activate P
+alt feature.nightCleaning = false
+  P --> O : "This feature is not available yet."
+else
+  P -> UI : run(navigationGraph)
+  activate UI
+  alt no graph loaded
+    UI --> O : "Load the navigation graph first."
+  else
+    UI -> N : spaces(), internalMapOf(space) for each space
+    UI --> O : numbered spaces with segments
+    O -> UI : space number (AC1)
+    UI -> N : robotStations()
+    UI --> O : numbered robot stations
+    O -> UI : station number (AC1)
+    UI -> C : plan(nav, spaceId, stationId)
+    activate C
+    C -> N : space(id), robotStations()
+    C -> N : internalMapOf(spaceId)
+    C -> M ** : of(map)
+    C -> M : edges()
+    C -> N : entrancesOf(spaceId)
+    note right of C : unknown space or station, no segments,\nno entrance → NoCleaningRouteException (D7)
+    C -> D : from(referenceGraph, station vertex)
+    D --> C : distances and paths (Dijkstra, D1)
+    C -> C : nearest entrance (ties: vertex id, location id)\nway out, way back = way out reversed (AC2)
+    C -> M : isConnected()
+    note right of C : not connected → NoCleaningRouteException (AC4)
+    C -> Z : eulerize(mesh)
+    activate Z
+    Z -> M : edges(), oddVertices()
+    loop for each odd vertex
+      Z -> D : from(mesh graph, odd vertex)
+    end
+    Z -> Z : pairs sorted by distance, closest first;\ncopy the path of each pair as repeated (D5)
+    Z --> C : edge uses (multigraph, D4)
+    deactivate Z
+    C -> H : from(uses, entrance vertex)
+    H --> C : closed tour, each use once (Hierholzer, D6, AC3)
+    C --> UI : CleaningRoute
+    deactivate C
+    UI --> O : entrance and lengths: out, cleaning, repeated, back, total
+    UI -> W : write(route, output/usei16-cleaning-route.csv)
+    W --> UI : file written (D9)
+    UI --> O : "Show the whole route? (y/n)"
+    O -> UI : y
+    UI --> O : steps in three blocks: to the entrance, cleaning, back (AC5)
+  end
+  deactivate UI
+end
+deactivate P
+@enduml

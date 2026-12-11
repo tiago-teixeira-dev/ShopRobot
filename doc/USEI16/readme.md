@@ -4,7 +4,7 @@
 - **Story Points:** L (9.5 h: DEV 8 h + QA 1.5 h)
 - **Sub-issues:** #396 to #403 (#403 is the QA, by Gonçalo Leite)
 - **Module / Component:** `ESINF` / `shared-library` (graph module), `app-three` (Planning application)
-- **Status:** To do
+- **Status:** Done (DEV #396 to #402); QA #403 to run
 
 ---
 
@@ -24,8 +24,8 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 
 - [x] **Clear User Story:** *As a / I want / So that* format, persona Maintenance Operator.
 - [x] **Acceptance Criteria Defined:** AC1 to AC5, copied from the issue.
-- [ ] **Dependencies Identified:** USEI11 (reference graph, João Teixeira): vertices, edges with length and space ids, the vertices of each space, the entrances and the robot stations (`locations.csv`).
-- [ ] **ESINF lesson graph classes (with the shortest path algorithm) and the Small, Medium and Large datasets in the repository** (planning risk).
+- [x] **Dependencies Identified:** USEI11 (reference graph, João Teixeira): vertices, edges with length and space ids, the vertices of each space, the entrances and the robot stations (`locations.csv`).
+- [x] **ESINF lesson graph classes and the Small, Medium and Large datasets in the repository** (the shortest path of the lessons is not implemented, so the story has its own Dijkstra, D1).
 - [x] **Inputs/Outputs Mapped:** see the sections below.
 - [x] **Estimation Complete:** Size L, sub-issues #396 to #403 (9.5 h).
 - [x] **Planning application option number agreed with USEI11:** option 6 (D10).
@@ -41,7 +41,7 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 - If no cleaning route exists, say so (AC4).
 - Output: ordered list of edges and their spaces (AC5).
 
-### Assumptions (to be confirmed)
+### Assumptions
 
 | ID | Assumption | Reason |
 | :--- | :--- | :--- |
@@ -55,11 +55,11 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - Space and station:** Given I am a Maintenance Operator, When I plan a cleaning route, Then I choose the space to clean and the robot station where the robot starts.
-- [ ] **AC2 - Nearest entrance, same way out and back:** Given I am a Maintenance Operator, a space and a station, When the route is planned, Then the robot goes to the entrance with the shortest path from the station and comes back by that same path.
-- [ ] **AC3 - Every path of the space:** Given I am a Maintenance Operator, When the route inside the space is planned, Then the system checks whether the map of the space allows a closed tour with each path once, adds repeated paths if it does not, and builds a closed tour that starts and ends at the chosen entrance.
-- [ ] **AC4 - No route:** Given I am a Maintenance Operator and a space or station for which no cleaning route exists, When the route is planned, Then I am told so.
-- [ ] **AC5 - Route shown:** Given I am a Maintenance Operator, When the route is ready, Then I see the ordered list of paths and their spaces that the robot follows.
+- [x] **AC1 - Space and station:** Given I am a Maintenance Operator, When I plan a cleaning route, Then I choose the space to clean and the robot station where the robot starts.
+- [x] **AC2 - Nearest entrance, same way out and back:** Given I am a Maintenance Operator, a space and a station, When the route is planned, Then the robot goes to the entrance with the shortest path from the station and comes back by that same path.
+- [x] **AC3 - Every path of the space:** Given I am a Maintenance Operator, When the route inside the space is planned, Then the system checks whether the map of the space allows a closed tour with each path once, adds repeated paths if it does not, and builds a closed tour that starts and ends at the chosen entrance.
+- [x] **AC4 - No route:** Given I am a Maintenance Operator and a space or station for which no cleaning route exists, When the route is planned, Then I am told so.
+- [x] **AC5 - Route shown:** Given I am a Maintenance Operator, When the route is ready, Then I see the ordered list of paths and their spaces that the robot follows.
 
 ---
 
@@ -99,47 +99,33 @@ The Maintenance Operator chooses a space and the robot station where the cleanin
 | `PlanningConsoleUI` (USEI11) | `app-three` | Option 6 behind `feature.nightCleaning` (D10). |
 | `CleaningRouteBenchmark` | `shared-library`, `src/test` | Empirical study with the three datasets (#401). |
 
-### Skeletons
+### Main signatures
 
 ```java
-public final class CleaningRoutePlanner {
+// com.example.navigation.cleaning
+public static CleaningRoute CleaningRoutePlanner.plan(NavigationGraph nav, String spaceId, String stationId)
+        // NoCleaningRouteException with one of the messages of D7
+public static EntranceAccess CleaningRoutePlanner.nearestEntrance(NavigationGraph nav, NavLocation station,
+                                                                  List<NavLocation> entrances)
+public static SpaceMesh SpaceMesh.of(Graph<NavVertex, NavEdge> map)   // edges(), oddVertices(), isConnected(), isEulerian()
+public static List<EdgeUse> Eulerizer.eulerize(SpaceMesh mesh)
+public static List<RouteStep> EulerCircuit.from(List<EdgeUse> uses, int startVertexId)
+public static void CleaningRouteCsvWriter.write(CleaningRoute route, Path file) throws IOException
 
-    /** AC2 to AC5: cleaning route of one space from one station. */
-    public static CleaningRoute plan(NavigationGraph nav, String spaceId, String stationId) {
-        // TODO D7: unknown space / station → NoCleaningRouteException
-        // 1. Dijkstra from the station → nearest entrance of the space (D1)
-        // 2. mesh = SpaceMesh.of(nav.internalMapOf(spaceId)); no edges → exception
-        // 3. !mesh.isConnected() → exception (A4)
-        // 4. multigraph = Eulerizer.eulerize(mesh)            (D5; nothing added if already Eulerian)
-        // 5. tour = EulerCircuit.from(multigraph, entrance)    (D6)
-        // 6. route = way out + tour + way out reversed (AC2)
-        return null;
-    }
-}
+public record EdgeUse(NavEdge edge, boolean repeated)
+public record RouteStep(int fromVertex, int toVertex, NavEdge edge, boolean repeated) { double lengthM() }
+public record EntranceAccess(NavLocation entrance, List<RouteStep> wayOut, List<RouteStep> wayBack) { double lengthM() }
+public record CleaningRoute(NavLocation station, NavLocation entrance, List<RouteStep> wayOut,
+                            List<RouteStep> tour, List<RouteStep> wayBack)
+        // wayOutLengthM(), tourLengthM(), repeatedLengthM(), repeatedSteps(), wayBackLengthM(), totalLengthM()
 ```
-
-```java
-public final class EulerCircuit {
-
-    /** D6: Hierholzer, iterative; every edge use exactly once, starting and ending at start. */
-    public static List<RouteStep> from(MultiGraph mesh, NavVertex start) {
-        // TODO: stack = [start]; while stack not empty:
-        //   v = top; if v has an unused edge e = (v, w): mark e used, push w
-        //   else: pop v and add it to the circuit
-        // circuit is built backwards → reverse; convert the vertices to steps (edges)
-        return null;
-    }
-}
-```
-
-`NavigationGraph`, `NavVertex` and `NavEdge` are the types of the USEI11 graph (names to confirm with USEI11).
 
 ---
 
 ## 🔗 Found Out Dependencies
 
 ### Upstream Dependencies (Required before starting)
-- **USEI11:** reference graph; edge `space_id` / `other_space_id`; entrances and robot stations; Planning application menu.
+- **USEI11 (done):** reference graph, `internalMapOf(space)`, entrances and robot stations; Planning application menu.
 - **ESINF lessons:** `Graph`, `MapGraph`, `Edge` classes; Dijkstra written for this story (D1).
 - **Datasets:** Small, Medium and Large CSV files in the repository.
 
@@ -203,6 +189,8 @@ On the Small dataset, 330 of the 334 spaces have a route from the first station;
 - **Greedy pairing (A5, D5):** the repeated length is small but not always the minimum (the optimum is the Chinese Postman problem).
 - **Cleaning inside the space only (A4):** a space whose map has separate parts cannot be cleaned in one tour.
 - **Battery and time** of the cleaning robot are not considered.
+- **Spaces with many odd vertices:** the Eulerization runs one Dijkstra per odd vertex inside the space, so it is the slowest step (up to about 3 s for one space of the Large dataset, see the empirical study). Stopping each Dijkstra when every other odd vertex is reached would make it faster.
+- **Parallel segments:** the lesson `MapGraph` keeps one segment per pair of vertices, so if the data had two segments between the same two vertices of a space only one would be cleaned (USEI11 already merges repeated records).
 
 ---
 
@@ -254,12 +242,13 @@ V, E = vertices and edges of the reference graph; Vs, Es = vertices and edges of
 | Operation | Time | Space | Notes |
 | :--- | :---: | :---: | :--- |
 | Dijkstra from the station (D1) | O((V + E) log V) | O(V) | `PriorityQueue`; distances to every entrance at once |
-| Build the mesh (D2) | O(E) | O(Vs + Es) | one pass on the edges |
-| Degrees, odd vertices, BFS (D3) | O(Vs + Es) | O(Vs) | `HashMap` of degrees, `ArrayDeque` for the BFS |
+| Build the mesh (D2) | O(Vs + Es) | O(Vs + Es) | `internalMapOf`: the segments of the space are kept by USEI11 in a map by space |
+| Degrees, odd vertices, BFS (D3) | O(Vs log Vs + Es) | O(Vs) | `outDegree` of the lesson graph, odd vertices sorted by id, `ArrayDeque` for the BFS |
 | Distances between odd vertices (D5) | O(k · (Vs + Es) log Vs) | O(k²) | one Dijkstra per odd vertex inside the mesh |
 | Greedy pairing (D5) | O(k² log k) | O(k²) | all pairs sorted by distance |
 | Repeated edges (D5) | O(k · Vs) | O(Es) | at most one path of ≤ Vs edges per pair |
-| Hierholzer (D6) | O(Vs + Es′) | O(Es′) | Es′ = edges after Eulerization (≤ Es + k·Vs/2) |
+| Hierholzer (D6) | O(Vs + Es′) | O(Es′) | Es′ = edges after Eulerization (≤ Es + k·Vs/2); `HashMap` of use indexes per vertex, `ArrayDeque` stack |
+| List the spaces in the UI (AC1) | O(S · (Vs + Es)) | O(Vs + Es) | one `internalMapOf` per space, S = spaces |
 | **Total** | **O((V + E) log V + k · (Vs + Es) log Vs)** | O(V + E) | the Dijkstras dominate |
 
 - **Dijkstra:** the shortest path with non-negative lengths; the priority queue keeps the next closest vertex in O(log V).
@@ -269,15 +258,35 @@ V, E = vertices and edges of the reference graph; Vs, Es = vertices and edges of
 
 ### Empirical study (§7.2.3.1)
 
-Measured with `CleaningRouteBenchmark`: warm-up runs, then the mean of 10 runs (`System.nanoTime`); memory = used heap (`totalMemory − freeMemory`) after `System.gc()`. For each dataset: the space with the most internal edges and a fixed station.
+Measured with `CleaningRouteBenchmark` (`shared-library`, `src/test`; not a JUnit test). Each dataset is loaded once; then only the planning is timed. For each dataset: the **space with the most segments**, from the first robot station (`STATION_L-4`): 3 warm-up runs, then the **mean of 10 runs** (`System.nanoTime`), split into the way to the entrance (`nearestEntrance`) and the rest (mesh, Eulerization, Hierholzer). Memory allocated = bytes allocated by one plan while it runs (`ThreadMXBean`), released when the route is ready. Then **every space** with segments, once.
 
-| Dataset | V | E | Vs | Es | k (odd) | Time (ms) | Memory (MB) |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Small (10 m) | | | | | | | |
-| Medium (5 m) | | | | | | | |
-| Large (2 m) | | | | | | | |
+```
+java -cp shared-library/target/classes;shared-library/target/test-classes com.example.navigation.cleaning.CleaningRouteBenchmark data/esinf 10
+```
 
-Conclusion: to be written after the measurements (#401).
+Machine: JDK 21.0.13, 2 processors, max heap 1.5 GB (Linux).
+
+**Largest space of each dataset**
+
+| Dataset | V | E | Space | Vs | Es | k (odd) | Tour steps | Repeated | Total (m) | Entrance (ms) | Inside (ms) | Total (ms) | Memory allocated (MB) | Entrance / ((V + E) log₂ V) (ns) | Inside / (k (Vs + Es) log₂ Vs) (ns) |
+| :--- | ---: | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Small | 5 360 | 13 453 | S0003 | 727 | 1 482 | 422 | 1 865 | 383 | 8 185.72 | 4.2 | 108.8 | 112.9 | 114.5 | 17.9 | 12.3 |
+| Medium | 10 179 | 27 474 | S0003 | 1 195 | 2 644 | 654 | 3 172 | 528 | 10 085.42 | 9.7 | 299.4 | 309.2 | 300.5 | 19.4 | 11.7 |
+| Large | 36 377 | 104 897 | S0275 | 4 904 | 14 349 | 240 | 14 555 | 206 | 32 452.81 | 36.9 | 818.8 | 855.7 | 486.6 | 17.2 | 14.5 |
+
+**Every space with segments** (one run after one warm-up pass)
+
+| Dataset | Spaces | Routes | No route | Total (s) | Mean per space (ms) | Slowest (ms) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Small | 334 | 330 | 4 | 1.11 | 3.3 | 100.5 |
+| Medium | 334 | 330 | 4 | 2.80 | 8.4 | 328.8 |
+| Large | 334 | 330 | 4 | 18.24 | 54.6 | 3 214.9 |
+
+- **Correctness check:** in every dataset 330 of the 334 spaces get a route; the other 4 have no entrance (D7). In each tour the number of steps is Es plus the repeated ones (for example 1 482 + 383 = 1 865), as D5 expects.
+- **Way to the entrance:** one Dijkstra on the whole reference graph, 4.2 ms (Small) to 36.9 ms (Large). The column divided by (V + E) log₂ V stays at about 17 to 19 ns, with no growing trend, which agrees with O((V + E) log V).
+- **Inside the space:** the k Dijkstras of the Eulerization dominate (more than 95 % of the time). Divided by k (Vs + Es) log₂ Vs the time stays at about 12 to 15 ns, which agrees with O(k (Vs + Es) log Vs). This is why the largest space of Medium (654 odd vertices) is slower per segment than the one of Large (240 odd vertices): the number of odd vertices matters as much as the size of the space.
+- **Memory:** the route itself only points to existing segments (O(Es′)). While it runs, the plan allocates temporary maps for each Dijkstra, which grow with k · Vs (115 MB to 487 MB in total, freed by the garbage collector when the route is ready).
+- **In the application** one route takes less than 1 s for the largest spaces of the three datasets (54.6 ms on average in Large), so the option answers at once; planning every space of Large takes about 18 s.
 
 ---
 
@@ -289,54 +298,56 @@ See Report at [QA & Test Documentation: USEI16 Night cleaning route](./qa-readme
 
 ## 🧩 Related Modules & Classes
 
-- **Graph module (`shared-library`, `com.example.navigation.cleaning`):** `SpaceMesh`, `Eulerizer`, `EulerCircuit`, `CleaningRoutePlanner`, `CleaningRoute`, `RouteStep`, `NoCleaningRouteException`, `CleaningRouteCsvWriter`
+- **Cleaning route (`shared-library`, `com.example.navigation.cleaning`):** `ShortestPaths`, `EntranceAccess`, `SpaceMesh`, `EdgeUse`, `Eulerizer`, `EulerCircuit`, `CleaningRoutePlanner`, `CleaningRoute`, `RouteStep`, `NoCleaningRouteException`, `CleaningRouteCsvWriter`
 - **ESINF lesson classes:** `Graph`, `MapGraph`, `Edge` (own Dijkstra, D1)
-- **UI (`app-three`):** `CleaningRouteUI` (new), Planning menu (USEI11)
-- **Tests:** `SpaceMeshTest`, `EulerizerTest`, `EulerCircuitTest`, `CleaningRoutePlannerTest`, `CleaningRouteCsvWriterTest`, `CleaningRouteUITest`, `CleaningRouteBenchmark`
+- **UI (`app-three`):** `CleaningRouteUI` (new), option 6 of `PlanningConsoleUI` (USEI11)
+- **Tests:** `ShortestPathsTest`, `NearestEntranceTest`, `SpaceMeshTest`, `EulerizerTest`, `EulerCircuitTest`, `CleaningRoutePlannerTest`, `CleaningRouteCsvWriterTest`, `CleaningRouteUITest`, `PlanningCleaningRouteOptionTest`; empirical study `CleaningRouteBenchmark`
 
 ### Flow of a cleaning route
 
 ```
-Planning option (USEI16)
-└─ CleaningRouteUI.run(navigation)
-   ├─ chooses the space and the station          ← AC1
-   ├─ CleaningRoutePlanner.plan(nav, space, st)
-   │  ├─ Dijkstra from the station → entrance    ← AC2
-   │  ├─ SpaceMesh.of(internalMapOf(space))     ← A1
-   │  │  └─ connected? odd vertices?             ← AC3 check
-   │  ├─ Eulerizer.eulerize(mesh)                ← AC3 repeated edges
-   │  ├─ EulerCircuit.from(mesh, entrance)       ← AC3 closed tour
-   │  └─ way out + tour + way out reversed       ← AC2
-   │     (or NoCleaningRouteException)           ← AC4
-   ├─ CleaningRouteCsvWriter.write(route)        ← D9
-   └─ prints the summary and the route           ← AC5
+Planning option 6 (USEI16)
+└─ CleaningRouteUI.run(navigationGraph)
+   ├─ chooses the space and the station              ← AC1
+   ├─ CleaningRoutePlanner.plan(nav, space, station)
+   │  ├─ SpaceMesh.of(internalMapOf(space))          ← A1, D2
+   │  ├─ nearestEntrance: ShortestPaths (Dijkstra)   ← AC2, D1
+   │  │  └─ way back = way out reversed              ← AC2
+   │  ├─ mesh.isConnected()? odd vertices?           ← AC3 check, D3
+   │  ├─ Eulerizer.eulerize(mesh)                    ← AC3 repeated segments, D5
+   │  ├─ EulerCircuit.from(uses, entrance)           ← AC3 closed tour, D6
+   │  └─ or NoCleaningRouteException                 ← AC4, D7
+   ├─ CleaningRouteCsvWriter.write(route)            ← D9
+   └─ prints the summary, and the route on y         ← AC5
 ```
 
 ---
 
 ## 🔄 Sequence Diagram
 
-To be added with the code (`sequence-diagram.puml` + `sequence-diagram.svg`, #402).
+![Sequence diagram of USEI16](./sequence-diagram.svg)
+
+Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ---
 
 ## 🤖 Generative AI Use
 
 - **Tool:** Claude (Anthropic).
-- **Purpose:** support for this documentation (structure, decisions, complexity and planned tests). The author reviewed every decision.
+- **Purpose:** support for this documentation (structure, decisions, complexity, tests, empirical study and sequence diagram) and for the code of #396 to #401 (tests first, `ShortestPaths`, `SpaceMesh`, `Eulerizer`, `EulerCircuit`, `CleaningRoutePlanner`, `CleaningRouteCsvWriter`, `CleaningRouteUI`, option 6, benchmark). The author reviewed every decision and changed some of them (the map of the space from `internalMapOf`, as the forum answered; an own Dijkstra; `@Disabled` on every test until its sub-issue, so `main` never had failing tests).
 
 ---
 
 ## 🏁 Definition of Done (DoD)
 
 - [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI16/qa-readme.md`, #403)
-- [ ] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`), including boundary cases and infeasible requests (§7.2.3.3)
-- [ ] Unfinished code behind a feature flag, no failing tests in `main` (D10)
-- [ ] Graph built with the classes of the ESINF lessons (§7.2.3.3)
-- [ ] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
-- [ ] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
+- [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`), including boundary cases and infeasible requests (§7.2.3.3)
+- [x] Unfinished code behind a feature flag (`feature.nightCleaning`), no failing tests in `main`: tests written first with `@Disabled` until their sub-issue (D10)
+- [x] Graph built with the classes of the ESINF lessons (§7.2.3.3)
+- [x] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
+- [x] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
 - [ ] `doc/USEI16/qa-readme.md` complete
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
-- [ ] Available from the Planning application menu
-- [ ] Images and figures in SVG (NFR05)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV)
+- [x] Available from the Planning application menu (option 6)
+- [x] Images and figures in SVG (NFR05)
 - [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
