@@ -27,7 +27,7 @@ The replay reads the log of a trip simulated in USAC08 and shows it step by step
 - [x] **Dependencies Identified:** USAC08 (trip simulation and its log, João Teixeira). The log format is the one written by `write_trip_log` of USAC08 (see *Contract with USAC08*).
 - [x] **Inputs/Outputs Mapped:** see the sections below.
 - [x] **Estimation Complete:** Size M, sub-issues #453 to #457 (5 h).
-- [ ] **Robot control application menu available:** the menu does not exist yet in the repository; the option is ready as `replay_trip_from_console` (see *Known Limitations*).
+- [x] **Robot control application menu available:** `replay_trip_from_console` is option 7 of the menu (`src/menu.c`, #480).
 
 ---
 
@@ -200,7 +200,6 @@ An aborted trip (step 2: Crash, penalty -1, Call António) shows `sli 0x90` (YB)
 
 ## 🚧 Known Limitations
 
-- **No menu of the robot control application yet:** `replay_trip_from_console` is the option, ready to be called from the menu when it exists (DoR not met).
 - **No Raspberry Pi Pico in the replay:** the `sli` byte is printed, not sent (A4). The firmware and the LEDs were checked with the bytes of the table above (`printf '\x90' > /dev/ttyACM0`, doc/PICO §5.2).
 - **One light at a time (A1):** two lights on at once are not used.
 - **The way back to the station is not in the log of USAC08:** the light at the end is deduced from the last action and battery (A3).
@@ -306,6 +305,6 @@ replay_trip_from_console(in, out, event_table, n)      ← menu option (FEATURE_
 - [x] Light indicator commands built with `format_command` (`sli`)
 - [ ] `doc/USAC09/readme.md` and `qa-readme.md` complete (readme done; QA in #457)
 - [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
-- [ ] Available from the robot control application menu (the menu does not exist yet)
+- [x] Available from the robot control application menu (option 7)
 - [x] Images and figures in SVG (NFR05): no images in this story
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues
