@@ -2,10 +2,10 @@
 
 * **Priority:** P1
 * **Story Points:** Size M (estimate 4 h: DEV 3.5 h + QA 0.5 h)
-* **Spent:** 1.7 h (#433 0.5 h, #434 0.5 h, #435 0.5 h, #436 0.2 h; QA #437 not done yet)
+* **Spent:** 2.2 h = DEV 1.7 h (#433 0.5 h, #434 0.5 h, #435 0.5 h, #436 0.2 h) + QA 0.5 h (#437)
 * **Issue:** #432 (sub-issues #433 to #437; #437 is the QA, by Tiago Teixeira)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done: #433 to #435; `make run` in the class VM: 290 tests, 0 failures; waiting for QA #437 and for options 1 to 3 of the robot control application menu)
+* **Status:** Done, one DoD item open (QA #437 by Tiago Teixeira on 2026-12-11: Pass with remarks; menu option 4 not linked yet, #480)
 
 ---
 
@@ -272,14 +272,14 @@ See [qa-readme.md](./qa-readme.md) (#437, Tiago Teixeira).
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #437).
+* [x] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #437, Tiago Teixeira: Pass with remarks).
 * [x] **C unit tests written first** (#433) and passing (`make run` in the class VM), no failing tests in `main`; unfinished code was behind `FEATURE_ROUTES`.
 * [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
 * [x] **Sprint 2 assembly functions used** (`trim_string`).
 * [x] **Console input refuses wrong input** (§5.2.3).
-* [ ] **`readme.md` and `qa-readme.md` complete** (readme done; QA in #437).
+* [x] **`readme.md` and `qa-readme.md` complete**.
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV).
 * [ ] **Available from the robot control application menu** (option 4: waits for options 1 to 3 and the orders in `AppState`).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
-* [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues (Spent of the story itself still to fill in: 1.7 h for DEV).
+* [x] **Estimate (h) and Spent (h)** filled in the story and its sub-issues (4 h estimated, 2.2 h spent).
