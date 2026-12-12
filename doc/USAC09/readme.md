@@ -14,7 +14,7 @@
 **I want to** replay a completed delivery trip in the console, with the robot's lights,
 **So that** I can follow the robot's moves, stops and reactions to random events.
 
-The replay reads the log of a trip simulated in USAC08 and shows it step by step in the console. Moving steps and stationary steps look different. When a random event happened at the start of a step, the replay shows the event name, the penalty and the action it caused. The light indicators follow the robot (§5.2.1). Each change is built as an `sli` command with `format_command`; without a Raspberry Pi Pico, the command is shown in the console.
+The replay reads the log of a trip simulated in USAC08 and shows it step by step in the console. Moving steps and stationary steps look different. When a random event happened at the start of a step, the replay shows the event name, the penalty and the action it caused. The light indicators follow the robot (§5.2.1). Each change is built as an `sli` command with `format_command`; the byte is sent to the Raspberry Pi Pico when it is connected (#479) and is always shown in the console.
 
 **Source:** Project statement, Sprint 3, USAC09, §5.2.1, §5.2.5.1, §5.2.6. Persona: "Maintenance Manager" in the statement = Maintenance Operator.
 
@@ -52,7 +52,7 @@ Actions after an event (§5.2): 1 Call António (emergency alert), 2 Return to t
 | A1 | One light at a time: each state turns on its light and turns off the others (only one bit is 1). | §5.2.5.1: a bit at 1 turns its LED on, at 0 turns it off. |
 | A2 | Moving steps: `MOVE` (moving between two points). Stationary steps: `SHOP` (pausing at a shop), `DELIVERY` (stopping at the delivery spot), `ELEVATOR` (changing level). These are the four step kinds of USAC08. | §5.2: "moving between two points", "pausing at stores", "stopping at destinations", "changing levels via elevators". |
 | A3 | Light of each moment: before the trip **GS**; during the trip **YB**; a step with action Call António → **RB**; after the last step: Call António (the robot is immobilised) → **RS**, otherwise the robot is back at the station → **GB** with battery below 100%, **GS** at 100%. | §5.2.1. The log of USAC08 has no step for the way back, so the light at the end comes from the last action and the last battery value. |
-| A4 | Without a Raspberry Pi Pico, "sending" a command prints it: `[LIGHT] sli 0x90 (YB - moving or stopped during a trip)`. | Statement: "the command is shown in the console". The Pico firmware (`pico/pico_shoprobot`, doc/PICO) already accepts these bytes. |
+| A4 | The `sli` byte is sent to the Pico when it is connected (`/dev/ttyACM0`, #479) and is always printed: `[LIGHT] sli 0x90 (YB - moving or stopped during a trip)`. Without a Pico, it is only printed. | Statement: "the command is shown in the console". The Pico firmware (`pico/pico_shoprobot`, doc/PICO) already accepts these bytes. |
 
 ---
 
@@ -161,7 +161,7 @@ int  replay_trip_from_console(FILE *in, FILE *out, char *event_table[], int n_ev
 | :--- | :--- | :--- | :--- |
 | Steps | text | Console | `  1 -> MOVE      S001 -> Continente  3.2 min  86.8%` / `  2 [] SHOP      at Continente  10.0 min  86.1%` |
 | Events | text | Console | `     ! Delay, penalty 10, action: Continue` |
-| Lights | `sli` byte | Console (A4) | `[LIGHT] sli 0x90 (YB - moving or stopped during a trip)` |
+| Lights | `sli` byte | Pico and console (A4) | `[LIGHT] sli 0x90 (YB - moving or stopped during a trip)` |
 | Messages | text | Console | "The path is required.", "File not found.", "Invalid line N in the log.", "The trip has no steps.", "Replay stopped.", "End of the replay.", "This feature is not available yet." |
 
 Example of a replay (the log of the contract):
@@ -200,7 +200,6 @@ An aborted trip (step 2: Crash, penalty -1, Call António) shows `sli 0x90` (YB)
 
 ## 🚧 Known Limitations
 
-- **No Raspberry Pi Pico in the replay:** the `sli` byte is printed, not sent (A4). The firmware and the LEDs were checked with the bytes of the table above (`printf '\x90' > /dev/ttyACM0`, doc/PICO §5.2).
 - **One light at a time (A1):** two lights on at once are not used.
 - **The way back to the station is not in the log of USAC08:** the light at the end is deduced from the last action and battery (A3).
 - **Depends on the log format of USAC08:** a change there means a change in `load_trip_log`; the round-trip test catches it.
