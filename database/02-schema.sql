@@ -2,41 +2,13 @@
 
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 
--- ===== 1. Remove the tables (a table that does not exist yet is skipped) =====
-DECLARE
-PROCEDURE drop_table(table_name VARCHAR2) IS
+-- ===== 1. Remove the tables =====
+-- One operation: drops every table of this user with its constraints (PURGE: not kept in the recycle bin).
+-- Only the tables that exist are read from user_tables, so the first run needs no error handling.
 BEGIN
-EXECUTE IMMEDIATE 'DROP TABLE ' || table_name || ' CASCADE CONSTRAINTS PURGE';
-EXCEPTION
-        WHEN OTHERS THEN
-            IF SQLCODE != -942 THEN
-                RAISE;
-END IF;
-END;
-BEGIN
-    drop_table('STATION_MOVEMENT');
-    drop_table('STOP');
-    drop_table('ORDER_ITEM');
-    drop_table('SUB_ORDER');
-    drop_table('CUSTOMER_ORDER');
-    drop_table('CART_ITEM');
-    drop_table('SHOPPING_CART');
-    drop_table('ROBOT');
-    drop_table('ROBOT_STATION');
-    drop_table('VERTEX');
-    drop_table('AREA');
-    drop_table('AREA_TYPE');
-    drop_table('AREA_CATEGORY');
-    drop_table('ELEVATOR');
-    drop_table('SHOPPING_LEVEL');
-    drop_table('PRODUCT');
-    drop_table('SHOP');
-    drop_table('MERCHANT');
-    drop_table('CUSTOMER');
-    drop_table('MAINTENANCE_OPERATOR');
-    drop_table('SHOPPING_LOCATION');
-    drop_table('RETAILER_ADMINISTRATOR');
-    drop_table('RETAILER_COMPANY');
+    FOR t IN (SELECT table_name FROM user_tables WHERE dropped = 'NO') LOOP
+        EXECUTE IMMEDIATE 'DROP TABLE ' || t.table_name || ' CASCADE CONSTRAINTS PURGE';
+    END LOOP;
 END;
 /
 
@@ -203,9 +175,9 @@ CREATE TABLE CUSTOMER_ORDER (
     -- USLP17: reason told to the customer when the order is cancelled
                                 cancel_reason VARCHAR2(200),
                                 PRIMARY KEY (order_id),
-                                CONSTRAINT "created than delivered"
+                                CONSTRAINT ck_customer_order_delivered
                                     CHECK (delivered_at >= created_at),
-                                CONSTRAINT "created than time"
+                                CONSTRAINT ck_customer_order_time
                                     CHECK (delivery_time >= created_at)
 );
 
@@ -283,26 +255,27 @@ CREATE TABLE STATION_MOVEMENT (
                                   PRIMARY KEY (movement_id)
 );
 
--- ===== 3. Unique indexes =====
+-- ===== 3. Unique keys (UQ_<table>_<columns>) =====
 
-CREATE UNIQUE INDEX SHOPPING_LEVEL
-    ON SHOPPING_LEVEL (location_id, level_number);
+ALTER TABLE SHOPPING_LEVEL ADD CONSTRAINT UQ_SHOPPING_LEVEL_LOCATION_NUMBER
+    UNIQUE (location_id, level_number);
 
-CREATE UNIQUE INDEX VERTEX
-    ON VERTEX (area_id, sequence_number, ring_number);
+ALTER TABLE VERTEX ADD CONSTRAINT UQ_VERTEX_AREA_SEQUENCE_RING
+    UNIQUE (area_id, sequence_number, ring_number);
 
-CREATE UNIQUE INDEX AREA_TYPE
-    ON AREA_TYPE (name, category_id);
+ALTER TABLE AREA_TYPE ADD CONSTRAINT UQ_AREA_TYPE_NAME_CATEGORY
+    UNIQUE (name, category_id);
 
-CREATE UNIQUE INDEX CART_ITEM
-    ON CART_ITEM (cart_id, product_id);
+ALTER TABLE CART_ITEM ADD CONSTRAINT UQ_CART_ITEM_CART_PRODUCT
+    UNIQUE (cart_id, product_id);
 
-CREATE UNIQUE INDEX STOP
-    ON STOP (sub_order_id, sequence_number);
+ALTER TABLE STOP ADD CONSTRAINT UQ_STOP_SUB_ORDER_SEQUENCE
+    UNIQUE (sub_order_id, sequence_number);
 
--- USLP09: a shop cannot have two products with the same name (ignoring case)
-CREATE UNIQUE INDEX PRODUCT
-    ON PRODUCT (shop_id, UPPER(name));
+-- USLP09: a shop cannot have two products with the same name
+-- (fn_save_product also refuses the same name with other upper/lower case)
+ALTER TABLE PRODUCT ADD CONSTRAINT UQ_PRODUCT_SHOP_NAME
+    UNIQUE (shop_id, name);
 
 -- ===== 4. Foreign keys =====
 
