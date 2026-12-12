@@ -14,6 +14,8 @@ APP_OBJS      = build/app/robot_control_main.o
 # USAC08: trip simulation (with the Pico); USAC09: trip replay (lights on the Pico)
 TRIP_SIM_OBJS = build/app/trip_sim_main.o
 REPLAY_OBJS   = build/app/trip_replay_main.o
+# USAC10: batch simulation (simulated sensor readings, no input between trips)
+BATCH_OBJS    = build/app/batch_sim_main.o
 
 # make: builds every assembly function
 all: $(SRC_OBJS)
@@ -25,6 +27,9 @@ trip_sim.elf: $(SRC_OBJS) $(TRIP_SIM_OBJS)
 	$(CC) $(CFLAGS) $(ARCHFLAGS) $^ -o $@
 
 trip_replay.elf: $(SRC_OBJS) $(REPLAY_OBJS)
+	$(CC) $(CFLAGS) $(ARCHFLAGS) $^ -o $@
+
+batch_sim.elf: $(SRC_OBJS) $(BATCH_OBJS)
 	$(CC) $(CFLAGS) $(ARCHFLAGS) $^ -o $@
 
 tests.elf: $(SRC_OBJS) $(TEST_OBJS)
@@ -65,6 +70,10 @@ trip: trip_sim.elf
 replay: trip_replay.elf
 	qemu-riscv32 -L $(LIBRV32) ./trip_replay.elf
 
+# USAC10: run a batch simulation of a set of trips with statistics
+batch: batch_sim.elf
+	qemu-riscv32 -L $(LIBRV32) ./batch_sim.elf
+
 debug: tests.elf .gdbinit
 	@echo "On other terminal window do:"
 	@echo "cd $(CURDIR) ; riscv32-linux-gdb --tui ./tests.elf"
@@ -82,6 +91,6 @@ export GDBINIT
 	@echo "$$GDBINIT" > .gdbinit
 
 clean:
-	rm -rf build tests.elf robot_control.elf trip_sim.elf trip_replay.elf .gdbinit
+	rm -rf build tests.elf robot_control.elf trip_sim.elf trip_replay.elf batch_sim.elf .gdbinit
 
-.PHONY: all run app trip replay debug clean
+.PHONY: all run app trip replay batch debug clean
