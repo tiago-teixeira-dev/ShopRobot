@@ -2,10 +2,10 @@
 
 * **Priority:** P1
 * **Story Points:** Size S (estimate 2.5 h: DEV 2 h + QA 0.5 h)
-* **Spent:** 1 h so far (#439 0.5 h, #441 0.5 h; #442 to fill in on the board)
+* **Spent:** DEV 1.2 h (#439 0.5 h, #441 0.5 h, #442 0.2 h); QA #443 not done yet
 * **Issue:** #438 (sub-issues #439, #441, #442, #443; #443 is the QA, by João Teixeira)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done: #439 and #441; `make run` in the class VM: 300 tests, 0 failures; waiting for QA #443 and for the routes in the robot control application menu)
+* **Status:** In progress (DEV done: #439, #441 and #442; `make run` in the class VM: 300 tests, 0 failures; waiting for QA #443, by João Teixeira, and for the routes in the robot control application menu)
 
 ---
 
@@ -222,4 +222,4 @@ See [qa-readme.md](./qa-readme.md) (#443, João Teixeira).
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV).
 * [ ] **Available from the robot control application menu** (option 5: waits for the routes, option 4).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
-* [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues (Spent of #442 and of the story still to fill in).
+* [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues (sub-issues of DEV filled: 1.2 h; Spent of the story to fill in after QA #443).
