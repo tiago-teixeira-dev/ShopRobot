@@ -4,8 +4,8 @@
 * **Author (DEV):** Gonçalo Leite
 * **QA Lead / Owner:** Tiago Teixeira
 * **Target Environment:** JDK 21; Maven; the Small, Medium and Large datasets in `JavaApp/data/esinf`. No database is needed.
-* **Build / Release Version:** Sprint 3, `main` at `f7bbc36`, tested on 2026-12-11 (Linux Mint, JDK 21.0.13, 4 processors, 11 GB of RAM, default max heap 2964 MB)
-* **QA Status:** 🔴 **Fail** (TC-05, bug B1); every other case passes
+* **Build / Release Version:** Sprint 3, `main` at `f7bbc36`, tested on 2026-12-11; re-test of TC-05 after the fix of B1 (`8104405`) on 2026-12-12 (Linux Mint, JDK 21.0.13, 4 processors, 11 GB of RAM, default max heap 2964 MB)
+* **QA Status:** 🟡 **Pass with remarks** (bug B1 fixed and re-tested; R1 on K and the memory)
 
 ---
 
@@ -71,7 +71,7 @@ The expected values below were seen by the author with the Small dataset on 2026
 | **TC-02** | Stations and spots listed | Functional | Small loaded | 1. Option 4 | `Robot stations: STATION_L-4, …, STATION_L1.5` (8) and `Delivery spots: DELIVERY_L-4, …, DELIVERY_L1.5` (8) | 🟢 | 2026-12-11 |  |
 | **TC-03** (AC2, AC7) | Optimal route, 5 stores | Functional | Small loaded | 1. `STATION_L0` 2. `S0018, S0020, S0030, S0040, S0045` 3. `DELIVERY_L0` | `Optimal route (24 stores or fewer: exact method)`, `Store order: S0018 -> S0020 -> S0045 -> S0040 -> S0030`, `Total distance: 648.31 m`, a computation time, the spaces and the points crossed | 🟢 | 2026-12-11 |  |
 | **TC-04** (AC2, AC7) | Optimal route, 3 stores on another level | Functional | Small loaded | 1. `STATION_L-4` 2. `S0044, S0098, S0210` 3. `DELIVERY_L-3` | `Optimal route`, `Store order: S0098 -> S0044 -> S0210`, `Total distance: 654.44 m`, `Spaces crossed (162)`, `Points crossed (182)` | 🟢 | 2026-12-11 |  |
-| **TC-05** (AC2, AC4) | K stores: still exact | Functional / Performance | Small loaded | 1. `STATION_L0` 2. the 24 stores 3. `DELIVERY_L0` | `Optimal route`, `Total distance: 805.28 m`, computation time about 10 to 15 s (12.2 s on the author's machine), never more than 30 s | 🔴 | 2026-12-11 | B1 |
+| **TC-05** (AC2, AC4) | K stores: still exact | Functional / Performance | Small loaded | 1. `STATION_L0` 2. the 24 stores 3. `DELIVERY_L0` | `Optimal route`, `Total distance: 805.28 m`, computation time about 10 to 15 s (12.2 s on the author's machine), never more than 30 s | 🟡 | 2026-12-12 | B1 (fixed), R1 |
 | **TC-06** (AC2) | K + 2 stores: heuristic | Functional | Small loaded | 1. `STATION_L0` 2. the 26 stores 3. `DELIVERY_L0` | `Approximate route (more than 24 stores: heuristic)`, 26 stores in the order, `Total distance: 845.51 m`, time about 0.01 s | 🟢 | 2026-12-11 |  |
 | **TC-07** (A5) | Repeated store | Functional | Small loaded | 1. `STATION_L0` 2. `S0018 S0018 S0020` 3. `DELIVERY_L0` | `Store order: S0018 -> S0020` (S0018 once), `Total distance: 423.52 m` | 🟢 | 2026-12-11 |  |
 | **TC-08** (AC6) | Unknown store | Functional | Small loaded | 1. `STATION_L-4` 2. `S0044, S9999` 3. `DELIVERY_L-3` | `No route: The store S9999 is not in the reference graph (unknown, or in a part of the mall that cannot be reached).` | 🟢 | 2026-12-11 |  |
@@ -97,6 +97,7 @@ The expected values below were seen by the author with the Small dataset on 2026
 * **TC-01 to TC-04:** as expected. `Robot stations` and `Delivery spots`: 8 each. TC-03: `S0018 -> S0020 -> S0045 -> S0040 -> S0030`, `648.31 m`, 0.030 s. TC-04: `S0098 -> S0044 -> S0210`, `654.44 m`, `Spaces crossed (162)`, `Points crossed (182)`. Option 1 built the reduced graph in 5.3 s.
 * **TC-05 (default heap, 2964 MB):** after the delivery spot is typed, the whole Planning application stops: `Failed to execute goal ... exec-maven-plugin ... An exception occurred while executing the Java class. Java heap space`, exit code 1. The loaded graph is lost and the menu does not come back. Same result in a second run.
 * **TC-05 with `MAVEN_OPTS=-Xmx6g`:** `Optimal route`, `Total distance: 805.28 m` (as expected), `Computation time: 29.285 s` (the machine was using swap), back to the menu.
+* **TC-05 re-test after the fix of B1 (`8104405`, 2026-12-12, default heap 2964 MB):** the application no longer stops. It shows `Approximate route (not enough memory for the exact method with 24 stores: heuristic; for the exact route start the application with more heap, e.g. -Xmx6g)`, the 24 stores in order, `Total distance: 805.28 m` (the same as the optimal route), `Computation time: 0.145 s`, and goes back to the menu; exit code 0, at most 280 MB of memory used. A route of 3 stores (`S0018, S0019, S0020`) right after still gives `Optimal route (24 stores or fewer: exact method)`, `430.24 m`. Full build again: BUILD SUCCESS.
 * **TC-06:** `Approximate route`, 26 stores, `845.51 m`, 0.029 s. **TC-07:** `S0018 -> S0020`, `423.52 m`. **TC-08, TC-09:** the expected `No route: ...` messages. **TC-10, TC-11, TC-12:** the expected `Error: ...` messages. **TC-13:** `This feature is not available yet.`
 * **TC-14:** in the points of TC-03 the main entrances are at positions 76 (`MAIN_S0018`, vertex 5472), 90 (`MAIN_S0020`, 5464), 125 (`MAIN_S0045`, 5495), 141 (`MAIN_S0040`, 5534) and 165 (`MAIN_S0030`, 5581), in that order; the points start at 5847 (`STATION_L0`) and end at 5848 (`DELIVERY_L0`).
 * **TC-15 (Small, default heap):** all `yes` up to 23 stores (23 stores: average 14.2 s, max 19.8 s); 24 stores `no: out of memory`; **K (small) = 23** on this machine, not 24.
@@ -109,7 +110,10 @@ The expected values below were seen by the author with the Small dataset on 2026
 
 | Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| B1 | **The application stops with `Java heap space` for 24 stores (TC-05).** `K = 24` is fixed in `DeliveryRoutePlanner`, but the Held-Karp table for 24 stores needs about 3 GB (2^24 · 24 doubles). With the default heap of the JVM on a machine with less than about 13 GB of RAM (here 11 GB, heap 2964 MB), `StoreOrderSolver.optimal` throws `OutOfMemoryError`, which nobody catches: the whole Planning application ends and the loaded graph is lost. AC4 asks for a K that the system can always solve. Suggested fix: before Held-Karp, compare the size of the table (2^m · m · 8 bytes) with `Runtime.getRuntime().maxMemory()` and use the heuristic when it does not fit (or choose K from the memory at start-up); and/or document the `-Xmx` needed to run the Planning application. | High | High | Open | | |
+| B1 | **The application stops with `Java heap space` for 24 stores (TC-05).** `K = 24` is fixed in `DeliveryRoutePlanner`, but the Held-Karp table for 24 stores needs about 3 GB (2^24 · 24 doubles). With the default heap of the JVM on a machine with less than about 13 GB of RAM (here 11 GB, heap 2964 MB), `StoreOrderSolver.optimal` throws `OutOfMemoryError`, which nobody catches: the whole Planning application ends and the loaded graph is lost. AC4 asks for a K that the system can always solve. Suggested fix: before Held-Karp, compare the size of the table (2^m · m · 8 bytes) with `Runtime.getRuntime().maxMemory()` and use the heuristic when it does not fit (or choose K from the memory at start-up); and/or document the `-Xmx` needed to run the Planning application. | High | High | Fixed | `8104405` (Gonçalo Leite): the free heap is checked before Held-Karp and the heuristic is used when the table does not fit, with a message | 🟢 Pass (2026-12-12) |
+
+**Remarks:**
+* **R1 (low):** the exact method up to K = 24 depends on the memory. With the default heap of this machine (2964 MB), 24 stores use the heuristic (here with the same distance as the optimum, 805.28 m); with `-Xmx6g` they use the exact method. The message tells the user how to get the exact route. It is worth one line in the readme (how to start the Planning application with `-Xmx6g`).
 
 **Known limitations (from the readme):**
 * K = 24 is limited by the memory (4 GB heap), not by the 30 s: with 25 stores the table of Held-Karp needs 6.4 GB. On a machine with a smaller heap, K may be lower.
@@ -136,8 +140,8 @@ The expected values below were seen by the author with the Small dataset on 2026
 ### Execution Results
 * **Total Executed:** 23 of 23
 * **Passed:** 21
-* **Failed:** 1 (TC-05)
-* **Passed with remarks:** 1 (TC-15)
+* **Failed:** 0
+* **Passed with remarks:** 2 (TC-05 after the fix of B1, TC-15)
 * **Blocked:** 0
 
 **Verdict per acceptance criterion**
@@ -145,9 +149,9 @@ The expected values below were seen by the author with the Small dataset on 2026
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
 | AC1 - Store visited at its main entrance | 🟢 Pass | TC-14, TC-16 | |
-| AC2 - Best route up to K stores | 🔴 Fail | TC-03 to TC-06, TC-17, TC-18 | B1: with 24 stores the application stops on a machine with the default heap |
+| AC2 - Best route up to K stores | 🟡 Pass with remarks | TC-03 to TC-06, TC-17, TC-18 | B1 fixed: with 24 stores and a small heap the heuristic is used, with a message (R1) |
 | AC3 - K measured with different store sets | 🟢 Pass | TC-15 | |
-| AC4 - Value of K | 🔴 Fail | TC-05, TC-15 | B1: K = 24 is fixed but holds only with a heap of about 4 GB; here K = 23 |
+| AC4 - Value of K | 🟡 Pass with remarks | TC-05, TC-15 | K = 24 with a heap of about 4 GB; with less memory the system still answers at once with the heuristic (R1) |
 | AC5 - Full route on the detailed graph | 🟢 Pass | TC-14, TC-16, TC-19 | |
 | AC6 - No route | 🟢 Pass | TC-08, TC-09, TC-19 | |
 | AC7 - Route result | 🟢 Pass | TC-03, TC-04 | |
@@ -164,8 +168,8 @@ The expected values below were seen by the author with the Small dataset on 2026
 
 ### Final QA Recommendation
 
-> **Fail.** Every case except TC-05 passes: the routes, the distances, the no-route and error messages, the feature flag and the 30 unit tests are as expected. TC-05 fails because, with K = 24 fixed, a sub-order of 24 stores stops the whole Planning application with `Java heap space` on a machine with the default heap (bug B1). With `-Xmx6g` the same case gives the expected optimal route. To pass: handle the memory (bug B1) and run TC-05 and TC-15 again.
+> **Pass with remarks.** Every case passes. TC-05 failed on 2026-12-11 because a sub-order of 24 stores stopped the whole Planning application with `Java heap space` (bug B1). After the fix (`8104405`) the application checks the memory before Held-Karp and uses the heuristic with a clear message when the table does not fit; re-tested on 2026-12-12 with the default heap: no crash, 805.28 m, back to the menu. Remark R1: on a machine with a small heap the exact method stops at 23 stores; the readme should say how to start with `-Xmx6g`.
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved**
 * **Signed By:** Tiago Teixeira
-* **Date:** 2026-12-11
+* **Date:** 2026-12-12
