@@ -129,30 +129,24 @@ class Product {
   stock
 }
 
-' ShoppingCart is the cart that the customer uses to add products to order online
+' ShoppingCart is the cart that the customer uses to add products to order online.
+' It is also the order: when the customer checks out, purchased becomes true
+' and the cart gets the delivery data (there is no separate Order or CartItem).
 class ShoppingCart {
   cartId {unique}
   createdAt
   updatedAt
-}
-
-class CartItem {
-  quantity
-}
-
-
-class Order {
-  orderId {unique}
-  createdAt
-  deliveryTime
+  purchased
+  deliveryTime [0..1]
   deliveredAt [0..1]
-  status
+  status [0..1]
   cancelReason [0..1]
 }
 
+' OrderItem is a product in the cart, with its quantity and the price paid at checkout
 class OrderItem {
   quantity
-  unitPrice
+  unitPrice [0..1]
 }
 
 ' SubOrder is the sub-order that is assigned to a robot for delivery, because it can be divided by many robots
@@ -229,7 +223,7 @@ RetailerCompany "1" -- "0..*" ShoppingLocation
 RetailerCompany "1" -- "1..*" RetailerAdministrator
 ShoppingLocation "1" -- "0..*" MaintenanceOperator
 ShoppingLocation "1" -- "0..*" SystemOperator
-SystemOperator "0..1" -- "0..*" Order : processes >
+SystemOperator "0..1" -- "0..*" ShoppingCart : processes >
 
 ShoppingLocation "1" *-- "1..*" Level
 Level "1" *-- "0..*" Area
@@ -243,20 +237,16 @@ Area "1..*" -- "0..1" Shop
 Merchant "0..1" -- "1..*" Shop
 Shop "1" -- "0..*" Product
 
-Customer "1" -- "0..1" ShoppingCart
+Customer "1" -- "0..*" ShoppingCart
 Customer "0..*" -- "0..1" Area : delivery spot >
-ShoppingCart "1" *-- "0..*" CartItem
-CartItem "0..*" -- "1" Product
-
-Customer "1" -- "0..*" Order
-Order "1" *-- "1..*" OrderItem
+ShoppingCart "1" *-- "0..*" OrderItem
 OrderItem "0..*" -- "1" Product
-Order "0..*" -- "1" Area : delivered at >
-Order "1" *-- "1..*" SubOrder
+ShoppingCart "0..*" -- "0..1" Area : delivered at >
+ShoppingCart "1" *-- "0..*" SubOrder
 SubOrder "0..1" -- "1..*" OrderItem
 SubOrder "1" *-- "1..*" Stop
 Stop "0..*" -- "1" Area
-Order ..> OrderStatus
+ShoppingCart ..> OrderStatus
 Stop ..> StopType
 
 ShoppingLocation "1" -- "0..*" Robot
