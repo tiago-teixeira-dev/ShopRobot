@@ -381,6 +381,21 @@ void test_step_assign_console_assigns_every_step(void);
 void test_step_assign_console_reports_steps_without_a_table(void);
 #endif
 
+// test_batch_sim.c (USAC10)
+#if FEATURE_BATCH_SIMULATION
+void test_batch_givenAllOrIdList_whenSelectionParsed_thenChosenOrdersAreKept(void);
+void test_batch_givenUnknownRepeatedOrTextId_whenSelectionParsed_thenItIsRefused(void);
+void test_batch_givenWrongSelectionThenValid_whenRunFromConsole_thenItAsksAgainAndRuns(void);
+void test_batch_givenThreeOrders_whenBatchRuns_thenEachTripIsSimulatedInTurn(void);
+void test_batch_givenConsoleRun_whenBatchRuns_thenNothingIsAskedBetweenTrips(void);
+void test_batch_givenTwoCompletedTwoAborted_whenBatchEnds_thenTripsAndSuccessRateAreShown(void);
+void test_batch_givenCompletedTripsWithPenalties_whenBatchEnds_thenAverageAndMaxDifferenceAreShown(void);
+void test_batch_givenNoCompletedTrip_whenBatchEnds_thenDifferencesSayNoCompletedTrips(void);
+void test_batch_givenImmobilisedAndLowBatteryAborts_whenBatchEnds_thenCountAndPercentByActionAreShown(void);
+void test_batch_givenOrderWithoutSteps_whenBatchRuns_thenItIsReportedAndNotCounted(void);
+void test_batch_givenNullArguments_whenCalled_thenReturns0(void);
+#endif
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -756,6 +771,21 @@ int main(void)
     RUN_TEST(test_step_assign_print_lists_every_step_with_its_table);
     RUN_TEST(test_step_assign_console_assigns_every_step);
     RUN_TEST(test_step_assign_console_reports_steps_without_a_table);
+#endif
+
+    // test_batch_sim.c (USAC10)
+#if FEATURE_BATCH_SIMULATION
+    RUN_TEST(test_batch_givenAllOrIdList_whenSelectionParsed_thenChosenOrdersAreKept);
+    RUN_TEST(test_batch_givenUnknownRepeatedOrTextId_whenSelectionParsed_thenItIsRefused);
+    RUN_TEST(test_batch_givenWrongSelectionThenValid_whenRunFromConsole_thenItAsksAgainAndRuns);
+    RUN_TEST(test_batch_givenThreeOrders_whenBatchRuns_thenEachTripIsSimulatedInTurn);
+    RUN_TEST(test_batch_givenConsoleRun_whenBatchRuns_thenNothingIsAskedBetweenTrips);
+    RUN_TEST(test_batch_givenTwoCompletedTwoAborted_whenBatchEnds_thenTripsAndSuccessRateAreShown);
+    RUN_TEST(test_batch_givenCompletedTripsWithPenalties_whenBatchEnds_thenAverageAndMaxDifferenceAreShown);
+    RUN_TEST(test_batch_givenNoCompletedTrip_whenBatchEnds_thenDifferencesSayNoCompletedTrips);
+    RUN_TEST(test_batch_givenImmobilisedAndLowBatteryAborts_whenBatchEnds_thenCountAndPercentByActionAreShown);
+    RUN_TEST(test_batch_givenOrderWithoutSteps_whenBatchRuns_thenItIsReportedAndNotCounted);
+    RUN_TEST(test_batch_givenNullArguments_whenCalled_thenReturns0);
 #endif
 
     return UNITY_END();

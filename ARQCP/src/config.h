@@ -14,5 +14,7 @@
 #define FEATURE_ROUTES 1
 /* USAC07 - Assign a Step Event table to each route step - Gonçalo Leite */
 #define FEATURE_STEP_TABLES 1
+/* USAC10 - Run a batch simulation of a set of trips with statistics - João Teixeira */
+#define FEATURE_BATCH_SIMULATION 0
 
 #endif
