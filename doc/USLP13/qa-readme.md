@@ -4,8 +4,8 @@
 * **Author (DEV):** Tiago Teixeira
 * **QA Lead / Owner:** João Teixeira
 * **Target Environment:** JDK 21; Oracle XE 21c in Docker (`oracle-xe`, user `SHOPROBOT`, `XEPDB1`) with the map of USLP07 imported; the `DB_` variables set (NFR06).
-* **Build / Release Version:** Sprint 3, `main` at `________`, tested on ____-__-__
-* **QA Status:** ⏳ **To run**
+* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 with JDK 21, `DB_URL` empty (the QA did not use Oracle)
+* **QA Status:** ⏳ **IN PROGRESS** (2026-12-12). The 33 USLP13 unit tests pass (fakes and Mockito); the functional runs and the PL/SQL tests need Oracle and are still to run.
 
 ---
 
@@ -79,30 +79,35 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 
 | Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| **TC-01** (AC2) | Customer without a spot | Functional | Identified customer with no spot | 1. Option 5 | `You have no delivery spot yet.`, then `Levels:` | ⏳ | | |
-| **TC-02** (AC3) | Level first | Functional | TC-01 | 1. Look at the screen | The numbered levels (`1. Level ...`) and `Choose a level (Enter to go back):` come before any place | ⏳ | | |
-| **TC-03** (AC3) | Decimal levels | Functional | TC-01 | 1. Look at the list of levels | Levels such as `0.5`, `1.25`, `1.5` are shown as they are, not as `0` or `1` | ⏳ | | |
-| **TC-04** (AC4) | Places of level 0 | Functional | TC-01 | 1. Choose level 0 | Numbered list `n. NAME (category, type)`; 131 places | ⏳ | | |
-| **TC-05** (AC4) | Elevators, toilets and food court left out | Functional + SQL | TC-04 | 1. Look for `elevator`, `toilets`, `food_court` in the list 2. Run `test-fn_get_places_by_level.sql` | None in the list; 5 `PASS` | ⏳ | | |
-| **TC-06** (AC1, AC5) | Choose a place | Functional | TC-04 | 1. Type the number of FNAC | `Selected delivery spot in level 0, near FNAC (<lon>, <lat>)`, longitude first, 8 decimals, dot | ⏳ | | |
-| **TC-07** (AC1) | Spot saved in the database | Functional | TC-06 | 1. Query of the setup | `delivery_area_id` = area id of FNAC | ⏳ | | |
-| **TC-08** (AC2) | Current spot shown first | Functional | TC-06 | 1. Option 5 again | `Current delivery spot in level 0, near FNAC (...)` before the levels | ⏳ | | |
-| **TC-09** (A4) | New spot replaces the old one | Functional | TC-08 | 1. Choose another place 2. Option 5 again | The new place is the current spot | ⏳ | | |
-| **TC-10** | Wrong input | Functional | TC-01 | 1. `abc` 2. `999` 3. `0` | `Invalid option.` each time; asked again; nothing saved | ⏳ | | |
-| **TC-11** | Enter goes back | Functional | TC-01 | 1. Choose a level 2. Enter on the places 3. Enter on the levels | Back to the levels, then to the menu; nothing saved | ⏳ | | |
-| **TC-12** (D10) | Feature flag off | Functional | — | 1. Run with `-Dfeature.deliverySpot=false` 2. Option 5 | `This feature is not available yet.` | ⏳ | | |
-| **TC-13** (D4) | The database refuses a wrong place | SQL | — | 1. Run `test-fn_set_delivery_spot.sql` | 7 `PASS` (unknown customer `-20003`; elevator, toilets, no point, unknown place `-20004`; missing value `-20002`) | ⏳ | | |
-| **TC-14** (AC2) | Spot read from the database | SQL | — | 1. Run `test-fn_get_delivery_spot.sql` | 4 `PASS` | ⏳ | | |
-| **TC-15** | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; 33 USLP13 tests pass (7 + 2 + 8 + 7 + 9) | ⏳ | | |
-| **TC-16** (NFR08, NFR09, NFR11) | Data access | Code Review | — | 1. Read `JdbcDeliverySpotDao`, `DeliverySpotService`, the three functions | Java only calls the functions through `PlsqlDao`; no procedures, collections or records; no `COMMIT` in the functions; Mockito in `DeliverySpotServiceTest` and `JdbcDeliverySpotDaoTest` | ⏳ | | |
-| **TC-17** | PL/SQL taught in BDDAD | Code Review | — | 1. Read the three functions and their tests | Only constructs of the classes (`SYS_REFCURSOR`, `RAISE_APPLICATION_ERROR`, `JOIN`, `IS NULL`, `NOT IN`, `COUNT`, `SQLERRM`, `LIKE`) | ⏳ | | |
-| **TC-18** | No rules in the UI | Code Review | — | 1. Read `DeliverySpotUI` | Only reads, calls `DeliverySpotService` and prints | ⏳ | | |
-| **TC-19** (NFR07) | Data model | Code Review | — | 1. Read `02-schema.sql`, the domain model and the data dictionary | Column `CUSTOMER.delivery_area_id` and `FK_CUSTOMER_DELIVERY_AREA` in the three | ⏳ | | |
-| **TC-20** (NFR05) | Readme and diagram | Code Review | — | 1. Compare `sequence-diagram.svg` and the readme with the code | They match the code | ⏳ | | |
+| **TC-01** (AC2) | Customer without a spot | Functional | Identified customer with no spot | 1. Option 5 | `You have no delivery spot yet.`, then `Levels:` | ⏳ | — |  |
+| **TC-02** (AC3) | Level first | Functional | TC-01 | 1. Look at the screen | The numbered levels (`1. Level ...`) and `Choose a level (Enter to go back):` come before any place | ⏳ | — |  |
+| **TC-03** (AC3) | Decimal levels | Functional | TC-01 | 1. Look at the list of levels | Levels such as `0.5`, `1.25`, `1.5` are shown as they are, not as `0` or `1` | ⏳ | — |  |
+| **TC-04** (AC4) | Places of level 0 | Functional | TC-01 | 1. Choose level 0 | Numbered list `n. NAME (category, type)`; 131 places | ⏳ | — |  |
+| **TC-05** (AC4) | Elevators, toilets and food court left out | Functional + SQL | TC-04 | 1. Look for `elevator`, `toilets`, `food_court` in the list 2. Run `test-fn_get_places_by_level.sql` | None in the list; 5 `PASS` | ⏳ | — |  |
+| **TC-06** (AC1, AC5) | Choose a place | Functional | TC-04 | 1. Type the number of FNAC | `Selected delivery spot in level 0, near FNAC (<lon>, <lat>)`, longitude first, 8 decimals, dot | ⏳ | — |  |
+| **TC-07** (AC1) | Spot saved in the database | Functional | TC-06 | 1. Query of the setup | `delivery_area_id` = area id of FNAC | ⏳ | — |  |
+| **TC-08** (AC2) | Current spot shown first | Functional | TC-06 | 1. Option 5 again | `Current delivery spot in level 0, near FNAC (...)` before the levels | ⏳ | — |  |
+| **TC-09** (A4) | New spot replaces the old one | Functional | TC-08 | 1. Choose another place 2. Option 5 again | The new place is the current spot | ⏳ | — |  |
+| **TC-10** | Wrong input | Functional | TC-01 | 1. `abc` 2. `999` 3. `0` | `Invalid option.` each time; asked again; nothing saved | ⏳ | — |  |
+| **TC-11** | Enter goes back | Functional | TC-01 | 1. Choose a level 2. Enter on the places 3. Enter on the levels | Back to the levels, then to the menu; nothing saved | ⏳ | — |  |
+| **TC-12** (D10) | Feature flag off | Functional | — | 1. Run with `-Dfeature.deliverySpot=false` 2. Option 5 | `This feature is not available yet.` | ⏳ | — |  |
+| **TC-13** (D4) | The database refuses a wrong place | SQL | — | 1. Run `test-fn_set_delivery_spot.sql` | 7 `PASS` (unknown customer `-20003`; elevator, toilets, no point, unknown place `-20004`; missing value `-20002`) | ⏳ | — |  |
+| **TC-14** (AC2) | Spot read from the database | SQL | — | 1. Run `test-fn_get_delivery_spot.sql` | 4 `PASS` | ⏳ | — |  |
+| **TC-15** | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; 33 USLP13 tests pass (7 + 2 + 8 + 7 + 9) | 🟢 | 2026-12-12 |  |
+| **TC-16** (NFR08, NFR09, NFR11) | Data access | Code Review | — | 1. Read `JdbcDeliverySpotDao`, `DeliverySpotService`, the three functions | Java only calls the functions through `PlsqlDao`; no procedures, collections or records; no `COMMIT` in the functions; Mockito in `DeliverySpotServiceTest` and `JdbcDeliverySpotDaoTest` | 🟢 | 2026-12-12 |  |
+| **TC-17** | PL/SQL taught in BDDAD | Code Review | — | 1. Read the three functions and their tests | Only constructs of the classes (`SYS_REFCURSOR`, `RAISE_APPLICATION_ERROR`, `JOIN`, `IS NULL`, `NOT IN`, `COUNT`, `SQLERRM`, `LIKE`) | ⏳ | — |  |
+| **TC-18** | No rules in the UI | Code Review | — | 1. Read `DeliverySpotUI` | Only reads, calls `DeliverySpotService` and prints | 🟢 | 2026-12-12 |  |
+| **TC-19** (NFR07) | Data model | Code Review | — | 1. Read `02-schema.sql`, the domain model and the data dictionary | Column `CUSTOMER.delivery_area_id` and `FK_CUSTOMER_DELIVERY_AREA` in the three | 🟡 | 2026-12-12 |  |
+| **TC-20** (NFR05) | Readme and diagram | Code Review | — | 1. Compare `sequence-diagram.svg` and the readme with the code | They match the code | ⏳ | — |  |
 
 ### Execution Log
 
-* _To fill by the QA: outputs seen, test counts, anything different from the expected results._
+* **TC-01 to TC-14:** ⏳ not run: the Shopping application reads and saves the spot through the PL/SQL functions, so it needs Oracle (`DB_URL` set). Commands in *Test Environment & Setup*.
+* **TC-15:** `mvn -B clean verify` (JDK 21, `DB_URL` empty), `main` at `3ef42fa`: BUILD SUCCESS; `shared-library` 881 tests, `app-one` 69, `app-two` 176 (1 skipped), `app-three` 56; 0 failures; `DeliverySpotTest` 7, `MallPlaceOptionTest` 2, `DeliverySpotServiceTest` 8, `JdbcDeliverySpotDaoTest` 7, `DeliverySpotUITest` 9 = 33, 0 failures, 0 skipped.
+* **TC-16:** `JdbcDeliverySpotDao extends PlsqlDao` (`JavaApp/shared-library/src/main/java/com/example/dao/JdbcDeliverySpotDao.java:16`); `grep -i commit` in the three functions finds only the header comment "No COMMIT".
+* **TC-18:** `DeliverySpotUI` only reads the choice, calls `DeliverySpotService` and prints.
+* **TC-19:** `CUSTOMER.delivery_area_id` (`database/02-schema.sql:123`) and `FK_CUSTOMER_DELIVERY_AREA` (`:336-337`) present; the domain model and the data dictionary were not checked.
+* **TC-17, TC-20:** ⏳ not reviewed in this pass.
 
 ---
 
@@ -127,27 +132,27 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 * **Automated Tests:** `DeliverySpotTest` (7), `MallPlaceOptionTest` (2), `DeliverySpotServiceTest` (8), `JdbcDeliverySpotDaoTest` (7), `DeliverySpotUITest` (9); anonymous blocks: 5 + 4 + 7
 * **Execution:** `mvn -B clean verify` (JDK 21); the three `test-fn_*.sql` in sqlplus
 * **Author result:** all the tests above passing (2026-11-29)
-* **QA result:** _to fill (see TC-15)_
+* **QA result:** 33/33 pass (TC-15)
 
 ---
 
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:** __ of 20
-* **Passed:** __
-* **Failed:** __
-* **Blocked:** __
+* **Total Executed:** 4 of 20
+* **Passed:** 3 (+1 with a remark, TC-19)
+* **Failed:** 0
+* **Blocked:** 14 (Oracle) + 2 not reviewed
 
-**Verdict per acceptance criterion** (to fill)
+**Verdict per acceptance criterion**
 
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC1 - Spot near a place of the mall | | TC-06, TC-07 | |
-| AC2 - Current spot shown | | TC-01, TC-08, TC-14 | |
-| AC3 - Level first | | TC-02, TC-03 | |
-| AC4 - Places of the level | | TC-04, TC-05 | |
-| AC5 - Spot confirmed | | TC-06 | |
+| AC1 - Spot near a place of the mall | ⏳ (unit tests 🟢, TC-15) | TC-06, TC-07 | Oracle run pending |
+| AC2 - Current spot shown | ⏳ (unit tests 🟢, TC-15) | TC-01, TC-08, TC-14 | Oracle run pending |
+| AC3 - Level first | ⏳ (unit tests 🟢, TC-15) | TC-02, TC-03 | Oracle run pending |
+| AC4 - Places of the level | ⏳ (unit tests 🟢, TC-15) | TC-04, TC-05 | Oracle run pending |
+| AC5 - Spot confirmed | ⏳ (unit tests 🟢, TC-15) | TC-06 | Oracle run pending |
 
 ### Code Review
 
@@ -162,8 +167,8 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 
 ### Final QA Recommendation
 
-> _To fill by the QA._
+> The unit tests of AC1 to AC5 pass (TC-15) and the data access follows NFR08/NFR09 (TC-16). No AC is closed yet: they need the runs against Oracle (TC-01 to TC-14). No defect found so far.
 
 * [ ] **QA Sign-off Approved**
-* **Signed By:**
-* **Date:**
+* **Signed By:** João Teixeira
+* **Date:** 2026-12-12
