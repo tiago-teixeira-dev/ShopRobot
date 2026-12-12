@@ -288,7 +288,7 @@ Source: [`sequence-diagram.puml`](./sequence-diagram.puml).
 
 ## 🤖 Generative AI Use
 
-Claude (Anthropic) was used to help write and review the code, the tests and this document. Every result was checked by running the unit tests (`mvn clean verify`) and the benchmark.
+- **Tool:** Claude, used as support for the documentation and the design.
 
 ---
 

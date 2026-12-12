@@ -307,7 +307,7 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🤖 Generative AI Use
 
-Claude (Anthropic) Claude, used as support for the documentation and the design.
+- **Tool:** Claude, used as support for the documentation and the design.
 
 ---
 

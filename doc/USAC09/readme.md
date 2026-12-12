@@ -291,7 +291,7 @@ replay_trip_from_console(in, out, event_table, n)      ← menu option (FEATURE_
 
 ## 🤖 Generative AI Use
 
-Claude (Anthropic) was used to propose the Unity tests, the C code and this readme. The author adapted them to the structs of USAC08, ran the tests in QEMU and checked the LEDs on the Pico.
+- **Tool:** Claude, used as support for the documentation and the design.
 
 ---
 

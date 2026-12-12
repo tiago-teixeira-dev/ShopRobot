@@ -330,7 +330,7 @@ Every arrow is a call in the current code, for option 5: the current spot, the l
 
 ## 🤖 Generative AI Use
 
-Claude (Anthropic) was used as support for the design, the PL/SQL functions and their anonymous-block tests, the DAO with its Mockito tests, and the documentation. The author reviewed, ran and tested every result. See `doc/ai-usage-log.md`.
+- **Tool:** Claude, used as support for the documentation and the design.
 
 ---
 
