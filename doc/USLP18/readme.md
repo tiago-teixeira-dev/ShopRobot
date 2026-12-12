@@ -107,6 +107,7 @@ A level change is **two** `elevator` rows: the level where the robot enters and 
 ```
 robot_id;battery;status;station_id;level;longitude;latitude;max_weight_kg;max_volume_l;cooling
 R0002;87.00;READY;S001;0;-8.65600000;41.18000000;25.00;80.00;0
+R0003;54.50;BUSY;S001;0;-8.65600000;41.18000000;20.00;60.00;0
 R0005;64.50;READY;S002;1;-8.65300000;41.18200000;25.00;80.00;1
 ```
 
