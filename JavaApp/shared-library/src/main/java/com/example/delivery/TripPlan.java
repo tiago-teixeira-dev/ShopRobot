@@ -41,7 +41,6 @@ public record TripPlan(List<PlannedStop> stops) {
 
     /** @return the arrival time at the first shop */
     public LocalDateTime firstShopTime() {
-        // TODO 5: go through the stops; return the time of the first one whose stop().type() is SHOP
         for(PlannedStop s : stops) {
             if(s.stop().type() == RouteStop.Type.SHOP) {
                 return s.time();
@@ -66,8 +65,6 @@ public record TripPlan(List<PlannedStop> stops) {
      * @return true if the first shop is reached at least 60 minutes after the processing
      */
     public boolean preparedInTime(LocalDateTime processedAt) {
-        // TODO 7: !firstShopTime().isBefore(processedAt.plusMinutes(TripRules.PREPARATION_MIN))
-        //         && !start().isBefore(processedAt)
         return !Objects.requireNonNull(firstShopTime()).isBefore(processedAt.plusMinutes(TripRules.PREPARATION_MIN)) && !start().isBefore(processedAt);
     }
 }
