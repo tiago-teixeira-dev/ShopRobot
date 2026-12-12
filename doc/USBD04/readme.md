@@ -119,7 +119,7 @@ The model must be complete enough for the script that creates the database in Or
 | Enumeration | `VARCHAR2` with a `CHECK` on the values |
 | Boolean | `NUMBER(1)` with `CHECK (... IN (0,1))` |
 
-* **Names:** upper case with underscores for tables, lower case for columns. Oracle reserved words were avoided: `Order` is `CUSTOMER_ORDER`, `Level` is `SHOPPING_LEVEL`, `number` is `level_number`. The attributes `type`, `state` and `status` are `movement_type`, `robot_state` and `order_status`.
+* **Names:** upper case with underscores for tables, lower case for columns. Oracle reserved words were avoided: `Level` is `SHOPPING_LEVEL` (and, in `02-schema.sql`, `Order` was `CUSTOMER_ORDER`), `number` is `level_number`. The attributes `type`, `state` and `status` are `movement_type`, `robot_state` and `order_status`.
 ### Naming conventions
 
 Every name follows one rule, so that a reader can tell what an object is from its name alone, and so that an Oracle error (for example `ORA-02291: integrity constraint (FK_ROBOT_ROBOT_STATION) violated`) says at once which table and which link failed.
@@ -141,19 +141,18 @@ Every name follows one rule, so that a reader can tell what an object is from it
 
 ### Identity that comes from the parent
 
-`Level`, `Vertex`, `CartItem`, `OrderItem` and `Stop` have no identity attribute of their own in the domain model. Their identity comes from the parent object (they are drawn with a composition). In the database each one has a technical primary key, to make the foreign keys simple, and a composite `UNIQUE` made of the foreign key to the parent plus the value that tells them apart. This keeps the identity from the parent, and prevents duplicates inside the same parent.
+`Level`, `Vertex`, `OrderItem` and `Stop` have no identity attribute of their own in the domain model. Their identity comes from the parent object (they are drawn with a composition). In the database each one has a technical primary key, to make the foreign keys simple, and a composite `UNIQUE` made of the foreign key to the parent plus the value that tells them apart. This keeps the identity from the parent, and prevents duplicates inside the same parent.
 
 | Class | Parent (composition in the model) | Identity that comes from the parent | In the database |
 |---|---|---|---|
 | Level | ShoppingLocation | shopping location + level number | `SHOPPING_LEVEL`: `level_id` + `UNIQUE (location_id, level_number)` |
 | Vertex | Area | area + sequence number | `VERTEX`: `vertex_id` + `UNIQUE (area_id, sequence_number)` |
-| CartItem | ShoppingCart | cart + product | `CART_ITEM`: `cart_item_id` + `UNIQUE (cart_id, product_id)` |
-| OrderItem | Order | order + product | `ORDER_ITEM`: `order_item_id` + `UNIQUE (order_id, product_id)` |
+| OrderItem | ShoppingCart | cart + product | `ORDER_ITEM`: `order_item_id` + `UNIQUE (cart_id, product_id)` |
 | Stop | SubOrder | sub-order + sequence number | `STOP`: `stop_id` + `UNIQUE (sub_order_id, sequence_number)` |
 
-All five foreign keys to the parent are `NOT NULL`, so none of these rows can exist without its parent.
+All four foreign keys to the parent are `NOT NULL`, so none of these rows can exist without its parent.
 
-Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, `CART_ITEM`, `ORDER_ITEM` and `STOP` would delete these rows when their parent is deleted (same life cycle as the composition). It is not applied to `SHOPPING_LEVEL`, because deleting a shopping location should be blocked while it has data. Without it, Oracle does not allow deleting a parent that still has these rows.
+Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, `ORDER_ITEM` and `STOP` would delete these rows when their parent is deleted (same life cycle as the composition). It is not applied to `SHOPPING_LEVEL`, because deleting a shopping location should be blocked while it has data. Without it, Oracle does not allow deleting a parent that still has these rows.
 
 ---
 
@@ -174,12 +173,10 @@ Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, 
 | MERCHANT | merchant_id | | tax_number, email |
 | SHOP | shop_id | merchant_id | |
 | PRODUCT | product_id | shop_id | |
-| CUSTOMER | customer_id | | email |
-| SHOPPING_CART | cart_id | customer_id | customer_id |
-| CART_ITEM | cart_item_id | cart_id, product_id | (cart_id, product_id) |
-| CUSTOMER_ORDER | order_id | customer_id, area_id | |
-| SUB_ORDER | sub_order_id | order_id, robot_id (optional) | |
-| ORDER_ITEM | order_item_id | order_id, product_id, sub_order_id (optional) | (order_id, product_id) |
+| CUSTOMER | customer_id | delivery_area_id (optional) | email |
+| SHOPPING_CART | cart_id | customer_id, area_id (optional, delivery place) | |
+| SUB_ORDER | sub_order_id | cart_id, robot_id (optional) | |
+| ORDER_ITEM | order_item_id | cart_id, product_id, sub_order_id (optional) | (cart_id, product_id) |
 | STOP | stop_id | sub_order_id, area_id | (sub_order_id, sequence_number) |
 | ROBOT_STATION | station_id | level_id, area_id (optional) | |
 | ROBOT | robot_id | station_id (optional) | |
@@ -198,9 +195,9 @@ Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, 
 | ROBOT | `max_volume` > 0, `max_weight` > 0, `battery_level` between 0 and 100, `refrigerated` in (0, 1), `robot_state` in (READY, BUSY, CHARGING, MAINTENANCE) |
 | ROBOT_STATION | `capacity` > 0 |
 | STATION_MOVEMENT | `movement_type` in (ENTRY, EXIT) |
-| CUSTOMER_ORDER | `order_status` in (PENDING, ASSIGNED, IN_DELIVERY, DELIVERED, CANCELLED); `delivered_at` >= `created_at` |
-| SUB_ORDER | `refrigerated` in (0, 1) |
-| CART_ITEM, ORDER_ITEM | `quantity` > 0; `unit_price` >= 0 (ORDER_ITEM) |
+| SHOPPING_CART | `purchased` in (0, 1); `order_status` in (PENDING, ASSIGNED, IN_DELIVERY, DELIVERED, CANCELLED); `delivered_at` >= `created_at`; `delivery_time` >= `created_at` |
+| SUB_ORDER | `refrigerated` in (0, 1); `return_time` >= `start_time` |
+| ORDER_ITEM | `quantity` > 0; `unit_price` >= 0 |
 | VERTEX | `sequence_number` > 0, `latitude` between -90 and 90, `longitude` between -180 and 180 |
 | STOP | `sequence_number` > 0 |
 | AREA | `latitude` between -90 and 90, `longitude` between -180 and 180 (USLP07) |
@@ -208,7 +205,7 @@ Optional, not yet applied: `ON DELETE CASCADE` on the foreign keys of `VERTEX`, 
 
 ### Other
 * **Composite UNIQUE** to keep the natural identity (see the table above).
-* **One cart per customer:** `UNIQUE` on `SHOPPING_CART.customer_id`.
+* **The cart is also the order:** a customer can have many carts (`customer_id` is not unique); `purchased` is 0 while it is a cart and 1 after the checkout, and the order data (`delivery_time`, `order_status`, `area_id`) is filled then.
 * **Optional links accept null:** `AREA.elevator_id`, `AREA.shop_id`, `SUB_ORDER.robot_id`, `ORDER_ITEM.sub_order_id`, `ROBOT.station_id` (a robot in use is not in a station) and `ROBOT_STATION.area_id` (the stations of `stations.csv` have no place until USLP14 gives them one).
 
 ### Rules the database does not check by itself
@@ -225,13 +222,13 @@ To be done in PL/SQL (NFR02) or with triggers:
 
 ## Sprint 2 changes (NFR07)
 
-In Sprint 2 the model is created in a local Oracle XE by [`database/02-schema.sql`](../../database/02-schema.sql) (NFR06). This model ([`ddl.sql`](./ddl.sql) and the ER diagram) is kept equal to it. Changes to the Sprint 1 model:
+In Sprint 2 the model is created in a local Oracle XE by [`database/02-schema.sql`](../../database/02-schema.sql) (NFR06). This model ([`ddl.sql`](./ddl.sql) and the ER diagram) is kept equal to it, except the cart as the order (Sprint 3, BDDAD defense): the model has it, `02-schema.sql` still has the four tables. Changes to the Sprint 1 model:
 
 | Table | Change | Reason | Source | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | ROBOT | New column `name VARCHAR2(50)`, optional | Robot name "ShopRobot n" given when the fleet is imported | [USLP08](../USLP08/readme.md), issue #131 | Done |
-| PRODUCT | New column `stock` (required, default 0, never negative) and a unique index on (`shop_id`, name in upper case) | Initial stock of 5 units; no repeated product in a shop | [USLP09](../USLP09/readme.md), issue #138 | Done in `02-schema.sql` and `ddl.sql`; ER diagram still to update |
-| AREA | New columns `latitude NUMBER(10,7)` (between -90 and 90) and `longitude NUMBER(10,7)` (between -180 and 180), optional (null for the areas of USLP06) | Location of every area simplified to its point on surface, a point inside the area | [USLP07](../USLP07/readme.md), issue #124 | Done in `02-schema.sql` and `ddl.sql`; ER diagram still to update |
+| PRODUCT | New column `stock` (required, default 0, never negative) and a unique index on (`shop_id`, name in upper case) | Initial stock of 5 units; no repeated product in a shop | [USLP09](../USLP09/readme.md), issue #138 | Done in `02-schema.sql`, `ddl.sql` and the ER diagram (#490) |
+| AREA | New columns `latitude NUMBER(10,7)` (between -90 and 90) and `longitude NUMBER(10,7)` (between -180 and 180), optional (null for the areas of USLP06) | Location of every area simplified to its point on surface, a point inside the area | [USLP07](../USLP07/readme.md), issue #124 | Done in `02-schema.sql`, `ddl.sql` and the ER diagram (#490) |
 | SHOPPING_LEVEL | No change: `level_number` is already `NUMBER(4,2)` | Decimal levels such as 0.5 and 1.5 | USLP07 | Done |
 | CUSTOMER | No change: first and last name saved together in `name`; `email` already unique | Registration and identification by email | [USLP10](../USLP10/readme.md) (D3, D4) | Done |
 
@@ -239,15 +236,15 @@ In Sprint 2 the model is created in a local Oracle XE by [`database/02-schema.sq
 
 | Table | Change | Reason | Source | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| ROBOT_STATION | New column `area_id NUMBER(10)`, optional, with the foreign key `FK_ROBOT_STATION_AREA` to AREA; `pos_x` and `pos_y` now optional | A station is registered near a place of the map, chosen as in USLP13 (level, then place); its point and level come from that area. The stations of `stations.csv` keep their `pos_x` and `pos_y` (another referential, forum 25/11) and get a place when updated | [USLP14](../USLP14/readme.md), issue #312; contract of [USLP17](../USLP17/readme.md) | Done in `02-schema.sql` and `ddl.sql`; ER diagram still to update |
-| SHOPPING_CART (model) | The cart and the order are one class: `ShoppingCart` gets `purchased` (true after the checkout) and the order data (`deliveryTime`, `deliveredAt`, `status`, `cancelReason`); `Order` and `CartItem` leave the domain model and the relational model, and `OrderItem` belongs to `ShoppingCart` | A cart that was bought is the order, so two classes with the same data are not needed (BDDAD defense of Sprint 2) | Bugfix (BDDAD defense) | Done in the domain model and the ER diagram; `02-schema.sql` and the PL/SQL functions still use the four tables |
-| All tables (script) | `02-schema.sql` drops every table in one block (loop over `user_tables`); the unique indexes are now `UNIQUE` constraints `UQ_<table>_<columns>`; the two check constraints with spaces in the name are `ck_customer_order_delivered` and `ck_customer_order_time` | Only what was taught in BDDAD; one operation to drop all tables (BDDAD defense of Sprint 2) | Bugfix (BDDAD defense) | Done in `02-schema.sql` |
+| ROBOT_STATION | New column `area_id NUMBER(10)`, optional, with the foreign key `FK_ROBOT_STATION_AREA` to AREA; `pos_x` and `pos_y` now optional | A station is registered near a place of the map, chosen as in USLP13 (level, then place); its point and level come from that area. The stations of `stations.csv` keep their `pos_x` and `pos_y` (another referential, forum 25/11) and get a place when updated | [USLP14](../USLP14/readme.md), issue #312; contract of [USLP17](../USLP17/readme.md) | Done in `02-schema.sql`, `ddl.sql` and the ER diagram (#490) |
+| SHOPPING_CART (model) | The cart and the order are one class: `ShoppingCart` gets `purchased` (true after the checkout) and the order data (`deliveryTime`, `deliveredAt`, `status`, `cancelReason`); `Order` and `CartItem` leave the domain model and the relational model, and `OrderItem` belongs to `ShoppingCart` | A cart that was bought is the order, so two classes with the same data are not needed (BDDAD defense of Sprint 2) | Bugfix (BDDAD defense) | Done in the domain model, the ER diagram (#489, #490) and `ddl.sql`; `02-schema.sql` and the PL/SQL functions still use the four tables |
+| All tables (script) | `02-schema.sql` drops every table in one block (loop over `user_tables`); the unique indexes are now `UNIQUE` constraints `UQ_<table>_<columns>`; the two check constraints with spaces in the name are `ck_customer_order_delivered` and `ck_customer_order_time` | Only what was taught in BDDAD; one operation to drop all tables (BDDAD defense of Sprint 2) | Bugfix (BDDAD defense) | Done in `02-schema.sql` (#488), `ddl.sql`, `constraints.sql` and `drop_all.sql` |
 
 ---
 
 ## Edge Cases
 
-* **Ids loaded from files:** every key uses `GENERATED AS IDENTITY`, and Oracle does not accept a manual id in that case. For the ESINF files and the test data, the keys of `ROBOT`, `CUSTOMER` and the tables loaded from files should be `GENERATED BY DEFAULT AS IDENTITY`. To be decided in USBD05.
+* **Ids loaded from files:** no key is generated by the database (no identity columns or sequences, which were not taught in BDDAD). The keys come from the files (`R0001`, `S0001`, customer codes) or are given by the PL/SQL functions.
 * **Robot in use:** `ROBOT.station_id` is null while the robot is out of the station.
 * **Order not yet divided:** `SUB_ORDER.robot_id` and `ORDER_ITEM.sub_order_id` are null until the order is divided and assigned.
 
@@ -257,19 +254,21 @@ In Sprint 2 the model is created in a local Oracle XE by [`database/02-schema.sq
 
 | Scenario ID | Test Case / Steps | Expected Result |
 |---|---|---|
-| VAL-01 | Run `ddl.sql` and then `constraints.sql` on an empty Oracle schema | No errors, 23 tables |
+| VAL-01 | Run `drop_all.sql`, `ddl.sql` and then `constraints.sql` | No errors, 21 tables and 28 foreign keys |
 | VAL-02 | Insert a robot with `battery_level` = 150 | Rejected by the `CHECK` |
 | VAL-03 | Insert two levels with the same number in the same shopping location | The second one is rejected (unique) |
-| VAL-04 | Insert a second cart for the same customer | Rejected (unique) |
-| VAL-05 | Insert a second vertex, cart item, order item or stop with the same parent and distinguishing value | Rejected (unique) |
+| VAL-04 | Insert a second cart for the same customer, already bought, and a cart with `purchased` = 2 | The first is accepted, the second is rejected by the `CHECK` |
+| VAL-05 | Insert a second vertex, order item or stop with the same parent and distinguishing value | Rejected (unique) |
 
 ### How to run
 
-On Oracle FreeSQL, sign in and open the Worksheet. Run `ddl.sql`, then `constraints.sql`; check that `SELECT COUNT(*) FROM user_tables;` returns 23 and `SELECT COUNT(*) FROM user_constraints WHERE constraint_type = 'R';` returns 30. Run `tests.sql` and check the Script Output tab: the errors marked as expected (`ORA-02290`, `ORA-00001` and `ORA-02292`) indicate the constraints are working. Run `drop_all.sql` before starting again.
+In SQL*Plus (or SQL Developer), connected to an Oracle user used only for this test, run `drop_all.sql`, `ddl.sql` and `constraints.sql`, then `tests.sql`. The last two lines of `tests.sql` show the counts: 21 tables and 28 foreign keys. Each test prints what it expects before it runs: the errors marked as expected (`ORA-02290`, `ORA-00001`, `ORA-01400`, `ORA-02291` and `ORA-02292`) show that the constraints work. `tests.sql` ends with a rollback.
+
+`drop_all.sql` drops every table of the user, so do not run it in the user of the applications (`SHOPROBOT`) unless `database/02-schema.sql` is run again after.
 
 ### Result
 
-The author ran the scripts on Oracle FreeSQL on 2026-10-10. They ran without errors, the counts were 23 tables and 30 foreign keys, and every test in `tests.sql` produced the expected result. The QA reviewer must repeat and confirm the run (see `qa-readme.md`).
+The author ran the scripts on Oracle FreeSQL on 2026-10-10 (Sprint 1 model: 23 tables, 30 foreign keys). The model of Sprint 3 (21 tables, 28 foreign keys) must be run again after the BDDAD defense bugfixes.
 
 ---
 

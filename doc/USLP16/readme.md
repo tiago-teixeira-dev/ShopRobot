@@ -385,6 +385,6 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 - [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
 - [x] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)
 - [x] Java unit tests isolate the database with Mockito (NFR11)
-- [ ] Data model and data dictionary updated (NFR07): `SUB_ORDER.start_time` and `return_time` are in `02-schema.sql`; the data model diagram still has to show them
+- [x] Data model and data dictionary updated (NFR07): `SUB_ORDER.start_time` and `return_time` are in `02-schema.sql` and in the ER diagram (#490)
 - [x] Images and figures in SVG (NFR05)
 - [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
