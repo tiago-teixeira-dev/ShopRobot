@@ -2,9 +2,10 @@
 
 - **Priority:** P0
 - **Story Points:** M (7 h: DEV 6 h + QA 1 h)
+- **Spent:** 3.7 h = DEV 3.2 h (#309 0.3 h, #310 0.2 h, #311 1.3 h, #312 0.5 h, #313 0.4 h, #314 0.5 h) + QA 0.5 h (#315)
 - **Sub-issues:** #309 to #315 (#315 is the QA, by Tiago Teixeira)
 - **Module / Component:** Back-office application / `app-two`, `shared-library`, `database/`
-- **Status:** In QA (#315)
+- **Status:** Done (QA #315 by Tiago Teixeira on 2026-12-08: Passed, TC-20 with a remark)
 
 ---
 
@@ -345,10 +346,10 @@ Every arrow is a call in the current code, for option 16: the list of stations, 
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP14/qa-readme.md`, #315)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USLP14/qa-readme.md`, #315, Tiago Teixeira: Passed)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D13)
-- [ ] `doc/USLP14/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG) (readme done; QA in #315)
+- [x] `doc/USLP14/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
 - [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the back-office menu (option 16)
 - [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
@@ -356,4 +357,4 @@ Every arrow is a call in the current code, for option 16: the list of stations, 
 - [x] Java unit tests isolate the database with Mockito (NFR11)
 - [x] Data model and data dictionary updated (NFR07): `ROBOT_STATION.area_id` (ER diagram SVG still to update)
 - [x] Images and figures in SVG (NFR05)
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues (7 h estimated, 3.7 h spent)
