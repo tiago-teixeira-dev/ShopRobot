@@ -68,6 +68,11 @@ BEGIN
     VALUES (9904, 4, TIMESTAMP '2031-03-10 15:00:00', 9901, 9903, 'delivery', 80);
     INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery)
     VALUES (9905, 1, TIMESTAMP '2031-03-10 16:00:00', 9904, 9903, 'delivery', 80);
+    -- return stops of 9901 saved by USLP17 after the delivery (lift, levels 0 and 1): not exported
+    INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery)
+    VALUES (9906, 5, TIMESTAMP '2031-03-10 15:10:00', 9901, 9904, 'elevator', 79);
+    INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery, level_number)
+    VALUES (9907, 6, TIMESTAMP '2031-03-10 15:15:00', 9901, 9904, 'elevator', 78, 1);
 
     v_rows := fn_get_export_stops(DATE '2031-03-10', DATE '2031-03-11');
     LOOP
@@ -80,7 +85,7 @@ BEGIN
     CLOSE v_rows;
 
     IF v_found = '1:elevator:NorteShopping Lift:0;2:elevator:NorteShopping Lift:1;3:shop:Test shop:1;4:delivery:Test spot:0;' THEN
-        DBMS_OUTPUT.PUT_LINE('PASS fn_get_export_stops: 4 stops of 9901 in order, elevator by its name and level of the stop, delivery last; pending order left out');
+        DBMS_OUTPUT.PUT_LINE('PASS fn_get_export_stops: 4 stops of 9901 in order, elevator by its name and level of the stop, delivery last, return stops left out; pending order left out');
     ELSE
         DBMS_OUTPUT.PUT_LINE('FAIL fn_get_export_stops: ' || v_found);
     END IF;

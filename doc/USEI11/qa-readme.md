@@ -4,8 +4,8 @@
 * **Author (DEV):** João Teixeira
 * **QA Lead / Owner:** Gonçalo Leite
 * **Target Environment:** macOS, JDK 21.0.12, Maven, 10 processors, 16 GB of RAM; the Small, Medium and Large datasets in `JavaApp/data/esinf`. No database is needed.
-* **Build / Release Version:** Sprint 3, `main` at `35c4c82`, tested on 2026-12-10
-* **QA Status:** 🟡 **Passed with remarks** (one defect in AC2, BUG-01)
+* **Build / Release Version:** Sprint 3, `main` at `35c4c82`, tested on 2026-12-10; BUG-01 re-tested on `main` at `e4f95da` (fix `e2137f2`) on 2026-12-12
+* **QA Status:** 🟢 **Passed** (BUG-01 in AC2 fixed in `e2137f2` and re-tested on 2026-12-12)
 
 ---
 
@@ -83,18 +83,18 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 | **TC-07** (AC5, AC1) | Invalid records and references | Functional | Broken copy of Small | 1. Option 1 2. The path of the folder | Each bad row reported with file and line; the load goes on; both rows of the inconsistent segment left out (forum, 2026-11-26) | `Invalid records and references: 5`: line 2 `'NaN' is not a number`; line 3 `must be more than 0 but is -1`; line 17637 `vertex 99999999 does not exist`; lines 11 and 17638 `segment 5-7 has rows with different lengths … every row of the segment was left out`. 14498 edges (14501 − 3), 19 parts (vertex 1 is cut off) | 🟢 | 2026-12-10 | |
 | **TC-08** | Wrong folder | Functional | Application started | 1. Option 1 2. `/nope/x` 3. Option 1 again with `foo` | `Error: …` and the menu goes on | `Error: The folder /nope/x does not exist.`; `Error: The folder foo does not exist.`; menu shown again | 🟢 | 2026-12-10 | |
 | **TC-09** (D10) | Feature flag off | Functional | `-Dfeature.navigationGraph=false` | 1. Option 1 | `This feature is not available yet.` | As expected | 🟢 | 2026-12-10 | |
-| **TC-10** (AC2) | Kinds of connection on real data | Functional | Small loaded | 1. `connectionCount` for each `EdgeKind` | Inside spaces, between spaces and between levels all present | `INSIDE_SPACE = 13429`, **`BETWEEN_SPACES = 0`**, `BETWEEN_LEVELS = 24`. In the three datasets `other_space_id` is filled only in the 24 vertical rows; a segment between two spaces comes as repeated rows with a different `space_id` (2959 of the 14501 segments of Small), which D3 labels `INSIDE_SPACE` | 🟡 | 2026-12-10 | BUG-01 |
+| **TC-10** (AC2) | Kinds of connection on real data | Functional | Small, Medium and Large loaded | 1. `connectionCount` for each `EdgeKind` | Inside spaces, between spaces and between levels all present | **Re-test (2026-12-12, after `e2137f2`):** Small `INSIDE_SPACE = 10480`, `BETWEEN_SPACES = 2949`, `BETWEEN_LEVELS = 24` (total 13453, the same as before); Medium 22170 / 5280 / 24; Large 86528 / 18345 / 24. First run (2026-12-10): `BETWEEN_SPACES = 0`, because `other_space_id` is filled only in the 24 vertical rows (BUG-01) | 🟢 | 2026-12-12 | BUG-01 (fixed) |
 | **TC-11** (AC2) | Spaces joined to each other | Functional | Small loaded | 1. `linkedSpaces("S0044")` and `linkedSpaces("S0145")` | The neighbour spaces are found | 3 and 3 neighbour spaces; the segments between spaces are in the graph and keep both spaces | 🟢 | 2026-12-10 | |
 | **TC-12** (AC3) | Store: entrances and internal map | Functional | Small loaded | 1. `entrancesOf`, `internalMapOf("S0044")` | Its entrances; a map with its vertices and horizontal segments | 2 entrances; map 10 vertices, 17 connections, no vertical segment | 🟢 | 2026-12-10 | |
 | **TC-13** (AC3) | Elevator: no vertical segment in its map | Functional | Small loaded | 1. `internalMapOf("S0145")` (elevator) | No vertical segment (forum, 2026-12-02); vertical segments still in the reference graph | 9 vertices, 13 connections, 0 vertical; 24 vertical connections in the reference graph | 🟢 | 2026-12-10 | |
 | **TC-14** (AC4) | Stations, spots, main entrance | Functional | Small loaded | 1. `robotStations()`, `deliverySpots()`, `mainEntranceOf("S0044")` | Found | 8 stations, 8 delivery spots; `MAIN_S0044`; `mainEntranceOf("S0145")` empty (an elevator has none) | 🟢 | 2026-12-10 | |
 | **TC-15** (AC9) | Same graph for the other features | Functional | Small loaded | 1. Option 1 2. Options 2, 3 and 4 | They use the loaded graph without loading again; the same object each time | Options 3 and 4 work on the loaded graph (QA of USEI12, USEI13); `referenceGraph()` returns the same object; test `givenLoadedGraph_whenAnotherFeatureAsksForIt_thenItGetsTheSameReferenceGraph` passes | 🟢 | 2026-12-10 | |
-| **TC-16** (AC1 to AC9) | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; the 61 USEI11 tests pass | BUILD SUCCESS. `ConnectedComponentsTest` 9, `NavigationReaderTest` 15, `NavigationGraphTest` 25, `NavigationDatasetsTest` 3, `PlanningConsoleUITest` 9 = 61, 0 failures, 0 skipped | 🟢 | 2026-12-10 | |
+| **TC-16** (AC1 to AC9) | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; the USEI11 tests pass | BUILD SUCCESS. `ConnectedComponentsTest` 9, `NavigationReaderTest` 15, `NavigationGraphTest` 25, `NavigationDatasetsTest` 3, `PlanningConsoleUITest` 9 = 61, 0 failures, 0 skipped. Re-test on `e4f95da`: 62 (`NavigationGraphTest` now 26, with `givenSegmentOfTwoSpacesWithoutOtherSpaceId_whenLoaded_thenItIsBetweenSpaces`), 0 failures, BUILD SUCCESS | 🟢 | 2026-12-12 | |
 | **TC-17** | ESINF lesson classes | Code Review | — | 1. Read `NavigationGraph` | Graphs are `Graph` / `MapGraph` of the lessons | `new MapGraph<>(false)` for the original graph, the reference graph and the internal maps; parts with `Algorithms.connectedComponents` | 🟢 | 2026-12-10 | |
 | **TC-18** (AC6) | Search of the parts | Code Review | — | 1. Read `Algorithms.connectedComponents` | O(V + E), no stack overflow on Large | Breadth-first search with an `ArrayDeque` and a `HashSet` (not the O(V) `key()` of the lessons); a test with a path of 50 000 vertices | 🟢 | 2026-12-10 | |
 | **TC-19** | No rules in the UI | Code Review | — | 1. Read option 1 of `PlanningConsoleUI` | Only reads the dataset, calls the graph and prints | Reads the choice, calls `NavigationReader` and `NavigationGraph.from`, prints the reports | 🟢 | 2026-12-10 | |
 | **TC-20** (§7.2.3.1) | Empirical study | Performance | — | 1. Run `NavigationGraphStudy` with 3 runs | Time and memory for the three datasets, close to linear | Total 39 / 68 / 238 ms, heap 10.0 / 19.4 / 71.6 MB (Small / Medium / Large). Faster than the readme (161 / 289 / 1441 ms on Windows) because of the machine; the memory is the same and the growth is still close to linear | 🟢 | 2026-12-10 | |
-| **TC-21** (DoD) | Technical report | Documentation | — | 1. Read `readme.md` | Structures, algorithms with reasons, complexity, assumptions, limitations, forum | Complete. Remarks: D3 says `other_space_id` marks segments between spaces, which is not true in the datasets (BUG-01); the forum thread about `distance_m` is listed as unanswered but was answered on 2026-12-04 (the code already does what it asks: finite and > 0, see TC-07); "Merged into `main` through a reviewed PR" is still unchecked | 🟡 | 2026-12-10 | |
+| **TC-21** (DoD) | Technical report | Documentation | — | 1. Read `readme.md` | Structures, algorithms with reasons, complexity, assumptions, limitations, forum | Complete. Remarks: D3 says `other_space_id` marks segments between spaces, which is not true in the datasets (BUG-01); the forum thread about `distance_m` is listed as unanswered but was answered on 2026-12-04 (the code already does what it asks: finite and > 0, see TC-07); "Merged into `main` through a reviewed PR" is still unchecked. **Re-check (2026-12-12):** D3 now also counts two or more spaces, and the forum answer of 2026-12-04 is registered; only the PR item is still unchecked | 🟡 | 2026-12-12 | |
 | **TC-22** (NFR05) | Sequence diagram | Documentation | — | 1. Compare `sequence-diagram.svg` with the code | It matches option 1 | Matches: reader, `NavigationGraph.from`, parts, reference graph, reports | 🟢 | 2026-12-10 | |
 
 ### Execution Log
@@ -102,6 +102,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 * `mvn -B clean verify` on `35c4c82`: shared-library 788 tests, app-one 69, app-two 176 (1 skipped, not USEI11), app-three 35; BUILD SUCCESS.
 * Option 1 run once with each dataset; the output of Small is the one in TC-01, with the 18 parts listed.
 * The independent count (TC-04) and the queries (TC-06, TC-10 to TC-14) were run with throw-away scripts, not committed.
+* **Re-test of BUG-01 (2026-12-12):** `main` at `e4f95da`, fix `e2137f2` (João Teixeira, #481): a horizontal segment whose merged rows list two or more spaces is now `BETWEEN_SPACES`. The USEI11 tests were run with `mvn -B -pl shared-library,app-three -am test -Dtest=…`: 62 tests, 0 failures. `connectionCount` was run again with a throw-away program on the three datasets (TC-10). The totals per dataset did not change; only the kind moved from `INSIDE_SPACE` to `BETWEEN_SPACES`.
 * Forum threads checked: "USEI11 - Repeated edge records, excluded locations and edge percentage" (2026-11-26), "USEI11" (2026-12-02), "USEI14 - Reference graph (largest component) or original graph", "USEI11 – Inaccessible spaces, edge distances and the reduction to the largest component" (2026-12-04). The implementation follows all of them.
 
 ---
@@ -110,7 +111,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 
 | Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **BUG-01** | **No connection is labelled `BETWEEN_SPACES` with the real datasets (AC2).** `NavigationGraph` (merge of the rows, around line 286) labels a segment `BETWEEN_SPACES` only when a row has `other_space_id`. In Small, Medium and Large that column is filled only in the 24 vertical rows. A segment between two spaces is written as two rows with the same vertices and a different `space_id` (2959 of the 14501 segments of Small), so it is labelled `INSIDE_SPACE`. The segments are in the graph and keep both spaces, so the graph and the other features are right; only the kind is wrong. Suggested fix: also label `BETWEEN_SPACES` a horizontal segment whose rows list two or more spaces, add a test with two rows of different `space_id`, and correct D3 in the readme. | Medium | P2 | Open (to the DEV, João Teixeira) | | ⏳ |
+| **BUG-01** | **No connection is labelled `BETWEEN_SPACES` with the real datasets (AC2).** `NavigationGraph` (merge of the rows, around line 286) labels a segment `BETWEEN_SPACES` only when a row has `other_space_id`. In Small, Medium and Large that column is filled only in the 24 vertical rows. A segment between two spaces is written as two rows with the same vertices and a different `space_id` (2959 of the 14501 segments of Small), so it is labelled `INSIDE_SPACE`. The segments are in the graph and keep both spaces, so the graph and the other features are right; only the kind is wrong. Suggested fix: also label `BETWEEN_SPACES` a horizontal segment whose rows list two or more spaces, add a test with two rows of different `space_id`, and correct D3 in the readme. | Medium | P2 | Fixed | `e2137f2` (#481, João Teixeira) | 🟢 Passed (2026-12-12) |
 
 **Known limitations (from the readme, confirmed):**
 * Only the largest part is kept: 2 of the 10 robot stations (in parts 3 and 8) are removed.
@@ -125,7 +126,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 * **Related Code:** `NavigationReader`, `NavigationData`, `DataIssue`, `NavigationGraph`, `ComponentInfo`, `RemovalReport`, `Algorithms.connectedComponents`, `PlanningConsoleUI` (option 1)
 * **Automated Tests:** `ConnectedComponentsTest` (9), `NavigationReaderTest` (15), `NavigationGraphTest` (25), `NavigationDatasetsTest` (3), `PlanningConsoleUITest` (9)
 * **Execution:** `mvn -B clean verify` (JDK 21)
-* **QA result:** 61 of 61 passing (2026-12-10). The AC2 test `givenGraph_whenConnectionsAreCounted_…` passes because its fixture fills `other_space_id`, which the real datasets do not (BUG-01).
+* **QA result:** 61 of 61 passing (2026-12-10). The AC2 test `givenGraph_whenConnectionsAreCounted_…` passed because its fixture fills `other_space_id`, which the real datasets do not (BUG-01). Re-test (2026-12-12): 62 of 62, with a new test for a segment listed by two spaces without `other_space_id`.
 
 ---
 
@@ -133,8 +134,8 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 
 ### Execution Results
 * **Total Executed:** 22 of 22
-* **Passed:** 20
-* **Passed with remarks:** 2 (TC-10, TC-21)
+* **Passed:** 21 (TC-10 after the BUG-01 re-test)
+* **Passed with remarks:** 1 (TC-21)
 * **Failed:** 0
 * **Blocked:** 0
 
@@ -143,7 +144,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
 | AC1 - Five files loaded | 🟢 PASS | TC-01 to TC-04, TC-07 | Repeated rows merged; inconsistent ones left out and reported |
-| AC2 - Inside spaces, between spaces, between levels | 🟡 REMARKS | TC-10, TC-11 | All the connections are in the graph, but none is labelled between spaces with the real data (BUG-01) |
+| AC2 - Inside spaces, between spaces, between levels | 🟢 PASS | TC-10, TC-11 | BUG-01 fixed in `e2137f2`: 2949 / 5280 / 18345 connections between spaces in Small / Medium / Large |
 | AC3 - Entrances and internal map | 🟢 PASS | TC-12, TC-13 | No vertical segment in the map |
 | AC4 - Stations, spots, main entrances | 🟢 PASS | TC-14 | |
 | AC5 - Invalid data | 🟢 PASS | TC-07 | File and line for each one |
@@ -165,7 +166,9 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 ### Final QA Recommendation
 
 > USEI11 does what the statement and the forum ask: the three datasets give the same numbers as an independent count, invalid data is reported line by line, the largest part is kept without broken links, and the 61 tests pass. One defect: with the real datasets no connection is labelled "between spaces" (BUG-01), although those connections are in the graph and the other features work. Recommendation: fix BUG-01 and the two readme remarks (D3, forum thread), then re-test TC-10.
+>
+> **Re-test (2026-12-12): Passed.** BUG-01 was fixed in `e2137f2` and D3 and the forum thread were updated in the readme. TC-10 now finds connections between spaces in the three datasets, and the 62 tests pass. Only the PR item of the DoD is still open (TC-21).
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved**
 * **Signed By:** Gonçalo Leite
-* **Date:** 2026-12-10
+* **Date:** 2026-12-12

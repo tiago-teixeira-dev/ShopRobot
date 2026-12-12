@@ -2,9 +2,10 @@
 
 - **Priority:** P1
 - **Story Points:** L (11 h: DEV 9.5 h + QA 1.5 h)
+- **Spent:** 8.5 h = DEV 7.5 h (#372 1 h, #373 1.5 h, #374 1 h, #375 1 h, #376 2 h, #377 0.5 h, #378 0.5 h) + QA 1 h (#379)
 - **Sub-issues:** #372 to #379 (#379 is the QA, by Tiago Teixeira)
 - **Module / Component:** `ESINF` / `shared-library` (`com.example.navigation.route`), `app-three` (Planning application, option 4)
-- **Status:** In progress (#372 to #378 done; QA #379 failed on TC-05, bug B1, now fixed: waiting for the QA to run TC-05 and TC-15 again)
+- **Status:** Done (QA #379 by Tiago Teixeira on 2026-12-12: Pass with remarks; bug B1 fixed and re-tested)
 
 ---
 
@@ -53,13 +54,13 @@ For a sub-order, the System Operator gives the robot station, the stores to visi
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - Store visited at its main entrance:** Given I am a System Operator and a sub-order with several stores, When the route is computed, Then each store is visited at its main entrance.
-- [ ] **AC2 - Best route up to K stores:** Given I am a System Operator and a sub-order with K stores or fewer, When the route is computed, Then it is the shortest one; with more than K stores an approximate method may be used.
-- [ ] **AC3 - K measured with different store sets:** Given I am a System Operator, When K is measured, Then different sets of stores are tried for each number of stores.
-- [ ] **AC4 - Value of K:** Given I am a System Operator, When the experiment ends, Then K is the largest number of stores for which the shortest route is always found in at most 30 seconds.
-- [ ] **AC5 - Full route on the detailed graph:** Given I am a System Operator and the chosen store order, When the route is shown, Then it is rebuilt on the detailed graph from the station, through every store, to the delivery spot.
-- [ ] **AC6 - No route:** Given I am a System Operator and a sub-order whose stores or spot cannot be reached, When the route is computed, Then I am told that no route exists.
-- [ ] **AC7 - Route result:** Given I am a System Operator, When a route is found, Then I see the store order, every point and space crossed in order, the total distance in metres, the computation time in seconds, and whether it is the best route or an approximation.
+- [x] **AC1 - Store visited at its main entrance:** Given I am a System Operator and a sub-order with several stores, When the route is computed, Then each store is visited at its main entrance.
+- [x] **AC2 - Best route up to K stores:** Given I am a System Operator and a sub-order with K stores or fewer, When the route is computed, Then it is the shortest one; with more than K stores an approximate method may be used.
+- [x] **AC3 - K measured with different store sets:** Given I am a System Operator, When K is measured, Then different sets of stores are tried for each number of stores.
+- [x] **AC4 - Value of K:** Given I am a System Operator, When the experiment ends, Then K is the largest number of stores for which the shortest route is always found in at most 30 seconds.
+- [x] **AC5 - Full route on the detailed graph:** Given I am a System Operator and the chosen store order, When the route is shown, Then it is rebuilt on the detailed graph from the station, through every store, to the delivery spot.
+- [x] **AC6 - No route:** Given I am a System Operator and a sub-order whose stores or spot cannot be reached, When the route is computed, Then I am told that no route exists.
+- [x] **AC7 - Route result:** Given I am a System Operator, When a route is found, Then I see the store order, every point and space crossed in order, the total distance in metres, the computation time in seconds, and whether it is the best route or an approximation.
 
 (The boxes are ticked by the QA, #379.)
 
@@ -323,14 +324,14 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI13/qa-readme.md`, #379)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USEI13/qa-readme.md`, #379, Tiago Teixeira: Pass with remarks)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`), including boundary cases and infeasible requests (§7.2.3.3)
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D10)
 - [x] Graph built with the classes of the ESINF lessons (§7.2.3.3)
 - [x] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
 - [x] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
-- [ ] `doc/USEI13/qa-readme.md` complete
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV done, QA to add)
+- [x] `doc/USEI13/qa-readme.md` complete
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Planning application menu
 - [x] Images and figures in SVG (NFR05)
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues (11 h estimated, 8.5 h spent)

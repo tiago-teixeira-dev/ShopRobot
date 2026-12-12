@@ -2,10 +2,10 @@
 
 * **Priority:** P1
 * **Story Points:** Size S (estimate 3 h: DEV 2.5 h + QA 0.5 h)
-* **Spent:** 1.4 h (#405 0.2 h, #406 0.5 h, #407 0.5 h, #408 0.2 h)
+* **Spent:** 1.9 h = DEV 1.4 h (#405 0.2 h, #406 0.5 h, #407 0.5 h, #408 0.2 h) + QA 0.5 h (#409)
 * **Issue:** #404 (sub-issues #405 to #409; #409 is the QA, by Carlos Pires)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done and linked to the menu; waiting for QA #409)
+* **Status:** Done (QA #409 by Carlos Pires on 2026-12-11: Passed)
 
 ---
 
@@ -219,15 +219,15 @@ See [qa-readme.md](./qa-readme.md) (#409, Carlos Pires).
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #409).
+* [x] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #409, Carlos Pires: Passed).
 * [x] **C unit tests written first** (#405) and passing (`make run` in the class VM), no failing tests in `main`; unfinished code was behind `FEATURE_EVENT_TABLE`.
 * [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1): the names (`malloc` / `free_event_table`).
 * [x] **Sprint 2 assembly functions used** (`insert_event`, `trim_string`, `get_event`).
 * [x] **Console input refuses wrong input** (§5.2.3): the menu refuses text, numbers out of 0 to 9 and empty lines.
 * [x] **Event table defined as a global variable in a `.s` file**, with room for 50 events, filled with `insert_event` and `trim_string`.
-* [ ] **`readme.md` and `qa-readme.md` complete** (readme done; QA in #409).
+* [x] **`readme.md` and `qa-readme.md` complete**.
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV).
 * [x] **Available from the robot control application menu** (option 9).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
-* [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
+* [x] **Estimate (h) and Spent (h)** filled in the story and its sub-issues (3 h estimated, 1.9 h spent).

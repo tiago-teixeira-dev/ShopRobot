@@ -3,7 +3,8 @@
 -- The name of an elevator stop is the name of the elevator; the others the name of the area.
 -- The level is the level saved in the stop (USLP17); an old stop without it has the level of its area.
 -- Returns order_id, sub_order_id, stop_order, location_type, location_name, level_number, longitude,
--- latitude and expected_time, by order, sub-order and stop (the delivery is the last stop of USLP17).
+-- latitude and expected_time, by order, sub-order and stop (up to the delivery: the return stops
+-- saved by USLP17 are left out).
 -- -20002 date missing; -20004 from after to. No COMMIT.
 CREATE OR REPLACE FUNCTION fn_get_export_stops(p_from IN DATE,
                                                p_to   IN DATE)
@@ -39,6 +40,10 @@ BEGIN
         WHERE o.order_status = 'ASSIGNED'
           AND o.delivery_time >= p_from
           AND o.delivery_time <  p_to + 1
+          AND s.sequence_number <= (SELECT MAX(d.sequence_number)
+                                    FROM STOP d
+                                    WHERE d.sub_order_id = s.sub_order_id
+                                      AND d.stop_type = 'delivery')
         ORDER BY so.order_id, s.sub_order_id, s.sequence_number;
     RETURN v_stops;
 END fn_get_export_stops;

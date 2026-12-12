@@ -330,6 +330,8 @@ Every arrow is a call in the current code, for option 5: the current spot, the l
 
 ## 🤖 Generative AI Use
 
+- **Tool:** Claude, used as support for the documentation and the design.
+
 ---
 
 ## 🏁 Definition of Done (DoD)

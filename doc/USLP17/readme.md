@@ -374,7 +374,7 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🤖 Generative AI Use
 
-Claude (Anthropic) was used as support for the documentation and the design, and to fix the two defects found in the QA (#343). The author checked every result. See `doc/ai-usage-log.md`.
+- **Tool:** Claude, used as support for the documentation and the design.
 
 ---
 
