@@ -88,7 +88,7 @@ Each team member fills in their own row as their stories are done.
 | **Carlos Pires** | [USLP15](./USLP15/qa-readme.md), [USLP17](./USLP17/qa-readme.md) | | [USEI15](./USEI15/qa-readme.md) | [USAC01](./USAC01/qa-readme.md) | |
 | **Gonçalo Leite** | [USLP18](./USLP18/qa-readme.md) | | [USEI11](./USEI11/qa-readme.md), [USEI14](./USEI14/qa-readme.md), [USEI16](./USEI16/qa-readme.md) | [USAC02](./USAC02/qa-readme.md), [USAC05](./USAC05/qa-readme.md) | |
 | **João Teixeira** | [USLP13](./USLP13/qa-readme.md) | | | | |
-| **Tiago Teixeira** | [USLP14](./USLP14/qa-readme.md) | | | | |
+| **Tiago Teixeira** | [USLP14](./USLP14/qa-readme.md) | | [USEI13](./USEI13/qa-readme.md) | [USAC06](./USAC06/qa-readme.md) | |
 
 ## Generative AI Usage
 
