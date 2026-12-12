@@ -120,6 +120,25 @@ The model must be complete enough for the script that creates the database in Or
 | Boolean | `NUMBER(1)` with `CHECK (... IN (0,1))` |
 
 * **Names:** upper case with underscores for tables, lower case for columns. Oracle reserved words were avoided: `Order` is `CUSTOMER_ORDER`, `Level` is `SHOPPING_LEVEL`, `number` is `level_number`. The attributes `type`, `state` and `status` are `movement_type`, `robot_state` and `order_status`.
+### Naming conventions
+
+Every name follows one rule, so that a reader can tell what an object is from its name alone, and so that an Oracle error (for example `ORA-02291: integrity constraint (FK_ROBOT_ROBOT_STATION) violated`) says at once which table and which link failed.
+
+| Object | Rule | Example | Why |
+|---|---|---|---|
+| Table | Domain class name, singular, upper case with `_`; a reserved word gets a qualifier | `PRODUCT`, `ROBOT_STATION`, `CUSTOMER_ORDER` (not `ORDER`), `SHOPPING_LEVEL` (not `LEVEL`) | One table per class, easy to find from the domain model; reserved words would need quotes |
+| Column | Attribute name in lower case with `_`; a reserved or too generic word gets the table name in front | `battery_level`, `robot_state`, `order_status`, `movement_type`, `level_number` | Same words as the domain model and the glossary |
+| Primary key column | `<table>_id`, shortened when the table name is long | `product_id`, `robot_id`, `cart_id`, `level_id`, `operator_id` | One look shows the key of the table |
+| Primary key from the CSV files | Keeps the code of the file, as `VARCHAR2` | `robot_id` `R0001`, `station_id` `S0001`, `customer_id` | The import and the export use the same code, so no conversion table is needed |
+| Foreign key column | Same name as the primary key it refers to; a role name when the meaning is not obvious | `ROBOT.station_id`, `CUSTOMER.delivery_area_id` | A join reads `a.station_id = s.station_id`; the role says why the link exists |
+| Foreign key constraint | `FK_<TABLE>_<REFERENCED_TABLE>`; with a role name when the column has one | `FK_ROBOT_ROBOT_STATION`, `FK_CUSTOMER_DELIVERY_AREA` | Names both ends of the link, so the error message says which link failed (bugfix #284) |
+| Unique constraint | `UQ_<TABLE>_<COLUMNS>` | `UQ_STOP_SUB_ORDER_SEQUENCE` | Says which values cannot repeat |
+| Named check | `ck_<table>_<rule>` | `ck_sub_order_times`, `ck_customer_order_delivered`, `ck_area_elev_or_shop` | Rules over two columns get a name that explains the rule |
+| Simple check | Written next to the column, without a name | `CHECK (refrigerated IN (0,1))` | The column name already says what failed |
+| PL/SQL function | `fn_<verb>_<object>` | `fn_add_to_cart`, `fn_get_free_robots`, `fn_create_order` | The verb says what the function does: `get` only reads, `add`, `save`, `create`, `set` and `cancel` change data |
+| Function parameter and variable | `p_<name>` for parameters, `v_<name>` for variables | `p_customer_id`, `v_count` | A parameter or a variable is never confused with a column of the same name |
+| Test script | `test-<function>.sql` | `test-fn_add_to_cart.sql` | Each function has its test next to it |
+
 ### Identity that comes from the parent
 
 `Level`, `Vertex`, `CartItem`, `OrderItem` and `Stop` have no identity attribute of their own in the domain model. Their identity comes from the parent object (they are drawn with a composition). In the database each one has a technical primary key, to make the foreign keys simple, and a composite `UNIQUE` made of the foreign key to the parent plus the value that tells them apart. This keeps the identity from the parent, and prevents duplicates inside the same parent.
@@ -221,6 +240,8 @@ In Sprint 2 the model is created in a local Oracle XE by [`database/02-schema.sq
 | Table | Change | Reason | Source | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | ROBOT_STATION | New column `area_id NUMBER(10)`, optional, with the foreign key `FK_ROBOT_STATION_AREA` to AREA; `pos_x` and `pos_y` now optional | A station is registered near a place of the map, chosen as in USLP13 (level, then place); its point and level come from that area. The stations of `stations.csv` keep their `pos_x` and `pos_y` (another referential, forum 25/11) and get a place when updated | [USLP14](../USLP14/readme.md), issue #312; contract of [USLP17](../USLP17/readme.md) | Done in `02-schema.sql` and `ddl.sql`; ER diagram still to update |
+| SHOPPING_CART (model) | The cart and the order are one class: `ShoppingCart` gets `purchased` (true after the checkout) and the order data (`deliveryTime`, `deliveredAt`, `status`, `cancelReason`); `Order` and `CartItem` leave the domain model and the relational model, and `OrderItem` belongs to `ShoppingCart` | A cart that was bought is the order, so two classes with the same data are not needed (BDDAD defense of Sprint 2) | Bugfix (BDDAD defense) | Done in the domain model and the ER diagram; `02-schema.sql` and the PL/SQL functions still use the four tables |
+| All tables (script) | `02-schema.sql` drops every table in one block (loop over `user_tables`); the unique indexes are now `UNIQUE` constraints `UQ_<table>_<columns>`; the two check constraints with spaces in the name are `ck_customer_order_delivered` and `ck_customer_order_time` | Only what was taught in BDDAD; one operation to drop all tables (BDDAD defense of Sprint 2) | Bugfix (BDDAD defense) | Done in `02-schema.sql` |
 
 ---
 
