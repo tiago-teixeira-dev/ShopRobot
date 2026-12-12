@@ -33,16 +33,53 @@ void batch_stats_add(BatchStats *stats, const TripLog *log)
     }
     stats->trips++;
     if (log->status == TRIP_SUCCESS) {
+        /* AC4: only completed trips; an aborted one stops early, so its real time is not comparable */
+        int diff = log->real_seconds - log->expected_seconds;
         stats->completed++;
+        stats->diff_sum += diff;
+        if (stats->completed == 1 || diff > stats->diff_max) {
+            stats->diff_max = diff;
+        }
     } else {
         stats->aborted++;
+        if (log->abort_reason == ABORT_IMMOBILISED) {
+            stats->call_antonio++;
+        } else {
+            stats->return_station++;    /* low battery or sensor failure: the robot returns */
+        }
     }
+}
+
+/* part / total in %, 0 if total is 0 */
+static double percent(int part, int total)
+{
+    return total > 0 ? 100.0 * part / total : 0.0;
 }
 
 void print_batch_stats(FILE *out, const BatchStats *stats)
 {
-    (void) out;
-    (void) stats;
+    if (out == NULL || stats == NULL) {
+        return;
+    }
+    fputs("\n=== Batch simulation statistics ===\n", out);
+    fprintf(out, "Trips simulated: %d", stats->trips);
+    if (stats->not_started > 0) {
+        fprintf(out, " (%d orders could not start)", stats->not_started);
+    }
+    fputc('\n', out);
+    fprintf(out, "Completed: %d (%.1f%%)\n", stats->completed, percent(stats->completed, stats->trips));
+    fprintf(out, "Aborted: %d (%.1f%%)\n", stats->aborted, percent(stats->aborted, stats->trips));
+    if (stats->completed > 0) {
+        fprintf(out, "Real - expected duration of the completed trips: average %.1f min, maximum %.1f min\n",
+                stats->diff_sum / 60.0 / stats->completed, stats->diff_max / 60.0);
+    } else {
+        fputs("Real - expected duration: no completed trip\n", out);
+    }
+    fputs("Aborted trips by action:\n", out);
+    fprintf(out, "  Call António: %d (%.1f%% of the aborted trips)\n", stats->call_antonio,
+            percent(stats->call_antonio, stats->aborted));
+    fprintf(out, "  Return to Robot Base Station: %d (%.1f%% of the aborted trips)\n",
+            stats->return_station, percent(stats->return_station, stats->aborted));
 }
 
 /* ---------- AC1 - set of orders ---------- */
@@ -165,7 +202,9 @@ int run_batch(const TripOrder *orders, const int *selected, int count,
             if (progress != NULL) {
                 fprintf(progress, "Trip %d/%d: order %d, robot %s: %s, real %.1f min, expected %.1f min\n",
                         i + 1, count, order->order_id, order->robot_id,
-                        log.status == TRIP_SUCCESS ? "completed" : "aborted",
+                        log.status == TRIP_SUCCESS ? "completed"
+                        : log.abort_reason == ABORT_IMMOBILISED ? "aborted (Call António)"
+                        : "aborted (Return to Robot Base Station)",
                         log.real_seconds / 60.0, log.expected_seconds / 60.0);
             }
         }
