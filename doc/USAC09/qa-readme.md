@@ -4,8 +4,8 @@
 * **Author (DEV):** Tiago Teixeira
 * **QA Lead / Owner:** João Teixeira
 * **Target Environment:** class VM (or Linux with the RISC-V toolchain `riscv32-linux-gcc` and `qemu-riscv32`); Raspberry Pi Pico W with the firmware `ARQCP/pico/pico_shoprobot` and the three LEDs of doc/PICO (only for TC-14)
-* **Build / Release Version:** Sprint 3, `main` at `________`, tested on ____-__-__
-* **QA Status:** ⏳ **To run**
+* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 (x86 Linux, gcc 14 in Docker, with C stand-ins of the assembly functions; the class VM and the Pico were not used)
+* **QA Status:** ⏳ **IN PROGRESS** (2026-12-12). Every AC passes in the unit tests run on x86; `make run` in the class VM (TC-01) and the Pico LEDs (TC-14) are still to run; one documentation remark (QA-01).
 
 ---
 
@@ -54,26 +54,32 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 | Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
 | **TC-01** | Unit tests | Automated | — | 1. `make clean && make run` | Builds with no warnings; `219 Tests 0 Failures`, `OK`; the 19 `test_trip_replay_*` tests PASS | ⏳ | | |
-| **TC-02** (AC1) | Moving and stationary steps | Automated | TC-01 | 1. Look at `is_moving_step`, `format_step_moving`, `format_step_stationary` | PASS: `-> MOVE … S001 -> Continente`, `[] SHOP at Continente`, `[] ELEVATOR … (level 1)` | ⏳ | | |
-| **TC-03** (AC1) | Whole replay | Automated | TC-01 | 1. Look at `replay_shows_steps_events_and_lights` | PASS: two `-> MOVE` lines, `[] SHOP`, `[] DELIVERY`, "End of the replay." | ⏳ | | |
-| **TC-04** (AC2) | Event name, penalty and action | Automated | TC-01 | 1. Look at `format_event_name_penalty_action`, `format_event_each_action` | PASS: `Delay, penalty 10, action: Continue`; `Call António`; `Return to the robot base station` | ⏳ | | |
-| **TC-05** (AC2) | Event outside the table | Automated | TC-01 | 1. Look at `format_event_unknown_index` | PASS: `Unknown event 42` | ⏳ | | |
-| **TC-06** (AC3) | Bytes of the lights | Automated | TC-01 | 1. Look at `light_command_each_light` | PASS: RB `0x81`, RS `0x82`, GB `0x84`, GS `0x88`, YB `0x90` | ⏳ | | |
-| **TC-07** (AC3, A3) | Light of each moment | Automated | TC-01 | 1. Look at `light_for_step_rules`, `light_at_end_rules` | PASS: YB, RB with Call António; GB below 100%, GS at 100%, GB after a return, RS after Call António | ⏳ | | |
-| **TC-08** (AC3, D4) | Light only when it changes | Automated | TC-01 | 1. Look at `replay_shows_steps_events_and_lights`, `aborted_trip_lights` | PASS: `sli 0x90` once, then `sli 0x84`; aborted trip `0x90` → `0x81` → `0x82` | ⏳ | | |
-| **TC-09** (D1) | Log of USAC08 read into a dynamic array | Automated | TC-01 | 1. Look at `load_valid_log`, `reads_what_usac08_writes`, `load_many_steps_grow_the_array` | PASS: fields read; what `write_trip_log` writes is read back; 50 steps | ⏳ | | |
-| **TC-10** (D9) | Wrong log rejected | Automated | TC-01 | 1. Look at `load_invalid_line_is_rejected`, `load_missing_or_empty_log` | PASS: "Invalid line 3 in the log.", "File not found.", "The trip has no steps."; nothing kept | ⏳ | | |
-| **TC-11** (D5, §5.2.3) | Console refuses wrong input | Automated | TC-01 | 1. Look at `console_refuses_wrong_input_and_asks_again` | PASS: "The path is required.", "File not found.", then the path with spaces is trimmed and replayed | ⏳ | | |
-| **TC-12** (D6) | `q` stops; end of input | Automated | TC-01 | 1. Look at `q_stops_the_replay`, `end_of_input_and_null_arguments` | PASS: "Replay stopped." after one step; end of input returns 0; NULL arguments do not crash | ⏳ | | |
-| **TC-13** (D7) | Feature flag off | Functional | — | 1. `FEATURE_TRIP_REPLAY 0` in `src/config.h` 2. `make clean && make run` 3. Set it back to 1 | Only `console_refuses_wrong_input_and_asks_again` fails, because the option answers "This feature is not available yet." | ⏳ | | |
+| **TC-02** (AC1) | Moving and stationary steps | Automated | TC-01 | 1. Look at `is_moving_step`, `format_step_moving`, `format_step_stationary` | PASS: `-> MOVE … S001 -> Continente`, `[] SHOP at Continente`, `[] ELEVATOR … (level 1)` | 🟢 | 2026-12-12 |  |
+| **TC-03** (AC1) | Whole replay | Automated | TC-01 | 1. Look at `replay_shows_steps_events_and_lights` | PASS: two `-> MOVE` lines, `[] SHOP`, `[] DELIVERY`, "End of the replay." | 🟢 | 2026-12-12 |  |
+| **TC-04** (AC2) | Event name, penalty and action | Automated | TC-01 | 1. Look at `format_event_name_penalty_action`, `format_event_each_action` | PASS: `Delay, penalty 10, action: Continue`; `Call António`; `Return to the robot base station` | 🟢 | 2026-12-12 |  |
+| **TC-05** (AC2) | Event outside the table | Automated | TC-01 | 1. Look at `format_event_unknown_index` | PASS: `Unknown event 42` | 🟢 | 2026-12-12 |  |
+| **TC-06** (AC3) | Bytes of the lights | Automated | TC-01 | 1. Look at `light_command_each_light` | PASS: RB `0x81`, RS `0x82`, GB `0x84`, GS `0x88`, YB `0x90` | 🟢 | 2026-12-12 |  |
+| **TC-07** (AC3, A3) | Light of each moment | Automated | TC-01 | 1. Look at `light_for_step_rules`, `light_at_end_rules` | PASS: YB, RB with Call António; GB below 100%, GS at 100%, GB after a return, RS after Call António | 🟢 | 2026-12-12 |  |
+| **TC-08** (AC3, D4) | Light only when it changes | Automated | TC-01 | 1. Look at `replay_shows_steps_events_and_lights`, `aborted_trip_lights` | PASS: `sli 0x90` once, then `sli 0x84`; aborted trip `0x90` → `0x81` → `0x82` | 🟢 | 2026-12-12 |  |
+| **TC-09** (D1) | Log of USAC08 read into a dynamic array | Automated | TC-01 | 1. Look at `load_valid_log`, `reads_what_usac08_writes`, `load_many_steps_grow_the_array` | PASS: fields read; what `write_trip_log` writes is read back; 50 steps | 🟢 | 2026-12-12 |  |
+| **TC-10** (D9) | Wrong log rejected | Automated | TC-01 | 1. Look at `load_invalid_line_is_rejected`, `load_missing_or_empty_log` | PASS: "Invalid line 3 in the log.", "File not found.", "The trip has no steps."; nothing kept | 🟢 | 2026-12-12 |  |
+| **TC-11** (D5, §5.2.3) | Console refuses wrong input | Automated | TC-01 | 1. Look at `console_refuses_wrong_input_and_asks_again` | PASS: "The path is required.", "File not found.", then the path with spaces is trimmed and replayed | 🟢 | 2026-12-12 |  |
+| **TC-12** (D6) | `q` stops; end of input | Automated | TC-01 | 1. Look at `q_stops_the_replay`, `end_of_input_and_null_arguments` | PASS: "Replay stopped." after one step; end of input returns 0; NULL arguments do not crash | 🟢 | 2026-12-12 |  |
+| **TC-13** (D7) | Feature flag off | Functional | — | 1. `FEATURE_TRIP_REPLAY 0` in `src/config.h` 2. `make clean && make run` 3. Set it back to 1 | Only `console_refuses_wrong_input_and_asks_again` fails, because the option answers "This feature is not available yet." | 🟢 | 2026-12-12 |  |
 | **TC-14** (A4) | LEDs on the Pico | Hardware | Pico with the firmware and the three LEDs | 1. Send `\x90`, `\x81`, `\x82`, `\x84`, `\x88`, `\x80` (setup) | Yellow blinking; red blinking; red steady; green blinking; green steady; all off | ⏳ | | |
-| **TC-15** (§7.4.2.1) | Dynamic memory | Code Review | — | 1. Read `load_trip_log`, `add_line`, `replay_trip_from_console` | Array grown with `realloc`; freed with `trip_log_free` at the end and on every error; no fixed-size array of steps | ⏳ | | |
-| **TC-16** (§5.2.2) | Sprint 2 assembly used | Code Review | — | 1. Read `trip_replay.c` | `format_command` in `light_command`, `get_event` in `format_event`, `trim_string` in `replay_trip_from_console` | ⏳ | | |
-| **TC-17** (NFR05) | Readme matches the code | Code Review | — | 1. Compare `doc/USAC09/readme.md` with `src/trip_replay.h` and `src/trip_replay.c` | Functions, decisions, messages and contract match the code | ⏳ | | |
+| **TC-15** (§7.4.2.1) | Dynamic memory | Code Review | — | 1. Read `load_trip_log`, `add_line`, `replay_trip_from_console` | Array grown with `realloc`; freed with `trip_log_free` at the end and on every error; no fixed-size array of steps | 🟢 | 2026-12-12 |  |
+| **TC-16** (§5.2.2) | Sprint 2 assembly used | Code Review | — | 1. Read `trip_replay.c` | `format_command` in `light_command`, `get_event` in `format_event`, `trim_string` in `replay_trip_from_console` | 🟢 | 2026-12-12 |  |
+| **TC-17** (NFR05) | Readme matches the code | Code Review | — | 1. Compare `doc/USAC09/readme.md` with `src/trip_replay.h` and `src/trip_replay.c` | Functions, decisions, messages and contract match the code | 🟡 | 2026-12-12 | QA-01 |
 
 ### Execution Log
 
-* _To fill by the QA: outputs seen, test counts, anything different from the expected results._
+* **TC-01:** ⏳ not run: there is no RISC-V toolchain on the QA PC. To run in the class VM: `make clean && make run` (expected now `313` RUN_TEST lines, 20 of them `test_trip_replay_*`).
+* **TC-02 to TC-12 (x86 equivalent of TC-01):** every C test of `ARQCP` except the unit tests of the assembly functions themselves, built with gcc 14 (`-fsanitize=address,undefined`) and C stand-ins of the assembly functions, `main` at `3ef42fa`: `220 Tests 0 Failures 0 Ignored` / `OK`, no memory leaks reported. The 20 `test_trip_replay_*` tests PASS, including `test_trip_replay_sends_the_light_bytes_to_the_pico` (#479).
+* **TC-13:** same build with `FEATURE_TRIP_REPLAY 0` (on a copy of the sources): `220 Tests 1 Failures` — only `test_trip_replay_console_refuses_wrong_input_and_asks_again: Expected 1 Was 0`, as expected.
+* **TC-14:** ⏳ not run (no Pico at the QA PC).
+* **TC-15:** `add_line` grows the array with `realloc` (`src/trip_replay.c:168-173`); ASan reported no leaks in TC-02..12.
+* **TC-16:** `get_event` (`src/trip_replay.c:305`), `format_command` (`:343`), `trim_string` (`:443`).
+* **TC-17:** readme matches the code (option 7 of the menu, bytes sent to the Pico, A4), except the number of tests (QA-01).
 
 ---
 
@@ -81,7 +87,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 
 | Bug ID | Summary / Description | Severity | Priority | Status | Linked Commit / Fix | Re-test Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| | | | | | | |
+| **QA-01** | `doc/USAC09/readme.md:117` and `:247` still say 19 tests / 219 tests; after #479 there are 20 `test_trip_replay_*` tests (`tests/main.c`). | Low | Low | Open | — | — |
 
 **Known limitations (from the readme):**
 * The menu of the robot control application does not exist yet; the option is `replay_trip_from_console`.
@@ -97,40 +103,40 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 * **Automated Tests:** `tests/test_trip_replay.c` (19 tests), registered in `tests/main.c`
 * **Execution:** `make clean && make run`
 * **Author result:** 219 tests, 0 failures (2026-12-10)
-* **QA result:** _to fill (see TC-01)_
+* **QA result:** 20/20 `test_trip_replay_*` PASS on x86 (TC-02..12); `make run` in the class VM ⏳ (TC-01)
 
 ---
 
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:** __ of 17
-* **Passed:** __
-* **Failed:** __
-* **Blocked:** __
+* **Total Executed:** 15 of 17
+* **Passed:** 14 (+1 with a remark, TC-17)
+* **Failed:** 0
+* **Blocked:** 2 (TC-01 class VM, TC-14 Pico)
 
 **Verdict per acceptance criterion** (to fill)
 
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC1 - Moving and stationary steps | | TC-02, TC-03 | |
-| AC2 - Random events | | TC-04, TC-05 | |
-| AC3 - Light indicators | | TC-06, TC-07, TC-08, TC-14 | |
+| AC1 - Moving and stationary steps | 🟢 | TC-02, TC-03 | x86 |
+| AC2 - Random events | 🟢 | TC-04, TC-05 | x86 |
+| AC3 - Light indicators | 🟢 (console) / ⏳ (Pico) | TC-06, TC-07, TC-08, TC-14 | LEDs not seen |
 
 ### Code Review
 
 * [ ] Comments on the functions of `trip_replay.h`
-* [ ] Every array dynamically allocated and freed (TC-15)
-* [ ] Sprint 2 assembly functions used where they apply (TC-16)
+* [x] Every array dynamically allocated and freed (TC-15)
+* [x] Sprint 2 assembly functions used where they apply (TC-16)
 * [ ] RISC-V calling convention respected (C calling the assembly functions)
-* [ ] Console input refuses wrong input (TC-11)
-* [ ] Feature flag works (TC-13)
+* [x] Console input refuses wrong input (TC-11)
+* [x] Feature flag works (TC-13)
 * [ ] Readme matches the code (TC-17)
 * [ ] No failing tests in `main` (TC-01)
 
 ### Final QA Recommendation
 
-> _To fill by the QA._
+> AC1, AC2 and AC3 (console part) are met in the unit tests run on x86. Proposed verdict: 🟢 PASS WITH REMARKS once `make run` passes in the class VM (TC-01) and the LEDs are seen on the Pico (TC-14); QA-01 is a documentation fix only.
 
 * [ ] **QA Sign-off Approved**
 * **Signed By:**
