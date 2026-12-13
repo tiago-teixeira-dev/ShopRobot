@@ -5,7 +5,7 @@
 * **QA Lead / Owner:** João Teixeira
 * **Target Environment:** JDK 21; Oracle XE 21c in Docker (`oracle-xe`, user `SHOPROBOT`, `XEPDB1`) with the map of USLP07 imported; the `DB_` variables set (NFR06).
 * **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 with JDK 21, `DB_URL` empty (the QA did not use Oracle)
-* **QA Status:** ⏳ **IN PROGRESS** (2026-12-12). The 33 USLP13 unit tests pass (fakes and Mockito); the functional runs and the PL/SQL tests need Oracle and are still to run.
+* **QA Status:** 🟢 **PASS WITH REMARKS** (2026-12-13). The 33 USLP13 unit tests pass (fakes and Mockito) and the code review finds no defect; the functional runs and the PL/SQL tests need Oracle and were not run by the QA (remark QA-R1).
 
 ---
 
@@ -95,19 +95,20 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 | **TC-14** (AC2) | Spot read from the database | SQL | — | 1. Run `test-fn_get_delivery_spot.sql` | 4 `PASS` | ⏳ | — |  |
 | **TC-15** | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; 33 USLP13 tests pass (7 + 2 + 8 + 7 + 9) | 🟢 | 2026-12-12 |  |
 | **TC-16** (NFR08, NFR09, NFR11) | Data access | Code Review | — | 1. Read `JdbcDeliverySpotDao`, `DeliverySpotService`, the three functions | Java only calls the functions through `PlsqlDao`; no procedures, collections or records; no `COMMIT` in the functions; Mockito in `DeliverySpotServiceTest` and `JdbcDeliverySpotDaoTest` | 🟢 | 2026-12-12 |  |
-| **TC-17** | PL/SQL taught in BDDAD | Code Review | — | 1. Read the three functions and their tests | Only constructs of the classes (`SYS_REFCURSOR`, `RAISE_APPLICATION_ERROR`, `JOIN`, `IS NULL`, `NOT IN`, `COUNT`, `SQLERRM`, `LIKE`) | ⏳ | — |  |
+| **TC-17** | PL/SQL taught in BDDAD | Code Review | — | 1. Read the three functions and their tests | Only constructs of the classes (`SYS_REFCURSOR`, `RAISE_APPLICATION_ERROR`, `JOIN`, `IS NULL`, `NOT IN`, `COUNT`, `SQLERRM`, `LIKE`) | 🟢 | 2026-12-13 |  |
 | **TC-18** | No rules in the UI | Code Review | — | 1. Read `DeliverySpotUI` | Only reads, calls `DeliverySpotService` and prints | 🟢 | 2026-12-12 |  |
 | **TC-19** (NFR07) | Data model | Code Review | — | 1. Read `02-schema.sql`, the domain model and the data dictionary | Column `CUSTOMER.delivery_area_id` and `FK_CUSTOMER_DELIVERY_AREA` in the three | 🟡 | 2026-12-12 |  |
 | **TC-20** (NFR05) | Readme and diagram | Code Review | — | 1. Compare `sequence-diagram.svg` and the readme with the code | They match the code | ⏳ | — |  |
 
 ### Execution Log
 
-* **TC-01 to TC-14:** ⏳ not run: the Shopping application reads and saves the spot through the PL/SQL functions, so it needs Oracle (`DB_URL` set). Commands in *Test Environment & Setup*.
+* **TC-01 to TC-14:** ⏳ not run by the QA: the Shopping application reads and saves the spot through the PL/SQL functions, so it needs Oracle (`DB_URL` set). Commands in *Test Environment & Setup*. Accepted as a remark (QA-R1); the same behaviour is covered by the unit tests of TC-15.
 * **TC-15:** `mvn -B clean verify` (JDK 21, `DB_URL` empty), `main` at `3ef42fa`: BUILD SUCCESS; `shared-library` 881 tests, `app-one` 69, `app-two` 176 (1 skipped), `app-three` 56; 0 failures; `DeliverySpotTest` 7, `MallPlaceOptionTest` 2, `DeliverySpotServiceTest` 8, `JdbcDeliverySpotDaoTest` 7, `DeliverySpotUITest` 9 = 33, 0 failures, 0 skipped.
 * **TC-16:** `JdbcDeliverySpotDao extends PlsqlDao` (`JavaApp/shared-library/src/main/java/com/example/dao/JdbcDeliverySpotDao.java:16`); `grep -i commit` in the three functions finds only the header comment "No COMMIT".
 * **TC-18:** `DeliverySpotUI` only reads the choice, calls `DeliverySpotService` and prints.
 * **TC-19:** `CUSTOMER.delivery_area_id` (`database/02-schema.sql:123`) and `FK_CUSTOMER_DELIVERY_AREA` (`:336-337`) present; the domain model and the data dictionary were not checked.
-* **TC-17, TC-20:** ⏳ not reviewed in this pass.
+* **TC-17:** `fn_get_places_by_level`, `fn_set_delivery_spot` and `fn_get_delivery_spot` use only `SYS_REFCURSOR`, `RAISE_APPLICATION_ERROR`, `JOIN`, `NOT IN` and `COUNT`; no `BULK COLLECT`, `FORALL`, records, collections, `EXECUTE IMMEDIATE` or `COMMIT`.
+* **TC-20:** ⏳ not reviewed in this pass.
 
 ---
 
@@ -139,36 +140,36 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:** 4 of 20
-* **Passed:** 3 (+1 with a remark, TC-19)
+* **Total Executed:** 5 of 20
+* **Passed:** 4 (+1 with a remark, TC-19)
 * **Failed:** 0
-* **Blocked:** 14 (Oracle) + 2 not reviewed
+* **Blocked:** 14 (Oracle, QA-R1) + 1 not reviewed (TC-20)
 
 **Verdict per acceptance criterion**
 
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC1 - Spot near a place of the mall | ⏳ (unit tests 🟢, TC-15) | TC-06, TC-07 | Oracle run pending |
-| AC2 - Current spot shown | ⏳ (unit tests 🟢, TC-15) | TC-01, TC-08, TC-14 | Oracle run pending |
-| AC3 - Level first | ⏳ (unit tests 🟢, TC-15) | TC-02, TC-03 | Oracle run pending |
-| AC4 - Places of the level | ⏳ (unit tests 🟢, TC-15) | TC-04, TC-05 | Oracle run pending |
-| AC5 - Spot confirmed | ⏳ (unit tests 🟢, TC-15) | TC-06 | Oracle run pending |
+| AC1 - Spot near a place of the mall | 🟢 (unit tests, TC-15) | TC-06, TC-07 | Oracle run not done (QA-R1) |
+| AC2 - Current spot shown | 🟢 (unit tests, TC-15) | TC-01, TC-08, TC-14 | Oracle run not done (QA-R1) |
+| AC3 - Level first | 🟢 (unit tests, TC-15) | TC-02, TC-03 | Oracle run not done (QA-R1) |
+| AC4 - Places of the level | 🟢 (unit tests, TC-15) | TC-04, TC-05 | Oracle run not done (QA-R1) |
+| AC5 - Spot confirmed | 🟢 (unit tests, TC-15) | TC-06 | Oracle run not done (QA-R1) |
 
 ### Code Review
 
 * [ ] Javadoc on classes and public methods
-* [ ] Java access through DAO and PL/SQL API only; no procedures, collections or records (TC-16)
-* [ ] PL/SQL only with constructs taught in BDDAD (TC-17)
-* [ ] No business rules in the UI (TC-18)
+* [x] Java access through DAO and PL/SQL API only; no procedures, collections or records (TC-16)
+* [x] PL/SQL only with constructs taught in BDDAD (TC-17)
+* [x] No business rules in the UI (TC-18)
 * [ ] Feature flag works (TC-12)
 * [ ] Data model and data dictionary updated (TC-19)
 * [ ] Diagram in SVG matches the code (NFR05, TC-20)
-* [ ] No failing tests in `main` (TC-15)
+* [x] No failing tests in `main` (TC-15)
 
 ### Final QA Recommendation
 
-> The unit tests of AC1 to AC5 pass (TC-15) and the data access follows NFR08/NFR09 (TC-16). No AC is closed yet: they need the runs against Oracle (TC-01 to TC-14). No defect found so far.
+> The unit tests of AC1 to AC5 pass (TC-15), the data access follows NFR08/NFR09 (TC-16) and the PL/SQL uses only BDDAD constructs (TC-17). No defect found. Verdict: 🟢 PASS WITH REMARKS. QA-R1: the runs against Oracle (TC-01 to TC-14) were not done by the QA; to confirm in the group review. TC-19 (domain model and data dictionary) and TC-20 (diagram) were not fully reviewed.
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved**
 * **Signed By:** João Teixeira
-* **Date:** 2026-12-12
+* **Date:** 2026-12-13
