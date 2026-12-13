@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "asm.h"
+#include "batch_sim.h"
 #include "config.h"
 #include "csv_line.h"
 #include "events.h"
@@ -16,6 +17,13 @@
 
 #define MENU_LINE_SIZE 64
 #define SENSOR_PATH_SIZE 256
+
+/* Simulated readings of the refrigerated robot: option 6 when the Pico is not used, and option 8 */
+static const char *SIMULATED_READINGS[] = {
+    "{\"hum\":60, \"temp\":4}", "{\"hum\":62, \"temp\":5}", "{\"hum\":75, \"temp\":8}",
+    "{\"hum\":58, \"temp\":3}", "{\"hum\":80, \"temp\":9}"
+};
+#define SIMULATED_COUNT 5
 
 
 void app_state_init(AppState *state)
@@ -193,10 +201,6 @@ static TripOrder *build_trip_orders(FILE *out, const AppState *state)
 static int choose_sensors(FILE *in, FILE *out, SensorSource *sensors, PicoSensors *pico,
                           SimulatedSensors *sim)
 {
-    static const char *simulated[] = {
-        "{\"hum\":60, \"temp\":4}", "{\"hum\":62, \"temp\":5}", "{\"hum\":75, \"temp\":8}",
-        "{\"hum\":58, \"temp\":3}", "{\"hum\":80, \"temp\":9}"
-    };
     char line[SENSOR_PATH_SIZE];
 
     for (;;) {
@@ -208,7 +212,7 @@ static int choose_sensors(FILE *in, FILE *out, SensorSource *sensors, PicoSensor
         trim_string(line);
 
         if (strcmp(line, "2") == 0) {
-            simulated_sensors_init(sensors, sim, simulated, 5);
+            simulated_sensors_init(sensors, sim, SIMULATED_READINGS, SIMULATED_COUNT);
             return 1;
         }
         if (strcmp(line, "1") != 0) {
@@ -275,6 +279,35 @@ static void simulate_trip_option(FILE *in, FILE *out, const AppState *state)
 }
 
 
+/* USAC10 - João Teixeira: the loaded routes as trips, a chosen set simulated one after the other
+ * with the simulated readings (nothing is asked between trips, D6), then the statistics */
+static void batch_simulation_option(FILE *in, FILE *out, const AppState *state)
+{
+    StepEventTable *by_type[STEP_TABLES_COUNT] = { NULL };
+    SensorSource sensors = { NULL, NULL };
+    SimulatedSensors sim;
+    SimConfig cfg;
+
+    TripOrder *trips = build_trip_orders(out, state);
+    if (trips == NULL) {
+        return;
+    }
+
+    for (int type = 0; type < STEP_TABLES_COUNT; type++) {
+        by_type[type] = find_step_event_table(state->step_tables, state->step_table_count,
+                                              (StepTableType) type);
+    }
+    sim_default_config(&cfg);
+    simulated_sensors_init(&sensors, &sim, SIMULATED_READINGS, SIMULATED_COUNT);
+
+    /* TripOrder only holds a number: the order numbers of the list are the sub-order ids */
+    batch_simulation_from_console(in, out, trips, state->route_count, by_type, &cfg,
+                                  get_rnd_value, &sensors);
+
+    free_trip_orders(trips, state->route_count);
+}
+
+
 int run_menu(FILE *in, FILE *out, AppState *state)
 {
     int option;
@@ -289,9 +322,6 @@ int run_menu(FILE *in, FILE *out, AppState *state)
         option = read_menu_option(in, out, MENU_LAST_OPTION);
 
         switch (option) {
-
-            /* To link a story: take its number out of the "not linked yet" list and add its own
-             * case that calls its *_from_console function, like case 7. */
 
             case 7: /* USAC09 - Tiago Teixeira */
 
@@ -410,9 +440,22 @@ int run_menu(FILE *in, FILE *out, AppState *state)
                 break;
 
 
-            case 8: /* USAC10 */
+            case 8: /* USAC10 - João Teixeira */
 
-                fprintf(out, "This option is not linked yet.\n");
+#if FEATURE_BATCH_SIMULATION
+                if (state->route_count == 0) {
+                    fprintf(out, "Load the routes first (option 4).\n");
+                    break;
+                }
+                if (!tables_assigned(state)) {
+                    fprintf(out, "Assign the step event tables first (option 5).\n");
+                    break;
+                }
+
+                batch_simulation_option(in, out, state);
+#else
+                fprintf(out, "This feature is not available yet.\n");
+#endif
                 break;
 
 

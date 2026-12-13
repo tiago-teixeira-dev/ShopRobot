@@ -300,7 +300,6 @@ void test_menu_refuses_out_of_range_and_empty_lines(void);
 void test_menu_trims_the_spaces(void);
 void test_menu_end_of_input_returns_minus_1(void);
 void test_menu_shows_the_options_and_0_exits(void);
-void test_menu_option_not_linked_yet_comes_back_to_the_menu(void);
 void test_menu_end_of_input_leaves_the_menu(void);
 void test_menu_app_state_starts_empty_and_is_freed(void);
 void test_menu_null_arguments(void);
@@ -322,6 +321,11 @@ void test_menu_option_5_assigns_the_step_tables(void);
 void test_menu_option_6_without_routes_asks_for_them_first(void);
 void test_menu_option_6_without_tables_asks_for_option_5(void);
 void test_menu_option_6_simulates_a_trip(void);
+#endif
+#if FEATURE_BATCH_SIMULATION
+void test_menu_option_8_without_routes_asks_for_them_first(void);   // USAC10
+void test_menu_option_8_without_tables_asks_for_option_5(void);     // USAC10
+void test_menu_option_8_runs_the_batch_with_statistics(void);       // USAC10
 #endif
 #if FEATURE_EVENT_TABLE
 void test_menu_option_9_lists_the_events(void);
@@ -692,7 +696,6 @@ int main(void)
     RUN_TEST(test_menu_trims_the_spaces);
     RUN_TEST(test_menu_end_of_input_returns_minus_1);
     RUN_TEST(test_menu_shows_the_options_and_0_exits);
-    RUN_TEST(test_menu_option_not_linked_yet_comes_back_to_the_menu);
     RUN_TEST(test_menu_end_of_input_leaves_the_menu);
     RUN_TEST(test_menu_app_state_starts_empty_and_is_freed);
     RUN_TEST(test_menu_null_arguments);
@@ -714,6 +717,11 @@ int main(void)
     RUN_TEST(test_menu_option_6_without_routes_asks_for_them_first);
     RUN_TEST(test_menu_option_6_without_tables_asks_for_option_5);
     RUN_TEST(test_menu_option_6_simulates_a_trip);
+#endif
+#if FEATURE_BATCH_SIMULATION
+    RUN_TEST(test_menu_option_8_without_routes_asks_for_them_first);   // USAC10
+    RUN_TEST(test_menu_option_8_without_tables_asks_for_option_5);     // USAC10
+    RUN_TEST(test_menu_option_8_runs_the_batch_with_statistics);       // USAC10
 #endif
 #if FEATURE_EVENT_TABLE
     RUN_TEST(test_menu_option_9_lists_the_events);   // USAC01

@@ -12,8 +12,8 @@
 /* #480 - Robot Control App menu (skeleton): console UI of §5.2.3 - Tiago Teixeira
  *
  * The menu only shows the options, reads the choice and calls the console function of each user
- * story; the rules stay in each story. To link a story: replace its line in the "not linked yet"
- * cases of run_menu with a case that calls its *_from_console function (see doc/ARQCP-MENU). */
+ * story; the rules stay in each story. Every option is linked (#493, USAC10): an option without what
+ * it needs says which option to run first (see doc/ARQCP-MENU). */
 
 /* Options 1 to 9 (0 = exit) */
 #define MENU_LAST_OPTION 9

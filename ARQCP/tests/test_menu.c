@@ -109,26 +109,6 @@ void test_menu_shows_the_options_and_0_exits(void)
     fclose(out);
 }
 
-/* An option not linked yet says so and the menu comes back */
-void test_menu_option_not_linked_yet_comes_back_to_the_menu(void)
-{
-    char text[4096];
-    AppState state;
-    FILE *in = typed("8\n0\n");
-    FILE *out = tmpfile();
-    TEST_ASSERT_NOT_NULL(out);
-    app_state_init(&state);
-
-    TEST_ASSERT_EQUAL_INT(0, run_menu(in, out, &state));
-
-    read_all(out, text, sizeof(text));
-    TEST_ASSERT_NOT_NULL(strstr(text, "This option is not linked yet."));
-    TEST_ASSERT_NOT_NULL(strstr(strstr(text, "not linked yet."), "0) Exit"));   /* menu again */
-    app_state_free(&state);
-    fclose(in);
-    fclose(out);
-}
-
 /* The end of the input leaves the menu like 0 */
 void test_menu_end_of_input_leaves_the_menu(void)
 {
@@ -485,6 +465,59 @@ void test_menu_option_6_simulates_a_trip(void)
     TEST_ASSERT_NOT_NULL(strstr(text, "Log written to " TMP_LOG));
     TEST_ASSERT_EQUAL_INT(1, state.order_count);
     TEST_ASSERT_EQUAL_INT(1, state.route_count);
+    app_state_free(&state);
+    remove_scenario();
+}
+#endif
+
+#if FEATURE_BATCH_SIMULATION
+/* USAC10 - option 8 without routes asks for them first, and the menu comes back */
+void test_menu_option_8_without_routes_asks_for_them_first(void)
+{
+    char text[4096];
+    AppState state;
+    app_state_init(&state);
+
+    run_keys(&state, "8\n0\n", text, sizeof(text));
+
+    const char *asked = strstr(text, "Load the routes first (option 4).");
+    TEST_ASSERT_NOT_NULL(asked);
+    TEST_ASSERT_NOT_NULL(strstr(asked, "0) Exit"));   /* menu again */
+    app_state_free(&state);
+}
+
+/* USAC10 - option 8 before option 5 asks for the step event tables */
+void test_menu_option_8_without_tables_asks_for_option_5(void)
+{
+    char text[16384];
+    AppState state;
+    app_state_init(&state);
+    write_scenario();
+
+    run_keys(&state, LOAD_UP_TO_ROUTES "8\n0\n", text, sizeof(text));
+
+    TEST_ASSERT_NOT_NULL(strstr(text, "Assign the step event tables first (option 5)."));
+    app_state_free(&state);
+    remove_scenario();
+}
+
+/* USAC10 - option 8 refuses a wrong set, runs the batch on the loaded routes and shows the statistics */
+void test_menu_option_8_runs_the_batch_with_statistics(void)
+{
+    char text[32768];
+    AppState state;
+    app_state_init(&state);
+    write_scenario();
+
+    run_keys(&state, LOAD_UP_TO_ROUTES "5\n8\n31,31\nall\n0\n", text, sizeof(text));
+
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(text, "Invalid set: An order cannot be chosen twice."), text);
+    TEST_ASSERT_NOT_NULL(strstr(text, "Trip 1/1: order 31, robot R0002"));
+    const char *stats = strstr(text, "=== Batch simulation statistics ===");
+    TEST_ASSERT_NOT_NULL(stats);
+    TEST_ASSERT_NOT_NULL(strstr(stats, "Trips simulated: 1"));
+    TEST_ASSERT_NOT_NULL(strstr(stats, "0) Exit"));   /* menu again */
+    TEST_ASSERT_EQUAL_INT(1, state.route_count);      /* the routes stay loaded */
     app_state_free(&state);
     remove_scenario();
 }
