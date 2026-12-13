@@ -13,8 +13,9 @@ import java.util.Set;
 /**
  * Reads robots.csv for the initial fleet, with the station of each robot (USLP15).
  *
- * <p>Only the robots within 30 kg and 80 l (USLP08) and in the state READY are imported (client, USLP12):
- * the others are counted or listed in the result, not imported.</p>
+ * <p>The robots within 30 kg and 80 l (USLP08) are imported whatever their state (READY, BUSY, CHARGING,
+ * MAINTENANCE): a robot is only refused when its station is not registered or is full (forum, 03/11 and
+ * 30/11/2026); the others are counted in the result, not imported.</p>
  */
 public class RobotCsvReader {
 
@@ -22,14 +23,12 @@ public class RobotCsvReader {
     static final double MAX_VOLUME = 80.0;
     private static final int FIELDS = 7;
     private static final Set<String> STATES = Set.of("READY", "BUSY", "CHARGING", "MAINTENANCE");
-    static final String READY = "READY";
 
     /** Reads the file; invalid lines are reported and the other lines are still read. */
     public RobotImportResult read(Path file) throws IOException {
         List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         List<FleetRobot> robots = new ArrayList<>();
         List<String> errors = new ArrayList<>();
-        List<String> notReady = new ArrayList<>();
         int ignored = 0;
 
         for (int i = 0; i < lines.size(); i++) {
@@ -47,8 +46,6 @@ public class RobotCsvReader {
                 FleetRobot robot = parse(fields);
                 if (robot.maxWeight() > MAX_WEIGHT || robot.maxVolume() > MAX_VOLUME) {
                     ignored++;
-                } else if (!READY.equals(robot.state())) {
-                    notReady.add(robot.id() + " (" + robot.state() + ")");
                 } else {
                     robots.add(robot);
                 }
@@ -56,7 +53,7 @@ public class RobotCsvReader {
                 errors.add("Line " + lineNumber + ": " + e.getMessage());
             }
         }
-        return new RobotImportResult(robots, ignored, notReady, errors);
+        return new RobotImportResult(robots, ignored, errors);
     }
 
     private static FleetRobot parse(String[] fields) {

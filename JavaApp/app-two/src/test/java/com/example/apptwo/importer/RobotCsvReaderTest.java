@@ -91,9 +91,9 @@ class RobotCsvReaderTest {
         assertEquals("R0008", result.robots().get(0).id());
     }
 
-    // client (USLP12): only the READY robots are imported; the others are listed with their state
+    // forum (03/11 and 30/11/2026): the state does not refuse a robot, only the station does
     @Test
-    void givenRobotsThatAreNotReady_whenReading_thenOnlyTheReadyOnesAreImported() throws IOException {
+    void givenRobotsInEveryState_whenReading_thenAllWithinTheLimitsAreImported() throws IOException {
         RobotImportResult result = read(HEADER,
                 "R0002,25.0,80.0,false,72,READY,S005",
                 "R0007,25.0,80.0,true,47,CHARGING,S005",
@@ -101,8 +101,8 @@ class RobotCsvReaderTest {
                 "R0014,25.0,80.0,false,45,MAINTENANCE,S005",
                 "R0001,60.0,220.0,false,95,BUSY,S004");
 
-        assertEquals(List.of("R0002"), result.robots().stream().map(FleetRobot::id).toList());
-        assertEquals(List.of("R0007 (CHARGING)", "R0010 (BUSY)", "R0014 (MAINTENANCE)"), result.notReady());
+        assertEquals(List.of("R0002", "R0007", "R0010", "R0014"),
+                result.robots().stream().map(FleetRobot::id).toList());
         assertEquals(1, result.ignored());
         assertTrue(result.errors().isEmpty());
     }

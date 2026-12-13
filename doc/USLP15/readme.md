@@ -27,7 +27,7 @@ Forum "LAPR3 - Client Questions", topic *USLP15 - Robots already in the database
 | Question | Answer | What we did |
 | :--- | :--- | :--- |
 | 1 and 2. A robot already in the database (USLP08) appears with a station that does not exist, or the station exists but is full: what happens? | "You should maintain the system consistent. For this sprint robots should have a station. If the station is full, that robot import should fail." | The robot is not imported and is shown as an error (D2, D3). A robot already in the database is never deleted (D4). |
-| Review of the client (Sprint 3), rule of USLP12: import only the robots that are READY. | — | Robots in another state (`BUSY`, `CHARGING`, `MAINTENANCE`) are not imported and are listed with their state (D8). |
+| Topic *USLP08 - Available robots* (`d=7515`, 03/11/2026): import only the robots with status READY? | "You should import all the data from the csv file with the exception of station" (the station came in USLP15). With the answer of 30/11 above, a robot is only refused if it has no station or its station is full. | Robots in any state (`READY`, `BUSY`, `CHARGING`, `MAINTENANCE`) are imported with their state (D8). The Sprint 3 bugfix #473 that imported only the `READY` robots was undone. |
 | 3. List only the robots of this import, or all the robots of each station? | The answer repeats the statement: "The list and details of imported robots must be displayed, divided into regular and refrigerated, and for each station." | Only the robots of this import (D5). |
 
 ### Assumptions
@@ -65,9 +65,9 @@ Forum "LAPR3 - Client Questions", topic *USLP15 - Robots already in the database
 
 Same columns as USLP08. The change is `station_id` (column 7): it is now **required** and is kept. An empty `station_id` is an error of the line.
 
-The provided file has 30 robots: **7** are within the limits (R0002, R0007, R0010, R0013, R0014, R0019, R0029) and **23** are ignored. Of those 7, only **2** are `READY` (R0002, R0013) and are imported; the other 5 are not READY and are listed (D8). Their stations (S001, S003, S005) are in the base data.
+The provided file has 30 robots: **7** are within the limits (R0002, R0007, R0010, R0013, R0014, R0019, R0029) and **23** are ignored. The 7 are imported whatever their state (D8): 2 `READY`, 1 `BUSY`, 3 `CHARGING`, 1 `MAINTENANCE`. Their stations (S001, S003, S005) are in the base data and have free spots.
 
-**Note:** with this rule the provided file gives no refrigerated robot, so the orders with refrigerated products are refused by the checkout (USLP16) and the processing (USLP17) until a refrigerated `READY` robot is imported.
+**Note:** the provided file gives 2 refrigerated robots (R0007 and R0010), so the fleet has both kinds.
 
 ### Mapping to the database
 
@@ -76,16 +76,23 @@ Same as USLP08, and now `station_id` of the file goes to `ROBOT.station_id` (bef
 ### Output (back-office console, option 7)
 
 ```
-Imported 2 robot(s); 23 ignored (more than 30 kg or 80 l).
-5 not imported because they are not READY: R0007 (CHARGING), R0010 (BUSY), R0014 (MAINTENANCE), R0019 (CHARGING), R0029 (CHARGING).
+Imported 7 robot(s); 23 ignored (more than 30 kg or 80 l).
 
-Regular robots (2):
+Regular robots (5):
+  Station S001 - Entrada Norte (1):
+    - ShopRobot 29 (R0029) | max 25.0 kg, 80.0 l | battery 82% | CHARGING
   Station S003 - Praca Central (1):
     - ShopRobot 13 (R0013) | max 25.0 kg, 80.0 l | battery 78% | READY
-  Station S005 - Cinema (1):
+  Station S005 - Cinema (3):
     - ShopRobot 2 (R0002) | max 25.0 kg, 80.0 l | battery 72% | READY
+    - ShopRobot 14 (R0014) | max 25.0 kg, 80.0 l | battery 45% | MAINTENANCE
+    - ShopRobot 19 (R0019) | max 25.0 kg, 80.0 l | battery 91% | CHARGING
 
-Refrigerated robots (0):
+Refrigerated robots (2):
+  Station S001 - Entrada Norte (1):
+    - ShopRobot 10 (R0010) | max 25.0 kg, 80.0 l | battery 44% | BUSY
+  Station S005 - Cinema (1):
+    - ShopRobot 7 (R0007) | max 25.0 kg, 80.0 l | battery 47% | CHARGING
 ```
 
 Problems are listed at the end, one per line: `! Line N: <reason>` (file), `! R0xxx: station S999 is not registered.` (station) or `! R0xxx: The station S003 is full.` (database rule).
@@ -121,14 +128,14 @@ No schema change: `ROBOT.station_id` already existed (foreign key to `ROBOT_STAT
 | D4 | A robot that is already in the database is never deleted, even if the file gives a bad station. | A3; it may have sub-orders. |
 | D5 | The list shows only the robots of this import, filtered in `RobotImportUI`. | Forum answer 3. `fn_get_fleet_robots` still returns every robot with a name. |
 | D6 | `FleetRobot` keeps a constructor without station. | The tests of `app-one` (other stories) build robots with 7 values and are not changed. |
-| D8 | Only the robots in the state `READY` are imported; the others within the limits are not saved and are listed with their state, in `RobotCsvReader` (`RobotImportResult.notReady`). | Review of the client, rule of USLP12. A robot already in the database is not changed (A3). |
+| D8 | The state does not refuse a robot: robots within the limits are imported in any state (`READY`, `BUSY`, `CHARGING`, `MAINTENANCE`), and keep it. Only a missing or full station refuses a robot (D2). | Clarifications of 03/11 and 30/11/2026. Undoes the bugfix #473 (only `READY`), which had no basis in the forum. |
 | D7 | No `DROP` script: `fn_import_robot` is a schema function, so the new signature replaces the old one. | Oracle does not overload functions outside packages. |
 
 ---
 
 ## ⚠️ Edge Cases
 
-* **Robot not READY:** not imported; "N not imported because they are not READY: R0007 (CHARGING), …" (D8).
+* **Robot not READY:** imported with its state, like the others (D8).
 * **Empty or missing `station_id`:** "Line N: station_id is required." and the next line is read.
 * **Unregistered station:** the robot is not saved; "R0xxx: station S999 is not registered."
 * **Full station:** the robot is not saved; the message of the database is shown.
@@ -142,7 +149,7 @@ No schema change: `ROBOT.station_id` already existed (foreign key to `ROBOT_STAT
 
 | Scenario ID | Test Case / Steps | Expected Result |
 | :--- | :--- | :--- |
-| VAL-01 | Option 7, Enter (base data) | 2 imported, 23 ignored, 5 not READY, the list above |
+| VAL-01 | Option 7, Enter (base data) | 7 imported, 23 ignored, the list above |
 | VAL-02 | Option 7, Enter (again) | Same result, none duplicated |
 | VAL-03 | File with a robot in station `S999` | `! R0xxx: station S999 is not registered.`; the others are imported |
 | VAL-04 | File with a robot in a station without free spots | `! R0xxx: The station ... is full.` |
@@ -152,8 +159,8 @@ No schema change: `ROBOT.station_id` already existed (foreign key to `ROBOT_STAT
 
 | Class / script | Tests | What is verified |
 | :--- | :---: | :--- |
-| `RobotCsvReaderTest` | 7 | Limits, only READY robots (D8), station kept, empty station is an error, name "ShopRobot 2", invalid lines |
-| `RobotImportUITest` | 8 | Robots not READY listed and not saved (D8); AC1 to AC7: update without duplicate, station saved, unregistered station, full station (message of the database, simulated), errors, missing file, list by type and station |
+| `RobotCsvReaderTest` | 7 | Limits, robots in every state imported (D8), station kept, empty station is an error, name "ShopRobot 2", invalid lines |
+| `RobotImportUITest` | 8 | Robots not READY saved with their state (D8); AC1 to AC7: update without duplicate, station saved, unregistered station, full station (message of the database, simulated), errors, missing file, list by type and station |
 | `JdbcRobotDaoTest` | 6 | Call with 8 parameters, rule message of `-20006`, mapping with `station_id` (Mockito) |
 | `database/tests/test-fn_import_robot.sql` | 8 | Anonymous blocks, all `PASS` on Oracle XE: new robot, update, `-20004`, `-20002`, `-20005`, update in a full station, `-20006`, fleet order |
 

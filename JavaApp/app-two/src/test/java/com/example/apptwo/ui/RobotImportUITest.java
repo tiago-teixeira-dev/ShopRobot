@@ -191,17 +191,18 @@ class RobotImportUITest {
         assertFalse(output.contains("ShopRobot 99"));
     }
 
-    // client (USLP12): the robots that are not READY are not saved and are listed with their state
+    // forum (03/11 and 30/11/2026): a robot that is not READY is imported in its station like the others
     @Test
-    void givenRobotsThatAreNotReady_whenImporting_thenTheyAreNotSavedAndAreListed() throws IOException {
+    void givenRobotsThatAreNotReady_whenImporting_thenTheyAreSavedWithTheirState() throws IOException {
         MemoryRobotDao dao = new MemoryRobotDao();
 
         String output = run(dao, HEADER,
                 "R0002,25.0,80.0,false,72,READY,S005",
                 "R0007,25.0,80.0,true,47,CHARGING,S005");
 
-        assertEquals(List.of("R0002"), dao.findFleet().stream().map(FleetRobot::id).toList());
-        assertTrue(output.contains("Imported 1 robot(s); 0 ignored (more than 30 kg or 80 l)."), output);
-        assertTrue(output.contains("1 not imported because they are not READY: R0007 (CHARGING)."), output);
+        assertEquals(List.of("R0002", "R0007"), dao.findFleet().stream().map(FleetRobot::id).toList());
+        assertTrue(output.contains("Imported 2 robot(s); 0 ignored (more than 30 kg or 80 l)."), output);
+        assertTrue(output.contains("| CHARGING"), output);
+        assertFalse(output.contains("not READY"), output);
     }
 }
