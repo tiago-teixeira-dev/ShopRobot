@@ -4,8 +4,8 @@
 * **Author (DEV):** Carlos Pires
 * **QA Lead / Owner:** João Teixeira
 * **Target Environment:** class VM (RISC-V toolchain and `qemu-riscv32`) for `make run` and `count_robots_in_station.s`; the QA ran the C tests on x86 Linux (gcc 14 in Docker) with C stand-ins of the assembly functions.
-* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12
-* **QA Status:** ⏳ **IN PROGRESS** (2026-12-12). AC1 to AC4 pass in the unit tests run on x86; `make run` in the class VM (with the real `count_robots_in_station.s`) is still to run.
+* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 (x86) and 2026-12-13 (class VM)
+* **QA Status:** 🟢 **PASS WITH REMARKS** (2026-12-13). AC1 to AC4 pass in the unit tests on x86 and in the class VM with the real `count_robots_in_station.s` (313 tests, 0 failures); one documentation remark (QA-01).
 
 ---
 
@@ -41,13 +41,13 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 | **TC-03** (AC3) | Station not loaded | Unit | — | `..._station_not_loaded_rejects_the_file`, `..._no_stations_loaded_rejects_the_file`, `test_menu_option_2_without_stations_asks_for_them_first` | Refused with a message | 🟢 | 2026-12-12 | — |
 | **TC-04** (AC4) | Station capacity | Unit | — | `..._full_station_rejects_the_file`, `..._station_exactly_full_is_accepted` | Over capacity rejected; exactly full accepted | 🟢 | 2026-12-12 | — |
 | **TC-05** (§5.2.3) | Console option | Unit | — | `test_robots_console_*` (5), `test_menu_option_2_loads_the_robots` | Empty path refused and asked again; new file replaces the fleet; rejected file keeps it | 🟢 | 2026-12-12 | — |
-| **TC-06** | Unit tests in the class VM (real assembly) | Regression | — | `make clean && make run` | 0 failures, `test_count_robots_in_station_*` PASS | ⏳ | — | — |
+| **TC-06** | Unit tests in the class VM (real assembly) | Regression | — | `make clean && make run` | 0 failures, `test_count_robots_in_station_*` PASS | 🟢 | 2026-12-13 | — |
 | **TC-07** | Code and documents | Review | — | Read `src/robots.c`, readme | `realloc` growth, capacity via `count_robots_in_station`, readme matches | 🟡 | 2026-12-12 | QA-01 |
 
 ### Execution Log
 
 * **TC-01..05:** x86 build at `3ef42fa`: `220 Tests 0 Failures 0 Ignored` / `OK`, no leaks; the 26 `test_robots_*` and the 2 `test_menu_option_2_*` tests PASS.
-* **TC-06:** ⏳ no RISC-V toolchain on the QA PC (the readme reports 292 tests, 0 failures in the VM).
+* **TC-06:** class VM (antiX, `riscv32-linux-gcc` 14.2.0 Buildroot, `qemu-riscv32`), `main` at `3ef42fa`, 2026-12-13: `make clean && make run` → `313 Tests 0 Failures 0 Ignored` / `OK`. The build gives one `-fanalyzer` warning, in `tests/test_menu.c:126` (menu skeleton, #480, not this US). The 26 `test_robots_*` and the 5 `test_count_robots_in_station_*` tests PASS with the real assembly.
 * **TC-07:** `src/robots.c:201` grows the array with `realloc`; `:226` checks the capacity with `count_robots_in_station`; `trim_string` on the text fields (`:101-103`). Option 2 is linked in `src/menu.c` without a feature flag, while the readme (D9) says the menu option must be behind a flag (QA-01).
 
 ---
@@ -63,19 +63,19 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:** 6 of 7
-* **Passed:** 5 (+1 with a remark, TC-07)
+* **Total Executed:** 7 of 7
+* **Passed:** 6 (+1 with a remark, TC-07)
 * **Failed:** 0
-* **Blocked:** 1 (TC-06, class VM)
+* **Blocked:** 0
 
 **Verdict per acceptance criterion**
 
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC1 - Robots loaded | 🟢 | TC-01 | x86 |
-| AC2 - Wrong format or missing data | 🟢 | TC-02 | x86 |
-| AC3 - Existing station | 🟢 | TC-03 | x86 |
-| AC4 - Station capacity | 🟢 | TC-04 | x86 with a C stand-in of `count_robots_in_station`; VM ⏳ |
+| AC1 - Robots loaded | 🟢 | TC-01, TC-06 | x86 and class VM |
+| AC2 - Wrong format or missing data | 🟢 | TC-02, TC-06 | x86 and class VM |
+| AC3 - Existing station | 🟢 | TC-03, TC-06 | x86 and class VM |
+| AC4 - Station capacity | 🟢 | TC-04, TC-06 | class VM with the real `count_robots_in_station.s` |
 
 ### Code Review
 
@@ -83,12 +83,12 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 * [x] Sprint 2 assembly used (`trim_string`) and a new assembly function (`count_robots_in_station`)
 * [x] Console input refuses wrong input (TC-05)
 * [x] Available from the menu (option 2)
-* [ ] No failing tests in `main` in the class VM (TC-06)
+* [x] No failing tests in `main` in the class VM (TC-06)
 
 ### Final QA Recommendation
 
-> AC1 to AC4 are met in the unit tests run on x86. Proposed verdict: 🟢 PASS WITH REMARKS once `make run` passes in the class VM (the real assembly of AC4); QA-01 is a documentation fix only.
+> AC1 to AC4 are met in the unit tests on x86 and in the class VM with the real assembly. Verdict: 🟢 PASS WITH REMARKS; QA-01 is a documentation fix only.
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved**
 * **Signed By:** João Teixeira
-* **Date:** 2026-12-12
+* **Date:** 2026-12-13
