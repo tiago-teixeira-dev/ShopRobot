@@ -254,7 +254,7 @@ See `qa-readme.md` (#431, to be done by another team member).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
 * [x] **Sprint 2 assembly functions used** (`trim_string`).
 * [x] **Console input refuses wrong input** (§5.2.3).
-* [ ] **Available from the robot control application menu** (`import_orders_from_console`, when the application exists).
+* [x] **Available from the robot control application menu** (option 3, #493: needs the robots of option 2).
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
 * [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.

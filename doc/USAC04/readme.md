@@ -316,7 +316,7 @@ See `qa-readme.md` (#426, to be done by another team member).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
 * [x] **Sprint 2 assembly functions used** (`trim_string`) and one assembly function with a struct (`count_robots_in_station`).
 * [x] **Console input refuses wrong input** (§5.2.3).
-* [x] **Available from the robot control application menu**: option 2 calls `import_robots_from_console` with the stations and the robots of `AppState`; without stations it says "Load the robot stations first (option 1)." Option 1 (USAC03) still has to be linked to load the stations from the menu.
+* [x] **Available from the robot control application menu**: option 2 calls `import_robots_from_console` with the stations and the robots of `AppState`; without stations it says "Load the robot stations first (option 1)." Option 1 (USAC03) loads the stations (#493).
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
 * [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.

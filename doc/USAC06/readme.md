@@ -280,6 +280,6 @@ See [qa-readme.md](./qa-readme.md) (#437, Tiago Teixeira).
 * [x] **Console input refuses wrong input** (§5.2.3).
 * [x] **`readme.md` and `qa-readme.md` complete**.
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV).
-* [ ] **Available from the robot control application menu** (option 4: waits for options 1 to 3 and the orders in `AppState`).
+* [x] **Available from the robot control application menu** (option 4, #493: needs the orders of option 3).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
 * [x] **Estimate (h) and Spent (h)** filled in the story and its sub-issues (4 h estimated, 2.2 h spent).

@@ -243,4 +243,4 @@ Fill in at the end of the story: what was asked, what the AI proposed, what we c
 - [ ] Console input refuses wrong input (§5.2.3)
 - [ ] At least one assembly function that takes a struct (`update_battery`)
 - [ ] `readme.md` and `qa-readme.md` complete; Assigned Work table updated
-- [ ] Available from the robot control application menu
+- [x] Available from the robot control application menu (option 6: the routes of option 4 with the step tables of option 5, #493)

@@ -235,7 +235,7 @@ See [qa-readme.md](./qa-readme.md) (#415, to be done by another team member).
 * [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
 * [x] **Sprint 2 assembly functions used** (`insert_step_event`, `get_step_event`, `get_event`).
-* [ ] **Available from the robot control application menu** (`show_step_event_tables`, when the application exists): the menu exists, but the step event tables are only used when option 5 (USAC07) is linked.
+* [x] **Available from the robot control application menu**: option 5 (#493) creates the step event tables the first time and assigns them to the steps of the routes.
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
 * [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
