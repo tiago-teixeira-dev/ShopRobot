@@ -306,6 +306,23 @@ void test_menu_app_state_starts_empty_and_is_freed(void);
 void test_menu_null_arguments(void);
 void test_menu_option_2_without_stations_asks_for_them_first(void);  // USAC04
 void test_menu_option_2_loads_the_robots(void);                       // USAC04
+void test_menu_option_1_rejects_a_missing_file(void);
+void test_menu_option_1_loads_the_stations(void);
+void test_menu_option_3_without_robots_asks_for_them_first(void);
+void test_menu_option_3_loads_the_orders(void);
+#if FEATURE_ROUTES
+void test_menu_option_4_without_orders_asks_for_them_first(void);
+void test_menu_option_4_loads_the_routes(void);
+#endif
+#if FEATURE_STEP_TABLES
+void test_menu_option_5_without_routes_asks_for_them_first(void);
+void test_menu_option_5_assigns_the_step_tables(void);
+#endif
+#if FEATURE_TRIP_SIMULATION
+void test_menu_option_6_without_routes_asks_for_them_first(void);
+void test_menu_option_6_without_tables_asks_for_option_5(void);
+void test_menu_option_6_simulates_a_trip(void);
+#endif
 #if FEATURE_EVENT_TABLE
 void test_menu_option_9_lists_the_events(void);
 #endif
@@ -666,6 +683,23 @@ int main(void)
     RUN_TEST(test_menu_null_arguments);
     RUN_TEST(test_menu_option_2_without_stations_asks_for_them_first);   // USAC04
     RUN_TEST(test_menu_option_2_loads_the_robots);                       // USAC04
+    RUN_TEST(test_menu_option_1_rejects_a_missing_file);
+    RUN_TEST(test_menu_option_1_loads_the_stations);
+    RUN_TEST(test_menu_option_3_without_robots_asks_for_them_first);
+    RUN_TEST(test_menu_option_3_loads_the_orders);
+#if FEATURE_ROUTES
+    RUN_TEST(test_menu_option_4_without_orders_asks_for_them_first);
+    RUN_TEST(test_menu_option_4_loads_the_routes);
+#endif
+#if FEATURE_STEP_TABLES
+    RUN_TEST(test_menu_option_5_without_routes_asks_for_them_first);
+    RUN_TEST(test_menu_option_5_assigns_the_step_tables);
+#endif
+#if FEATURE_TRIP_SIMULATION
+    RUN_TEST(test_menu_option_6_without_routes_asks_for_them_first);
+    RUN_TEST(test_menu_option_6_without_tables_asks_for_option_5);
+    RUN_TEST(test_menu_option_6_simulates_a_trip);
+#endif
 #if FEATURE_EVENT_TABLE
     RUN_TEST(test_menu_option_9_lists_the_events);   // USAC01
 #endif

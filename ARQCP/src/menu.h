@@ -6,6 +6,8 @@
 #include "stations.h"
 #include "robots.h"
 #include "step_events.h"
+#include "orders.h"
+#include "routes.h"
 
 /* #480 - Robot Control App menu (skeleton): console UI of §5.2.3 - Tiago Teixeira
  *
@@ -25,11 +27,15 @@ typedef struct {
     int station_count;
     Robot *robots;                          /* USAC04 */
     int robot_count;
+    SubOrder *orders;                       /* USAC05 */
+    int order_count;                        /* sub-orders */
+    Route *routes;                          /* USAC06 */
+    int route_count;
     StepEventTable *step_tables;            /* USAC02 */
     int step_table_count;
 } AppState;
 
-/* Empty state: no stations, no robots, no step event tables */
+/* Empty state: nothing loaded */
 void app_state_init(AppState *state);
 
 /* Frees everything the state holds and leaves it empty; NULL is accepted */
