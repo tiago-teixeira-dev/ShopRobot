@@ -1,7 +1,7 @@
 @startuml
 actor "Maintenance Operator" as MO
 participant "run_menu (option 8)" as App
-participant "routes_to_trip_orders" as Conv
+participant "build_trip_orders (menu.c)" as Conv
 participant "batch_simulation_from_console" as UI
 participant "parse_order_selection" as Sel
 participant "run_batch" as Run

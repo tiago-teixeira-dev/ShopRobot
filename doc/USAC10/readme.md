@@ -47,7 +47,7 @@ The Maintenance Operator chooses the orders (`all`, or order numbers separated b
 | D4 | Percentages by action are **of the aborted trips** (they add up to 100%). | The statement asks "count and percentage of aborted trips by action". |
 | D5 | An order that cannot start (no steps, step without table) is reported and not counted as a trip; the batch goes on. | It was never simulated, so it is neither a success nor an abort. |
 | D6 | Refrigerated robots use simulated sensor readings in the batch. | AC2 asks for no intervention, and the Pico needs a pause between readings. |
-| D7 | Option 8 of the robot control menu (`make app`) runs the batch on the routes loaded with options 1 to 5: each route becomes one trip (`routes_to_trip_orders`, `src/trip_routes.c`, #493), numbered with its sub-order. `make batch` (5 sample orders) is kept to try the story alone. | The menu is the application of the statement; the routes of USAC06 with the tables of USAC07 are the trips of USAC08. |
+| D7 | Option 8 of the robot control menu (`make app`) runs the batch on the routes loaded with options 1 to 5: each route becomes one trip (`build_trip_orders` of `src/menu.c`, the same conversion as option 6, #493), numbered with its sub-order. `make batch` (5 sample orders) is kept to try the story alone. | The menu is the application of the statement; the routes of USAC06 with the tables of USAC07 are the trips of USAC08. |
 | D8 | No new assembly function. | The story needs no new low-level work; it reuses `simulate_trip` (with `get_step_event`, `get_rnd_value`, `update_battery`) and `trim_string`. |
 
 ---
@@ -62,6 +62,7 @@ The Maintenance Operator chooses the orders (`all`, or order numbers separated b
 | `src/config.h` | `FEATURE_BATCH_SIMULATION` |
 | `Makefile` | `batch` target |
 | `src/menu.c` | Option 8: `batch_simulation_option` (needs the routes of option 4 and the step tables of option 5) |
+| `tests/test_menu.c` | 3 Unity tests of option 8: without routes, without step tables, batch on the loaded routes |
 
 Memory (§7.4.2.1): the chosen set is a dynamic array (`malloc` of at most n indexes, freed at the end); each trip log is freed with `trip_log_free` before the next trip.
 
@@ -137,6 +138,8 @@ make batch    # the batch simulation alone, with 5 sample orders
 
 Result in the class VM (`main` at `3ef42fa`, 2026-12-13): `make run` → `313 Tests 0 Failures 0 Ignored` / `OK`, the 11 `test_batch_*` tests PASS; with `FEATURE_BATCH_SIMULATION 0`: `302 Tests 0 Failures`. `make batch` with `abc`, `12,12`, `all`: the two wrong sets are refused and asked again, then 5 trips run (2 completed, 40.0%; average and maximum difference 3.0 min; Call António 2, Return to Robot Base Station 1).
 
+Option 8 of the menu, in the class VM (2026-12-13): `make run` → `326 Tests 0 Failures`, the 3 `test_menu_option_8_*` tests PASS. `make app` with `doc/USLP18/samples`: option 8 before option 4 says "Load the routes first (option 4).", before option 5 "Assign the step event tables first (option 5)."; after options 1 to 5, `31,31` is refused and `all` runs the 3 routes with the statistics.
+
 ---
 
 ## 🔄 Sequence Diagram
@@ -147,7 +150,7 @@ Result in the class VM (`main` at `3ef42fa`, 2026-12-13): `make run` → `313 Te
 @startuml
 actor "Maintenance Operator" as MO
 participant "run_menu (option 8)" as App
-participant "routes_to_trip_orders" as Conv
+participant "build_trip_orders (menu.c)" as Conv
 participant "batch_simulation_from_console" as UI
 participant "parse_order_selection" as Sel
 participant "run_batch" as Run
@@ -201,5 +204,5 @@ Claude Code wrote the plan, the tests and the code from the issue; João chose t
 - [x] Console input refuses wrong input (§5.2.3)
 - [ ] `readme.md` and `qa-readme.md` complete; Assigned Work table in `doc/readme.md` updated
 - [x] Available from the robot control application menu (option 8, D7)
-- [ ] Images and figures in SVG (NFR05)
+- [x] Images and figures in SVG (NFR05): `sequence-diagram.svg`
 - [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
