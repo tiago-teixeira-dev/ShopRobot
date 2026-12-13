@@ -5,7 +5,7 @@
 * **QA Lead / Owner:** ________
 * **Target Environment:** JDK 21; Maven; the Small, Medium and Large datasets in `JavaApp/data/esinf`. No database is needed.
 * **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 with JDK 21, `DB_URL` empty
-* **QA Status:** 🟢 **PASS WITH REMARKS** (proposed, 2026-12-12). AC1 to AC8 checked with the Small and Medium datasets and the 21 unit tests; the Large run (TC-13) and part of the code/document review were not done in this pass.
+* **QA Status:** 🟢 **PASS WITH REMARKS** (2026-12-13). AC1 to AC8 checked with the Small, Medium and Large datasets and the 21 unit tests; the Large build took longer than the readme says (QA-R1); the diagram (TC-23) was not reviewed.
 
 ---
 
@@ -77,16 +77,16 @@ The expected values below were seen by the author with the Small dataset on 2026
 | **TC-10** | Back to the menu | Functional | TC-03 | 1. Enter on the first question | The Planning menu again | 🟢 | 2026-12-12 |  |
 | **TC-11** (AC7) | Kept while the network does not change | Functional | TC-02 | 1. Option 3, Enter 2. Option 3 again | The sizes at once, with no new "Building..." message | 🟢 | 2026-12-12 |  |
 | **TC-12** (AC7) | New network, new reduced graph | Functional | TC-11 | 1. Option 1, dataset `2` (Medium) 2. Option 3 | "Building..." again; `Detailed graph: 10179 vertices, 27474 edges`, `Reduced graph: 4021 vertices, 83550 edges`, vertex reduction about 60.5 % | 🟢 | 2026-12-12 |  |
-| **TC-13** (AC7, AC8) | Large dataset | Functional / Performance | — | 1. Option 1, dataset `3` 2. Option 3 | Ready in about 1.5 minutes (depends on the machine); `Detailed graph: 36377 vertices, 104897 edges`, `Reduced graph: 10189 vertices, 454293 edges`, vertex reduction about 72.0 % | ⏳ | — |  |
+| **TC-13** (AC7, AC8) | Large dataset | Functional / Performance | — | 1. Option 1, dataset `3` 2. Option 3 | Ready in about 1.5 minutes (depends on the machine); `Detailed graph: 36377 vertices, 104897 edges`, `Reduced graph: 10189 vertices, 454293 edges`, vertex reduction about 72.0 % | 🟡 | 2026-12-13 | QA-R1 |
 | **TC-14** (D9) | Feature flag off | Functional | Run with `-Dfeature.reducedGraph=false` | 1. Option 1, dataset `1` 2. Option 3 | No "Building..." message; option 3 says `This feature is not available yet.` | 🟢 | 2026-12-12 |  |
 | **TC-15** (AC1 to AC8) | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS; the 21 USEI12 tests pass (11 + 4 + 6), none disabled | 🟢 | 2026-12-12 |  |
 | **TC-16** (AC4, AC5) | Bounded search | Code Review | — | 1. Read `NavigationReducer.linksFrom` | A Dijkstra from one relevant vertex that adds a link when it takes another relevant vertex out of the queue and does **not** expand it; the link keeps the path and its length | 🟢 | 2026-12-12 |  |
-| **TC-17** (AC2) | Relevant vertices as in the forum | Code Review | — | 1. Read `NavigationReducer.relevantVertices` and `RelevantVerticesTest` | Locations ∪ vertices of 2 or more spaces ∪ ends of `BETWEEN_LEVELS` edges, only in the reference graph; a vertex of one space at the end of a horizontal segment between spaces is not relevant | ⏳ | — |  |
-| **TC-18** (AC6) | Distance matrix | Code Review | — | 1. Read `distanceMatrix` and `ReducedNavigationGraph` | One Dijkstra per row on adjacency arrays; half matrix `double[n(n−1)/2]`; `distance` gives 0, the cell, or infinity, and refuses a vertex outside the reduced graph | ⏳ | — |  |
-| **TC-19** (AC3) | Disconnected graph | Code Review | — | 1. Read the tests `givenDisconnectedRelevantVertices_*` | No link between separate parts; infinite distance (forum d=8232) | ⏳ | — |  |
+| **TC-17** (AC2) | Relevant vertices as in the forum | Code Review | — | 1. Read `NavigationReducer.relevantVertices` and `RelevantVerticesTest` | Locations ∪ vertices of 2 or more spaces ∪ ends of `BETWEEN_LEVELS` edges, only in the reference graph; a vertex of one space at the end of a horizontal segment between spaces is not relevant | 🟢 | 2026-12-13 |  |
+| **TC-18** (AC6) | Distance matrix | Code Review | — | 1. Read `distanceMatrix` and `ReducedNavigationGraph` | One Dijkstra per row on adjacency arrays; half matrix `double[n(n−1)/2]`; `distance` gives 0, the cell, or infinity, and refuses a vertex outside the reduced graph | 🟢 | 2026-12-13 |  |
+| **TC-19** (AC3) | Disconnected graph | Code Review | — | 1. Read the tests `givenDisconnectedRelevantVertices_*` | No link between separate parts; infinite distance (forum d=8232) | 🟢 | 2026-12-13 |  |
 | **TC-20** | ESINF lesson classes | Code Review | — | 1. Read `NavigationReducer` | The detailed and the reduced graphs are `Graph`/`MapGraph` of the lessons | 🟢 | 2026-12-12 |  |
 | **TC-21** | No rules in the UI | Code Review | — | 1. Read `ReducedGraphUI` and the option 3 part of `PlanningConsoleUI` | Only reads, calls `ReducedNavigationGraph` and prints | 🟢 | 2026-12-12 |  |
-| **TC-22** (DoD) | Technical report and empirical study | Documentation | — | 1. Read `readme.md` and `empirical-study.md` | Data structures and algorithms with their reasons, time complexity, assumptions and limitations; time and memory with Small, Medium and Large | ⏳ | — |  |
+| **TC-22** (DoD) | Technical report and empirical study | Documentation | — | 1. Read `readme.md` and `empirical-study.md` | Data structures and algorithms with their reasons, time complexity, assumptions and limitations; time and memory with Small, Medium and Large | 🟢 | 2026-12-13 |  |
 | **TC-23** (NFR05) | Sequence diagram | Documentation | — | 1. Compare `sequence-diagram.svg` with the code | It matches options 1 and 3 | ⏳ | — |  |
 
 ### Execution Log
@@ -98,13 +98,17 @@ The expected values below were seen by the author with the Small dataset on 2026
 * **TC-08, TC-09:** `Unknown location: NOPE`, `Unknown location: STATION_L1.25`, `Unknown location: STATION_L2`, each followed by the question again.
 * **TC-10, TC-11:** Enter → Planning menu; option 3 again shows the same sizes at once, only one "Building..." line in the whole run.
 * **TC-12:** option 1, dataset 2: `Reduced graph ready in 13.7 s.`, `Detailed graph: 10179 vertices, 27474 edges`, `Reduced graph: 4021 vertices, 83550 edges`, `Vertex reduction: 60.50%`.
-* **TC-13:** ⏳ Large dataset not run in this pass (about 1.5 minutes).
+* **TC-13:** option 1, dataset 3, then option 3: `Reduced graph ready in 299.4 s.`, `Detailed graph: 36377 vertices, 104897 edges`, `Reduced graph: 10189 vertices, 454293 edges`, `Vertex reduction: 71.99%`. Sizes as expected; the time is about 5 minutes on the QA PC (with a VM and Docker running at the same time), not "about 1.5 minutes" as the message and the empirical study (89.2 s) say (QA-R1).
 * **TC-14:** `-Dfeature.reducedGraph=false`: no "Building..." after loading; option 3 → `This feature is not available yet.`
 * **TC-15:** `mvn -B clean verify` (JDK 21, `DB_URL` empty): BUILD SUCCESS; `shared-library` 881 tests, `app-one` 69, `app-two` 176 (1 skipped), `app-three` 56; 0 failures. `NavigationReducerTest` 11, `RelevantVerticesTest` 4, `PlanningReducedGraphOptionTest` 6 = 21, none skipped.
 * **TC-16:** `NavigationReducer.linksFrom` (`shared-library/.../reduced/NavigationReducer.java:254-272`): Dijkstra with a `PriorityQueue` from one relevant vertex; `continue` without expanding when a relevant vertex is taken out of the queue (bounded search).
 * **TC-20:** the detailed and the reduced graphs are `Graph`/`MapGraph` of the lessons (`NavigationReducer.java:5`, `:133`).
 * **TC-21:** `ReducedGraphUI` only reads the ids, calls the reduced graph and prints.
-* **TC-17, TC-18, TC-19, TC-22, TC-23:** ⏳ not reviewed in this pass.
+* **TC-17:** `NavigationReducer.relevantVertices` (`NavigationReducer.java:65-80`): locations, vertices in more than one space (`spacesOfVertex`, `spaces > 1`) and both ends of `BETWEEN_LEVELS` edges, only if `reference.validVertex`.
+* **TC-18:** `distanceMatrix` (`:181-205`): one Dijkstra per row, half matrix `double[n(n−1)/2]`, `POSITIVE_INFINITY` when not reached.
+* **TC-19:** `givenDisconnectedRelevantVertices_whenReduced_thenNoLinkBetweenThem` and `..._thenInfiniteDistance` (`NavigationReducerTest.java:143`, `:208`) pass in TC-15.
+* **TC-22:** `empirical-study.md` has time and memory for Small, Medium and Large and the conclusions; `readme.md` has the technical report.
+* **TC-23:** ⏳ not reviewed in this pass.
 
 ---
 
@@ -135,10 +139,10 @@ The expected values below were seen by the author with the Small dataset on 2026
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:** 17 of 23
-* **Passed:** 17
+* **Total Executed:** 22 of 23
+* **Passed:** 21 (+1 with a remark, TC-13)
 * **Failed:** 0
-* **Blocked:** 6 (not run in this pass)
+* **Blocked:** 1 (TC-23 not reviewed)
 
 **Verdict per acceptance criterion**
 
@@ -151,22 +155,22 @@ The expected values below were seen by the author with the Small dataset on 2026
 | AC5 - No shortcut through all distances | 🟢 | TC-15, TC-16 | |
 | AC6 - Distance matrix | 🟢 | TC-04 to TC-07, TC-18 | |
 | AC7 - Kept in memory | 🟢 | TC-02, TC-11, TC-12 | |
-| AC8 - Sizes reported | 🟢 (Small, Medium) / ⏳ Large | TC-03, TC-12, TC-13 | |
+| AC8 - Sizes reported | 🟢 | TC-03, TC-12, TC-13 | Large slower than stated (QA-R1) |
 
 ### Code Review
 
 * [ ] Javadoc on classes and public methods
-* [ ] Graphs built with the ESINF lesson classes (TC-20)
-* [ ] No business rules in the UI (TC-21)
-* [ ] Feature flag works (TC-14)
-* [ ] Technical report and empirical study complete (TC-22)
+* [x] Graphs built with the ESINF lesson classes (TC-20)
+* [x] No business rules in the UI (TC-21)
+* [x] Feature flag works (TC-14)
+* [x] Technical report and empirical study complete (TC-22)
 * [ ] Diagram in SVG matches the code (NFR05, TC-23)
-* [ ] No failing tests in `main` (TC-15)
+* [x] No failing tests in `main` (TC-15)
 
 ### Final QA Recommendation
 
-> AC1 to AC8 are met with the Small and Medium datasets and the 21 unit tests; the values match the expected ones of the author. Proposed verdict: 🟢 PASS WITH REMARKS — the Large run (TC-13) and the review of TC-17 to TC-19, TC-22 and TC-23 were left for the group review. No defect found.
+> AC1 to AC8 are met with the Small, Medium and Large datasets and the 21 unit tests; the values match the expected ones of the author. Verdict: 🟢 PASS WITH REMARKS. QA-R1: the Large build took 299.4 s on the QA PC, while the message and the empirical study say about 1.5 minutes (machine-dependent; worth saying so in the message). TC-23 (diagram) left for the group review. No defect found.
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved**
 * **Signed By:** João Teixeira
-* **Date:** 2026-12-12
+* **Date:** 2026-12-13
