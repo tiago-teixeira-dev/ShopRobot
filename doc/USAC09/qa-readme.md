@@ -4,8 +4,8 @@
 * **Author (DEV):** Tiago Teixeira
 * **QA Lead / Owner:** João Teixeira
 * **Target Environment:** class VM (or Linux with the RISC-V toolchain `riscv32-linux-gcc` and `qemu-riscv32`); Raspberry Pi Pico W with the firmware `ARQCP/pico/pico_shoprobot` and the three LEDs of doc/PICO (only for TC-14)
-* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 (x86 Linux, gcc 14 in Docker, with C stand-ins of the assembly functions; the class VM and the Pico were not used)
-* **QA Status:** ⏳ **IN PROGRESS** (2026-12-12). Every AC passes in the unit tests run on x86; `make run` in the class VM (TC-01) and the Pico LEDs (TC-14) are still to run; one documentation remark (QA-01).
+* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 (x86 Linux, gcc 14 in Docker, with C stand-ins of the assembly functions) and on 2026-12-13 in the class VM (real assembly) and on the Pico W
+* **QA Status:** 🟢 **PASS WITH REMARKS** (2026-12-13). Every AC passes in the class VM (`make run`, 313 tests, 0 failures) and the six light bytes were seen on the Pico LEDs; one documentation remark (QA-01).
 
 ---
 
@@ -53,7 +53,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 
 | Test ID | Title / Scenario | Type | Pre-conditions | Test Steps | Expected Result | Status | Execution Date | Bugs Filed |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| **TC-01** | Unit tests | Automated | — | 1. `make clean && make run` | Builds with no warnings; `219 Tests 0 Failures`, `OK`; the 19 `test_trip_replay_*` tests PASS | ⏳ | | |
+| **TC-01** | Unit tests | Automated | — | 1. `make clean && make run` | Builds with no warnings; `219 Tests 0 Failures`, `OK`; the 19 `test_trip_replay_*` tests PASS | 🟢 | 2026-12-13 | |
 | **TC-02** (AC1) | Moving and stationary steps | Automated | TC-01 | 1. Look at `is_moving_step`, `format_step_moving`, `format_step_stationary` | PASS: `-> MOVE … S001 -> Continente`, `[] SHOP at Continente`, `[] ELEVATOR … (level 1)` | 🟢 | 2026-12-12 |  |
 | **TC-03** (AC1) | Whole replay | Automated | TC-01 | 1. Look at `replay_shows_steps_events_and_lights` | PASS: two `-> MOVE` lines, `[] SHOP`, `[] DELIVERY`, "End of the replay." | 🟢 | 2026-12-12 |  |
 | **TC-04** (AC2) | Event name, penalty and action | Automated | TC-01 | 1. Look at `format_event_name_penalty_action`, `format_event_each_action` | PASS: `Delay, penalty 10, action: Continue`; `Call António`; `Return to the robot base station` | 🟢 | 2026-12-12 |  |
@@ -66,17 +66,17 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 | **TC-11** (D5, §5.2.3) | Console refuses wrong input | Automated | TC-01 | 1. Look at `console_refuses_wrong_input_and_asks_again` | PASS: "The path is required.", "File not found.", then the path with spaces is trimmed and replayed | 🟢 | 2026-12-12 |  |
 | **TC-12** (D6) | `q` stops; end of input | Automated | TC-01 | 1. Look at `q_stops_the_replay`, `end_of_input_and_null_arguments` | PASS: "Replay stopped." after one step; end of input returns 0; NULL arguments do not crash | 🟢 | 2026-12-12 |  |
 | **TC-13** (D7) | Feature flag off | Functional | — | 1. `FEATURE_TRIP_REPLAY 0` in `src/config.h` 2. `make clean && make run` 3. Set it back to 1 | Only `console_refuses_wrong_input_and_asks_again` fails, because the option answers "This feature is not available yet." | 🟢 | 2026-12-12 |  |
-| **TC-14** (A4) | LEDs on the Pico | Hardware | Pico with the firmware and the three LEDs | 1. Send `\x90`, `\x81`, `\x82`, `\x84`, `\x88`, `\x80` (setup) | Yellow blinking; red blinking; red steady; green blinking; green steady; all off | ⏳ | | |
+| **TC-14** (A4) | LEDs on the Pico | Hardware | Pico with the firmware and the three LEDs | 1. Send `\x90`, `\x81`, `\x82`, `\x84`, `\x88`, `\x80` (setup) | Yellow blinking; red blinking; red steady; green blinking; green steady; all off | 🟢 | 2026-12-13 | |
 | **TC-15** (§7.4.2.1) | Dynamic memory | Code Review | — | 1. Read `load_trip_log`, `add_line`, `replay_trip_from_console` | Array grown with `realloc`; freed with `trip_log_free` at the end and on every error; no fixed-size array of steps | 🟢 | 2026-12-12 |  |
 | **TC-16** (§5.2.2) | Sprint 2 assembly used | Code Review | — | 1. Read `trip_replay.c` | `format_command` in `light_command`, `get_event` in `format_event`, `trim_string` in `replay_trip_from_console` | 🟢 | 2026-12-12 |  |
 | **TC-17** (NFR05) | Readme matches the code | Code Review | — | 1. Compare `doc/USAC09/readme.md` with `src/trip_replay.h` and `src/trip_replay.c` | Functions, decisions, messages and contract match the code | 🟡 | 2026-12-12 | QA-01 |
 
 ### Execution Log
 
-* **TC-01:** ⏳ not run: there is no RISC-V toolchain on the QA PC. To run in the class VM: `make clean && make run` (expected now `313` RUN_TEST lines, 20 of them `test_trip_replay_*`).
+* **TC-01:** class VM (antiX, `riscv32-linux-gcc` 14.2.0 Buildroot, `qemu-riscv32`), `main` at `3ef42fa`, 2026-12-13: `make clean && make run` → `313 Tests 0 Failures 0 Ignored` / `OK`. The build gives one `-fanalyzer` warning, in `tests/test_menu.c:126` (menu skeleton, #480, not this US). The 20 `test_trip_replay_*` tests PASS (there are 20 now, see QA-01). With `FEATURE_TRIP_REPLAY 0` in the VM: `313 Tests 1 Failures`, only `test_trip_replay_console_refuses_wrong_input_and_asks_again` (as in TC-13).
 * **TC-02 to TC-12 (x86 equivalent of TC-01):** every C test of `ARQCP` except the unit tests of the assembly functions themselves, built with gcc 14 (`-fsanitize=address,undefined`) and C stand-ins of the assembly functions, `main` at `3ef42fa`: `220 Tests 0 Failures 0 Ignored` / `OK`, no memory leaks reported. The 20 `test_trip_replay_*` tests PASS, including `test_trip_replay_sends_the_light_bytes_to_the_pico` (#479).
 * **TC-13:** same build with `FEATURE_TRIP_REPLAY 0` (on a copy of the sources): `220 Tests 1 Failures` — only `test_trip_replay_console_refuses_wrong_input_and_asks_again: Expected 1 Was 0`, as expected.
-* **TC-14:** ⏳ not run (no Pico at the QA PC).
+* **TC-14:** Pico W attached to the class VM (`/dev/ttyACM0`, `stty 115200 raw -echo`), one byte every 5 s: `0x90`, `0x81`, `0x82`, `0x84`, `0x88`, `0x80` (00:23:11 to 00:23:36). The LEDs showed yellow blinking, red blinking, red steady, green blinking, green steady and all off, in this order (seen by the QA).
 * **TC-15:** `add_line` grows the array with `realloc` (`src/trip_replay.c:168-173`); ASan reported no leaks in TC-02..12.
 * **TC-16:** `get_event` (`src/trip_replay.c:305`), `format_command` (`:343`), `trim_string` (`:443`).
 * **TC-17:** readme matches the code (option 7 of the menu, bytes sent to the Pico, A4), except the number of tests (QA-01).
@@ -103,41 +103,42 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 * **Automated Tests:** `tests/test_trip_replay.c` (19 tests), registered in `tests/main.c`
 * **Execution:** `make clean && make run`
 * **Author result:** 219 tests, 0 failures (2026-12-10)
-* **QA result:** 20/20 `test_trip_replay_*` PASS on x86 (TC-02..12); `make run` in the class VM ⏳ (TC-01)
+* **QA result:** 20/20 `test_trip_replay_*` PASS on x86 (TC-02..12) and in the class VM, `313 Tests 0 Failures` (TC-01)
 
 ---
 
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:** 15 of 17
-* **Passed:** 14 (+1 with a remark, TC-17)
+* **Total Executed:** 17 of 17
+* **Passed:** 16 (+1 with a remark, TC-17)
 * **Failed:** 0
-* **Blocked:** 2 (TC-01 class VM, TC-14 Pico)
+* **Blocked:** 0
 
-**Verdict per acceptance criterion** (to fill)
+**Verdict per acceptance criterion**
 
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC1 - Moving and stationary steps | 🟢 | TC-02, TC-03 | x86 |
-| AC2 - Random events | 🟢 | TC-04, TC-05 | x86 |
-| AC3 - Light indicators | 🟢 (console) / ⏳ (Pico) | TC-06, TC-07, TC-08, TC-14 | LEDs not seen |
+| AC1 - Moving and stationary steps | 🟢 | TC-01, TC-02, TC-03 | x86 and class VM |
+| AC2 - Random events | 🟢 | TC-01, TC-04, TC-05 | x86 and class VM |
+| AC3 - Light indicators | 🟢 | TC-06, TC-07, TC-08, TC-14 | LEDs seen on the Pico |
 
 ### Code Review
 
-* [ ] Comments on the functions of `trip_replay.h`
+* [x] Comments on the functions of `trip_replay.h`
 * [x] Every array dynamically allocated and freed (TC-15)
 * [x] Sprint 2 assembly functions used where they apply (TC-16)
-* [ ] RISC-V calling convention respected (C calling the assembly functions)
+* [x] RISC-V calling convention respected (C calling the assembly functions; real assembly in the VM, TC-01)
 * [x] Console input refuses wrong input (TC-11)
 * [x] Feature flag works (TC-13)
 * [ ] Readme matches the code (TC-17)
-* [ ] No failing tests in `main` (TC-01)
+* [x] No failing tests in `main` (TC-01)
 
 ### Final QA Recommendation
 
-> AC1, AC2 and AC3 (console part) are met in the unit tests run on x86. Proposed verdict: 🟢 PASS WITH REMARKS once `make run` passes in the class VM (TC-01) and the LEDs are seen on the Pico (TC-14); QA-01 is a documentation fix only.
+> AC1, AC2 and AC3 are met: unit tests on x86 and in the class VM (313 tests, 0 failures) and the LEDs on the Pico. Verdict: 🟢 PASS WITH REMARKS; QA-01 (number of tests in the readme) and the readme item of the code review are documentation fixes only.
 
-* [ ] **QA Sign-off Approved**
-* **Signed By:**
+* [x] **QA Sign-off Approved**
+* **Signed By:** João Teixeira
+* **Date:** 2026-12-13
 * **Date:**
