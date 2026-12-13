@@ -4,8 +4,8 @@
 * **Author (DEV):** Gonçalo Leite
 * **QA Lead / Owner:** João Teixeira
 * **Target Environment:** class VM (RISC-V toolchain and `qemu-riscv32`) for `make run`; the QA ran the C tests on x86 Linux (gcc 14 in Docker) with C stand-ins of the assembly functions.
-* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12
-* **QA Status:** ⏳ **IN PROGRESS** (2026-12-12). AC1 passes in the unit tests run on x86; `make run` in the class VM is still to run; the option is not in the menu yet (QA-01).
+* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 (x86) and 2026-12-13 (class VM)
+* **QA Status:** 🟢 **PASS WITH REMARKS** (2026-12-13). AC1 passes in the unit tests on x86 and in the class VM (313 tests, 0 failures); the option is not in the menu yet (QA-01).
 
 ---
 
@@ -41,14 +41,14 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 | **TC-04** (AC1) | Assign again, steps loaded without a table, NULL | Unit | — | `..._again_replaces_the_tables`, `..._loaded_steps_start_without_a_table`, `..._null_arguments` | As named | 🟢 | 2026-12-12 | — |
 | **TC-05** (AC1) | Console option lists and sums up | Unit | — | `..._print_lists_every_step_with_its_table`, `..._console_assigns_every_step`, `..._console_reports_steps_without_a_table` | List of steps with their table; summary line | 🟢 | 2026-12-12 | — |
 | **TC-06** (D4) | Feature flag off | Functional | — | Suite with `FEATURE_STEP_TABLES 0` | The 10 USAC07 tests are not run; the rest passes | 🟢 | 2026-12-12 | — |
-| **TC-07** | Unit tests in the class VM | Regression | — | `make clean && make run` | No warnings; 0 failures | ⏳ | — | — |
+| **TC-07** | Unit tests in the class VM | Regression | — | `make clean && make run` | No warnings; 0 failures | 🟢 | 2026-12-13 | — |
 | **TC-08** | Menu option 5 | Review | — | Read `src/menu.c` | Option 5 calls `assign_step_tables_from_console` | 🟡 | 2026-12-12 | QA-01 |
 
 ### Execution Log
 
 * **TC-01..05:** x86 build at `3ef42fa`: `220 Tests 0 Failures 0 Ignored` / `OK`, no leaks; the 10 `test_step_assign_*` tests PASS.
 * **TC-06:** same with `FEATURE_STEP_TABLES 0`: `210 Tests 0 Failures 0 Ignored` / `OK` (the 10 USAC07 tests are behind the flag).
-* **TC-07:** ⏳ no RISC-V toolchain on the QA PC (the readme reports 300 tests, 0 failures in the VM).
+* **TC-07:** class VM (antiX, `riscv32-linux-gcc` 14.2.0 Buildroot, `qemu-riscv32`), `main` at `3ef42fa`, 2026-12-13: `make clean && make run` → `313 Tests 0 Failures 0 Ignored` / `OK`. The build gives one `-fanalyzer` warning, in `tests/test_menu.c:126` (menu skeleton, #480, not this US). The 10 `test_step_assign_*` tests PASS. With `FEATURE_STEP_TABLES 0` in the VM: `303 Tests 0 Failures` / `OK`.
 * **TC-08:** `src/menu.c:114` — `case 5: /* USAC07 */` still prints "This option is not linked yet." (it waits for the routes, option 4).
 
 ---
@@ -67,28 +67,28 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:** 7 of 8
-* **Passed:** 6 (+1 with a remark, TC-08)
+* **Total Executed:** 8 of 8
+* **Passed:** 7 (+1 with a remark, TC-08)
 * **Failed:** 0
-* **Blocked:** 1 (TC-07, class VM)
+* **Blocked:** 0
 
 **Verdict per acceptance criterion**
 
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC1 - Every step has its table | 🟢 | TC-01 to TC-05 | x86; VM ⏳ |
+| AC1 - Every step has its table | 🟢 | TC-01 to TC-05, TC-07 | x86 and class VM |
 
 ### Code Review
 
 * [x] Feature flag works (TC-06)
 * [x] Console input: the option reads no input
 * [ ] Available from the menu (QA-01)
-* [ ] No failing tests in `main` in the class VM (TC-07)
+* [x] No failing tests in `main` in the class VM (TC-07)
 
 ### Final QA Recommendation
 
-> AC1 is met in the unit tests run on x86. Proposed verdict: 🟢 PASS WITH REMARKS once `make run` passes in the class VM; QA-01 (menu option) is a DoD item, not an AC.
+> AC1 is met in the unit tests on x86 and in the class VM. Verdict: 🟢 PASS WITH REMARKS; QA-01 (menu option 5 not linked) is a DoD item, not an AC.
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved**
 * **Signed By:** João Teixeira
-* **Date:** 2026-12-12
+* **Date:** 2026-12-13
