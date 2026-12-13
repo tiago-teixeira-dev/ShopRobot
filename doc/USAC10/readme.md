@@ -47,7 +47,7 @@ The Maintenance Operator chooses the orders (`all`, or order numbers separated b
 | D4 | Percentages by action are **of the aborted trips** (they add up to 100%). | The statement asks "count and percentage of aborted trips by action". |
 | D5 | An order that cannot start (no steps, step without table) is reported and not counted as a trip; the batch goes on. | It was never simulated, so it is neither a success nor an abort. |
 | D6 | Refrigerated robots use simulated sensor readings in the batch. | AC2 asks for no intervention, and the Pico needs a pause between readings. |
-| D7 | Program of its own (`make batch`), with 5 sample orders, like `make trip` (USAC08). Option 8 of the menu stays "not linked yet". | There is no conversion yet from the routes of USAC06/USAC07 to the trips of USAC08; it is the same situation as option 6. |
+| D7 | Option 8 of the robot control menu (`make app`) runs the batch on the routes loaded with options 1 to 5: each route becomes one trip (`routes_to_trip_orders`, `src/trip_routes.c`, #493), numbered with its sub-order. `make batch` (5 sample orders) is kept to try the story alone. | The menu is the application of the statement; the routes of USAC06 with the tables of USAC07 are the trips of USAC08. |
 | D8 | No new assembly function. | The story needs no new low-level work; it reuses `simulate_trip` (with `get_step_event`, `get_rnd_value`, `update_battery`) and `trim_string`. |
 
 ---
@@ -61,6 +61,7 @@ The Maintenance Operator chooses the orders (`all`, or order numbers separated b
 | `tests/test_batch_sim.c` | 11 Unity tests (AC1 to AC5 and edge cases) |
 | `src/config.h` | `FEATURE_BATCH_SIMULATION` |
 | `Makefile` | `batch` target |
+| `src/menu.c` | Option 8: `batch_simulation_option` (needs the routes of option 4 and the step tables of option 5) |
 
 Memory (§7.4.2.1): the chosen set is a dynamic array (`malloc` of at most n indexes, freed at the end); each trip log is freed with `trip_log_free` before the next trip.
 
@@ -109,7 +110,6 @@ Aborted trips by action:
 
 ## 🚧 Known Limitations
 
-- Not linked to option 8 of the robot control menu (D7).
 - Forum d=8514 (2026-12-11, USAC08): "You do not need to go back". USAC08 still counts the way back when deciding Return to the station, so the batch may show more Return aborts than the professor expects. To be decided with the team (USAC08 change, not USAC10).
 
 ---
@@ -131,7 +131,8 @@ The random values come from a fixed list, so every test is repeatable.
 
 ```
 make run      # unit tests
-make batch    # the batch simulation
+make app      # the menu: options 1 to 5, then 8
+make batch    # the batch simulation alone, with 5 sample orders
 ```
 
 Result in the class VM (`main` at `3ef42fa`, 2026-12-13): `make run` → `313 Tests 0 Failures 0 Ignored` / `OK`, the 11 `test_batch_*` tests PASS; with `FEATURE_BATCH_SIMULATION 0`: `302 Tests 0 Failures`. `make batch` with `abc`, `12,12`, `all`: the two wrong sets are refused and asked again, then 5 trips run (2 completed, 40.0%; average and maximum difference 3.0 min; Call António 2, Return to Robot Base Station 1).
@@ -140,20 +141,24 @@ Result in the class VM (`main` at `3ef42fa`, 2026-12-13): `make run` → `313 Te
 
 ## 🔄 Sequence Diagram
 
-`sequence-diagram.puml` (below) + SVG (NFR05) — SVG still to render.
+`sequence-diagram.puml` (below, also in the file) + `sequence-diagram.svg` (NFR05).
 
 ```plantuml
 @startuml
 actor "Maintenance Operator" as MO
-participant "batch_sim_main" as App
+participant "run_menu (option 8)" as App
+participant "routes_to_trip_orders" as Conv
 participant "batch_simulation_from_console" as UI
 participant "parse_order_selection" as Sel
 participant "run_batch" as Run
 participant "simulate_trip (USAC08)" as Sim
 participant "print_batch_stats" as Stats
 
-MO -> App : make batch
-App -> UI : orders, step tables, config, get_rnd_value, simulated sensors
+MO -> App : option 8
+App -> App : routes (option 4) with their step tables (option 5)?
+App -> Conv : routes, robots
+Conv --> App : one trip per route
+App -> UI : trips, step tables by type, config, get_rnd_value, simulated sensors
 loop until the set is valid
   UI -> MO : list of orders, "Orders to simulate"
   MO -> UI : all / 12,15
@@ -195,6 +200,6 @@ Claude Code wrote the plan, the tests and the code from the issue; João chose t
 - [x] Sprint 2 assembly functions used where they apply (`trim_string`, and through USAC08 `get_step_event`, `get_rnd_value`, `update_battery`)
 - [x] Console input refuses wrong input (§5.2.3)
 - [ ] `readme.md` and `qa-readme.md` complete; Assigned Work table in `doc/readme.md` updated
-- [ ] Available from the robot control application menu (D7)
+- [x] Available from the robot control application menu (option 8, D7)
 - [ ] Images and figures in SVG (NFR05)
 - [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
