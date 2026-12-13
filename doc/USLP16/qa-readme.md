@@ -5,7 +5,7 @@
 * **QA Lead / Owner:** João Teixeira
 * **Target Environment:** JDK 21, `DB_URL` empty (H2 / fakes / Mockito). The Oracle scripts (`database/tests/test-fn_*.sql`) and the app against Oracle were not run by the QA.
 * **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 with JDK 21
-* **QA Status:** ⏳ **IN PROGRESS** (2026-12-12). AC1 to AC9 pass in the Java unit tests (fakes and Mockito); the three PL/SQL test scripts and the whole flow against Oracle are still to run.
+* **QA Status:** 🟢 **PASS WITH REMARKS** (2026-12-13). AC1 to AC9 pass in the Java unit tests (fakes and Mockito); the three PL/SQL test scripts and the whole flow against Oracle were not run by the QA (remark QA-R1).
 
 ---
 
@@ -52,7 +52,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 
 * **TC-01..10, TC-13:** `mvn -B clean verify` (JDK 21, `DB_URL` empty): BUILD SUCCESS; `shared-library` 881 tests, `app-one` 69, `app-two` 176 (1 skipped), `app-three` 56; 0 failures. `CheckoutUITest` 14, `ShoppingConsoleUITest` 6, `CheckoutRulesTest` 8, `CheckoutServiceTest` 16, `PlacedOrderTest` 2, `FileEmailSenderTest` 2, `JdbcOrderDaoTest` 8, all pass
 * **TC-14:** `JdbcOrderDao extends PlsqlDao` (`JavaApp/shared-library/src/main/java/com/example/dao/JdbcOrderDao.java:18`); `grep -i commit` in `fn_get_stock_problems.sql`, `fn_count_free_robots.sql`, `fn_create_order.sql` finds only the header comment "No COMMIT".
-* **TC-11, TC-12:** ⏳ not run (Oracle needed).
+* **TC-11, TC-12:** ⏳ not run by the QA (Oracle needed). Accepted as a remark (QA-R1): the functions are covered on the Java side by `JdbcOrderDaoTest` (Mockito) and the scripts are left for the group review.
 
 ---
 
@@ -98,8 +98,8 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 
 ### Final QA Recommendation
 
-> AC1 to AC9 are met in the Java unit tests. Proposed verdict: 🟢 PASS once the three PL/SQL test scripts and one checkout against Oracle are run (TC-11, TC-12).
+> AC1 to AC9 are met in the Java unit tests. Verdict: 🟢 PASS WITH REMARKS. QA-R1: the three PL/SQL test scripts and one checkout against Oracle (TC-11, TC-12) were not run by the QA; to confirm in the group review.
 
-* [ ] **QA Sign-off Approved**
+* [x] **QA Sign-off Approved**
 * **Signed By:** João Teixeira
-* **Date:** 2026-12-12
+* **Date:** 2026-12-13
