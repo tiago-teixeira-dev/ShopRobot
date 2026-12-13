@@ -205,4 +205,4 @@ Claude Code wrote the plan, the tests and the code from the issue; João chose t
 - [x] `readme.md` and `qa-readme.md` complete; Assigned Work table in `doc/readme.md` updated
 - [x] Available from the robot control application menu (option 8, D7)
 - [x] Images and figures in SVG (NFR05): `sequence-diagram.svg`
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues (2.3h)

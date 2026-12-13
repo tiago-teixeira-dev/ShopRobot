@@ -341,4 +341,4 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 - [x] Assigned Work table in `doc/readme.md` updated (DEV done, QA to add)
 - [x] Available from the Planning application menu
 - [x] Images and figures in SVG (NFR05)
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues (sub-issues of DEV filled: 5.5 h; Spent of the story to fill in after QA #370)
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues (6.3h)

@@ -387,4 +387,4 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 - [x] Java unit tests isolate the database with Mockito (NFR11)
 - [x] Data model and data dictionary updated (NFR07): `SUB_ORDER.start_time` and `return_time` are in `02-schema.sql` and in the ER diagram (#490)
 - [x] Images and figures in SVG (NFR05)
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues (9.8h)

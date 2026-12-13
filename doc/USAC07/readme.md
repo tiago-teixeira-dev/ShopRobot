@@ -222,4 +222,4 @@ See [qa-readme.md](./qa-readme.md) (#443, João Teixeira).
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV).
 * [x] **Available from the robot control application menu** (option 5, #493: needs the routes of option 4; creates the USAC02 tables the first time).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
-* [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues (sub-issues of DEV filled: 1.2 h; Spent of the story to fill in after QA #443).
+* [x] **Estimate (h) and Spent (h)** filled in the story and its sub-issues (1.5h).

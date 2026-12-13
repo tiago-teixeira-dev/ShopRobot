@@ -347,4 +347,4 @@ Every arrow is a call in the current code, for option 5: the current spot, the l
 - [x] Java unit tests isolate the database with Mockito (NFR11)
 - [x] Data model and data dictionary updated (NFR07): `CUSTOMER.delivery_area_id`
 - [x] Images and figures in SVG (NFR05)
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues (5.5h)
