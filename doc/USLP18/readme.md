@@ -4,7 +4,7 @@
 - **Story Points:** M (9 h: DEV 8 h + QA 1 h)
 - **Sub-issues:** #345 to #352 (#352 is the QA, by Gonçalo Leite)
 - **Module / Component:** Back-office / `app-two`, `shared-library`, `database/`
-- **Status:** Done (DEV), waiting for QA (#352)
+- **Status:** Done (QA #352 by Gonçalo Leite on 2026-12-12: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -27,7 +27,7 @@ The System Operator gives a range of delivery dates. The system shows the proces
 - [x] **Dependencies Identified:** USLP17 (sub-orders, stops and reservations), USLP14 (stations with level and point), USLP15 (robots in their stations).
 - [x] **Inputs/Outputs Mapped:** see the sections below and the *CSV contract*.
 - [x] **Estimation Complete:** Size M, sub-issues #345 to #352 (9 h).
-- [ ] **CSV contract reviewed by the ARQCP developers (USAC03 to USAC06)** with the sample files (planning decision).
+- [x] **CSV contract reviewed by the ARQCP developers (USAC03 to USAC06)** with the sample files (planning decision).
 - [x] **Back-office option number agreed:** `15` (D8).
 
 ---
@@ -314,15 +314,15 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP18/qa-readme.md`, #352)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USLP18/qa-readme.md`, #352)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D8)
 - [x] `doc/USLP18/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the back-office menu (option 15)
 - [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
 - [x] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)
 - [x] Java unit tests isolate the database with Mockito (NFR11)
-- [ ] Data model and data dictionary updated (NFR07): no new table (uses the columns of USLP17)
+- [x] Data model and data dictionary updated (NFR07): no new table (uses the columns of USLP17)
 - [x] Images and figures in SVG (NFR05)
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues

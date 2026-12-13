@@ -4,7 +4,7 @@
 - **Story Points:** L (17 h: DEV 15.5 h + QA 1.5 h)
 - **Sub-issues:** #334 to #343 (#343 is the QA, by Carlos Pires)
 - **Module / Component:** Back-office / `app-two`, `shared-library`, `database/`
-- **Status:** Done (DEV), waiting for QA (#343)
+- **Status:** Done (QA #343 by Carlos Pires on 2026-12-07: Passed; BUG-05 is in another story; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -380,15 +380,15 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP17/qa-readme.md`, #343)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USLP17/qa-readme.md`, #343)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D15)
 - [x] `doc/USLP17/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the back-office menu (option 14)
 - [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
 - [x] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)
 - [x] Java unit tests isolate the database with Mockito (NFR11)
-- [ ] Data model and data dictionary updated (NFR07): columns of D2
+- [x] Data model and data dictionary updated (NFR07): columns of D2
 - [x] Images and figures in SVG (NFR05)
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues

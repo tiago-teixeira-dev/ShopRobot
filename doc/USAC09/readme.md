@@ -4,7 +4,7 @@
 - **Story Points:** M (5 h: DEV 4 h + QA 1 h)
 - **Sub-issues:** #453 to #457 (#457 is the QA, by João Teixeira)
 - **Module / Component:** `ARQCP` / Robot control application (C and RV32IM assembly for Linux)
-- **Status:** Done (DEV); QA to do (#457)
+- **Status:** Done (QA #457 by João Teixeira on 2026-12-13: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -295,15 +295,15 @@ replay_trip_from_console(in, out, event_table, n)      ← menu option (FEATURE_
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USAC09/qa-readme.md`, #457)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USAC09/qa-readme.md`, #457)
 - [x] C unit tests written first and passing (`make run`), no failing tests in `main`; unfinished code behind a feature flag (D7)
 - [x] C and RV32IM assembly for Linux, following the RISC-V calling convention (§5.2.2)
 - [x] Every array dynamically allocated and freed when no longer used (§7.4.2.1)
 - [x] Sprint 2 assembly functions used where they apply (`format_command`, `get_event`, `trim_string`)
 - [x] Console input refuses wrong input (§5.2.3)
 - [x] Light indicator commands built with `format_command` (`sli`)
-- [ ] `doc/USAC09/readme.md` and `qa-readme.md` complete (readme done; QA in #457)
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] `doc/USAC09/readme.md` and `qa-readme.md` complete (readme done; QA in #457)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the robot control application menu (option 7)
 - [x] Images and figures in SVG (NFR05): no images in this story
 - [x] Estimate (h) and Spent (h) filled in the story and its sub-issues

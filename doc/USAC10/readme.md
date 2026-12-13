@@ -4,7 +4,7 @@
 - **Story Points:** M (3.5 h of sub-issues #459 to #462 + QA by Carlos Pires, #463)
 - **Sub-issues:** #459 to #462 (QA #463)
 - **Module / Component:** `ARQCP` / Robot control application (C for Linux, RV32IM)
-- **Status:** Implemented (behind `FEATURE_BATCH_SIMULATION 1`); `make run` in the class VM: 313 tests, 0 failures (2026-12-13)
+- **Status:** Done (QA #463 by Carlos Pires on 2026-12-13: Passed with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -29,11 +29,11 @@ The Maintenance Operator chooses the orders (`all`, or order numbers separated b
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - Set of orders:** when I start a batch simulation, I choose the set of orders to simulate.
-- [ ] **AC2 - Trips one after the other:** each trip is simulated in turn with the rules of USAC08 and nothing is asked between runs.
-- [ ] **AC3 - Trips and success rate:** I see the number of trips simulated and the percentage of completed deliveries against aborted trips.
-- [ ] **AC4 - Duration differences:** I see the average and the maximum difference between the real and the expected duration.
-- [ ] **AC5 - Aborted trips by action:** I see the number and the percentage of aborted trips by action: Call António and Return to Robot Base Station.
+- [x] **AC1 - Set of orders:** when I start a batch simulation, I choose the set of orders to simulate.
+- [x] **AC2 - Trips one after the other:** each trip is simulated in turn with the rules of USAC08 and nothing is asked between runs.
+- [x] **AC3 - Trips and success rate:** I see the number of trips simulated and the percentage of completed deliveries against aborted trips.
+- [x] **AC4 - Duration differences:** I see the average and the maximum difference between the real and the expected duration.
+- [x] **AC5 - Aborted trips by action:** I see the number and the percentage of aborted trips by action: Call António and Return to Robot Base Station.
 
 ---
 
@@ -196,13 +196,13 @@ Claude Code wrote the plan, the tests and the code from the issue; João chose t
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] AC1 to AC5 verified by someone other than the author (`qa-readme.md`, #463)
+- [x] AC1 to AC5 verified by someone other than the author (`qa-readme.md`, #463)
 - [x] C unit tests written first (#459, behind the feature flag) and passing on x86 and in the class VM (`make run`, 313 tests, 0 failures)
 - [x] C for Linux following the RISC-V calling convention (no new assembly needed, D8)
 - [x] Every array dynamically allocated and freed (§7.4.2.1)
 - [x] Sprint 2 assembly functions used where they apply (`trim_string`, and through USAC08 `get_step_event`, `get_rnd_value`, `update_battery`)
 - [x] Console input refuses wrong input (§5.2.3)
-- [ ] `readme.md` and `qa-readme.md` complete; Assigned Work table in `doc/readme.md` updated
+- [x] `readme.md` and `qa-readme.md` complete; Assigned Work table in `doc/readme.md` updated
 - [x] Available from the robot control application menu (option 8, D7)
 - [x] Images and figures in SVG (NFR05): `sequence-diagram.svg`
 - [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues

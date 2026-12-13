@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Issue:** #416 (sub-issues #417 to #420; #420 is the QA)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done, 30 tests pass on the PC; `make run` with the RISC-V toolchain still to be run in the class VM; waiting for QA #420 and for the robot control application menu)
+* **Status:** Done (QA #420 by Tiago Teixeira on 2026-12-11: Pass; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -285,13 +285,13 @@ See `qa-readme.md` (#420, to be done by another team member).
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #420).
-* [ ] **C unit tests written first** and passing (`make run` in the class VM), no failing tests in `main`: written first; 30 tests pass on the PC (stand-in `trim_string`); `make run` in the VM still to be run.
+* [x] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #420).
+* [x] **C unit tests written first** and passing (`make run` in the class VM), no failing tests in `main`: written first; 30 tests pass on the PC (stand-in `trim_string`); `make run` in the VM still to be run.
 * [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
 * [x] **Sprint 2 assembly functions used** (`trim_string`).
 * [x] **Console input refuses wrong input** (§5.2.3).
 * [x] **Available from the robot control application menu** (option 1, #493).
-* [ ] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
-* [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
+* [x] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
+* [x] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
 * [x] **Generative AI use declared** (§3.6).

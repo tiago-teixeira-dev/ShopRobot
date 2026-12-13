@@ -4,7 +4,7 @@
 - **Story Points:** L (13 h: DEV 11.5 h + QA 1.5 h)
 - **Sub-issues:** #325 to #332 (#332 is the QA, by João Teixeira)
 - **Module / Component:** Shopping application / `app-one`, `shared-library`, `database/`
-- **Status:** Done (DEV #325 to #331); QA #332 pending
+- **Status:** Done (QA #332 by João Teixeira on 2026-12-13: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -376,10 +376,10 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP16/qa-readme.md`, #332)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USLP16/qa-readme.md`, #332)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests of this story in `main` (`feature.checkout`)
-- [ ] `doc/USLP16/readme.md` and `qa-readme.md` complete, with diagrams (`.puml` + SVG): readme done; `qa-readme.md` with the QA (#332)
+- [x] `doc/USLP16/readme.md` and `qa-readme.md` complete, with diagrams (`.puml` + SVG): readme done; `qa-readme.md` with the QA (#332)
 - [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Shopping application menu (option 2)
 - [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)

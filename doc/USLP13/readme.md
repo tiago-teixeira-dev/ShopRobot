@@ -4,7 +4,7 @@
 - **Story Points:** M (8 h: DEV 7 h + QA 1 h)
 - **Sub-issues:** #301 to #307 (#307 is the QA, by João Teixeira)
 - **Module / Component:** Shopping application / `app-one`, `shared-library`, `database/`
-- **Status:** In QA (#307); see [qa-readme.md](./qa-readme.md)
+- **Status:** Done (QA #307 by João Teixeira on 2026-12-13: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -336,15 +336,15 @@ Every arrow is a call in the current code, for option 5: the current spot, the l
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USLP13/qa-readme.md`, #307)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USLP13/qa-readme.md`, #307)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`)
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D10)
 - [x] `doc/USLP13/readme.md` and `qa-readme.md` complete, with diagrams (.puml + SVG)
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Shopping application menu (option 5)
 - [x] Runs on the local Oracle XE with no errors; every PL/SQL function tested with an anonymous block (NFR10)
 - [x] Java access through DAO and PL/SQL API only: no stored procedures, no Oracle collections or records (NFR08, NFR09)
 - [x] Java unit tests isolate the database with Mockito (NFR11)
-- [ ] Data model and data dictionary updated (NFR07): `CUSTOMER.delivery_area_id`
+- [x] Data model and data dictionary updated (NFR07): `CUSTOMER.delivery_area_id`
 - [x] Images and figures in SVG (NFR05)
 - [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues

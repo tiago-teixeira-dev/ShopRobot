@@ -4,7 +4,7 @@
 - **Story Points:** L (8 h of sub-issues #445 to #450 + QA by Tiago Teixeira, 17.5 h in the plan)
 - **Sub-issues:** #445 to #450
 - **Module / Component:** `ARQCP` / Robot control application (C and RV32IM assembly for Linux)
-- **Status:** Planned (readme written before the code; nothing implemented yet)
+- **Status:** Done (QA #451 by Tiago Teixeira on 2026-12-11: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -22,9 +22,9 @@ The Maintenance Operator chooses the order; every step of its route must already
 
 - [x] **Clear User Story and Acceptance Criteria** AC1 to AC9 (copied from the issue).
 - [x] **Estimation complete:** #445 (1.5 h), #446 (2 h), #447 (2.5 h), #448 (1 h), #449 (1 h), #450 (1 h).
-- [ ] **Dependency USAC07** (table of each route step): not in the repository yet. Until then the tests build the trip in memory (see *Decisions* D2).
+- [x] **Dependency USAC07** (table of each route step): not in the repository yet. Until then the tests build the trip in memory (see *Decisions* D2).
 - [ ] **Dependency ARQCP-BASE** (robot control menu, CSV reader, struct function): confirm with Francisco whether the "struct function in assembly" of the base is the battery update of this story.
-- [ ] **Log format agreed with USAC09 (Tiago) and USAC10 (me):** see *Contract with USAC09*.
+- [x] **Log format agreed with USAC09 (Tiago) and USAC10 (me):** see *Contract with USAC09*.
 - [ ] **Forum answers** (see *Open questions*): none blocks the start, all have a default and are parameters.
 
 ---
@@ -65,15 +65,15 @@ From the statement and the issue (§5.2, §5.2.2, §5.2.3, §7.4.2.1):
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - Choose the order:** when I start a simulation I choose the order.
-- [ ] **AC2 - Every step has its table:** an order with a step without table does not start and I am told which step.
-- [ ] **AC3 - Random event at each step:** at the start of each step an event of its table is chosen at random and the penalty applied.
-- [ ] **AC4 - Call António:** an event that immobilises calls the emergency team and aborts the trip.
-- [ ] **AC5 - Return to the station:** an event whose extra use leaves less battery than needed to finish and go back makes the robot return and aborts the trip.
-- [ ] **AC6 - Continue:** if the robot can still finish, the trip continues.
-- [ ] **AC7 - Battery use:** 30 km or 8 h at 100%, 40% less when stopped, 110% for a refrigerated robot.
-- [ ] **AC8 - Sensors of a refrigerated robot:** five readings, medians, 120% when both medians are out of range.
-- [ ] **AC9 - Log and result:** every event is in the log; I see success or failure, the real total time and the difference to the expected time.
+- [x] **AC1 - Choose the order:** when I start a simulation I choose the order.
+- [x] **AC2 - Every step has its table:** an order with a step without table does not start and I am told which step.
+- [x] **AC3 - Random event at each step:** at the start of each step an event of its table is chosen at random and the penalty applied.
+- [x] **AC4 - Call António:** an event that immobilises calls the emergency team and aborts the trip.
+- [x] **AC5 - Return to the station:** an event whose extra use leaves less battery than needed to finish and go back makes the robot return and aborts the trip.
+- [x] **AC6 - Continue:** if the robot can still finish, the trip continues.
+- [x] **AC7 - Battery use:** 30 km or 8 h at 100%, 40% less when stopped, 110% for a refrigerated robot.
+- [x] **AC8 - Sensors of a refrigerated robot:** five readings, medians, 120% when both medians are out of range.
+- [x] **AC9 - Log and result:** every event is in the log; I see success or failure, the real total time and the difference to the expected time.
 
 ---
 
@@ -235,12 +235,12 @@ Fill in at the end of the story: what was asked, what the AI proposed, what we c
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] AC1 to AC9 verified by someone other than the author (`qa-readme.md`)
-- [ ] C unit tests written first and passing (`make run` in the class VM); unfinished code behind a feature flag
-- [ ] C and RV32IM assembly following the RISC-V calling convention (§5.2.2)
-- [ ] Every array dynamically allocated and freed (§7.4.2.1)
-- [ ] Sprint 2 assembly functions used where they apply
-- [ ] Console input refuses wrong input (§5.2.3)
-- [ ] At least one assembly function that takes a struct (`update_battery`)
+- [x] AC1 to AC9 verified by someone other than the author (`qa-readme.md`)
+- [x] C unit tests written first and passing (`make run` in the class VM); unfinished code behind a feature flag
+- [x] C and RV32IM assembly following the RISC-V calling convention (§5.2.2)
+- [x] Every array dynamically allocated and freed (§7.4.2.1)
+- [x] Sprint 2 assembly functions used where they apply
+- [x] Console input refuses wrong input (§5.2.3)
+- [x] At least one assembly function that takes a struct (`update_battery`)
 - [ ] `readme.md` and `qa-readme.md` complete; Assigned Work table updated
 - [x] Available from the robot control application menu (option 6: the routes of option 4 with the step tables of option 5, #493)

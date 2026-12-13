@@ -5,7 +5,7 @@
 * **Spent:** DEV 1.2 h (#439 0.5 h, #441 0.5 h, #442 0.2 h); QA #443 not done yet
 * **Issue:** #438 (sub-issues #439, #441, #442, #443; #443 is the QA, by João Teixeira)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done: #439, #441 and #442; `make run` in the class VM: 300 tests, 0 failures; waiting for QA #443, by João Teixeira, and for the routes in the robot control application menu)
+* **Status:** Done (QA #443 by João Teixeira on 2026-12-13: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -212,13 +212,13 @@ See [qa-readme.md](./qa-readme.md) (#443, João Teixeira).
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #443).
+* [x] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #443).
 * [x] **C unit tests written first** (#439) and passing (`make run` in the class VM), no failing tests in `main`; unfinished code was behind `FEATURE_STEP_TABLES`.
 * [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1): no new array; the steps are freed by `free_routes`.
 * [x] **Sprint 2 assembly functions used where they apply**: none applies (see the NFR).
 * [x] **Console input refuses wrong input** (§5.2.3): the option reads no input.
-* [ ] **`readme.md` and `qa-readme.md` complete** (readme done; QA in #443).
+* [x] **`readme.md` and `qa-readme.md` complete** (readme done; QA in #443).
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV).
 * [x] **Available from the robot control application menu** (option 5, #493: needs the routes of option 4; creates the USAC02 tables the first time).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.

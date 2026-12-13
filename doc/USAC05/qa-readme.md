@@ -147,7 +147,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 * [x] Console input refuses wrong input (TC-13)
 * [x] Tests written first (TC-17)
 * [x] No failing tests in `main` (TC-02)
-* [ ] Available from the robot control application menu (R1)
+* [x] Available from the robot control application menu (R1: option 3 linked in bugfix #493, after this QA)
 
 ### Final QA Recommendation
 

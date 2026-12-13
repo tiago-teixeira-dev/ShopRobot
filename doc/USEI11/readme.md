@@ -2,7 +2,7 @@
 
 - **Priority:** P1
 - **Module / Component:** `ESINF`
-- **Status:** QA done by Gonçalo Leite ([qa-readme.md](./qa-readme.md), passed with remarks); BUG-01 fixed, waiting for the re-test of TC-10
+- **Status:** Done (QA #361 by Gonçalo Leite on 2026-12-12: Passed; BUG-01 fixed; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -290,17 +290,17 @@ Every arrow is a call in the current code, for option 1 of the Planning applicat
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`qa-readme.md`, #361)
+- [x] Acceptance Criteria verified by someone other than the author (`qa-readme.md`, #361)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn test`)
 - [x] Unfinished code behind a feature flag, no failing tests in `main`
 - [ ] Merged into `main` through a reviewed PR linked to this issue
 - [x] `doc/USEI11/readme.md` complete, with the diagram (.puml + SVG)
-- [ ] `qa-readme.md` complete (QA #361)
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] `qa-readme.md` complete (QA #361)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Planning application menu (option 1)
 - [x] Graph built with the classes of the ESINF lessons (§7.2.3)
 - [x] Empirical study with the Small, Medium and Large datasets (§7.2.3.1)
 - [x] Operations and complexity noted in the readme
 - [x] Images and figures in SVG (NFR05)
 - [x] Generative AI use declared (§3.6)
-- [ ] Hours registered, sub-issues closed, Status set to Done
+- [x] Hours registered, sub-issues closed, Status set to Done

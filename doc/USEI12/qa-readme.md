@@ -2,7 +2,7 @@
 
 * **User Story Reference:** [USEI12: Reduced navigation graph and shortest-path distance matrix](./readme.md) (issue #362, sub-issues #363 to #369; QA #370)
 * **Author (DEV):** Gonçalo Leite
-* **QA Lead / Owner:** ________
+* **QA Lead / Owner:** João Teixeira
 * **Target Environment:** JDK 21; Maven; the Small, Medium and Large datasets in `JavaApp/data/esinf`. No database is needed.
 * **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 with JDK 21, `DB_URL` empty
 * **QA Status:** 🟢 **PASS WITH REMARKS** (2026-12-13). AC1 to AC8 checked with the Small, Medium and Large datasets and the 21 unit tests; the Large build took longer than the readme says (QA-R1); the diagram (TC-23) was not reviewed.

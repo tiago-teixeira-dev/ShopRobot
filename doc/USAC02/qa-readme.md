@@ -125,7 +125,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS.
 * [x] Unit tests written first (TC-15)
 * [x] No warnings with `-Wall -Wextra -fanalyzer` (TC-01)
 * [x] No failing tests in `main` (TC-02)
-* [ ] Available from the robot control application menu (TC-18, not yet)
+* [x] Available from the robot control application menu (TC-18: option 5 linked in bugfix #493, after this QA)
 
 ### Final QA Recommendation
 

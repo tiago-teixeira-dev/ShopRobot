@@ -238,5 +238,5 @@ See [qa-readme.md](./qa-readme.md) (#415, to be done by another team member).
 * [x] **Available from the robot control application menu**: option 5 (#493) creates the step event tables the first time and assigns them to the steps of the routes.
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV and QA).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
-* [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
+* [x] **Estimate (h) and Spent (h)** filled in the story and its sub-issues (3.3h).
 * [x] **Generative AI use declared** (§3.6).

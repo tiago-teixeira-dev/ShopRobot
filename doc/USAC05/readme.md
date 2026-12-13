@@ -3,7 +3,7 @@
 * **Priority:** P1
 * **Issue:** #427 (sub-issues #428 to #431; #431 is the QA)
 * **Module / Component:** ARQCP / Robot control application (C and RV32IM assembly for Linux)
-* **Status:** In progress (DEV done: #428 to #430; `make run` in the class VM: 247 tests, 0 failures; waiting for QA #431 and for the robot control application menu)
+* **Status:** Done (QA #431 by Gonçalo Leite on 2026-12-12: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -248,7 +248,7 @@ See `qa-readme.md` (#431, to be done by another team member).
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #431).
+* [x] **Acceptance Criteria verified** by someone other than the author (`qa-readme.md`, #431).
 * [x] **C unit tests written first** and passing (`make run` in the class VM: 247 tests, 0 failures), no failing tests in `main`.
 * [x] **C and RV32IM assembly for Linux**, RISC-V calling convention (§5.2.2).
 * [x] **Every array dynamically allocated and freed** (§7.4.2.1).
@@ -257,5 +257,5 @@ See `qa-readme.md` (#431, to be done by another team member).
 * [x] **Available from the robot control application menu** (option 3, #493: needs the robots of option 2).
 * [x] **Assigned Work table** in `doc/readme.md` updated (DEV).
 * [x] **Images and figures in SVG** (NFR05): `sequence-diagram.svg`.
-* [ ] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
+* [x] **Estimate (h) and Spent (h)** filled in the story and its sub-issues.
 * [x] **Generative AI use declared** (§3.6).

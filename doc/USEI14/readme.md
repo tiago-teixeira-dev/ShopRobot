@@ -4,7 +4,7 @@
 - **Story Points:** M (6.5 h: DEV 5.5 h + QA 1 h)
 - **Sub-issues:** #381 to #386 (#386 is the QA, by Gonçalo Leite)
 - **Module / Component:** `ESINF` / `shared-library` (`com.example.graph`: `Algorithms.kruskal`, `UnionFind`; `com.example.navigation.cable`), `app-three` (Planning application, option 2)
-- **Status:** Done (DEV, #381 to #385); waiting for the QA (#386, Gonçalo Leite)
+- **Status:** Done (QA #386 by Gonçalo Leite on 2026-12-12: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -310,14 +310,14 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI14/qa-readme.md`, #386)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USEI14/qa-readme.md`, #386)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`), including boundary cases and infeasible requests (§7.2.3.3)
 - [x] Unfinished code behind a feature flag (`feature.cablePlan`, D8); the 44 USEI14 tests pass (the only failure in `main` on Windows is `option10SearchesTheLoadedMap`, of another story)
 - [x] Graph built with the classes of the ESINF lessons (§7.2.3.3)
 - [x] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
 - [x] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
-- [ ] `doc/USEI14/qa-readme.md` complete
+- [x] `doc/USEI14/qa-readme.md` complete
 - [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Planning application menu
 - [x] Images and figures in SVG (NFR05)
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues

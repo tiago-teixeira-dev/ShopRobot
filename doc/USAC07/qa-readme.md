@@ -82,7 +82,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 
 * [x] Feature flag works (TC-06)
 * [x] Console input: the option reads no input
-* [ ] Available from the menu (QA-01)
+* [x] Available from the menu (QA-01: option 5 linked in bugfix #493)
 * [x] No failing tests in `main` in the class VM (TC-07)
 
 ### Final QA Recommendation

@@ -4,7 +4,7 @@
 - **Story Points:** L (9.5 h: DEV 8 h + QA 1.5 h)
 - **Sub-issues:** #396 to #403 (#403 is the QA, by Gonçalo Leite)
 - **Module / Component:** `ESINF` / `shared-library` (graph module), `app-three` (Planning application)
-- **Status:** Done (DEV #396 to #402); QA #403 to run
+- **Status:** Done (QA #403 by Gonçalo Leite on 2026-12-12: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -340,14 +340,14 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI16/qa-readme.md`, #403)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USEI16/qa-readme.md`, #403)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`), including boundary cases and infeasible requests (§7.2.3.3)
 - [x] Unfinished code behind a feature flag (`feature.nightCleaning`), no failing tests in `main`: tests written first with `@Disabled` until their sub-issue (D10)
 - [x] Graph built with the classes of the ESINF lessons (§7.2.3.3)
 - [x] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
 - [x] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
-- [ ] `doc/USEI16/qa-readme.md` complete
+- [x] `doc/USEI16/qa-readme.md` complete
 - [x] Assigned Work table in `doc/readme.md` updated (DEV)
 - [x] Available from the Planning application menu (option 6)
 - [x] Images and figures in SVG (NFR05)
-- [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues
+- [x] Estimate (h) and Spent (h) filled in the story and its sub-issues

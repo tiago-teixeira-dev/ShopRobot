@@ -4,7 +4,7 @@
 - **Story Points:** L (9 h: DEV 7.5 h + QA 1.5 h)
 - **Sub-issues:** #388 to #394 (#394 is the QA, by Francisco Pires)
 - **Module / Component:** `ESINF` / `shared-library` (graph module), `app-three` (Planning application)
-- **Status:** Done, QA pending (#394)
+- **Status:** Done (QA #394 by Carlos Pires on 2026-12-11: Passed; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -294,14 +294,14 @@ Source: [`sequence-diagram.puml`](./sequence-diagram.puml).
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI15/qa-readme.md`, #394)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USEI15/qa-readme.md`, #394)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`), including boundary cases and infeasible requests (§7.2.3.3)
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D9)
 - [x] Graph built with the classes of the ESINF lessons (§7.2.3.3)
 - [x] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
 - [x] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
 - [x] `doc/USEI15/qa-readme.md` complete
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV and QA)
+- [x] Assigned Work table in `doc/readme.md` updated (DEV and QA)
 - [x] Available from the Planning application menu (option 5)
 - [x] Images and figures in SVG (NFR05)
 - [x] Estimate (h) and Spent (h) filled in the story and its sub-issues

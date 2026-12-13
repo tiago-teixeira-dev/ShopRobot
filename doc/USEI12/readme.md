@@ -5,7 +5,7 @@
 - **Spent:** DEV 5.5 h (#363 1 h, #364 0.5 h, #365 1 h, #366 1 h, #367 0.5 h, #368 1 h, #369 0.5 h); QA #370 not done yet
 - **Sub-issues:** #363 to #370 (#370 is the QA, by João Teixeira)
 - **Module / Component:** `ESINF` / `shared-library` (`com.example.navigation.reduced`), `app-three` (Planning application, option 3)
-- **Status:** In progress (#363 to #369 done; waiting for QA #370, by João Teixeira)
+- **Status:** Done (QA #370 by João Teixeira on 2026-12-13: Pass with remarks; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -57,14 +57,14 @@ Answers of the teacher in the ESINF forum that apply to this story:
 
 ## ✅ Acceptance Criteria
 
-- [ ] **AC1 - Reduced graph:** Given I am a System Operator and the detailed graph of USEI11, When the reduced graph is built, Then it keeps only the relevant points, with weighted links in both directions.
-- [ ] **AC2 - Relevant points:** Given I am a System Operator, When the relevant points are chosen, Then they are the entrances, robot stations, delivery spots and points that connect spaces or levels.
-- [ ] **AC3 - Same connections and distances:** Given I am a System Operator and two relevant points, When I compare the two graphs, Then the points are connected in the reduced graph exactly when they are connected in the detailed one, with the same shortest distance.
-- [ ] **AC4 - Each link is a real path:** Given I am a System Operator, When I look at a link of the reduced graph, Then it is a real path of the detailed graph and its length is the total length of that path.
-- [ ] **AC5 - No shortcut through all distances:** Given I am a System Operator, When the reduced graph is built, Then it is built without first computing the shortest distances between all the relevant points.
-- [ ] **AC6 - Distance matrix:** Given I am a System Operator and the reduced graph, When it is ready, Then the shortest distance between every pair of its points is computed.
-- [ ] **AC7 - Kept in memory:** Given I am a System Operator, When the network is loaded, Then the reduced graph and the matrix are built and kept while the network does not change.
-- [ ] **AC8 - Sizes reported:** Given I am a System Operator, When the reduced graph is ready, Then I see the number of vertices and edges of both graphs and the percentage reduction in vertices.
+- [x] **AC1 - Reduced graph:** Given I am a System Operator and the detailed graph of USEI11, When the reduced graph is built, Then it keeps only the relevant points, with weighted links in both directions.
+- [x] **AC2 - Relevant points:** Given I am a System Operator, When the relevant points are chosen, Then they are the entrances, robot stations, delivery spots and points that connect spaces or levels.
+- [x] **AC3 - Same connections and distances:** Given I am a System Operator and two relevant points, When I compare the two graphs, Then the points are connected in the reduced graph exactly when they are connected in the detailed one, with the same shortest distance.
+- [x] **AC4 - Each link is a real path:** Given I am a System Operator, When I look at a link of the reduced graph, Then it is a real path of the detailed graph and its length is the total length of that path.
+- [x] **AC5 - No shortcut through all distances:** Given I am a System Operator, When the reduced graph is built, Then it is built without first computing the shortest distances between all the relevant points.
+- [x] **AC6 - Distance matrix:** Given I am a System Operator and the reduced graph, When it is ready, Then the shortest distance between every pair of its points is computed.
+- [x] **AC7 - Kept in memory:** Given I am a System Operator, When the network is loaded, Then the reduced graph and the matrix are built and kept while the network does not change.
+- [x] **AC8 - Sizes reported:** Given I am a System Operator, When the reduced graph is ready, Then I see the number of vertices and edges of both graphs and the percentage reduction in vertices.
 
 (The boxes are ticked by the QA, #370.)
 
@@ -331,14 +331,14 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 ## 🏁 Definition of Done (DoD)
 
-- [ ] Acceptance Criteria verified by someone other than the author (`doc/USEI12/qa-readme.md`, #370)
+- [x] Acceptance Criteria verified by someone other than the author (`doc/USEI12/qa-readme.md`, #370)
 - [x] Javadoc and unit tests (TDD) written and passing (`mvn clean verify`), including boundary cases and infeasible requests (§7.2.3.3)
 - [x] Unfinished code behind a feature flag, no failing tests in `main` (D9)
 - [x] Graph built with the classes of the ESINF lessons (§7.2.3.3)
 - [x] Technical report in this readme: data structures and algorithms with their justification, time complexity, assumptions and limitations (§7.2.3.3)
 - [x] Empirical study with the Small, Medium and Large datasets: execution time and memory (§7.2.3.1)
-- [ ] `doc/USEI12/qa-readme.md` complete
-- [ ] Assigned Work table in `doc/readme.md` updated (DEV done, QA to add)
+- [x] `doc/USEI12/qa-readme.md` complete
+- [x] Assigned Work table in `doc/readme.md` updated (DEV done, QA to add)
 - [x] Available from the Planning application menu
 - [x] Images and figures in SVG (NFR05)
 - [ ] Estimate (h) and Spent (h) filled in the story and its sub-issues (sub-issues of DEV filled: 5.5 h; Spent of the story to fill in after QA #370)

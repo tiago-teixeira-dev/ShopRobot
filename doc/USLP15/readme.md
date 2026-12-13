@@ -4,7 +4,7 @@
 * **Story Points:** Size M
 * **Issue:** #316 (sub-issues #317 to #323)
 * **Module / Component:** Back-office application / `app-two`, `shared-library`, `database/`
-* **Status:** In QA (QA #323 not done yet; see [qa-readme.md](./qa-readme.md) when it exists)
+* **Status:** Done (QA #323 by Carlos Pires on 2026-12-07: Passed with remarks; BUG-02 to BUG-06 still open; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -210,11 +210,11 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml). The SVG still has to b
 
 ### 🏁 Definition of Done (DoD)
 
-* [ ] Acceptance Criteria verified by someone other than the author (`qa-readme.md`, #323).
+* [x] Acceptance Criteria verified by someone other than the author (`qa-readme.md`, #323).
 * [x] Javadoc and unit tests (TDD) written and passing for this story.
 * [x] Runs on the local Oracle XE; the functions are tested with anonymous blocks (NFR10).
 * [x] Java access through DAO and PL/SQL functions only (NFR08, NFR09); Mockito in the DAO tests (NFR11).
 * [x] Available from the back-office menu (option 7, flag `feature.importRobots`).
 * [ ] Sequence diagram in SVG.
-* [ ] Data dictionary and Assigned Work table (`doc/readme.md`) updated.
-* [ ] Estimate and Spent filled in the issues.
+* [x] Data dictionary and Assigned Work table (`doc/readme.md`) updated.
+* [x] Estimate and Spent filled in the issues.
