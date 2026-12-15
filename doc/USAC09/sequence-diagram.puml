@@ -1,0 +1,53 @@
+@startuml
+title USAC09 - Replay a trip log in the console with the robot lights (console option of the robot control application)
+
+actor "Maintenance Operator" as op
+participant "replay_trip_from_console\n(trip_replay.c)" as con
+participant "trim_string\n(asm)" as trim
+participant "load_trip_log\n(trip_replay.c)" as load
+participant "csv_strip_eol /\ncsv_split" as csv
+participant "replay_trip\n(trip_replay.c)" as rep
+participant "light_for_step /\nlight_at_end" as lt
+participant "light_command\n(format_command, asm)" as cmd
+participant "format_step /\nformat_event" as fmt
+participant "get_event\n(asm)" as ge
+participant "Raspberry Pi Pico\n(if connected)" as pico
+
+loop until the path is valid
+  con -> op : "Path of the trip log:"
+  op -> con : path
+  con -> trim : trim_string(path)
+  con -> load : load_trip_log(path, &log, error)
+  load -> csv : csv_strip_eol, csv_split(line, ';')
+  load -> load : check every line (D9)\nTripLogLine[] grown with realloc (D1)
+  alt empty path, file not found, wrong line or no steps
+    load --> con : 0 + error
+    con -> op : message, asks the path again
+  end
+end
+con -> rep : replay_trip(in, out, log, event_table, n)
+loop every step
+  rep -> lt : light_for_step(line)
+  rep -> cmd : light_command(light) = format_command("sli", light)
+  opt the light changed (AC3)
+    cmd -> op : command byte in the console
+    cmd -> pico : the same byte
+  end
+  rep -> fmt : format_step(line)
+  fmt -> op : "->" for a moving step, "[]" for a stationary step (AC1)
+  opt event != 0
+    rep -> fmt : format_event(line, event_table, n)
+    fmt -> ge : get_event(table, index)
+    fmt -> op : event name, penalty and action (AC2)
+  end
+  rep -> op : waits for Enter (q: "Replay stopped.")
+  op -> rep : Enter
+end
+rep -> lt : light_at_end(log)
+rep -> cmd : light_command(light)
+opt the light changed (AC3)
+  cmd -> op : command byte in the console
+  cmd -> pico : the same byte
+end
+con -> con : trip_log_free(&log)
+@enduml

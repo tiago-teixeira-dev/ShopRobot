@@ -1,0 +1,48 @@
+@startuml
+title USAC08 - Simulate the delivery trip of an order (console option of the robot control application)
+
+actor "Maintenance Operator" as op
+participant "simulate_trip_from_console" as con
+participant "simulate_trip\n(trip_sim.c)" as sim
+participant "rnd\n(get_rnd_value or a fixed sequence)" as rnd
+participant "get_step_event /\nget_event" as ev
+participant "sensors\n(SensorSource)" as sens
+participant "extract_data /\nmedian\n(asm)" as med
+participant "update_battery\n(asm, BatteryUse)" as bat
+participant "choose_action" as act
+participant "write_log\n(trip_log.c)" as log
+
+op -> con : option "Simulate an order delivery trip"
+con -> op : list of orders, "Order to simulate"
+op -> con : order number (AC1)
+con -> con : every step has its table of events? (AC2)\nbuild TripStep[] (malloc)
+con -> sim : simulate_trip(trip, robot, cfg, rnd, sensors)
+loop every step of the trip
+  sim -> rnd : rnd()
+  rnd --> sim : random value
+  sim -> ev : get_step_event(table, value) / get_event(...)
+  ev --> sim : event and penalty (AC3)
+  opt refrigerated robot (AC8)
+    loop 5 readings
+      sim -> sens : read the temperature and humidity text
+      sim -> med : extract_data(text)
+    end
+    sim -> med : median(temperatures), median(humidities)
+    sim -> sim : factor 110%, or 120% if both medians are out of range
+  end
+  sim -> bat : update_battery(BatteryUse)\n(moving 1000, stopped 600 units per second, AC7)
+  bat --> sim : 1 if charge > 0, else 0
+  sim -> act : choose_action(penalty, charge_after, units_needed)
+  act --> sim : CALL_ANTONIO (1), RETURN_TO_STATION (2) or CONTINUE (3)
+  sim -> log : one log line of the step
+  alt action is CALL_ANTONIO (AC4) or RETURN_TO_STATION (AC5)
+    sim -> sim : stop the trip (ABORTED)
+  else CONTINUE (AC6)
+    sim -> sim : next step
+  end
+end
+sim --> con : TripLog (SUCCESS or ABORTED, real, expected, difference)
+con -> log : write_log(path): RESULT line (AC9)
+con -> op : result block: SUCCESS / ABORTED, real time,\nexpected time, difference, battery
+con -> con : free the trip (free)
+@enduml

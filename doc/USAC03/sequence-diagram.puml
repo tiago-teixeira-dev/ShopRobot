@@ -1,0 +1,41 @@
+@startuml
+title USAC03 - Import export-stations.csv (console option of the robot control application)
+
+actor "Maintenance Operator" as op
+participant "import_stations_from_console\n(stations.c)" as con
+participant "trim_string\n(asm)" as trim
+participant "load_stations\n(stations.c)" as load
+participant "csv_strip_eol /\ncsv_split\n(csv_line.c)" as csv
+participant "parse_line\n(stations.c)" as parse
+collections "Station[]" as st
+
+loop until the path is not empty
+  con -> op : "Path of export-stations.csv:"
+  op -> con : path
+  con -> trim : trim_string(path)
+  alt empty path
+    con -> op : "Invalid path: type the path of the file."
+  end
+end
+con -> load : load_stations(path, &stations, &count, error)
+alt file cannot be opened, is empty or the header is wrong
+  load --> con : 0, "cannot open the file ..." / "wrong header ..."
+end
+loop every line after the header
+  load -> csv : csv_strip_eol(line), csv_split(line, ';', fields, 6)
+  load -> parse : parse_line(fields)
+  parse -> trim : trim_string(name)
+  parse -> parse : id S + 3 digits, name 1 to 63, level,\nlongitude, latitude, capacity even 6 to 12 (AC2)
+  parse -> st : id and name not repeated in the file?
+  load -> st : add the station (realloc: 8, 16, 32, ...)
+end
+alt any wrong line, or no station
+  load -> st : free (nothing is kept, AC2)
+  load --> con : 0 + "line N: reason"
+  con -> op : "The file was rejected: line N: reason"\n(stations loaded before are kept)
+else file accepted
+  load --> con : 1, stations, count
+  con -> con : free_stations(old stations)\n(a new file replaces the old one)
+  con -> op : print_stations: N stations (AC1)
+end
+@enduml
