@@ -1,4 +1,17 @@
 # int trim_string(char *str) - NFR12AC12 - Tiago Teixeira
+#
+# Cleans the spaces of a string, in place: removes the spaces at the start and at the end and
+# keeps only one space between words.
+#
+# Parameter: a0 = str (string ending in '\0'; it is changed)
+# Return:    a0 = number of spaces removed (0 if str is NULL)
+#
+# Leaf function: it only uses a and t registers, so it does not save ra or anything on the stack.
+# The string is read with t0 and written with t1 (t1 never goes ahead of t0).
+#   t0 = pointer to read      t1 = pointer to write      t6 = current character
+#   t2 = spaces counted (at the end: spaces removed)
+#   t3 = 1 if there is a space waiting between two words
+#   t4 = 32 (space)           t5 = 1 after the first letter was seen
     .section .text
     .globl trim_string
 
@@ -6,26 +19,26 @@ trim_string:
     beqz    a0, null_string
     mv      t0, a0
     mv      t1, a0
-    li      t2, 0       # t2 = espaços contados
-    li      t3, 0       # t3 = 1 se há um espaço "pendente" entre palavras
-    li      t4, ' '     # t4 = 32
-    li      t5, 0       # t5 = 1 depois de ver a primeira letra
+    li      t2, 0                   # spaces counted
+    li      t3, 0                   # 1 if there is a space waiting between words
+    li      t4, ' '                 # 32
+    li      t5, 0                   # 1 after the first letter
 
 loop:
     lbu     t6, 0(t0)
     beqz    t6, end
     addi    t0, t0, 1
     bne     t6, t4, not_space
-    addi    t2, t2, 1
-    beqz    t5, loop
-    li      t3, 1
+    addi    t2, t2, 1               # count the space
+    beqz    t5, loop                # space at the start: skipped
+    li      t3, 1                   # space after a word: waits for the next letter
     j       loop
 
 not_space:
     beqz    t3, write
-    sb      t4, 0(t1)
+    sb      t4, 0(t1)               # keep one space between the words
     addi    t1, t1, 1
-    addi    t2, t2, -1
+    addi    t2, t2, -1              # this space was kept, not removed
     li      t3, 0
 write:
     sb      t6, 0(t1)
@@ -34,7 +47,7 @@ write:
     j       loop
 
 end:
-    sb      zero, 0(t1)
+    sb      zero, 0(t1)             # spaces at the end are left out
     mv      a0, t2
     ret
 
