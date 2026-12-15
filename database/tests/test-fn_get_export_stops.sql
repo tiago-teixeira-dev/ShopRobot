@@ -93,6 +93,56 @@ BEGIN
 END;
 /
 
+-- a sub-order without a delivery stop gives no rows; one with a delivery stop gives its stops
+DECLARE
+    v_rows      SYS_REFCURSOR;
+    v_order_id  SUB_ORDER.order_id%TYPE;
+    v_sub_order STOP.sub_order_id%TYPE;
+    v_stop      STOP.sequence_number%TYPE;
+    v_type      STOP.stop_type%TYPE;
+    v_name      VARCHAR2(200);
+    v_level     SHOPPING_LEVEL.level_number%TYPE;
+    v_lon       AREA.longitude%TYPE;
+    v_lat       AREA.latitude%TYPE;
+    v_time      STOP.estimated_arrival%TYPE;
+    v_found     VARCHAR2(500);
+BEGIN
+    INSERT INTO AREA (area_id, name, level_id, elevator_id, area_type_id, shop_id, source_id, geometry_type, latitude, longitude)
+    VALUES (9902, 'Test shop', 3, NULL, 2, NULL, NULL, 'Polygon', 41.1815000, -8.6539000);
+    INSERT INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C9999', 'Test Customer', 'c9999@test.invalid', NULL, NULL);
+    INSERT INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id)
+    VALUES ('O9905', TIMESTAMP '2031-03-01 09:00:00', TIMESTAMP '2031-03-10 15:00:00', NULL, 'ASSIGNED', 9902, 'C9999');
+    -- 9906 has a shop stop and no delivery stop; 9907 has a shop stop and a delivery stop
+    INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id, start_time, return_time)
+    VALUES (9906, 0, 'O9905', NULL, NULL, NULL);
+    INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id, start_time, return_time)
+    VALUES (9907, 0, 'O9905', NULL, NULL, NULL);
+    INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery)
+    VALUES (9911, 1, TIMESTAMP '2031-03-10 14:10:00', 9906, 9902, 'shop', 85);
+    INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery)
+    VALUES (9912, 1, TIMESTAMP '2031-03-10 14:10:00', 9907, 9902, 'shop', 85);
+    INSERT INTO STOP (stop_id, sequence_number, estimated_arrival, sub_order_id, area_id, stop_type, estimated_battery)
+    VALUES (9913, 2, TIMESTAMP '2031-03-10 15:00:00', 9907, 9902, 'delivery', 80);
+
+    v_rows := fn_get_export_stops(DATE '2031-03-10', DATE '2031-03-10');
+    LOOP
+        FETCH v_rows INTO v_order_id, v_sub_order, v_stop, v_type, v_name, v_level, v_lon, v_lat, v_time;
+        EXIT WHEN v_rows%NOTFOUND;
+        IF v_order_id = 'O9905' THEN
+            v_found := v_found || v_sub_order || ':' || v_stop || ':' || v_type || ';';
+        END IF;
+    END LOOP;
+    CLOSE v_rows;
+
+    IF v_found = '9907:1:shop;9907:2:delivery;' THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_get_export_stops: a sub-order without a delivery stop gives no rows');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('FAIL fn_get_export_stops: ' || v_found);
+    END IF;
+    ROLLBACK;
+END;
+/
+
 -- a missing date gives -20002; a start after the end gives -20004
 DECLARE
     v_rows  SYS_REFCURSOR;
