@@ -164,6 +164,35 @@ class RobotStationServiceTest {
     }
 
     @Test
+    @DisplayName("forum 03/12 - the complete name is suggested from the name typed and the place: \"<name>, near <place>\"")
+    void completeNameIsSuggested() {
+        assertEquals("Estação Entrada Norte, near Fnac", service.suggestName(" Estação Entrada Norte ", FNAC));
+        assertEquals("Entrada Sul, near Fnac", service.suggestName("Entrada Sul, near Fnac", FNAC),
+                "a name that already ends with the place is not repeated");
+    }
+
+    @Test
+    @DisplayName("forum 03/12 - the name typed before the place is required")
+    void namePrefixIsRequired() {
+        for (String prefix : new String[]{null, "", "   "}) {
+            IllegalArgumentException e =
+                    assertThrows(IllegalArgumentException.class, () -> service.suggestName(prefix, FNAC));
+            assertEquals("The name is required.", e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("ROBOT_STATION.name - a name longer than 50 characters is refused with a clear message")
+    void nameHasAtMost50Characters() {
+        String fifty = "N".repeat(50);
+
+        assertEquals(fifty, service.checkName("S007", fifty));
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class, () -> service.checkName("S007", fifty + "N"));
+        assertEquals("The name must have at most 50 characters.", e.getMessage());
+    }
+
+    @Test
     @DisplayName("forum 27/11 and 02/12 - a station near the same place as another one is saved with a warning")
     void samePlaceGivesAWarning() {
         StationRegistration result = service.register("S007", "Entrada Este", 8, FNAC);

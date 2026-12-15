@@ -15,8 +15,9 @@ import java.util.Scanner;
 
 /**
  * Back-office option that registers a robot station of the mall (USLP14, option 16): ID (the next free
- * one is suggested), name, location chosen by level and place as the delivery spot of USLP13, and
- * capacity. An ID that already exists updates that station (forum, 24/11).
+ * one is suggested), location chosen by level and place as the delivery spot of USLP13, name (the
+ * complete name "&lt;name&gt;, near &lt;place&gt;" is suggested, forum 03/12) and capacity. An ID that
+ * already exists updates that station (forum, 24/11).
  *
  * <p>It only reads, calls {@link RobotStationService} and prints: the rules are in the service. A value
  * that is not valid stops the registration with its message, and nothing is saved.</p>
@@ -70,7 +71,7 @@ public class RobotStationUI {
         }
     }
 
-    /** Asks for the ID, the name, the location and the capacity, and saves the station. */
+    /** Asks for the ID, the location, the name and the capacity, and saves the station. */
     private void register() {
         String suggested = service.suggestId();
         out.print("Station ID [" + suggested + "]: ");
@@ -81,10 +82,8 @@ public class RobotStationUI {
         existing.ifPresent(station ->
                 out.println("Station " + id + " exists (" + station.describe() + "): its data will be updated."));
 
-        out.print("Name: ");
-        String name = service.checkName(id, readLine());
-
         MallPlaceOption place = choosePlace();
+        String name = chooseName(id, place);
 
         out.print("Capacity (even number from " + RobotStationService.MIN_CAPACITY + " to "
                 + RobotStationService.MAX_CAPACITY + "): ");
@@ -131,6 +130,24 @@ public class RobotStationUI {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(INVALID_CHOICE);
         }
+    }
+
+    /**
+     * The name, as the client asked in the forum (03/12): the administrator types the first part, the
+     * system shows the complete name "&lt;name&gt;, near &lt;place&gt;", and Enter accepts it or another
+     * name can be typed.
+     *
+     * @param id    the ID of the station
+     * @param place the place chosen for the station
+     * @return the name chosen
+     * @throws IllegalArgumentException if the name is missing, too long or used by another station
+     */
+    private String chooseName(String id, MallPlaceOption place) {
+        out.print("Name (\"" + RobotStationService.NEAR + place.name() + "\" is added after it): ");
+        String suggested = service.suggestName(readLine(), place);
+        out.print("Complete name [" + suggested + "]: ");
+        String typed = readLine();
+        return service.checkName(id, typed.isEmpty() ? suggested : typed);
     }
 
     /**

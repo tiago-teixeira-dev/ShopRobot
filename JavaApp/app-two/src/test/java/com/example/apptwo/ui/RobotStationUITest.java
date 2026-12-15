@@ -97,17 +97,19 @@ class RobotStationUITest {
     }
 
     @Test
-    @DisplayName("AC1/AC3/AC4/AC5 - a new station is registered with the suggested ID, a name, a level, a place and a capacity")
+    @DisplayName("AC1/AC3/AC4/AC5 - a new station is registered with the suggested ID, a level, a place, the suggested name and a capacity")
     void registersANewStation() {
-        String output = run("\nEntrada Este\n0\n2\n8\n");
+        String output = run("\n0\n2\nEntrada Este\n\n8\n");
 
         assertTrue(output.contains("S001 Entrada Norte | 10 spots | location not set"), output);
         assertTrue(output.contains("Station ID [S003]: "), output);
         assertTrue(output.contains("Levels: -1, 0, 1"), output);
         assertTrue(output.contains("1 - Fnac (shop, electronics)"), output);
         assertTrue(output.contains("2 - Worten (shop, electronics)"), output);
+        assertTrue(output.contains("Name (\", near Worten\" is added after it): "), output);
+        assertTrue(output.contains("Complete name [Entrada Este, near Worten]: "), output);
         assertTrue(output.contains("Capacity (even number from 6 to 12): "), output);
-        assertTrue(output.contains("Station S003 registered: S003 Entrada Este | 8 spots | level 0, near Worten (-8.65570000, 41.18050000)"), output);
+        assertTrue(output.contains("Station S003 registered: S003 Entrada Este, near Worten | 8 spots | level 0, near Worten (-8.65570000, 41.18050000)"), output);
         assertEquals(3, stations.findAll().size());
     }
 
@@ -125,7 +127,7 @@ class RobotStationUITest {
     @DisplayName("AC4 - a capacity that is not an even number from 6 to 12 is refused")
     void refusesAnInvalidCapacity() {
         for (String capacity : List.of("7", "14", "abc")) {
-            String output = run("S007\nEntrada Este\n0\n1\n" + capacity + "\n");
+            String output = run("S007\n0\n1\nEntrada Este\n\n" + capacity + "\n");
 
             assertTrue(output.contains("The capacity must be an even number from 6 to 12."), capacity + "\n" + output);
             assertTrue(output.contains("Station not registered."), output);
@@ -134,9 +136,28 @@ class RobotStationUITest {
     }
 
     @Test
+    @DisplayName("forum 03/12 - the administrator may type another complete name instead of the suggested one")
+    void anotherCompleteNameCanBeTyped() {
+        String output = run("S007\n0\n1\nEntrada Este\nEstação Este (Fnac)\n8\n");
+
+        assertTrue(output.contains("Complete name [Entrada Este, near Fnac]: "), output);
+        assertTrue(output.contains("Station S007 registered: S007 Estação Este (Fnac) | 8 spots"), output);
+    }
+
+    @Test
+    @DisplayName("forum 03/12 - an empty name is refused and nothing is saved")
+    void refusesAnEmptyName() {
+        String output = run("S007\n0\n1\n\n");
+
+        assertTrue(output.contains("The name is required."), output);
+        assertTrue(output.contains("Station not registered."), output);
+        assertEquals(2, stations.findAll().size());
+    }
+
+    @Test
     @DisplayName("forum 27/11 - a name used by another station is refused")
     void refusesAUsedName() {
-        String output = run("S007\nentrada norte\n");
+        String output = run("S007\n0\n1\nNorte\nentrada norte\n");
 
         assertTrue(output.contains("The name Entrada Norte is already used by station S001."), output);
         assertTrue(output.contains("Station not registered."), output);
@@ -145,16 +166,16 @@ class RobotStationUITest {
     @Test
     @DisplayName("AC3 - an invalid level, a level without places and an invalid place are refused")
     void refusesAnInvalidLocation() {
-        assertTrue(run("S007\nEntrada Este\n7\n").contains("Invalid level."));
-        assertTrue(run("S007\nEntrada Este\n1\n").contains("No places on level 1."));
-        assertTrue(run("S007\nEntrada Este\n0\n9\n").contains("Invalid choice."));
+        assertTrue(run("S007\n7\n").contains("Invalid level."));
+        assertTrue(run("S007\n1\n").contains("No places on level 1."));
+        assertTrue(run("S007\n0\n9\n").contains("Invalid choice."));
         assertEquals(2, stations.findAll().size());
     }
 
     @Test
     @DisplayName("forum 27/11 and 02/12 - a station near the same place as another one is registered with a warning")
     void warnsAboutTheSamePlace() {
-        String output = run("S007\nEntrada Este\n0\n1\n6\n");
+        String output = run("S007\n0\n1\nEntrada Este\n\n6\n");
 
         assertTrue(output.contains("Warning: Station S002 Entrada Sul is already near Fnac."), output);
         assertTrue(output.contains("Station S007 registered:"), output);
@@ -163,7 +184,7 @@ class RobotStationUITest {
     @Test
     @DisplayName("forum 24/11 - an ID that exists updates the station (for example to set the place of a station of the base data)")
     void updatesAnExistingStation() {
-        String output = run("S001\nEntrada Norte\n0\n2\n10\n");
+        String output = run("S001\n0\n2\nNorte\nEntrada Norte\n10\n");
 
         assertTrue(output.contains("Station S001 exists (S001 Entrada Norte | 10 spots | location not set): its data will be updated."), output);
         assertTrue(output.contains("Station S001 updated: S001 Entrada Norte | 10 spots | level 0, near Worten"), output);
@@ -175,7 +196,7 @@ class RobotStationUITest {
     void showsARefusalOfTheDatabase() {
         stations.refusal = "The station S001 has 8 robots, more than 6 spots.";
 
-        String output = run("S001\nEntrada Norte\n0\n2\n6\n");
+        String output = run("S001\n0\n2\nNorte\nEntrada Norte\n6\n");
 
         assertTrue(output.contains("Error: The station S001 has 8 robots, more than 6 spots."), output);
     }

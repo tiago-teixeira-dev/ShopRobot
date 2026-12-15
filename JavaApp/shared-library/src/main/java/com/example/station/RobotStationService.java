@@ -25,6 +25,10 @@ public class RobotStationService {
     public static final int MIN_CAPACITY = 6;
     /** Biggest capacity (robot spots). */
     public static final int MAX_CAPACITY = 12;
+    /** Longest name, the size of ROBOT_STATION.name. */
+    public static final int MAX_NAME_LENGTH = 50;
+    /** Text between the name and the place in the complete name (forum, 03/12). */
+    public static final String NEAR = ", near ";
 
     private final RobotStationDao stations;
     private final DeliverySpotDao places;
@@ -87,7 +91,8 @@ public class RobotStationService {
     }
 
     /**
-     * Checks the name (AC1): required and not used by another station (forum, 27/11).
+     * Checks the name (AC1): required, at most 50 characters (ROBOT_STATION.name) and not used by
+     * another station (forum, 27/11).
      *
      * @param id   the ID of the station being registered
      * @param name the name typed
@@ -99,6 +104,9 @@ public class RobotStationService {
             throw new IllegalArgumentException("The name is required.");
         }
         String trimmed = name.trim();
+        if (trimmed.length() > MAX_NAME_LENGTH) {
+            throw new IllegalArgumentException("The name must have at most " + MAX_NAME_LENGTH + " characters.");
+        }
         for (RobotStation other : stations.findAll()) {
             if (other.name().equalsIgnoreCase(trimmed) && !other.id().equals(id == null ? null : id.trim())) {
                 throw new IllegalArgumentException("The name " + other.name()
@@ -106,6 +114,26 @@ public class RobotStationService {
             }
         }
         return trimmed;
+    }
+
+    /**
+     * Suggests the complete name of a station from the name typed and its place (forum, 03/12): for
+     * example "Estação Entrada Norte" near FNAC gives "Estação Entrada Norte, near FNAC". The
+     * administrator can accept it or type another name.
+     *
+     * @param prefix the name typed, without the place
+     * @param place  the place chosen for the station
+     * @return the name followed by ", near " and the name of the place; the name typed if it already
+     *         ends that way
+     * @throws IllegalArgumentException if the name typed is missing
+     */
+    public String suggestName(String prefix, MallPlaceOption place) {
+        if (prefix == null || prefix.isBlank()) {
+            throw new IllegalArgumentException("The name is required.");
+        }
+        String trimmed = prefix.trim();
+        String near = NEAR + place.name();
+        return trimmed.endsWith(near) ? trimmed : trimmed + near;
     }
 
     /**
