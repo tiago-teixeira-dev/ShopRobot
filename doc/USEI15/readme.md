@@ -228,6 +228,8 @@ n = spaces, m = links of the USEI11 graph. After the split: V = 2n nodes, E = n 
 
 ### Empirical study (§7.2.3.1)
 
+Small, Medium and Large have the **same 334 spaces**, so the flow network does not grow with the dataset: they only change the number of vertices of the USEI11 graph. For this reason the growth of the time with n is shown with grids of spaces, after the table of the datasets.
+
 Measured with `MaxFlowBenchmark` (3 warm-up runs, then the mean of 10; memory = used heap after `System.gc()`), Java 21.0.13.1, 4 processors, max heap 2964 MB. Origin and destination fixed per dataset: the first and the last space id (S0001 to S0345). Build = `TrafficNetwork.of`; Flow = `MaxFlow.compute`.
 
 | Dataset | Graph vertices | n (spaces) | m (links) | V = 2n | E = n + 2m | Max flow | Build (ms) | Flow (ms) | Memory (MB) |
