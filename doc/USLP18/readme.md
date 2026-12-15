@@ -222,6 +222,7 @@ WHERE o.order_status = 'ASSIGNED'
 - **Snapshot:** the robots and stations are exported as they are now; later changes need a new export.
 - **Fixed folder and names (A4):** a new export replaces the previous one.
 - **Station without a place:** a station of the base data (`S001` to `S006`) has no point; in `export-stations.csv` its longitude and latitude are written as `0.00000000`. Only stations registered with USLP14 have a point, and USLP17 only uses those.
+- **Seconds dropped (R1):** USLP17 saves a delivery at `10:59:59` and the export drops the seconds, so `export-route.csv` can show `10:59` while `export-orders.csv` shows `11:00` for the same delivery. The files follow the CSV contract (seconds dropped, not rounded).
 - **Renaming (D4):** the four files are complete before they are renamed; if the disk fails in the middle of the four renames, some files of the old export could stay.
 
 ---
