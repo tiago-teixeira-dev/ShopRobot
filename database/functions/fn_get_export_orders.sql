@@ -22,13 +22,14 @@ BEGIN
                c.name AS customer_name,
                COUNT(so.sub_order_id) AS robots
         FROM CUSTOMER_ORDER o
-        JOIN CUSTOMER c ON c.customer_id = o.customer_id
-        LEFT JOIN SUB_ORDER so ON so.order_id = o.order_id
+                 JOIN CUSTOMER c ON c.customer_id = o.customer_id
+                 LEFT JOIN SUB_ORDER so ON so.order_id = o.order_id
         WHERE o.order_status = 'ASSIGNED'
           AND o.delivery_time >= p_from
           AND o.delivery_time <  p_to + 1
         GROUP BY o.order_id, o.delivery_time, c.name
         ORDER BY o.delivery_time, o.order_id;
+
     RETURN v_orders;
 END fn_get_export_orders;
 /

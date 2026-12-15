@@ -25,17 +25,17 @@ BEGIN
                a.latitude,
                st.max_capacity
         FROM ROBOT_STATION st
-        LEFT JOIN AREA a           ON a.area_id = st.area_id
-        LEFT JOIN SHOPPING_LEVEL l ON l.level_id = NVL(a.level_id, st.level_id)
+                 LEFT JOIN AREA a           ON a.area_id = st.area_id
+                 LEFT JOIN SHOPPING_LEVEL l ON l.level_id = NVL(a.level_id, st.level_id)
         WHERE st.station_id IN (SELECT r.station_id
                                 FROM ROBOT r
-                                WHERE r.robot_id IN (SELECT so.robot_id
-                                                     FROM SUB_ORDER so
-                                                     JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
-                                                     WHERE o.order_status = 'ASSIGNED'
-          AND o.delivery_time >= p_from
-          AND o.delivery_time <  p_to + 1))
+                                         JOIN SUB_ORDER so     ON so.robot_id = r.robot_id
+                                         JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
+                                WHERE o.order_status = 'ASSIGNED'
+                                  AND o.delivery_time >= p_from
+                                  AND o.delivery_time <  p_to + 1)
         ORDER BY st.station_id;
+
     RETURN v_stations;
 END fn_get_export_stations;
 /

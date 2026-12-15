@@ -25,13 +25,14 @@ BEGIN
                c.name  AS customer_name,
                c.email AS customer_email
         FROM SUB_ORDER so
-        JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
-        JOIN CUSTOMER c       ON c.customer_id = o.customer_id
+                 JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
+                 JOIN CUSTOMER c       ON c.customer_id = o.customer_id
         WHERE o.order_status = 'ASSIGNED'
           AND o.delivery_time >= p_from
           AND o.delivery_time <  p_to + 1
           AND so.robot_id IS NOT NULL
         ORDER BY so.order_id, so.sub_order_id;
+
     RETURN v_sub_orders;
 END fn_get_export_sub_orders;
 /

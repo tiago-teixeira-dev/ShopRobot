@@ -30,16 +30,17 @@ BEGIN
                r.max_volume,
                r.refrigerated
         FROM ROBOT r
-        JOIN ROBOT_STATION st      ON st.station_id = r.station_id
-        LEFT JOIN AREA a           ON a.area_id = st.area_id
-        LEFT JOIN SHOPPING_LEVEL l ON l.level_id = NVL(a.level_id, st.level_id)
+                 JOIN ROBOT_STATION st      ON st.station_id = r.station_id
+                 LEFT JOIN AREA a           ON a.area_id = st.area_id
+                 LEFT JOIN SHOPPING_LEVEL l ON l.level_id = NVL(a.level_id, st.level_id)
         WHERE r.robot_id IN (SELECT so.robot_id
                              FROM SUB_ORDER so
-                             JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
+                                      JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
                              WHERE o.order_status = 'ASSIGNED'
-          AND o.delivery_time >= p_from
-          AND o.delivery_time <  p_to + 1)
+                               AND o.delivery_time >= p_from
+                               AND o.delivery_time <  p_to + 1)
         ORDER BY r.robot_id;
+
     RETURN v_robots;
 END fn_get_export_robots;
 /
