@@ -39,14 +39,16 @@ The spaces of the mall form a network: two spaces are linked when robots can mov
 - The capacity of the **origin and the destination** also limits the flow (AC4).
 - Result: maximum flow, flow through each space, spaces of a minimum cut (AC5).
 
-### Assumptions (to be confirmed)
+### Assumptions
 
-| ID | Assumption | Reason |
-| :--- | :--- | :--- |
-| A1 | A link has **no capacity of its own** (unlimited); only the spaces limit the flow. | The statement gives a capacity per space only. |
-| A2 | The capacities are non-negative numbers. A space with capacity 0 blocks every path through it. | Robots per minute, column `capacity_robots_per_min` of `spaces.csv`. |
-| A3 | The links are the ones of the USEI11 graph: shared vertices on the same level and vertical edges (elevators, stairs) between levels. | Sub-issue #389. |
-| A4 | When no path exists, the maximum flow is 0 and the minimum cut has no space. This also holds when the path is blocked by a space with capacity 0: with no flow there is no bottleneck to show, the message says that there is no path. | AC5 must still give an answer. |
+The statement does not say otherwise, so these four assumptions are adopted as decisions of this US. If the teacher decides differently, the place in the last column is the only one that changes.
+
+| ID | Assumption | Reason | Where it is applied |
+| :--- | :--- | :--- | :--- |
+| A1 | A link has **no capacity of its own** (unlimited); only the spaces limit the flow. | The statement gives a capacity per space only. | D2 |
+| A2 | The capacities are non-negative numbers. A space with capacity 0 blocks every path through it. | Robots per minute, column `capacity_robots_per_min` of `spaces.csv`. | D8 |
+| A3 | The links are the ones of the USEI11 graph: shared vertices on the same level and vertical edges (elevators, stairs) between levels. | Sub-issue #389. | Construction of the network from the USEI11 graph |
+| A4 | When no path exists, the maximum flow is 0 and the minimum cut has no space. This also holds when the path is blocked by a space with capacity 0: with no flow there is no bottleneck to show, the message says that there is no path. | AC5 must still give an answer. | TC-04 |
 
 ---
 
