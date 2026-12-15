@@ -27,7 +27,9 @@ import java.util.Set;
  */
 public final class TrafficNetwork {
 
-    /** Capacity of the arcs of a link: a link does not limit the flow (A1). */
+    /**
+     * Capacity of the arcs of a link: a link does not limit the flow (A1).
+     */
     public static final double INFINITE = Double.POSITIVE_INFINITY;
 
     private final MapGraph<FlowNode, Double> graph;
@@ -92,7 +94,7 @@ public final class TrafficNetwork {
             copy.put(spaceId, capacity);
         }
 
-        // D2: every link u - v becomes u.out -> v.in and v.out -> u.in, both infinite
+        // D2: every link u - v becomes u.out -> v.in and v.out -> u.in, both infinite (A1)
         int numLinks = 0;
         for (Map.Entry<String, Set<String>> entry : links.entrySet()) {
             String u = entry.getKey();
