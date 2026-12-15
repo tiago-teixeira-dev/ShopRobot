@@ -29,7 +29,8 @@ public class IndoorNearestSearch {
     /**
      * Prepares the search over the given places: builds the projection and the 3D tree (AC1).
      *
-     * <p>Complexity: O(p log p), p = points (one per establishment and per level): the build of the 3D tree.</p>
+     * <p>Complexity: O(p log² p), p = points (one per establishment and per level): the build of the 3D tree sorts
+     * the points by the axis at each of its log p levels.</p>
      *
      * @param places the places of the map
      * @return the search

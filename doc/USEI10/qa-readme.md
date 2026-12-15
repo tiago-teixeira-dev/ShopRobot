@@ -82,7 +82,7 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 | **TC-17** (D10) | Feature flag off | Functional | — | 1. Run with `-Dfeature.nearestPlace=false` 2. Option 13 | `This feature is not available yet.` | 🟢 PASS | 2026-11-22 | — |
 | **TC-18** | Unit tests | Automated | — | 1. `mvn -B clean verify` | BUILD SUCCESS, 0 failures; the 19 USEI10 tests of the readme and the 17 of `IndoorKdTreeTest` pass | 🟢 PASS | 2026-11-22 | — |
 | **TC-19** (§7.2.2) | Data structure and pruning | Code Review | — | 1. Read `IndoorKdTree.nearest` and `squaredDistance` | Reuses the USEI09 tree; side of the target first, other side only if `diff² <= best²`; squared distance compared, no square root during the search | 🟢 PASS | 2026-11-22 | — |
-| **TC-20** | Complexity and diagram | Code Review | — | 1. Compare the complexity table of the readme with the code 2. Compare `sequence-diagram.svg` with option 11 | They match the code | 🟢 PASS | 2026-11-22 | — |
+| **TC-20** | Complexity and diagram | Code Review | — | 1. Compare the complexity table of the readme with the code 2. Compare `sequence-diagram.svg` with option 13 | They match the code | 🟢 PASS | 2026-11-22 | — |
 
 ### Execution Log
 
