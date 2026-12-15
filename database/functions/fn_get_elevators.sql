@@ -6,16 +6,17 @@ RETURN SYS_REFCURSOR
 IS
     v_elevators SYS_REFCURSOR;
 BEGIN
-OPEN v_elevators FOR
-SELECT e.name,
-       AVG(a.longitude) AS longitude,
-       AVG(a.latitude)  AS latitude
-FROM ELEVATOR e
-         JOIN AREA a ON a.elevator_id = e.elevator_id
-WHERE a.longitude IS NOT NULL
-  AND a.latitude IS NOT NULL
-GROUP BY e.elevator_id, e.name
-ORDER BY e.name;
-RETURN v_elevators;
+    OPEN v_elevators FOR
+        SELECT e.name,
+               AVG(a.longitude) AS longitude,
+               AVG(a.latitude)  AS latitude
+        FROM ELEVATOR e
+                 JOIN AREA a ON a.elevator_id = e.elevator_id
+        WHERE a.longitude IS NOT NULL
+          AND a.latitude IS NOT NULL
+        GROUP BY e.elevator_id, e.name
+        ORDER BY e.name;
+
+    RETURN v_elevators;
 END fn_get_elevators;
 /

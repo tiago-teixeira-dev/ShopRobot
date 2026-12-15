@@ -5,14 +5,14 @@
 -- The other places are found by the name of the area on that level.
 -- Returns the new stop id. -20002 value missing, -20003 sub-order or place not found,
 -- -20004 invalid type or battery. No COMMIT.
-CREATE OR REPLACE FUNCTION fn_add_stop(p_sub_order_id IN NUMBER,
-                                       p_sequence     IN NUMBER,
-                                       p_type         IN VARCHAR2,
-                                       p_place        IN VARCHAR2,
-                                       p_level        IN NUMBER,
+CREATE OR REPLACE FUNCTION fn_add_stop(p_sub_order_id IN SUB_ORDER.sub_order_id%TYPE,
+                                       p_sequence     IN STOP.sequence_number%TYPE,
+                                       p_type         IN STOP.stop_type%TYPE,
+                                       p_place        IN AREA.name%TYPE,
+                                       p_level        IN STOP.level_number%TYPE,
                                        p_arrival      IN TIMESTAMP,
-                                       p_battery      IN NUMBER)
-RETURN NUMBER
+                                       p_battery      IN STOP.estimated_battery%TYPE)
+RETURN STOP.stop_id%TYPE
 IS
     v_sub_orders NUMBER;
     v_area_id    AREA.area_id%TYPE;
@@ -42,8 +42,8 @@ BEGIN
         -- the area of the elevator on that level
         SELECT MIN(a.area_id) INTO v_area_id
         FROM AREA a
-        JOIN ELEVATOR e       ON e.elevator_id = a.elevator_id
-        JOIN SHOPPING_LEVEL l ON l.level_id = a.level_id
+                 JOIN ELEVATOR e       ON e.elevator_id = a.elevator_id
+                 JOIN SHOPPING_LEVEL l ON l.level_id = a.level_id
         WHERE e.name = p_place
           AND l.level_number = p_level;
 
@@ -51,13 +51,13 @@ BEGIN
         IF v_area_id IS NULL THEN
             SELECT MIN(a.area_id) INTO v_area_id
             FROM AREA a
-            JOIN ELEVATOR e ON e.elevator_id = a.elevator_id
+                     JOIN ELEVATOR e ON e.elevator_id = a.elevator_id
             WHERE e.name = p_place;
         END IF;
     ELSE
         SELECT MIN(a.area_id) INTO v_area_id
         FROM AREA a
-        JOIN SHOPPING_LEVEL l ON l.level_id = a.level_id
+                 JOIN SHOPPING_LEVEL l ON l.level_id = a.level_id
         WHERE a.name = p_place
           AND l.level_number = p_level;
     END IF;

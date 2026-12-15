@@ -2,7 +2,7 @@
 -- The robot is free when no sub-order of an ASSIGNED or IN_DELIVERY order uses it in a window that overlaps
 -- [p_start, p_end]: two windows overlap when each one starts before the other ends.
 -- Returns 1 (free) or 0 (reserved). -20002 value missing; -20004 start after end. No COMMIT.
-CREATE OR REPLACE FUNCTION fn_is_robot_free(p_robot_id IN VARCHAR2,
+CREATE OR REPLACE FUNCTION fn_is_robot_free(p_robot_id IN ROBOT.robot_id%TYPE,
                                             p_start    IN TIMESTAMP,
                                             p_end      IN TIMESTAMP)
 RETURN NUMBER
@@ -19,7 +19,7 @@ BEGIN
 
     SELECT COUNT(*) INTO v_trips
     FROM SUB_ORDER so
-    JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
+             JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
     WHERE so.robot_id = p_robot_id
       AND o.order_status IN ('ASSIGNED', 'IN_DELIVERY')
       AND so.start_time < p_end

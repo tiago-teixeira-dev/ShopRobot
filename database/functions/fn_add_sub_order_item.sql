@@ -3,9 +3,9 @@
 -- between robots) becomes a new line of the sub-order and the rest stays in the old line.
 -- Returns 1. -20002 value missing, -20003 sub-order or line not found,
 -- -20004 quantity not between 1 and the quantity of the line, -20006 not enough stock. No COMMIT.
-CREATE OR REPLACE FUNCTION fn_add_sub_order_item(p_sub_order_id  IN NUMBER,
-                                                 p_order_item_id IN NUMBER,
-                                                 p_quantity      IN NUMBER)
+CREATE OR REPLACE FUNCTION fn_add_sub_order_item(p_sub_order_id  IN SUB_ORDER.sub_order_id%TYPE,
+                                                 p_order_item_id IN ORDER_ITEM.order_item_id%TYPE,
+                                                 p_quantity      IN ORDER_ITEM.quantity%TYPE)
 RETURN NUMBER
 IS
     v_sub_orders NUMBER;
@@ -19,58 +19,58 @@ IS
 BEGIN
     IF p_sub_order_id IS NULL OR p_order_item_id IS NULL OR p_quantity IS NULL THEN
         RAISE_APPLICATION_ERROR(-20002, 'The sub-order, the line and the quantity are required.');
-END IF;
+    END IF;
 
-SELECT COUNT(*) INTO v_sub_orders
-FROM SUB_ORDER
-WHERE sub_order_id = p_sub_order_id;
-IF v_sub_orders = 0 THEN
+    SELECT COUNT(*) INTO v_sub_orders
+    FROM SUB_ORDER
+    WHERE sub_order_id = p_sub_order_id;
+    IF v_sub_orders = 0 THEN
         RAISE_APPLICATION_ERROR(-20003, 'Sub-order not found: ' || p_sub_order_id);
-END IF;
+    END IF;
 
-SELECT COUNT(*) INTO v_items
-FROM ORDER_ITEM
-WHERE order_item_id = p_order_item_id;
-IF v_items = 0 THEN
+    SELECT COUNT(*) INTO v_items
+    FROM ORDER_ITEM
+    WHERE order_item_id = p_order_item_id;
+    IF v_items = 0 THEN
         RAISE_APPLICATION_ERROR(-20003, 'Order line not found: ' || p_order_item_id);
-END IF;
+    END IF;
 
-SELECT quantity, unit_price, order_id, product_id
-INTO v_quantity, v_price, v_order_id, v_product_id
-FROM ORDER_ITEM
-WHERE order_item_id = p_order_item_id;
+    SELECT quantity, unit_price, order_id, product_id
+    INTO v_quantity, v_price, v_order_id, v_product_id
+    FROM ORDER_ITEM
+    WHERE order_item_id = p_order_item_id;
 
-IF p_quantity < 1 OR p_quantity > v_quantity THEN
+    IF p_quantity < 1 OR p_quantity > v_quantity THEN
         RAISE_APPLICATION_ERROR(-20004, 'The quantity must be between 1 and ' || v_quantity || '.');
-END IF;
+    END IF;
 
-SELECT stock INTO v_stock
-FROM PRODUCT
-WHERE product_id = v_product_id;
-IF v_stock < p_quantity THEN
+    SELECT stock INTO v_stock
+    FROM PRODUCT
+    WHERE product_id = v_product_id;
+    IF v_stock < p_quantity THEN
         RAISE_APPLICATION_ERROR(-20006, 'Not enough stock of product ' || v_product_id || '.');
-END IF;
+    END IF;
 
     IF p_quantity = v_quantity THEN
-UPDATE ORDER_ITEM
-SET sub_order_id = p_sub_order_id
-WHERE order_item_id = p_order_item_id;
-ELSE
-UPDATE ORDER_ITEM
-SET quantity = quantity - p_quantity
-WHERE order_item_id = p_order_item_id;
+        UPDATE ORDER_ITEM
+        SET sub_order_id = p_sub_order_id
+        WHERE order_item_id = p_order_item_id;
+    ELSE
+        UPDATE ORDER_ITEM
+        SET quantity = quantity - p_quantity
+        WHERE order_item_id = p_order_item_id;
 
-LOCK TABLE ORDER_ITEM IN EXCLUSIVE MODE;
-SELECT NVL(MAX(order_item_id), 0) + 1 INTO v_new_id FROM ORDER_ITEM;
+        LOCK TABLE ORDER_ITEM IN EXCLUSIVE MODE;
+        SELECT NVL(MAX(order_item_id), 0) + 1 INTO v_new_id FROM ORDER_ITEM;
 
-INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id)
-VALUES (v_new_id, p_quantity, v_price, p_sub_order_id, v_order_id, v_product_id);
-END IF;
+        INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id)
+        VALUES (v_new_id, p_quantity, v_price, p_sub_order_id, v_order_id, v_product_id);
+    END IF;
 
-UPDATE PRODUCT
-SET stock = stock - p_quantity
-WHERE product_id = v_product_id;
+    UPDATE PRODUCT
+    SET stock = stock - p_quantity
+    WHERE product_id = v_product_id;
 
-RETURN 1;
+    RETURN 1;
 END fn_add_sub_order_item;
 /
