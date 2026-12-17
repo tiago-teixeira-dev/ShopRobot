@@ -43,6 +43,7 @@ Answers of the teacher in the ESINF forum that apply to this story:
 | Vertical edges (d=8240) | Are the vertical edges kept? | Yes, they must be kept in the reduced graph: their ends are relevant, so each one becomes a link (D2). |
 | Reference graph (d=8232) | Which graph is reduced? | The reference graph (largest connected component), but the algorithm must work on a **disconnected** graph too, checked with unit tests (D1, tests AC3). |
 | Edge count (d=8168) | How are edges counted? | After the repeated records are merged by USEI11; the lesson graph keeps each link in both directions, so the number shown is links, not directed edges (D7). |
+| "USEI12 – Algorithm and structure for the shortest-path distance matrix" (d=8598, 15/12) | Must the matrix use Floyd-Warshall (`minDistGraph`) and `MatrixGraph`? | Neither is required: the algorithm and the structure are a choice of the team, justified by the complexity, measured times and a check that the result is right (D5, D7; [empirical-study.md](./empirical-study.md), `ReducedMatrixDatasetTest`). |
 
 ### Assumptions
 
@@ -78,7 +79,7 @@ Answers of the teacher in the ESINF forum that apply to this story:
 | **D2** | **Relevant vertices** = location vertices ∪ vertices of 2 or more spaces ∪ ends of `BETWEEN_LEVELS` edges, only if they are in the reference graph (`relevantVertices`). | Forum 02/12 and d=8240. A vertex at the end of a horizontal segment between two spaces, but that belongs to one space only, is **not** relevant (test). |
 | **D3** | **Bounded Dijkstra** from each relevant vertex on the detailed graph: when the search takes a relevant vertex out of the queue, it adds a link with the path found and **does not expand** it (does not go past it). | AC4 and AC5: each link is the shortest path with no relevant vertex inside, found by a local search. Nothing is computed between relevant vertices that have another relevant vertex between them, so it is not "all the distances first". |
 | **D4** | The relevant vertices are processed **by id**, and each link keeps the path from the end with the smaller id; the search from the other end finds the same link, which the lesson `MapGraph` does not add twice. | The result is always the same (tests and QA repeatable). One path serves both directions (A2). |
-| **D5** | **Distance matrix: n Dijkstras on the reduced graph** (one per row), with a binary heap (`PriorityQueue`). **Not Floyd-Warshall.** | Floyd-Warshall is O(n³): for n = 10 189 (Large) that is about 10¹² steps, hours of work. n Dijkstras is O(n · (E + n) log n), about 90 s in Large (empirical study). |
+| **D5** | **Distance matrix: n Dijkstras on the reduced graph** (one per row), with a binary heap (`PriorityQueue`). **Not Floyd-Warshall.** | Forum d=8598: the choice is free but must be justified. Floyd-Warshall is O(n³) with a full n² matrix; n Dijkstras is O(n · (E + n) log n) with half of it. Measured on the same reduced graph (empirical study): in Large, 94 s against 229 s and 396 MB against 792 MB. Floyd-Warshall only wins on Medium (4.2 s against 8.1 s), the densest graph with a small matrix. Both give the same matrix in the three datasets. |
 | **D6** | Before the n Dijkstras, the reduced graph is copied to **arrays**: an index vertex → row (`HashMap`, built once), `int[][]` neighbours and `double[][]` lengths. | In the lesson classes `key()`/`vertex()` use `vertices.indexOf`, which is O(V). The first version took 86 s on Small; with the arrays it takes about 1.6 s. |
 | **D7** | Only the **half matrix above the diagonal** is kept: `double[n(n−1)/2]`, cell (i, j) with i < j at `i·(2n−i−1)/2 + (j−i−1)` (computed in `long`). The diagonal is 0 and is not stored. | The matrix is symmetric (A2). Half the memory: 396 MB instead of 792 MB in Large. |
 | **D8** | `distance(from, to)`: 0 for the same vertex, the cell of the matrix otherwise (O(1)), `POSITIVE_INFINITY` when not connected (A4); `IllegalArgumentException` for a vertex that is not in the reduced graph. | AC3, AC6. A wrong vertex is an error of the caller, not a "no path". |
@@ -98,6 +99,7 @@ Answers of the teacher in the ESINF forum that apply to this story:
 | `ReducedGraphUI` | `app-three`, `com.example.appthree.ui` | Option 3: prints the sizes and the distance between two locations. |
 | `PlanningConsoleUI` (USEI11) | `app-three`, `com.example.appthree.ui` | Builds the reduced graph after each load, keeps it, option 3 behind `feature.reducedGraph` (D9). |
 | `NavigationReducerStudy` | `shared-library`, `src/test` | Empirical study with the three datasets (#368). |
+| `MatrixAlgorithmStudy` | `shared-library`, `src/test` | n Dijkstras against Floyd-Warshall on the three datasets, and both matrices compared pair by pair (forum d=8598). |
 
 ### Main signatures
 
@@ -221,6 +223,7 @@ The tests were written first (#363) with `@Disabled("USEI12 in progress: enabled
 | :--- | :--- |
 | `NavigationReducerTest` (11) | AC1: no relevant vertex gives an empty graph; the line 1-2-3-4-5 with relevant 1, 3, 5 stops at the relevant vertices (links 1-3 and 3-5 only). AC4, AC5: every link of the example is a real path with its length and no relevant vertex inside. AC3: two separate parts and a lonely vertex give no link between them; two paths of the same length give one link with that length; a relevant vertex outside the graph is refused. AC3, AC6: the matrix of the example has the shortest distances of the detailed graph; on the line, the matrix adds the links (1 to 5 = 10 m); separate parts have an infinite distance. AC8: sizes of the line (5 → 3 vertices, 4 → 2 edges, 40 %); no relevant vertex gives 100 %. |
 | `RelevantVerticesTest` (4) | AC2 on the small mall of USEI11 (`NavFixture`): the relevant vertices of the reference graph; a plain vertex inside one space is not relevant; the end of a horizontal segment between two spaces that belongs to one space is not relevant; sizes of both graphs. |
+| `ReducedMatrixDatasetTest` (2) | Real Small dataset (forum d=8598): AC6, the matrix equals Floyd-Warshall in all 3 517 878 pairs; AC3, from 27 relevant vertices, a plain Dijkstra on the detailed graph gives the same distance as the matrix to every relevant vertex. |
 | `PlanningReducedGraphOptionTest` (6) | No graph loaded; flag off; sizes of the Small dataset (AC8); the same object until a new load, then another one (AC7); distance `STATION_L-4` → `DELIVERY_L-3` checked against a plain Dijkstra between vertices 5839 and 5842 (AC6); unknown location. |
 
 Main example of `NavigationReducerTest` (relevant vertices 1, 4 and 6; lengths in metres):
@@ -235,7 +238,7 @@ Main example of `NavigationReducerTest` (relevant vertices 1, 4 and 6; lengths i
 
 Shortest distances: 1–6 = 2 (1-5-6), 1–4 = 6 (1-2-3-4), 6–4 = 5 (6-2-3-4). The bounded search from 1 reaches 6 (2 m) and 4 (6 m); the one from 6 reaches 4 through 2 and 3 (5 m), not by the direct segment of 10 m.
 
-**Extra check with the real datasets (#365, #366):** a temporary check (not kept in the repository) compared the distances of the reduced graph from a sample of relevant vertices with a plain Dijkstra on the detailed graph, in Small, Medium and Large; all of them were equal (AC3).
+**Check with the real datasets (AC3, AC6):** `ReducedMatrixDatasetTest` compares the matrix of Small with a plain Dijkstra on the detailed graph and with Floyd-Warshall, in every `mvn test`. `MatrixAlgorithmStudy` compares it with Floyd-Warshall in Small, Medium and Large: 0 different pairs out of 3.5, 8.1 and 51.9 million.
 
 ---
 
@@ -257,7 +260,7 @@ V, E = vertices and segments of the detailed (reference) graph; L = locations; S
 - **Why the reduced graph keeps the shortest distances (AC3):** take a shortest path between two relevant vertices in the detailed graph. Cut it at every relevant vertex inside it: each piece is a shortest path between two relevant vertices with no relevant vertex inside, so the bounded search from the start of that piece finds it (or another one of the same length) and adds a link with that length. So the reduced graph has a path of the same length. It cannot have a shorter one, because each link is a real path of the detailed graph (AC4). Two vertices in different parts never get a link, because no search crosses between parts.
 - **Why it is not "all the distances first" (AC5):** each search stops at the first relevant vertices it meets; the distance between relevant vertices that have another relevant vertex in between is not computed while the graph is built. Only the matrix (AC6), after the graph is ready, computes all pairs, and it does so on the much smaller reduced graph.
 - **Why Dijkstra:** all lengths are positive (metres), so Dijkstra is correct and faster than Bellman-Ford (O(V · E)). A binary heap with lazy deletion is used because Java's `PriorityQueue` has no decrease-key; old entries are skipped when they come out.
-- **Why n Dijkstras and not Floyd-Warshall (D5):** the reduced graph is still sparse compared with n² (E_r ≈ 45 n in Large against n² ≈ 10⁸), and n · (E_r + n) log n is much smaller than n³.
+- **Why n Dijkstras and not Floyd-Warshall (D5):** the reduced graph is still sparse compared with n² (E_r ≈ 45 n in Large against n² ≈ 10⁸), and n · (E_r + n) log n is much smaller than n³. Measured (forum d=8598): Floyd-Warshall on arrays is faster than the theory suggests (about 4 minutes in Large, not hours) and even wins on Medium, but in Large it is 2.4 times slower and needs the full matrix (792 MB), so n Dijkstras is kept.
 - **Graph (ESINF lessons, `MapGraph`):** adjacency maps, good for a sparse graph; used for the detailed and the reduced graph (DoD). Only the matrix step copies the reduced graph to arrays (D6), because of the O(V) `key()` of the lesson classes.
 - **Matrix (D7):** a flat `double[]` of the cells above the diagonal: no array per row, half the memory, O(1) access.
 
@@ -275,6 +278,7 @@ Full method, tables and analysis in [empirical-study.md](./empirical-study.md) (
 - **The matrix takes 98 % of the time.** Its time divided by n · (2E_r + n) · log₂ n stays between 0.7 and 1.0 ns in the three datasets, with no growing trend, which agrees with O(n · (E_r + n) log n).
 - **Memory:** the half matrix is 396 MB in Large (792 MB if it were full); with the reduced graph, 555 MB in total.
 - **In the Planning application:** Small and Medium are ready in a few seconds after the load; Large in about 1.5 minutes (the option warns the user).
+- **Against Floyd-Warshall (forum d=8598, measured on 2026-12-17 with `MatrixAlgorithmStudy`, one run):** Small 1.8 s against 3.4 s, Medium 8.1 s against 4.2 s, Large 94 s against 229 s; same matrix in every pair. Details in [empirical-study.md](./empirical-study.md).
 
 ---
 
@@ -290,7 +294,7 @@ See Report at [QA & Test Documentation: USEI12 Reduced navigation graph](./qa-re
 - **Navigation graph (USEI11, `com.example.navigation`):** `NavigationGraph`, `NavVertex`, `NavEdge`, `EdgeKind`, `NavLocation`
 - **ESINF lesson classes:** `Graph`, `MapGraph`, `Edge`
 - **UI (`app-three`):** `ReducedGraphUI` (new), options 1 and 3 of `PlanningConsoleUI`
-- **Tests:** `NavigationReducerTest`, `RelevantVerticesTest`, `PlanningReducedGraphOptionTest`, `NavigationReducerStudy`
+- **Tests:** `NavigationReducerTest`, `RelevantVerticesTest`, `ReducedMatrixDatasetTest`, `PlanningReducedGraphOptionTest`, `NavigationReducerStudy`, `MatrixAlgorithmStudy`
 
 ### Flow
 
@@ -325,7 +329,7 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml)
 
 - **Tool:** Claude (Anthropic), Claude Code.
 - **Purpose:** support for the code and the tests of #363 to #368 (`NavigationReducer`, `ReducedNavigationGraph`, `ReducedGraphUI`, the study), for reading the forum answers, and for this report and the sequence diagram.
-- **What the author checked:** every decision was reviewed and explained by the author; the tests were seen failing before each part and the full build passes (`mvn clean verify`); the forum answers were checked against the code (d=8279, d=8240, d=8232, d=8168). Registered in the [AI usage log](../ai-usage-log.md).
+- **What the author checked:** every decision was reviewed and explained by the author; the tests were seen failing before each part and the full build passes (`mvn clean verify`); the forum answers were checked against the code (d=8279, d=8240, d=8232, d=8168, d=8598). For d=8598 (2026-12-17), Claude also helped write `MatrixAlgorithmStudy` and `ReducedMatrixDatasetTest`; the author ran them and checked the measured times. Registered in the [AI usage log](../ai-usage-log.md).
 
 ---
 
