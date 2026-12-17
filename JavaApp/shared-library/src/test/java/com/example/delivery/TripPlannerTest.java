@@ -90,12 +90,14 @@ class TripPlannerTest {
     }
 
     /**
-     * Tests the battery rule (AC6): at least 20% at departure and enough for the whole trip.
+     * Tests the battery rule (AC6): at least 20% at departure and enough for the whole trip, with at least 10% left
+     * when the robot is back.
      */
     @Test
     void AC6_enoughBattery() {
         assertTrue(planner.plan(oneLevel(1500), DELIVERY, 80).enoughBattery());
-        assertTrue(planner.plan(oneLevel(1500), DELIVERY, 20).enoughBattery());   // returns with about 5.8%
+        assertTrue(planner.plan(oneLevel(1500), DELIVERY, 30).enoughBattery());   // returns with about 15.8%
+        assertFalse(planner.plan(oneLevel(1500), DELIVERY, 20).enoughBattery());  // returns with about 5.8%: below the 10% reserve
         assertFalse(planner.plan(oneLevel(1500), DELIVERY, 19.9).enoughBattery()); // below 20% at departure
         assertFalse(planner.plan(oneLevel(4000), DELIVERY, 20).enoughBattery());  // uses 22.5%: not enough
     }

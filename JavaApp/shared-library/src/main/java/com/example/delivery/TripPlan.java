@@ -50,12 +50,13 @@ public record TripPlan(List<PlannedStop> stops) {
     }
 
     /**
-     * AC6: at least 20% at departure and enough battery for the whole trip.
+     * AC6: at least 20% at departure and enough battery for the whole trip, with at least 10% left when the
+     * robot is back (forum, 07/12 and 09/12).
      *
      * @return true if the robot can do the trip
      */
     public boolean enoughBattery() {
-        return batteryAtDeparture() >= TripRules.MIN_BATTERY && batteryAtReturn() >= 0;
+        return batteryAtDeparture() >= TripRules.MIN_BATTERY && batteryAtReturn() >= TripRules.MIN_RETURN_BATTERY;
     }
 
     /**

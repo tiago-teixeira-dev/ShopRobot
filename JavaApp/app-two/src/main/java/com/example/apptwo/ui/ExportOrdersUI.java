@@ -16,7 +16,7 @@ import java.util.Scanner;
  * Screen of the export of the processed orders (USLP18), back-office option 15.
  *
  * <p>Asks the range of delivery dates (AC1), shows the processed orders and asks for confirmation
- * (AC2), then writes the four files (AC3 to AC7). Only reads and prints: the rules are in
+ * (AC2), asks the folder (the default one with Enter, forum 09/12), then writes the four files (AC3 to AC7). Only reads and prints: the rules are in
  * {@link ExportRange} and {@link OrderExportService}.</p>
  */
 public class ExportOrdersUI {
@@ -24,7 +24,7 @@ public class ExportOrdersUI {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final OrderExportService service;
-    private final Path folder;
+    private final Path defaultFolder;
     private final Scanner scanner;
     private final PrintStream out;
 
@@ -32,13 +32,13 @@ public class ExportOrdersUI {
      * Creates the screen.
      *
      * @param service service that finds and exports the orders
-     * @param folder  folder where the files are written
+     * @param folder  default folder where the files are written; the user can type another one
      * @param scanner where the input is read from
      * @param out     where the messages are written to
      */
     public ExportOrdersUI(OrderExportService service, Path folder, Scanner scanner, PrintStream out) {
         this.service = service;
-        this.folder = folder;
+        this.defaultFolder = folder;
         this.scanner = scanner;
         this.out = out;
     }
@@ -68,12 +68,26 @@ public class ExportOrdersUI {
                 out.println("Nothing was written.");
                 return;
             }
+            Path folder = readFolder();
             for (Path file : service.export(range, folder)) {
                 out.println("Written: " + file);
             }
         } catch (IllegalArgumentException | IllegalStateException | DaoException e) {
             out.println("Error: " + e.getMessage());
         }
+    }
+
+    /**
+     * Asks the folder of the files: Enter keeps the default one (forum, 09/12: "use a default location but
+     * allow the user to change that location").
+     *
+     * @return the folder typed, or the default one
+     * @throws IllegalArgumentException if the text is not a valid path
+     */
+    private Path readFolder() {
+        out.print("Folder (Enter for " + defaultFolder + "): ");
+        String typed = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
+        return typed.isEmpty() ? defaultFolder : Path.of(typed);
     }
 
     /**

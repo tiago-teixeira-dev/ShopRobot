@@ -23,6 +23,7 @@ class TripRulesTest {
         assertEquals(30_000.0, TripRules.RANGE_M, 1e-9);        // 30 km
         assertEquals(480.0, TripRules.USE_OUTSIDE_MIN, 1e-9);   // 8 h
         assertEquals(20.0, TripRules.MIN_BATTERY, 1e-9);
+        assertEquals(10.0, TripRules.MIN_RETURN_BATTERY, 1e-9);
     }
 
     /**

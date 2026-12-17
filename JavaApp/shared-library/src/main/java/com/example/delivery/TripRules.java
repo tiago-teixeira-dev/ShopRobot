@@ -30,6 +30,13 @@ public final class TripRules {
     /** Minimum battery at departure, in percent. */
     public static final double MIN_BATTERY = 20.0;
 
+    /**
+     * Minimum battery when the robot is back at its station, in percent. The client asked for "some minimum
+     * battery for returning" (forum, 07/12 and 09/12); 10% is our assumption: a lithium-ion pack is not
+     * used down to empty, so the robot keeps a reserve.
+     */
+    public static final double MIN_RETURN_BATTERY = 10.0;
+
     private TripRules() {
     }
 

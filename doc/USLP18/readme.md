@@ -46,7 +46,7 @@ The System Operator gives a range of delivery dates. The system shows the proces
 | A1 | The range is two dates, both included: from `from 00:00` to `to 23:59:59`. | "A range of delivery dates." |
 | A2 | The route of a sub-order ends at the delivery spot; the way back to the station is not in `export-route.csv`. The return stops saved by USLP17 after the delivery (elevator, on a level change) are left out of the file. The robot control application knows the station from `export-robots.csv`. | AC5: "with the delivery as the last stop". |
 | A3 | A robot is always exported with the station it belongs to (USLP15), also when it is `BUSY` on a trip: it is the station it leaves from and returns to, and its level and point are the ones of that station. USLP17 only uses robots with a station, so every exported robot has one, as USAC04 requires. | USAC04: "Each robot has to be assigned to one existing station." |
-| A4 | The files are written in the folder `exports/` of the working folder (`JavaApp/exports/` when the back-office is run from `JavaApp`), created if missing, and replace the files of a previous export. | The ARQCP applications import a fixed set of files. |
+| A4 | The files are written by default in the folder `exports/` of the working folder (`JavaApp/exports/` when the back-office is run from `JavaApp`), created if missing, and replace the files of a previous export in that folder. After the answer `y` the user can type another folder; Enter keeps the default. | The ARQCP applications import a fixed set of files. Client, forum 09/12 ("USLP18 - CSV files' path"): "use a default location but allow the user to change that location". |
 
 ---
 
@@ -200,7 +200,7 @@ WHERE o.order_status = 'ASSIGNED'
 | Field Name | Data Type | Destination | Example / Description |
 | :--- | :--- | :--- | :--- |
 | Four CSV files | text | `exports/` | see the *CSV contract* |
-| Messages | String | Console | "3 processed order(s) between 2026-12-05 and 2026-12-06:", "Write the files? (y/n)", "Written: exports/export-orders-robot.csv" (one line per file), "No processed orders in this range.", "Invalid date: use YYYY-MM-DD.", "The start date must not be after the end date." |
+| Messages | String | Console | "3 processed order(s) between 2026-12-05 and 2026-12-06:", "Write the files? (y/n)", "Folder (Enter for exports): ", "Written: exports/export-orders-robot.csv" (one line per file), "No processed orders in this range.", "Invalid date: use YYYY-MM-DD.", "The start date must not be after the end date." |
 
 ---
 
@@ -220,7 +220,7 @@ WHERE o.order_status = 'ASSIGNED'
 
 - **No return leg in the route (A2):** the way back to the station is not exported.
 - **Snapshot:** the robots and stations are exported as they are now; later changes need a new export.
-- **Fixed folder and names (A4):** a new export replaces the previous one.
+- **Fixed names (A4):** the folder can be changed for each export, but the four names are fixed, so a new export in the same folder replaces the previous one.
 - **Station without a place:** a station of the base data (`S001` to `S006`) has no point; in `export-stations.csv` its longitude and latitude are written as `0.00000000`. Only stations registered with USLP14 have a point, and USLP17 only uses those.
 - **Seconds dropped (R1):** USLP17 saves a delivery at `10:59:59` and the export drops the seconds, so `export-route.csv` can show `10:59` while `export-orders.csv` shows `11:00` for the same delivery. The files follow the CSV contract (seconds dropped, not rounded).
 - **Renaming (D4):** the four files are complete before they are renamed; if the disk fails in the middle of the four renames, some files of the old export could stay.
@@ -249,7 +249,7 @@ WHERE o.order_status = 'ASSIGNED'
 | `CsvExportWriterTest` (9) | `AC4_ordersHeaderAndRows`, `AC5_routeWithElevatorsAndDeliveryLast`, `AC6_robotsColumns`, `AC6_robotWithoutStationHasEmptyValues`, `AC7_stationsColumns`, `emptyListWritesOnlyTheHeader`, `levelWithoutUselessZeros`, `textIsCleaned`, `dotInAnyLocale` |
 | `OrderExportServiceTest` (6, Mockito, temp folder) | `AC2_findReturnsTheOrdersAndWritesNothing`, `AC3_exportWritesTheFourFiles`, `missingFolderIsCreated`, `noOrdersWritesNothing`, `newExportReplacesTheOldFiles`, `D4_failureKeepsTheOldFiles` |
 | `JdbcOrderExportDaoTest` (6, Mockito) | `findOrdersPassesTheRange`, `findSubOrdersMapsTheColumns`, `findStopsMapsTheColumns`, `findRobotsKeepsTheEmptyStation`, `findStationsMapsTheColumns`, `databaseErrorThrowsDaoException` |
-| `ExportOrdersUITest` (7, fakes) | `AC2_ordersShownAndConfirmationAsked`, `AC3_answerYesWritesTheFourFiles`, `noOrdersInTheRange`, `invalidDateAsksAgain`, `fromAfterToAsksAgain`, `enterGoesBack`, `databaseErrorIsShown` |
+| `ExportOrdersUITest` (8, fakes) | `AC2_ordersShownAndConfirmationAsked`, `AC3_answerYesWritesTheFourFiles`, `AC3_folderTypedIsUsed`, `noOrdersInTheRange`, `invalidDateAsksAgain`, `fromAfterToAsksAgain`, `enterGoesBack`, `databaseErrorIsShown` |
 | `BackOfficeExportOptionTest` (2) | `menuShowsOption15`, `option15IsHiddenWhenFlagIsOff` |
 | `database/tests/` (anonymous blocks) | `test-fn_get_export_orders`, `test-fn_get_export_sub_orders`, `test-fn_get_export_stops`, `test-fn_get_export_robots`, `test-fn_get_export_stations`: one block with the rows of a range (`ASSIGNED` orders only, the whole last day, a pending order and a later order left out, robots and stations once each) and one block with the errors `-20002` and `-20004` |
 
@@ -290,7 +290,7 @@ Back-office option 15
    ├─ reads From and To → ExportRange              ← AC1
    ├─ service.find(range) → fn_get_export_orders    ← AC2 (list, nothing written)
    ├─ y/n                                           ← AC2
-   └─ y → service.export(range, exports/)
+   └─ y → folder? (Enter = exports/) → service.export(range, folder)
       ├─ dao: fn_get_export_sub_orders, _stops,
       │       _robots, _stations                    ← AC3 (all read before writing)
       ├─ CsvExportWriter → 4 × .tmp                 ← AC4 to AC7

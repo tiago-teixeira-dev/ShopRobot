@@ -125,6 +125,23 @@ class ExportOrdersUITest {
     }
 
     /**
+     * Tests that a folder typed after the answer y is used instead of the default one (forum, 09/12).
+     */
+    @Test
+    void AC3_folderTypedIsUsed() throws IOException {
+        Path other = folder.resolve("other");
+
+        String output = run("2026-12-05\n2026-12-06\ny\n" + other + "\n");
+
+        try (Stream<Path> list = Files.list(other)) {
+            assertEquals(4, list.count());
+        }
+        assertEquals(1, files());   // only the new folder is in the default one
+        assertTrue(output.contains("Folder (Enter for "));
+        assertTrue(output.contains("Written: " + other));
+    }
+
+    /**
      * Tests the message of a range without processed orders; no question is asked.
      */
     @Test
