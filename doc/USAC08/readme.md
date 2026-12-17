@@ -37,7 +37,7 @@ From the statement and the issue (§5.2, §5.2.2, §5.2.3, §7.4.2.1):
 - Entry of a table: `event index << 16 | penalty`, read with `get_step_event(steps, n, index, &tindex, &penalty)`; the event name comes from `get_event` on the global table (USAC01).
 - Penalty (USAC02): `0` no penalty, `< 0` (`PENALTY_IMMOBILISED = -1`) immobilised, `> 0` extra minutes of use.
 - At 100% a robot travels **30 km or works 8 hours**; stopped it uses **40% less**; refrigerated uses **110%** of the base power, **120%** when the median temperature is outside 2 °C to 6 °C **and** the median humidity is outside 50% to 70% (as the issue says).
-- Sensors, per step of a refrigerated robot: **5 readings** of temperature and humidity, each a text `{"hum":xx, "temp":xx}` read with `extract_data`, and the **median** of each (`median`). No Raspberry Pi Pico: the source is simulated.
+- Sensors, per step of a refrigerated robot: **5 readings** of temperature and humidity, each a text `{"hum":xx, "temp":xx}` read with `extract_data`, and the **median** of each (`median`). The readings come from a Raspberry Pi Pico on a serial port (D11) or from a simulated source; the menu asks which one.
 - Table of the step type: moving → `STEP_TABLE_MOVING`, shop → `PAUSING`, delivery spot → `STOPPING`, elevator → `CHANGING` (USAC02).
 
 ### Open questions (to ask in the ARQCP forum; defaults used meanwhile)
@@ -86,11 +86,12 @@ From the statement and the issue (§5.2, §5.2.2, §5.2.3, §7.4.2.1):
 | **D3** | Battery in **integer units**: 100% = 28 800 000 units, moving = 1000 units per second, stopped = 600 (40% less), refrigerated factor 110 or 120 in percent. Percentage shown = units / 288 000. | RV32IM has no floating point in the assembly function and these rates are exact integers (8 h = 28 800 s), so no rounding errors. |
 | **D4** | **Assembly function with a struct** `int update_battery(BatteryUse *use)` (RV32IM): reads `charge`, `moving_seconds`, `stopped_seconds`, `factor_percent`, subtracts `(moving*1000 + stopped*600) * factor / 100`, writes `charge` (never below 0), returns 1 if charge > 0 else 0. | DoD: at least one assembly function that takes a struct (the battery update); uses `mul` and `div`. |
 | **D5** | The action is chosen in C by a pure function `choose_action(penalty, charge_after, units_needed)` → `CALL_ANTONIO` (1), `RETURN_TO_STATION` (2), `CONTINUE` (3), with A5 (Antonio first). | Easy to unit-test each AC (4, 5, 6) with numbers, no simulation. |
-| **D6** | Sensors: a `SensorSource` function pointer returns one text `{"hum":xx, "temp":xx}`; the simulated source reads a list of lines (and a Pico source can replace it later). Per step: 5 calls, `extract_data` for each, two `int[5]` arrays, `median` for each. A failed reading (`extract_data` = 0) is repeated up to 3 times, then the trip is aborted with an error log line. | AC8; uses the Sprint 2 functions (`extract_data`, `median`, which calls `sort_array`); no Pico in the team. |
+| **D6** | Sensors: a `SensorSource` function pointer returns one text `{"hum":xx, "temp":xx}`; the simulated source reads a list of lines and the Pico source asks the Pico for each line (D11). Per step: 5 calls, `extract_data` for each, two `int[5]` arrays, `median` for each. A failed reading (`extract_data` = 0) is repeated up to 3 times, then the trip is aborted with an error log line. | AC8; uses the Sprint 2 functions (`extract_data`, `median`, which calls `sort_array`). |
 | **D7** | The log has the format of USAC09 (`step;type;from;to;level;minutes;battery;event;penalty;action`) plus a header line and a last line `RESULT;<SUCCESS or ABORTED>;<real_min>;<expected_min>;<difference_min>`. Written to a text file chosen by the operator and kept in memory for USAC10. | One format for the three stories; USAC09 reads it. |
 | **D8** | Console input (order number, log path) read with `fgets`, cleaned with `trim_string` and validated; wrong input is refused and asked again (§5.2.3). | Same rule as USAC03. |
 | **D9** | Feature flag `FEATURE_TRIP_SIMULATION` in `config.h`; off → the menu option says "This feature is not available yet." | DoD: unfinished code behind a feature flag. |
 | **D10** | The simulation takes the parameters in one struct `SimConfig` (rates, margin, temperature and humidity ranges, retries). | Q1 to Q3 can change in the forum; changing a number is a small rework. |
+| **D11** | The Pico source (`src/pico_sensors.c`) sends the `gth` byte (`0x40`) and reads one line `{"hum":xx, "temp":xx}` (115200 baud, raw mode). Before each reading the unread input is discarded (`tcflush`). The reply has **one deadline for the whole line** (`reply_timeout_ms`), not one per byte, so a device that sends bytes without a line break cannot block the simulation: the reading fails after the deadline and D6 repeats it up to 3 times. The port is only accepted if its terminal settings can be read (`tcgetattr`), so `/dev/null` or a regular file are refused. The settings of the port are saved on open and put back on close, so a terminal typed by mistake as the port is not left in raw mode (#509). | Hardening after stress-testing the Pico input; a wrong or silent device must not hang or break the application. |
 
 ---
 
@@ -169,7 +170,7 @@ Real time 48.2 min | expected 38.2 min | difference +10.0 min | battery 71.4%
 ## 🚧 Known Limitations
 
 - The way back after "Return to the station" is not simulated (Q6).
-- The sensor source is simulated (no Pico).
+- The Pico must be on the serial port chosen in the menu (default `/dev/ttyACM0`); without it, the simulated source is used.
 - The values of Q1 to Q4 are defaults until the forum answers.
 
 ---
