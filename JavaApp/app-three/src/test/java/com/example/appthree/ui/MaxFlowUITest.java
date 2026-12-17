@@ -99,7 +99,7 @@ class MaxFlowUITest {
     void noPathShowsFlow0() throws Exception {
         String output = run(mall(0), "S1\nS4\n");
 
-        assertTrue(output.contains("No path from S1 to S4: maximum flow 0."), output);
+        assertTrue(output.contains("No flow from S1 to S4: maximum flow 0 (no path, or a space on the way has capacity 0)."), output);
         assertFalse(output.contains("Bottleneck"), output);
     }
 

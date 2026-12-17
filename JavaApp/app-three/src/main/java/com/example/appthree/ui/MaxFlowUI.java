@@ -86,7 +86,7 @@ public class MaxFlowUI {
     /** Prints the maximum flow, the flow per space and the cut, or the no-path message (A4). Complexity: O(n). */
     private void print(FlowResult result, String origin, String destination) {
         if (result.maxFlow() <= ZERO) {
-            out.println("No path from " + origin + " to " + destination + ": maximum flow 0.");
+            out.println("No flow from " + origin + " to " + destination + ": maximum flow 0 (no path, or a space on the way has capacity 0).");
             return;
         }
         out.println(String.format(Locale.ROOT, "Maximum flow from %s to %s: %.2f robots/min",

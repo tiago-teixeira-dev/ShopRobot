@@ -151,7 +151,7 @@ public record FlowResult(double maxFlow,
 | Maximum flow | `double` | Console | "Maximum flow from A12 to B03: 7.50 robots/min" |
 | Flow per space | list | Console | "A12 7.50, C01 4.00, C02 3.50, B03 7.50" |
 | Minimum cut | list | Console | "Bottleneck (minimum cut): C01, C02" |
-| Messages | String | Console | "Origin and destination must be different.", "Unknown space: X.", "No path from A to B: maximum flow 0.", "Load the spaces first." |
+| Messages | String | Console | "Origin and destination must be different.", "Unknown space: X.", "No flow from A to B: maximum flow 0 (no path, or a space on the way has capacity 0).", "Load the spaces first." |
 
 ---
 
@@ -184,7 +184,7 @@ public record FlowResult(double maxFlow,
 | **TC-01** (AC1) | Load the Small dataset, open the option | "Network built: 334 spaces, 709 links" |
 | **TC-02** (AC3) | Same space as origin and destination | "Origin and destination must be different." |
 | **TC-03** (AC4, AC5) | Small dataset, S0002 to S0282 | "Maximum flow from S0002 to S0282: 4.00 robots/min", 7 spaces with flow 4.00, "Bottleneck (minimum cut): S0332" |
-| **TC-04** (A4) | Two spaces with no path (unit test: space with capacity 0 in the way) | "No path ...: maximum flow 0." |
+| **TC-04** (A4) | Two spaces with no path (unit test: space with capacity 0 in the way) | "No flow ...: maximum flow 0 ..." |
 | **TC-05** (D9) | `-Dfeature.maxFlow=false` | "This feature is not available yet." |
 
 ### Automated tests (TDD, #388 and #391)
