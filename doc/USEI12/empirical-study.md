@@ -50,6 +50,32 @@ n = vertices and E = edges of the reduced graph (2E directed edges in the adjace
 - **Memory of the matrix:** O(n²). Keeping only half of it (it is symmetric) saves 396 MB in Large (396 MB instead of 792 MB). The whole result (graph and matrix) takes 555 MB, which fits in the default heap of 4 GB.
 - **In the Planning application:** Small and Medium are ready in a few seconds after the network is loaded; Large takes about 1.5 minutes, so the option warns the user before it starts (AC7: it is built once when the network is loaded and then kept in memory).
 
+## n Dijkstras against Floyd-Warshall (forum d=8598, 15/12)
+
+The forum answer asks to justify the algorithm of the matrix with the complexity, the measured times and a check that the result is right. `MatrixAlgorithmStudy` (`shared-library`, `src/test`, not a JUnit test) computes the matrix of the same reduced graph in both ways and compares every pair of vertices:
+
+* **n Dijkstras:** `NavigationReducer.withMatrix`, what USEI12 uses (D5), O(n · (E + n) log n), half matrix (n(n−1)/2 doubles).
+* **Floyd-Warshall:** written in the study on a full `double[n][n]` array, O(n³), full matrix (n² doubles). `Algorithms.minDistGraph` of the lessons is not implemented, and a `MatrixGraph` would need one `Edge` object per pair (about 10⁸ in Large).
+
+```
+cd JavaApp
+mvn -q test-compile
+java -cp shared-library/target/classes:shared-library/target/test-classes com.example.navigation.reduced.MatrixAlgorithmStudy data/esinf small medium large
+```
+
+Same machine, one run of each (no warm-up), 2026-12-17:
+
+| Dataset | n | Reduced edges | n Dijkstras (ms) | Floyd-Warshall (ms) | Floyd-Warshall / Dijkstras | Matrix memory, Dijkstras (MB) | Matrix memory, Floyd-Warshall (MB) | Pairs compared | Different pairs |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Small | 2 653 | 25 019 | 1 813 | 3 400 | 1.9 | 27 | 54 | 3 517 878 | 0 |
+| Medium | 4 021 | 83 550 | 8 108 | 4 203 | 0.5 | 62 | 123 | 8 082 210 | 0 |
+| Large | 10 189 | 454 293 | 94 123 | 228 654 | 2.4 | 396 | 792 | 51 902 766 | 0 |
+
+* **Both give the same matrix:** in the three datasets every pair of relevant vertices has the same distance (difference 0, tolerance 10⁻⁶ m), including the pairs with no path (infinite in both). This checks the matrix of USEI12 on the real data (AC3, AC6).
+* **Floyd-Warshall is faster than expected:** 10¹² steps in Large take about 4 minutes, not hours, because each step is one addition and one comparison over a row of an array, which the JVM runs very fast.
+* **It depends on the graph:** n Dijkstras costs about n · E log n and Floyd-Warshall n³, so Dijkstras wins on a sparse graph. Small is sparse (E ≈ 9 n): Dijkstras is 1.9 times faster. Medium is denser (E ≈ 21 n) and its matrix (123 MB) is still small: Floyd-Warshall wins (0.5). From Medium to Large, n³ grows 16 times but the time of Floyd-Warshall grows 54 times, because its full matrix (792 MB) is read n times and no longer fits in the processor caches; the time of the Dijkstras grows 12 times.
+* **Choice kept: n Dijkstras (D5).** In the largest dataset, the one that limits the application, it is 2.4 times faster (1.5 minutes against almost 4) and needs half the memory (396 MB against 792 MB), because each row is computed alone and only the cells above the diagonal are kept.
+
 ## Possible improvements (not done)
 
 - **Fewer links:** a link longer than the path through another relevant vertex could be removed after the matrix is ready; the distances would stay the same and the reduced graph would be smaller.
