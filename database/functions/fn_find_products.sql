@@ -23,7 +23,9 @@ BEGIN
         FROM PRODUCT
         WHERE shop_id = p_shop_id
           AND available = 1
-          AND UPPER(name) LIKE UPPER(TRIM(p_prefix)) || '%'
+          -- SUBSTR and not LIKE, so a % or _ in the prefix is a normal character
+          AND (TRIM(p_prefix) IS NULL
+               OR UPPER(SUBSTR(name, 1, LENGTH(TRIM(p_prefix)))) = UPPER(TRIM(p_prefix)))
         ORDER BY name, product_id;
 
     RETURN v_products;

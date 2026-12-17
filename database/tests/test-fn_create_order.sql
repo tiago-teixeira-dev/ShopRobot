@@ -177,3 +177,36 @@ BEGIN
     ROLLBACK;
 END;
 /
+
+-- with 99 999 orders there are no more ids with 5 digits: -20004 and not an endless loop
+DECLARE
+    v_order_id CUSTOMER_ORDER.order_id%TYPE;
+    v_orders   NUMBER;
+BEGIN
+    INSERT INTO CUSTOMER (customer_id, name, email, phone, address) VALUES ('C9999', 'Test Customer', 'c9999@test.invalid', NULL, NULL);
+    UPDATE CUSTOMER SET delivery_area_id = 2 WHERE customer_id = 'C9999';
+    INSERT INTO SHOP (shop_id, name, description, active, merchant_id) VALUES (9001, 'Shop A', NULL, 1, 0);
+    INSERT INTO PRODUCT (product_id, name, description, price, weight, volume, refrigerated, available, stock, shop_id)
+    VALUES (9001, 'Livros', NULL, 10, 3.2, 5, 0, 1, 5, 9001);
+    INSERT INTO SHOPPING_CART (cart_id, created_at, updated_at, customer_id) VALUES (9001, SYSDATE, SYSDATE, 'C9999');
+    INSERT INTO CART_ITEM (cart_item_id, quantity, cart_id, product_id) VALUES (9001, 1, 9001, 9001);
+
+    SELECT COUNT(*) INTO v_orders FROM CUSTOMER_ORDER;
+    FOR i IN 1 .. 99999 - v_orders LOOP
+        INSERT INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id)
+        VALUES ('T' || i, TIMESTAMP '2030-01-10 13:30:00', TIMESTAMP '2030-01-10 15:30:00', NULL, 'PENDING', 2, 'C9999');
+    END LOOP;
+
+    v_order_id := fn_create_order('C9999', TIMESTAMP '2030-01-10 13:30:00', TIMESTAMP '2030-01-10 15:30:00');
+    DBMS_OUTPUT.PUT_LINE('FAIL fn_create_order: order ' || v_order_id || ' created with 99 999 orders');
+    ROLLBACK;
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        IF SQLERRM LIKE 'ORA-20004%' THEN
+            DBMS_OUTPUT.PUT_LINE('PASS fn_create_order: with 99 999 orders there are no more ids (-20004)');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('FAIL fn_create_order: unexpected error ' || SQLERRM);
+        END IF;
+END;
+/

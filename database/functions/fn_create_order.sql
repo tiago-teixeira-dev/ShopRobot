@@ -56,18 +56,18 @@ BEGIN
     -- Order id 'O' + 5 digits: number of orders + 1, moving on while that id is used
     SELECT COUNT(*) + 1 INTO v_next
     FROM CUSTOMER_ORDER;
-    v_order_id := 'O' || TO_CHAR(v_next, 'FM00000');
 
-    SELECT COUNT(*) INTO v_count
-    FROM CUSTOMER_ORDER
-    WHERE order_id = v_order_id;
+    v_count := 1;
     WHILE v_count > 0 LOOP
-        v_next := v_next + 1;
+        IF v_next > 99999 THEN
+            RAISE_APPLICATION_ERROR(-20004, 'There are no more order ids available.');
+        END IF;
         v_order_id := 'O' || TO_CHAR(v_next, 'FM00000');
 
         SELECT COUNT(*) INTO v_count
         FROM CUSTOMER_ORDER
         WHERE order_id = v_order_id;
+        v_next := v_next + 1;
     END LOOP;
 
     INSERT INTO CUSTOMER_ORDER (order_id, created_at, delivery_time, delivered_at, order_status, area_id, customer_id)
