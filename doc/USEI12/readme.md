@@ -2,7 +2,7 @@
 
 - **Priority:** P0
 - **Story Points:** L (10.5 h)
-- **Spent:** DEV 5.5 h (#363 1 h, #364 0.5 h, #365 1 h, #366 1 h, #367 0.5 h, #368 1 h, #369 0.5 h); QA #370 not done yet
+- **Spent:** 6.3 h = DEV 5.5 h (#363 1 h, #364 0.5 h, #365 1 h, #366 1 h, #367 0.5 h, #368 1 h, #369 0.5 h) + QA 0.8 h (#370)
 - **Sub-issues:** #363 to #370 (#370 is the QA, by João Teixeira)
 - **Module / Component:** `ESINF` / `shared-library` (`com.example.navigation.reduced`), `app-three` (Planning application, option 3)
 - **Status:** Done (QA #370 by João Teixeira on 2026-12-13: Pass with remarks; see [qa-readme.md](./qa-readme.md))
