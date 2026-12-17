@@ -101,7 +101,7 @@ RESULT;SUCCESS;19.7;9.7;10.0
 | **D6** | Replay speed: one step per Enter; `q` stops ("Replay stopped."). | The operator follows the trip at their own pace; no timers needed in QEMU. |
 | **D7** | Feature flag `FEATURE_TRIP_REPLAY` in `src/config.h` (1 on, 0 off). Off: the option prints "This feature is not available yet." It was 0 during #453 and #454 and is 1 since #455. | DoD: unfinished code behind a feature flag. |
 | **D8** | The console functions receive `FILE *in` and `FILE *out` (as `import_robots_from_console` and `simulate_trip_from_console`), so the tests use `tmpfile()` instead of the keyboard. | Unit tests of the console without a person typing. |
-| **D9** | The whole log is rejected when one line is wrong (header, number of fields, unknown type, value that is not a number, battery above 100%, action outside 1 to 3, line after `RESULT`, no `RESULT` line). | A half-read trip would show a wrong replay. |
+| **D9** | The whole log is rejected when one line is wrong (header, number of fields, unknown type, value that is not a number or is out of range, battery above 100%, action outside 1 to 3, line after `RESULT`, no `RESULT` line). A number has digits only, at most 7, with no sign and no space (so it always fits an `int`). | A half-read trip would show a wrong replay. |
 | **D10** | No new assembly is needed: the C code calls the Sprint 2 functions following the RISC-V calling convention. | §5.2.2. |
 
 ---
@@ -113,8 +113,8 @@ RESULT;SUCCESS;19.7;9.7;10.0
 | `src/trip_replay.h` | `Light` enum and the prototypes. |
 | `src/trip_replay.c` | `load_trip_log`, `is_moving_step`, `format_step`, `format_event`, `light_for_step`, `light_at_end`, `light_command`, `light_name`, `replay_trip`, `replay_trip_from_console`. |
 | `src/config.h` | `FEATURE_TRIP_REPLAY` (D7). |
-| `tests/test_trip_replay.c` | 19 Unity tests (TDD, #453). |
-| `tests/main.c` | Prototypes and `RUN_TEST` of the 19 tests. |
+| `tests/test_trip_replay.c` | 20 Unity tests (TDD, #453; 1 added in #509). |
+| `tests/main.c` | Prototypes and `RUN_TEST` of the 20 tests. |
 
 Used from other stories: `TripLog`, `TripLogLine`, `StepKind`, `step_kind_name`, `trip_log_free`, `write_trip_log` (USAC08); `csv_split`, `csv_strip_eol` (USAC03); `EVENT_*` indexes (USAC02).
 
@@ -187,7 +187,7 @@ An aborted trip (step 2: Crash, penalty -1, Call António) shows `sli 0x90` (YB)
 - **Empty path:** "The path is required."; asked again.
 - **File missing:** "File not found."; asked again.
 - **Log with only the header and RESULT:** "The trip has no steps."; asked again.
-- **Invalid line (wrong header, wrong number of fields, unknown type, value that is not a number, battery above 100%, action outside 1 to 3, text after RESULT, no RESULT):** "Invalid line N in the log."; nothing is kept; memory freed.
+- **Invalid line (wrong header, wrong number of fields, unknown type, value that is not a number or is out of range (more than 7 digits, sign, space, bigger than an `int`), battery above 100%, action outside 1 to 3, text after RESULT, no RESULT):** "Invalid line N in the log."; nothing is kept; memory freed.
 - **Many steps:** the array grows with `realloc` (tested with 50 steps).
 - **Event index outside the table:** shown as "Unknown event N".
 - **Call António (action 1):** RB with that step; RS after the last step.
@@ -237,6 +237,7 @@ An aborted trip (step 2: Crash, penalty -1, Call António) shows `sli 0x90` (YB)
 | `test_trip_replay_reads_what_usac08_writes` | `write_trip_log` → `load_trip_log` |
 | `test_trip_replay_load_many_steps_grow_the_array` | 50 steps (realloc) |
 | `test_trip_replay_load_invalid_line_is_rejected` | wrong line, type, action, header; "Invalid line 3 in the log." |
+| `test_trip_replay_load_refuses_numbers_out_of_range` | 8 digits, sign, space, `+`, bigger than an `int`; `9999999.9` accepted (#509) |
 | `test_trip_replay_load_missing_or_empty_log` | "File not found.", "The trip has no steps." |
 | `test_trip_replay_replay_shows_steps_events_and_lights` | whole replay; YB once, GB at the end |
 | `test_trip_replay_aborted_trip_lights` | YB → RB → RS |
@@ -244,7 +245,7 @@ An aborted trip (step 2: Crash, penalty -1, Call António) shows `sli 0x90` (YB)
 | `test_trip_replay_console_refuses_wrong_input_and_asks_again` | empty path, missing file, trimmed path |
 | `test_trip_replay_end_of_input_and_null_arguments` | end of input returns 0; NULL arguments |
 
-Result: 219 tests, 0 failures (`make run`, 2026-12-10).
+Result: 0 failures (`make run`, 2026-12-17, after the hardening of #509).
 
 ### How to run
 

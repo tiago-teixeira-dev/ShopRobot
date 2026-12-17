@@ -1,6 +1,13 @@
+#define _GNU_SOURCE
+#include <fcntl.h>
+#include <signal.h>
+#include <stdlib.h>
 #include <string.h>
+#include <termios.h>
+#include <time.h>
 #include <unistd.h>
 #include <sys/socket.h>
+#include <sys/wait.h>
 #include "asm.h"
 #include "unity.h"
 #include "../src/trip_sim.h"
@@ -111,4 +118,85 @@ void test_pico_open_missing_device_returns_0(void)
     TEST_ASSERT_EQUAL_INT(0, pico_sensors_open(&pico, "/dev/no_such_pico_device", 0));
     TEST_ASSERT_EQUAL_INT(0, pico_sensors_open(NULL, PICO_DEFAULT_DEVICE, 0));
     pico_sensors_close(NULL);
+}
+
+/* Robustness - a device that keeps sending bytes without a line break cannot block the reading:
+ * the whole line has reply_timeout_ms (200 ms here), not each byte */
+void test_pico_source_endless_bytes_without_line_break_returns_0(void)
+{
+    PicoSensors pico;
+    char line[64];
+    struct timespec t0;
+    struct timespec t1;
+    pid_t child;
+
+    open_pair(&pico);
+    child = fork();
+    TEST_ASSERT_TRUE(child >= 0);
+    if (child == 0) {                       /* plays a Pico that never ends the line (for 1.5 s) */
+        for (int i = 0; i < 75; i++) {
+            if (write(pair[1], "A", 1) != 1) {
+                break;
+            }
+            usleep(20000);
+        }
+        _exit(0);
+    }
+
+    clock_gettime(CLOCK_MONOTONIC, &t0);
+    TEST_ASSERT_EQUAL_INT(0, pico_read_line(&pico, line, sizeof(line)));
+    clock_gettime(CLOCK_MONOTONIC, &t1);
+    long long ms = (long long) (t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000;
+    TEST_ASSERT_TRUE(ms < 800);             /* it gave up after about 200 ms, not after 1.5 s */
+    TEST_ASSERT_EQUAL_STRING("", line);
+
+    kill(child, SIGKILL);
+    waitpid(child, NULL, 0);
+    close_pair(&pico);
+}
+
+/* Robustness - only a serial port is accepted: a file or /dev/null is not a terminal */
+void test_pico_open_refuses_a_device_that_is_not_a_terminal(void)
+{
+    PicoSensors pico;
+
+    TEST_ASSERT_EQUAL_INT(0, pico_sensors_open(&pico, "/dev/null", 0));
+    TEST_ASSERT_EQUAL_INT(0, pico_sensors_open(&pico, "/", 0));
+}
+
+/* Robustness - the port is raw while it is open and gets its old settings back when it is closed
+ * (the master side of a pseudo-terminal plays the Pico, so there is no real device) */
+void test_pico_close_puts_the_port_settings_back(void)
+{
+    PicoSensors pico;
+    struct termios before;
+    struct termios open_now;
+    struct termios after;
+    int master = posix_openpt(O_RDWR | O_NOCTTY);
+    int slave;
+    char *name;
+
+    TEST_ASSERT_TRUE(master >= 0);
+    TEST_ASSERT_EQUAL_INT(0, grantpt(master));
+    TEST_ASSERT_EQUAL_INT(0, unlockpt(master));
+    name = ptsname(master);
+    TEST_ASSERT_NOT_NULL(name);
+
+    slave = open(name, O_RDWR | O_NOCTTY);
+    TEST_ASSERT_TRUE(slave >= 0);
+    TEST_ASSERT_EQUAL_INT(0, tcgetattr(slave, &before));
+    TEST_ASSERT_TRUE((before.c_lflag & ICANON) != 0);          /* a terminal starts in line mode */
+
+    TEST_ASSERT_EQUAL_INT(1, pico_sensors_open(&pico, name, 0));
+    TEST_ASSERT_EQUAL_INT(0, tcgetattr(slave, &open_now));
+    TEST_ASSERT_TRUE((open_now.c_lflag & ICANON) == 0);        /* raw while it is open */
+
+    pico_sensors_close(&pico);
+    TEST_ASSERT_EQUAL_INT(0, tcgetattr(slave, &after));
+    TEST_ASSERT_TRUE((after.c_lflag & ICANON) != 0);           /* line mode again */
+    TEST_ASSERT_TRUE((after.c_lflag & ECHO) == (before.c_lflag & ECHO));
+    TEST_ASSERT_EQUAL_INT(-1, pico.fd);
+
+    close(slave);
+    close(master);
 }

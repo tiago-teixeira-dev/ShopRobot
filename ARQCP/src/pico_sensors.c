@@ -39,11 +39,13 @@ void pico_sensors_from_fd(PicoSensors *pico, int fd, int min_interval_ms)
     pico->reply_timeout_ms = PICO_REPLY_TIMEOUT_MS;
     pico->last_read_ms = -1;
     pico->owns_fd = 0;
+    pico->has_saved = 0;
 }
 
 int pico_sensors_open(PicoSensors *pico, const char *device, int min_interval_ms)
 {
     struct termios tio;
+    struct termios saved;
 
     if (pico == NULL || device == NULL) {
         return 0;
@@ -57,6 +59,7 @@ int pico_sensors_open(PicoSensors *pico, const char *device, int min_interval_ms
         close(fd);
         return 0;
     }
+    saved = tio;                            /* the settings the port had before */
     cfmakeraw(&tio);
     cfsetispeed(&tio, B115200);
     cfsetospeed(&tio, B115200);
@@ -69,6 +72,8 @@ int pico_sensors_open(PicoSensors *pico, const char *device, int min_interval_ms
     }
     pico_sensors_from_fd(pico, fd, min_interval_ms);
     pico->owns_fd = 1;
+    pico->saved = saved;                    /* put back by pico_sensors_close */
+    pico->has_saved = 1;
     return 1;
 }
 
@@ -78,10 +83,14 @@ void pico_sensors_close(PicoSensors *pico)
         return;
     }
     if (pico->owns_fd && pico->fd >= 0) {
+        if (pico->has_saved) {
+            tcsetattr(pico->fd, TCSANOW, &pico->saved);     /* the terminal is not left in raw mode */
+        }
         close(pico->fd);
     }
     pico->fd = -1;
     pico->owns_fd = 0;
+    pico->has_saved = 0;
 }
 
 int pico_read_line(void *ctx, char *line, int size)
@@ -106,13 +115,15 @@ int pico_read_line(void *ctx, char *line, int size)
         return 0;
     }
     pico->last_read_ms = now_ms();
+    long long deadline = pico->last_read_ms + pico->reply_timeout_ms;   /* for the whole line */
 
     for (;;) {
         struct pollfd pfd = { pico->fd, POLLIN, 0 };
         char c;
-        if (poll(&pfd, 1, pico->reply_timeout_ms) <= 0 || read(pico->fd, &c, 1) != 1) {
+        long long left = deadline - now_ms();
+        if (left <= 0 || poll(&pfd, 1, (int) left) <= 0 || read(pico->fd, &c, 1) != 1) {
             line[0] = '\0';
-            return 0;                       /* no reply in time */
+            return 0;                       /* no complete reply in time */
         }
         if (c == '\n') {
             break;

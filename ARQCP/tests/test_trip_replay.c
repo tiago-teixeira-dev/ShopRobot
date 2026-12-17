@@ -333,6 +333,43 @@ void test_trip_replay_load_invalid_line_is_rejected(void)
     remove(TEST_FILE);
 }
 
+/* Robustness - numbers that do not fit, signs and spaces before a number refuse the whole log
+ * (a minutes or battery value of at most 7 digits is accepted: 9999999.9 is the largest) */
+void test_trip_replay_load_refuses_numbers_out_of_range(void)
+{
+    TripLog log;
+    char error[128];
+
+    write_file(HEADER "1;MOVE;S001;Continente;0;99999999;86.8;0;0;3\n" RESULT_OK);    /* 8 digits */
+    TEST_ASSERT_EQUAL_INT(0, load_trip_log(TEST_FILE, &log, error, sizeof(error)));
+    TEST_ASSERT_NULL(log.lines);
+    TEST_ASSERT_EQUAL_STRING("Invalid line 2 in the log.", error);
+
+    write_file(HEADER "1;MOVE;S001;Continente;0;3.2;99999999.0;0;0;3\n" RESULT_OK);
+    TEST_ASSERT_EQUAL_INT(0, load_trip_log(TEST_FILE, &log, error, sizeof(error)));
+
+    write_file(HEADER "1;MOVE;S001;Continente;0; -5.0;86.8;0;0;3\n" RESULT_OK);        /* space and - */
+    TEST_ASSERT_EQUAL_INT(0, load_trip_log(TEST_FILE, &log, error, sizeof(error)));
+
+    write_file(HEADER "1;MOVE;S001;Continente;0;3.2;-5.0;0;0;3\n" RESULT_OK);          /* negative */
+    TEST_ASSERT_EQUAL_INT(0, load_trip_log(TEST_FILE, &log, error, sizeof(error)));
+
+    write_file(HEADER "1;MOVE;S001;Continente;0;+3.2;86.8;0;0;3\n" RESULT_OK);         /* + sign */
+    TEST_ASSERT_EQUAL_INT(0, load_trip_log(TEST_FILE, &log, error, sizeof(error)));
+
+    write_file(HEADER "1;MOVE;S001;Continente;0;3.2;86.8;99999999999;0;3\n" RESULT_OK); /* > int */
+    TEST_ASSERT_EQUAL_INT(0, load_trip_log(TEST_FILE, &log, error, sizeof(error)));
+
+    write_file(HEADER "99999999999;MOVE;S001;Continente;0;3.2;86.8;0;0;3\n" RESULT_OK);
+    TEST_ASSERT_EQUAL_INT(0, load_trip_log(TEST_FILE, &log, error, sizeof(error)));
+
+    write_file(HEADER "1;MOVE;S001;Continente;0;9999999.9;86.8;0;0;3\n" "RESULT;SUCCESS;9999999.9;1.0;0.0\n");
+    TEST_ASSERT_EQUAL_INT(1, load_trip_log(TEST_FILE, &log, error, sizeof(error)));
+    TEST_ASSERT_EQUAL_INT(599999994, log.lines[0].seconds);       /* 99999999 tenths x 6 s fits */
+    trip_log_free(&log);
+    remove(TEST_FILE);
+}
+
 /* Edge case - missing file; a log without steps */
 void test_trip_replay_load_missing_or_empty_log(void)
 {

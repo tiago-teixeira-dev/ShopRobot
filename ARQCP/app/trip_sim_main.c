@@ -98,7 +98,7 @@ int main(void)
     StepEventTable *by_type[STEP_TABLES_COUNT] = { NULL };
     SimConfig cfg;
     SensorSource sensors = { NULL, NULL };
-    PicoSensors pico = { -1, 0, 0, -1, 0 };
+    PicoSensors pico = { .fd = -1, .last_read_ms = -1 };
     SimulatedSensors sim;
     int n_events = 0;
     int n_tables = 0;

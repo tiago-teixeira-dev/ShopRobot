@@ -1,3 +1,6 @@
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,6 +20,7 @@
 #define REPLAY_FIRST_CAPACITY 8
 #define BATTERY_FULL_TENTHS 1000        /* 100.0% */
 #define NO_PICO (-1)
+#define MAX_DIGITS 7                    /* 9 999 999 tenths of a minute x 6 s still fits in an int */
 
 /* Writes `text` in `error` if there is room for it */
 static void set_error(char *error, int size, const char *text)
@@ -26,50 +30,62 @@ static void set_error(char *error, int size, const char *text)
     }
 }
 
-/* Whole number of the text; 0 if the text is empty or has anything else */
+/* Whole number of the text, only an optional "-" and digits (no spaces, no "+");
+ * 0 if the text is empty, has anything else or does not fit in an int */
 static int parse_int(const char *s, int *value)
 {
     char *end;
-    long v;
+    long long v;
 
-    if (s == NULL || s[0] == '\0') {
+    if (s == NULL || s[0] == '\0' || s[0] == '+' || isspace((unsigned char) s[0])) {
         return 0;
     }
-    v = strtol(s, &end, 10);
-    if (*end != '\0') {
+    errno = 0;
+    v = strtoll(s, &end, 10);
+    if (*end != '\0' || errno == ERANGE || v < INT_MIN || v > INT_MAX) {
         return 0;
     }
     *value = (int) v;
     return 1;
 }
 
-/* "86.8" -> 868 and "10" -> 100 (tenths); at most one decimal, never negative */
+/* The first `len` characters are 1 to MAX_DIGITS digits; their value goes to `value` */
+static int parse_digits(const char *s, size_t len, int *value)
+{
+    int v = 0;
+
+    if (len == 0 || len > MAX_DIGITS) {
+        return 0;
+    }
+    for (size_t i = 0; i < len; i++) {
+        if (s[i] < '0' || s[i] > '9') {
+            return 0;
+        }
+        v = v * 10 + (s[i] - '0');
+    }
+    *value = v;
+    return 1;
+}
+
+/* "86.8" -> 868 and "10" -> 100 (tenths); only digits and at most one decimal: no sign, no spaces,
+ * and a number of at most MAX_DIGITS digits, so the products by 10 and by 6 never overflow */
 static int parse_tenths(const char *s, int *tenths)
 {
-    char head[16];
     const char *dot;
     int whole;
     size_t len;
 
-    if (s == NULL || s[0] == '\0' || s[0] == '-') {
+    if (s == NULL) {
         return 0;
     }
     dot = strchr(s, '.');
+    len = dot == NULL ? strlen(s) : (size_t) (dot - s);
+    if (!parse_digits(s, len, &whole)) {
+        return 0;
+    }
     if (dot == NULL) {
-        if (!parse_int(s, &whole)) {
-            return 0;
-        }
         *tenths = whole * 10;
         return 1;
-    }
-    len = (size_t) (dot - s);
-    if (len == 0 || len >= sizeof(head)) {
-        return 0;
-    }
-    memcpy(head, s, len);
-    head[len] = '\0';
-    if (!parse_int(head, &whole)) {
-        return 0;
     }
     if (dot[1] < '0' || dot[1] > '9' || dot[2] != '\0') {
         return 0;

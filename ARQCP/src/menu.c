@@ -243,7 +243,7 @@ static void simulate_trip_option(FILE *in, FILE *out, const AppState *state)
 {
     StepEventTable *by_type[STEP_TABLES_COUNT] = { NULL };
     SensorSource sensors = { NULL, NULL };
-    PicoSensors pico = { -1, 0, 0, -1, 0 };
+    PicoSensors pico = { .fd = -1, .last_read_ms = -1 };
     SimulatedSensors sim;
     SimConfig cfg;
 
