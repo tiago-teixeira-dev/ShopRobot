@@ -1,6 +1,6 @@
 -- Processed orders of a range of delivery dates (USLP18 AC1, AC2), used by JdbcOrderExportDao.findOrders.
 -- An order is exported when it is ASSIGNED and delivered from p_from to the whole day of p_to (A1).
--- Returns order_id, delivery_time, customer_name and the number of robots (sub-orders), by delivery time.
+-- Returns order_id, delivery_time, customer_name and the number of robots (sub-orders with a robot, as in fn_get_export_sub_orders), by delivery time.
 -- -20002 date missing; -20004 from after to. No COMMIT.
 CREATE OR REPLACE FUNCTION fn_get_export_orders(p_from IN DATE,
                                                 p_to   IN DATE)
@@ -23,7 +23,7 @@ BEGIN
                COUNT(so.sub_order_id) AS robots
         FROM CUSTOMER_ORDER o
                  JOIN CUSTOMER c ON c.customer_id = o.customer_id
-                 LEFT JOIN SUB_ORDER so ON so.order_id = o.order_id
+                 LEFT JOIN SUB_ORDER so ON so.order_id = o.order_id AND so.robot_id IS NOT NULL
         WHERE o.order_status = 'ASSIGNED'
           AND o.delivery_time >= p_from
           AND o.delivery_time <  p_to + 1

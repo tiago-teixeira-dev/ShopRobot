@@ -168,3 +168,33 @@ BEGIN
     ROLLBACK;
 END;
 /
+
+-- a robot with deliveries cannot change its cooling (-20007) but can change its battery and state
+DECLARE
+    v_result  NUMBER;
+    v_battery ROBOT.battery_level%TYPE;
+    v_code    VARCHAR2(20);
+BEGIN
+    v_result := fn_import_robot('R9010', 'ShopRobot 9010', 25, 80, 0, 90, 'READY', 'S005');
+    INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id)
+    VALUES (950, 0, (SELECT MIN(order_id) FROM CUSTOMER_ORDER), 'R9010');
+
+    v_result := fn_import_robot('R9010', 'ShopRobot 9010', 25, 80, 0, 55, 'CHARGING', 'S005');
+    SELECT battery_level INTO v_battery FROM ROBOT WHERE robot_id = 'R9010';
+
+    BEGIN
+        v_result := fn_import_robot('R9010', 'ShopRobot 9010', 25, 80, 1, 55, 'CHARGING', 'S005');
+        v_code := 'none';
+    EXCEPTION
+        WHEN OTHERS THEN
+            v_code := CASE WHEN SQLERRM LIKE 'ORA-20007%' THEN '-20007' ELSE SQLERRM END;
+    END;
+
+    IF v_battery = 55 AND v_code = '-20007' THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_import_robot: robot with deliveries keeps its cooling (-20007), battery updated');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('FAIL fn_import_robot: battery ' || v_battery || ', cooling change gave ' || v_code);
+    END IF;
+    ROLLBACK;
+END;
+/

@@ -191,3 +191,35 @@ BEGIN
     ROLLBACK;
 END;
 /
+
+-- a product that is in an order keeps its weight, volume and cooling (-20007); the same values are accepted
+DECLARE
+    v_first  NUMBER;
+    v_again  NUMBER;
+    v_code   VARCHAR2(20);
+    v_id     PRODUCT.product_id%TYPE;
+    v_order  CUSTOMER_ORDER.order_id%TYPE;
+BEGIN
+    v_first := fn_save_product(1, 'Test used product', 5, 10, 0, 10, 5);
+    SELECT product_id INTO v_id FROM PRODUCT WHERE shop_id = 1 AND name = 'Test used product';
+    SELECT MIN(order_id) INTO v_order FROM CUSTOMER_ORDER;
+    INSERT INTO ORDER_ITEM (order_item_id, quantity, unit_price, sub_order_id, order_id, product_id)
+    VALUES ((SELECT NVL(MAX(order_item_id), 0) + 1 FROM ORDER_ITEM), 1, 10, NULL, v_order, v_id);
+
+    v_again := fn_save_product(1, 'Test used product', 5, 10, 0, 12, 7);
+    BEGIN
+        v_first := fn_save_product(1, 'Test used product', 8, 10, 0, 12, 7);
+        v_code := 'none';
+    EXCEPTION
+        WHEN OTHERS THEN
+            v_code := CASE WHEN SQLERRM LIKE 'ORA-20007%' THEN '-20007' ELSE SQLERRM END;
+    END;
+
+    IF v_again = 0 AND v_code = '-20007' THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_save_product: product in an order keeps its weight, volume and cooling (-20007)');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('FAIL fn_save_product: same values gave ' || v_again || ', other weight gave ' || v_code);
+    END IF;
+    ROLLBACK;
+END;
+/
