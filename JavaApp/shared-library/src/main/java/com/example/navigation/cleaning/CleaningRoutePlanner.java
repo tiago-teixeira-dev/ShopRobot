@@ -1,6 +1,7 @@
 package com.example.navigation.cleaning;
 
 import com.example.navigation.NavLocation;
+import com.example.navigation.NavVertex;
 import com.example.navigation.NavigationGraph;
 
 import java.util.ArrayList;
@@ -40,8 +41,14 @@ public final class CleaningRoutePlanner {
         if (entrances.isEmpty()) {
             throw new NoCleaningRouteException(String.format(NO_ENTRANCE, spaceId));
         }
-        EntranceAccess access = nearestEntrance(nav, station, entrances);
-        if (!mesh.isConnected()) {
+        EntranceAccess access;
+        try {
+            access = nearestEntrance(nav, station, entrances);
+        } catch (IllegalArgumentException e) {
+            // No entrance of the space is reached from the station (an entrance outside the reference graph)
+            throw new NoCleaningRouteException(String.format(NO_ENTRANCE, spaceId));
+        }
+        if (!mesh.isConnected() || !touchesSegments(mesh, nav.vertex(access.entrance().vertexId()))) {
             throw new NoCleaningRouteException(String.format(NOT_CONNECTED, spaceId));
         }
         List<RouteStep> tour = EulerCircuit.from(Eulerizer.eulerize(mesh), access.entrance().vertexId());
@@ -71,6 +78,11 @@ public final class CleaningRoutePlanner {
         }
         List<RouteStep> wayOut = paths.stepsTo(nav.vertex(best.vertexId()), false);
         return new EntranceAccess(best, wayOut, reversed(wayOut));
+    }
+
+    /** True if the entrance vertex has segments of the space, so the robot can start the tour there. Complexity: O(1). */
+    private static boolean touchesSegments(SpaceMesh mesh, NavVertex entrance) {
+        return entrance != null && mesh.graph().validVertex(entrance) && mesh.graph().outDegree(entrance) > 0;
     }
 
     /** Returns the robot station with that id, or throws the reason of D7. Complexity: O(L) locations. */

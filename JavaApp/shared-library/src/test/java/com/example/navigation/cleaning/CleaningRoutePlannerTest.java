@@ -2,6 +2,7 @@ package com.example.navigation.cleaning;
 
 import com.example.navigation.NavigationGraph;
 import com.example.navigation.NavigationReadException;
+import com.example.navigation.NavigationReader;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -147,6 +148,40 @@ class CleaningRoutePlannerTest {
         assertNoRoute("S1", "STATION_FAR", String.format(CleaningRoutePlanner.UNKNOWN_STATION, "STATION_FAR"));
         assertNoRoute("S1", "NOPE", String.format(CleaningRoutePlanner.UNKNOWN_STATION, "NOPE"));
         assertNoRoute("S1", "ENT_S1_A", String.format(CleaningRoutePlanner.UNKNOWN_STATION, "ENT_S1_A"));
+    }
+
+    /**
+     * Mall of the bugfix tests: S1 cleans 1-2, its entrance ENT_S1 at 3 only touches the S2 segment 2-3 and
+     * ENT_S1_FAR is at 4, outside the reference graph (4-5 is apart); STATION at 2.
+     */
+    private static NavigationGraph entranceMall(String entranceVertex) throws NavigationReadException {
+        List<String> spaces = List.of("space_id,osm_id,name,type,level,area_m2,capacity_robots_per_min",
+                "S1,relation/1,Store,store,0.0,30.0,5", "S2,relation/2,Corridor,corridor,0.0,30.0,5");
+        List<String> vertices = new ArrayList<>(List.of("vertex_id,longitude,latitude,x_m,y_m,z_m,level"));
+        for (int id = 1; id <= 5; id++) {
+            vertices.add(id + ",-8.6,41.1," + id + ".0,0.0,0.0,0.0");
+        }
+        List<String> edges = List.of("edge_id,source_id,target_id,distance_m,space_id,other_space_id,type",
+                "1,1,2,1.0,S1,,horizontal", "2,2,3,1.0,S2,,horizontal", "3,4,5,1.0,S2,,horizontal");
+        List<String> vertexSpaces = List.of("vertex_id,space_id", "1,S1", "2,S1", "3,S1", "2,S2", "3,S2",
+                "4,S1", "4,S2", "5,S2");
+        List<String> locations = List.of("location_id,type,vertex_id,space_id",
+                "ENT_S1,entrance," + entranceVertex + ",S1", "STATION,robot_station,2,S2");
+        return NavigationGraph.from(NavigationReader.read(spaces, vertices, edges, vertexSpaces, locations));
+    }
+
+    /** Bugfix: an entrance with no segments of the space to start the tour is reported, not an IllegalArgumentException. */
+    @Test
+    void entranceWithoutSegmentsOfTheSpace() throws NavigationReadException {
+        nav = entranceMall("3");
+        assertNoRoute("S1", "STATION", String.format(CleaningRoutePlanner.NOT_CONNECTED, "S1"));
+    }
+
+    /** Bugfix: an entrance that the station does not reach is reported, not an IllegalArgumentException. */
+    @Test
+    void entranceNotReached() throws NavigationReadException {
+        nav = entranceMall("4");
+        assertNoRoute("S1", "STATION", String.format(CleaningRoutePlanner.NO_ENTRANCE, "S1"));
     }
 
     /** D7: the unknown space is reported before the unknown station. */
