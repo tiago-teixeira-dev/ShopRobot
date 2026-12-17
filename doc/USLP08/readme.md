@@ -30,9 +30,10 @@ The robots file (`data/robots.csv`) was given in Sprint 1 and was only read in m
 | :--- | :--- | :--- |
 | A1 | The name is "**ShopRobot** n". The statement writes "ShotRobot " in the rule, but its example gives "ShopRobot 2". | "ShopRobot" is the name of the system and of the example. |
 | A2 | The limits are inclusive: a robot of 30 kg and 80 litres is imported. | "support up to a maximum of 30 kg and 80 liters". |
-| A3 | Importing the file again does not duplicate robots: an existing robot is updated (name set, station removed). | The base data (`03-base-data.sql`) already has the 30 robots of the file. |
+| A3 | Importing the file again does not duplicate robots: an existing robot is updated (name set, station removed), except its cooling, weight and volume when it already has deliveries (A6). | The base data (`03-base-data.sql`) already has the 30 robots of the file. |
 | A4 | The imported fleet is the robots with a name. | Only this story gives a name to the robots. |
 | A5 | A line with a missing or invalid value is reported and skipped; the other lines are still imported. | AC4, and the same rule as USEI01 (A-13 of the requirements). |
+| A6 | A robot that already has deliveries keeps its cooling, weight and volume when the file is imported again; its battery, state and name are still updated. | Client, forum 25/11: the attributes of an existing record are updated, but a record already in use must not become inconsistent (a robot with cooling that already delivers keeps it). |
 
 ---
 
@@ -52,7 +53,7 @@ The robots file (`data/robots.csv`) was given in Sprint 1 and was only read in m
 * [x] Work split into sub-issues with estimates (#129 to #135).
 * [x] Input file available (`data/robots.csv`).
 * [x] **Upstream done:** Oracle XE shared by all applications (NFR06) and the `PlsqlDao` helper (NFR08).
-* [x] Assumptions A1 to A5 confirmed in the forum (can start without; update this readme if they change).
+* [x] Assumptions A1 to A6 confirmed in the forum (can start without; update this readme if they change).
 
 ---
 
@@ -151,7 +152,7 @@ In `database/02-schema.sql`, table `ROBOT`: new column `name VARCHAR2(50)`, opti
 
 | Function | Parameters | Returns | Errors |
 | :--- | :--- | :--- | :--- |
-| `fn_import_robot` | `p_robot_id VARCHAR2`, `p_name VARCHAR2`, `p_max_weight NUMBER`, `p_max_volume NUMBER`, `p_refrigerated NUMBER` (0/1), `p_battery_level NUMBER`, `p_robot_state VARCHAR2` | `NUMBER`: 1 if the robot was created, 0 if it existed and was updated; `station_id` is always `NULL`. No commit. | `-20002` missing value, `-20004` over 30 kg or 80 l |
+| `fn_import_robot` | `p_robot_id VARCHAR2`, `p_name VARCHAR2`, `p_max_weight NUMBER`, `p_max_volume NUMBER`, `p_refrigerated NUMBER` (0/1), `p_battery_level NUMBER`, `p_robot_state VARCHAR2` | `NUMBER`: 1 if the robot was created, 0 if it existed and was updated; `station_id` is always `NULL`. No commit. | `-20002` missing value, `-20004` over 30 kg or 80 l, `-20007` the robot has deliveries and the call changes its cooling, weight or volume |
 | `fn_get_fleet_robots` | — | `SYS_REFCURSOR`: `robot_id`, `name`, `max_weight`, `max_volume`, `refrigerated`, `battery_level`, `robot_state`; robots with a name, regular first, then by id | — |
 
 Both are also in the contract table of `doc/NFR08/readme.md`.
@@ -172,6 +173,7 @@ Both are also in the contract table of `doc/NFR08/readme.md`.
 | D6 | Option **7** of the back-office, behind a feature flag. | Option 6 is USLP09; feature flags are required (§3.2). |
 | D7 | `JdbcRobotDao` is created only when option 7 is chosen. | `DatabaseConfig.getDataSource()` fails without the `DB_` variables, so the other options and their tests do not need the database. |
 | D8 | The fleet is read from the database after the import (`findFleet`), not from the list read from the file. | Shows that the robots were really saved (AC5). |
+| D9 | A robot that already has sub-orders keeps its cooling, weight and volume: `fn_import_robot` raises `-20007` if the file changes them. Battery, state and name are still updated. | A6. The error is shown with the robot id like any other database error (D4); the other robots are saved. |
 
 ---
 
@@ -183,6 +185,7 @@ Both are also in the contract table of `doc/NFR08/readme.md`.
 * **Robot of exactly 30 kg and 80 litres:** imported (A2).
 * **Station that does not exist, or no station:** the robot is imported without a station (AC2).
 * **Same file imported twice:** the same 7 robots, updated, not duplicated (D2).
+* **Robot with deliveries and a different cooling, weight or volume in the file:** that robot is not changed and appears in the problems with `-20007` (D9); the other robots are saved.
 * **Database error for one robot:** "<id>: <message>" in the problems; the other robots are saved (D4).
 
 ---
@@ -212,7 +215,7 @@ Both are also in the contract table of `doc/NFR08/readme.md`.
 | `RobotImportUITest` | 3 | AC5 summary and the two groups (regular first), AC4 errors of the file and of the database, file not found. The database is a list in memory |
 | `JdbcRobotDaoTest` | 3 | Exact call and order of the parameters of `fn_import_robot`, mapping of the rows of `fn_get_fleet_robots`, SQL error becomes `DaoException` (Mockito) |
 | `BackOfficeConsoleUITest` | 1 new | Option 7 in the menu and hidden by the feature flag |
-| `database/tests/test-fn_import_robot.sql` | 4 | New robot inserted without a station; existing robot updated (name set, station removed); `-20004` over the limits; fleet with the regular robots first |
+| `database/tests/test-fn_import_robot.sql` | 5 | New robot inserted without a station; existing robot updated (name set, station removed); `-20004` over the limits; fleet with the regular robots first; robot with deliveries keeps its cooling (`-20007`) and its battery is still updated |
 
 The acceptance tests were written first (#129) and kept with `@Disabled` until the code was done (#130, #133).
 

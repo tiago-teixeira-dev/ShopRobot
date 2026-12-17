@@ -30,6 +30,7 @@ The orders file of Sprint 1 (`data/orders.csv`) has one line per ordered item, w
 | 30/10 | Some shop names repeat in the mall (two Worten on level 0). Should the user choose? | They are two different shops ("Loja 112" and "Loja 515"); the name is not enough to select the shop. | R3 |
 | 30/10 | 8 of the 16 store names of `orders.csv` are not shops of the mall. | The orders of stores that are not part of the mall are **ignored**. | R4 |
 | 30/10 | Import twice for the same shop: reset price and stock? | **Update** the values of the database; a price and a stock that already have values are **not** reset to the defaults. | R5 |
+| 25/11 | Importing again: can a product that is already used change? | The attributes of the record are updated, but if it is already used (a cart or an order) the system must not become inconsistent. | R9 |
 | 30/10 | Is the product code unique in all the shops or only inside each shop? | Different shops may sell different products with the same name. | R6 |
 | 02/11 | Most shops have no "ref" (shop number). Choose among the shops with that name from a list with the level and the identifier in the map? | "Your proposal is a valid one for the moment." | R3 |
 | 11/11 | Do the two Worten share one catalogue? Where do the "Worten" lines go? | Two distinct shops. The user enters the name of the store of the `store_name` column as a **filter**, and it does not have to match the merchant's shop name (for example, a FNAC merchant may import using "worten"). | R7 |
@@ -45,6 +46,7 @@ Rules applied:
 * **R6:** the product code is the `product_id`, unique in all the shops; the same name in two shops gives two products.
 * **R7:** the shop that gets the catalogue and the store name that filters `orders.csv` are **two inputs**; the filter is proposed with the name of the chosen shop (Enter accepts it).
 * **R8:** a product above **30 kg or 80 litres** (worst case of R1) is saved in the catalogue but **not shown to customers** (`available = 0`), and the import gives a warning for it. A product of exactly 30 kg and 80 l is shown. An import that changes the values sets `available` again (the product is shown again if it is now within the limits).
+* **R9:** a product that is already in a cart or an order keeps its weight, volume and cooling: if the catalogue changes them, `fn_save_product` raises `-20007` and nothing of the shop is saved (client, forum 25/11: update the attributes of the record, but do not let the system become inconsistent when it is already used).
 
 ### Assumptions (not covered by the forum)
 
@@ -285,7 +287,7 @@ The names, the order of the parameters, the columns and the return values must b
 | Function | Parameters | Returns | Errors |
 | :--- | :--- | :--- | :--- |
 | `fn_find_shops_by_name` | `p_shop_name VARCHAR2` | `SYS_REFCURSOR`: `shop_id`, `shop_name`, `level_number`, `source_id`; the active shops with that name (ignoring case and spaces), one row per shop, ordered by `level_number`, then `source_id`; no row if none | `-20002` blank name |
-| `fn_save_product` | `p_shop_id NUMBER`, `p_name VARCHAR2`, `p_weight NUMBER`, `p_volume NUMBER`, `p_refrigerated NUMBER` (0/1), `p_price NUMBER`, `p_stock NUMBER` | `NUMBER`: **1** if the product was created with the given price and stock; **0** if the shop already had a product with that name (ignoring case): its weight, volume and cooling were updated, its price and stock kept (R5). **No commit.** | `-20002` blank name, `-20004` value out of range, `-20006` shop does not exist |
+| `fn_save_product` | `p_shop_id NUMBER`, `p_name VARCHAR2`, `p_weight NUMBER`, `p_volume NUMBER`, `p_refrigerated NUMBER` (0/1), `p_price NUMBER`, `p_stock NUMBER` | `NUMBER`: **1** if the product was created with the given price and stock; **0** if the shop already had a product with that name (ignoring case): its weight, volume and cooling were updated, its price and stock kept (R5). **No commit.** | `-20002` blank name, `-20004` value out of range, `-20006` shop does not exist, `-20007` the product is in a cart or an order and the call changes its weight, volume or cooling |
 
 * `source_id` and `level_number` come from the area of the shop (`AREA.source_id`, `SHOPPING_LEVEL.level_number`).
 * `fn_save_product` returns 1/0 like `fn_import_robot` (USLP08).
@@ -307,6 +309,7 @@ The names, the order of the parameters, the columns and the return values must b
 | **D6** | One call to `fn_save_product` per product. | No collections allowed (NFR09). At most 23 products per store. |
 | **D7** | When only one shop has the typed name, it is chosen without asking. | R3 only needs a choice when the name is ambiguous. |
 | **D8** | The limit of R8 is applied by `fn_save_product` (`available = 0`) and announced by `ProductCatalogueImporter` (`MAX_WEIGHT`, `MAX_VOLUME`, one warning per product). The product is not left out of the catalogue. | The customer functions of USLP11 and USLP12 already show only `available = 1`, so they need no change; the Merchant still has the product and sees why it is hidden. Same limits as the fleet of USLP08. |
+| **D9** | A product that is already in a cart or an order keeps its weight, volume and cooling: `fn_save_product` raises `-20007` if the catalogue changes them (the same values are accepted; price and stock are still kept). The catalogue of the shop is saved in one transaction (D1), so the Merchant sees the error and nothing of that shop is saved. | R9 (client, forum 25/11). A change of weight or cooling would make an order already placed inconsistent. |
 
 ---
 
@@ -399,6 +402,7 @@ What each step must deliver, not how to write it. At the end of each step, from 
 | `needs_cooling` not `true`/`false` | `Problem: Line N: ...`; skipped |
 | File missing | `Error: could not read the file X` |
 | Import the same shop twice | Second time: `0 new, 20 updated`; weight, volume and cooling updated, price and stock kept (R5) |
+| Import again with a different weight, volume or cooling for a product that is in a cart or an order | `-20007` for that product; nothing of the shop is saved (D1, D9) |
 | A product fails to be saved | Rollback, `Error: ...`; nothing saved (D1) |
 | Product above 30 kg or 80 l (*Televisor 55*, *Micro-ondas*, *Saco de racao*, *Mala de viagem* at Worten) | Saved with `available = 0` and a warning (R8): not shown to customers |
 | Product of exactly 30 kg and 80 l | Shown (R8) |

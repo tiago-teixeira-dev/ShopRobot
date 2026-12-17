@@ -66,7 +66,7 @@ Copied from the "Done when" list of the parent issue.
   | `-20004` | A value is out of range (for example, latitude or longitude) |
   | `-20005` | The email is already registered (`fn_register_customer`, USLP10) |
   | `-20006` | The shop does not exist (`fn_save_product`, USLP09) |
-  | `-20007` | The customer does not exist (`fn_add_to_cart`, USLP11) |
+  | `-20007` | The customer does not exist (`fn_add_to_cart`, USLP11); the robot or the product is already used and its cooling, weight or volume would change (`fn_import_robot`, USLP08; `fn_save_product`, USLP09) |
   | `-20008` | The product does not exist or is not available (`fn_add_to_cart`, USLP11) |
   | `-20009` | The name is already used by another robot station (`fn_save_robot_station`, USLP14) |
   | `-20010` | The capacity is smaller than the robots of the station, or the spots of all the stations would be fewer than the robots (`fn_save_robot_station`, USLP14) |
