@@ -25,12 +25,16 @@ BEGIN
     VALUES ('T9005', 'Too heavy', 80, 35, 0, 90, 'READY', 'S001');
     INSERT INTO ROBOT (robot_id, name, max_volume, max_weight, refrigerated, battery_level, robot_state, station_id)
     VALUES ('T9006', 'Too big', 90, 25, 0, 90, 'READY', 'S001');
+    INSERT INTO ROBOT (robot_id, name, max_volume, max_weight, refrigerated, battery_level, robot_state, station_id)
+    VALUES ('T9007', 'Charging enough', 80, 25, 0, 50, 'CHARGING', 'S001');
+    INSERT INTO ROBOT (robot_id, name, max_volume, max_weight, refrigerated, battery_level, robot_state, station_id)
+    VALUES ('T9008', 'Charging low', 80, 25, 0, 10, 'CHARGING', 'S001');
 
     v_regular := fn_count_free_robots(0, v_start, v_end) - v_regular;
     v_cold := fn_count_free_robots(1, v_start, v_end) - v_cold;
 
-    IF v_regular = 1 AND v_cold = 1 THEN
-        DBMS_OUTPUT.PUT_LINE('PASS fn_count_free_robots: one regular and one refrigerated robot more; busy, no station, too heavy and too big not counted');
+    IF v_regular = 2 AND v_cold = 1 THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_count_free_robots: two regular (one READY, one CHARGING with 50%) and one refrigerated robot more; CHARGING with 10%, busy, no station, too heavy and too big not counted');
     ELSE
         DBMS_OUTPUT.PUT_LINE('FAIL fn_count_free_robots: regular +' || v_regular || ', refrigerated +' || v_cold);
     END IF;

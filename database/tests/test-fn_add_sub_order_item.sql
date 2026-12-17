@@ -129,3 +129,54 @@ EXCEPTION
         END IF;
 END;
 /
+
+-- a line of another order raises -20004
+DECLARE
+    v_result NUMBER;
+BEGIN
+    UPDATE PRODUCT SET stock = 10 WHERE product_id = 1;
+    INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id)
+    VALUES (900, 0, 'O00069', 'R0002');
+    -- the sub-order is of another order than line 1
+    UPDATE SUB_ORDER SET order_id = (SELECT MIN(order_id) FROM CUSTOMER_ORDER
+                                     WHERE order_id <> (SELECT order_id FROM ORDER_ITEM WHERE order_item_id = 1))
+    WHERE sub_order_id = 900;
+
+    v_result := fn_add_sub_order_item(900, 1, 1);
+    DBMS_OUTPUT.PUT_LINE('FAIL fn_add_sub_order_item: no error for a line of another order');
+    ROLLBACK;
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLERRM LIKE 'ORA-20004%' THEN
+            DBMS_OUTPUT.PUT_LINE('PASS fn_add_sub_order_item: line of another order raises -20004');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('FAIL fn_add_sub_order_item: ' || SQLERRM);
+        END IF;
+        ROLLBACK;
+END;
+/
+
+-- a line already in a sub-order raises -20004
+DECLARE
+    v_result NUMBER;
+    v_order  ORDER_ITEM.order_id%TYPE;
+BEGIN
+    UPDATE PRODUCT SET stock = 10 WHERE product_id = 1;
+    SELECT order_id INTO v_order FROM ORDER_ITEM WHERE order_item_id = 1;
+    INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (900, 0, v_order, 'R0002');
+    INSERT INTO SUB_ORDER (sub_order_id, refrigerated, order_id, robot_id) VALUES (901, 0, v_order, 'R0002');
+    UPDATE ORDER_ITEM SET sub_order_id = 900 WHERE order_item_id = 1;
+
+    v_result := fn_add_sub_order_item(901, 1, 1);
+    DBMS_OUTPUT.PUT_LINE('FAIL fn_add_sub_order_item: no error for a line already in a sub-order');
+    ROLLBACK;
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLERRM LIKE 'ORA-20004%' THEN
+            DBMS_OUTPUT.PUT_LINE('PASS fn_add_sub_order_item: line already in a sub-order raises -20004');
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('FAIL fn_add_sub_order_item: ' || SQLERRM);
+        END IF;
+        ROLLBACK;
+END;
+/

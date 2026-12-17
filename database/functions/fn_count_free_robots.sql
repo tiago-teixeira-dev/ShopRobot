@@ -1,4 +1,4 @@
--- Returns the number of READY robots of one class with no delivery in the window (USLP16).
+-- Returns the number of READY robots (or CHARGING with at least 20% battery, forum 07/12) of one class with no delivery in the window (USLP16).
 CREATE OR REPLACE FUNCTION fn_count_free_robots(p_refrigerated IN ROBOT.refrigerated%TYPE,
                                                 p_start        IN SUB_ORDER.start_time%TYPE,
                                                 p_end          IN SUB_ORDER.return_time%TYPE)
@@ -20,7 +20,7 @@ BEGIN
 
     SELECT COUNT(*) INTO v_free
     FROM ROBOT r
-    WHERE r.robot_state = 'READY'
+    WHERE (r.robot_state = 'READY' OR (r.robot_state = 'CHARGING' AND r.battery_level >= 20))
       AND r.station_id IS NOT NULL
       AND r.max_weight <= 30
       AND r.max_volume <= 80

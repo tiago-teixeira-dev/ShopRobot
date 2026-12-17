@@ -1,5 +1,5 @@
 -- Free robots for a delivery window (USLP17 AC6), used by JdbcOrderProcessingDao.findFreeRobots.
--- READY, with a station, at most 30 kg and 80 l, no reservation of an ASSIGNED or IN_DELIVERY
+-- READY, or CHARGING with at least 20% battery (forum, 07/12), with a station, at most 30 kg and 80 l, no reservation of an ASSIGNED or IN_DELIVERY
 -- order overlapping [p_start, p_end]. The station point is the point of its place (area_id).
 -- -20002 value missing; -20004 start after end. No COMMIT.
 CREATE OR REPLACE FUNCTION fn_get_free_robots(p_start IN TIMESTAMP,
@@ -30,7 +30,7 @@ BEGIN
                  JOIN ROBOT_STATION st  ON st.station_id = r.station_id
                  JOIN AREA a            ON a.area_id = st.area_id
                  JOIN SHOPPING_LEVEL l  ON l.level_id = a.level_id
-        WHERE r.robot_state = 'READY'
+        WHERE (r.robot_state = 'READY' OR (r.robot_state = 'CHARGING' AND r.battery_level >= 20))
           AND r.max_weight <= 30
           AND r.max_volume <= 80
           AND NOT EXISTS (SELECT 1

@@ -2,7 +2,8 @@
 -- (USLP17, AC7, D12). The whole line moves to the sub-order; part of a line (an item split
 -- between robots) becomes a new line of the sub-order and the rest stays in the old line.
 -- Returns 1. -20002 value missing, -20003 sub-order or line not found,
--- -20004 quantity not between 1 and the quantity of the line, -20006 not enough stock. No COMMIT.
+-- -20004 quantity not between 1 and the quantity of the line, the line belongs to another order than the
+-- sub-order, or the line is already in a sub-order; -20006 not enough stock. No COMMIT.
 CREATE OR REPLACE FUNCTION fn_add_sub_order_item(p_sub_order_id  IN SUB_ORDER.sub_order_id%TYPE,
                                                  p_order_item_id IN ORDER_ITEM.order_item_id%TYPE,
                                                  p_quantity      IN ORDER_ITEM.quantity%TYPE)
@@ -16,6 +17,8 @@ IS
     v_product_id ORDER_ITEM.product_id%TYPE;
     v_stock      PRODUCT.stock%TYPE;
     v_new_id     ORDER_ITEM.order_item_id%TYPE;
+    v_current_sub ORDER_ITEM.sub_order_id%TYPE;
+    v_sub_order_of SUB_ORDER.order_id%TYPE;
 BEGIN
     IF p_sub_order_id IS NULL OR p_order_item_id IS NULL OR p_quantity IS NULL THEN
         RAISE_APPLICATION_ERROR(-20002, 'The sub-order, the line and the quantity are required.');
@@ -35,13 +38,25 @@ BEGIN
         RAISE_APPLICATION_ERROR(-20003, 'Order line not found: ' || p_order_item_id);
     END IF;
 
-    SELECT quantity, unit_price, order_id, product_id
-    INTO v_quantity, v_price, v_order_id, v_product_id
+    SELECT quantity, unit_price, order_id, product_id, sub_order_id
+    INTO v_quantity, v_price, v_order_id, v_product_id, v_current_sub
     FROM ORDER_ITEM
     WHERE order_item_id = p_order_item_id;
 
+    SELECT order_id INTO v_sub_order_of
+    FROM SUB_ORDER
+    WHERE sub_order_id = p_sub_order_id;
+
     IF p_quantity < 1 OR p_quantity > v_quantity THEN
         RAISE_APPLICATION_ERROR(-20004, 'The quantity must be between 1 and ' || v_quantity || '.');
+    END IF;
+
+    IF v_order_id <> v_sub_order_of THEN
+        RAISE_APPLICATION_ERROR(-20004, 'The line belongs to another order.');
+    END IF;
+
+    IF v_current_sub IS NOT NULL THEN
+        RAISE_APPLICATION_ERROR(-20004, 'The line is already in a sub-order.');
     END IF;
 
     SELECT stock INTO v_stock

@@ -4,7 +4,7 @@
 
 SET SERVEROUTPUT ON
 
--- only READY robots of at most 30 kg and 80 l, with a station that has a place, are returned,
+-- only READY robots (and CHARGING ones with at least 20%) of at most 30 kg and 80 l, with a station that has a place, are returned,
 -- with the level and the point of the station
 DECLARE
 v_start    TIMESTAMP := TIMESTAMP '2030-01-10 13:55:00';
@@ -41,6 +41,10 @@ INSERT INTO ROBOT (robot_id, name, max_volume, max_weight, refrigerated, battery
 VALUES ('T9006', 'Too big', 90, 25, 0, 90, 'READY', 'T901');
 INSERT INTO ROBOT (robot_id, name, max_volume, max_weight, refrigerated, battery_level, robot_state, station_id)
 VALUES ('T9007', 'Station without place', 80, 25, 0, 90, 'READY', 'S001');
+INSERT INTO ROBOT (robot_id, name, max_volume, max_weight, refrigerated, battery_level, robot_state, station_id)
+VALUES ('T9008', 'Charging enough', 80, 25, 0, 50, 'CHARGING', 'T901');
+INSERT INTO ROBOT (robot_id, name, max_volume, max_weight, refrigerated, battery_level, robot_state, station_id)
+VALUES ('T9009', 'Charging low', 80, 25, 0, 10, 'CHARGING', 'T901');
 
 v_robots := fn_get_free_robots(v_start, v_end);
     LOOP
@@ -55,8 +59,8 @@ END IF;
 END LOOP;
 CLOSE v_robots;
 
-IF v_found = 'T9001;T9002;' AND v_point_ok THEN
-        DBMS_OUTPUT.PUT_LINE('PASS fn_get_free_robots: only the two free robots, with the level and point of their station');
+IF v_found = 'T9001;T9002;T9008;' AND v_point_ok THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_get_free_robots: the two free robots and the charging one with enough battery, with the level and point of their station');
 ELSE
         DBMS_OUTPUT.PUT_LINE('FAIL fn_get_free_robots: robots ' || v_found);
 END IF;
