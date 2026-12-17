@@ -1,6 +1,6 @@
--- Details of one available product of a shop; no row if the shop does not have it (USLP11, AC4).
-CREATE OR REPLACE FUNCTION fn_get_product(p_shop_id    IN NUMBER,
-                                          p_product_id IN NUMBER)
+-- Returns the details of one available product of a shop; no row if the shop does not have it (USLP11).
+CREATE OR REPLACE FUNCTION fn_get_product(p_shop_id    IN SHOP.shop_id%TYPE,
+                                          p_product_id IN PRODUCT.product_id%TYPE)
 RETURN SYS_REFCURSOR
 IS
     v_product SYS_REFCURSOR;
@@ -10,11 +10,19 @@ BEGIN
     END IF;
 
     OPEN v_product FOR
-        SELECT product_id, name, description, price, weight, volume, refrigerated, stock
+        SELECT product_id,
+               name,
+               description,
+               price,
+               weight,
+               volume,
+               refrigerated,
+               stock
         FROM PRODUCT
         WHERE shop_id = p_shop_id
           AND product_id = p_product_id
           AND available = 1;
+
     RETURN v_product;
 END fn_get_product;
 /

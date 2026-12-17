@@ -1,12 +1,7 @@
--- Number of robots of one class that are free for a whole delivery (USLP16, AC7, D8), used by JdbcOrderDao.countFreeRobots.
--- A robot counts if it is READY, has a station, carries at most 30 kg and 80 l, is of the class asked
--- and has no reservation that overlaps the window: a sub-order of an ASSIGNED or IN_DELIVERY order whose
--- [start_time, return_time] starts before the window ends and ends after it starts.
--- Orders still PENDING do not reserve robots (A6).
--- -20002 value missing; -20004 class not 0/1 or start after end. No COMMIT.
-CREATE OR REPLACE FUNCTION fn_count_free_robots(p_refrigerated IN NUMBER,
-                                                p_start        IN TIMESTAMP,
-                                                p_end          IN TIMESTAMP)
+-- Returns the number of READY robots of one class with no delivery in the window (USLP16).
+CREATE OR REPLACE FUNCTION fn_count_free_robots(p_refrigerated IN ROBOT.refrigerated%TYPE,
+                                                p_start        IN SUB_ORDER.start_time%TYPE,
+                                                p_end          IN SUB_ORDER.return_time%TYPE)
 RETURN NUMBER
 IS
     v_free NUMBER;
@@ -30,13 +25,15 @@ BEGIN
       AND r.max_weight <= 30
       AND r.max_volume <= 80
       AND r.refrigerated = p_refrigerated
+      -- Busy if a sub-order of an ASSIGNED or IN_DELIVERY order overlaps the window
       AND NOT EXISTS (SELECT 1
                       FROM SUB_ORDER so
-                      JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
+                               JOIN CUSTOMER_ORDER o ON o.order_id = so.order_id
                       WHERE so.robot_id = r.robot_id
                         AND o.order_status IN ('ASSIGNED', 'IN_DELIVERY')
                         AND so.start_time < p_end
                         AND so.return_time > p_start);
+
     RETURN v_free;
 END fn_count_free_robots;
 /
