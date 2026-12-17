@@ -98,7 +98,7 @@ RESULT;SUCCESS;19.7;9.7;10.0
 | **D3** | When `event != 0`, a second line shows the event name (`get_event` on the global table), the penalty and the action (`     ! Delay, penalty 10, action: Continue`). An index outside the table is shown as `Unknown event N`. | AC2; Sprint 2 function `get_event` (§7.4.2.1). |
 | **D4** | `light_for_step` gives the light during a step and `light_at_end` the light after the last step (A3); `light_command(light)` calls **`format_command("sli", light)`** (Sprint 2 assembly) and returns the byte. A command is printed **only when the light changes**. | AC3; DoD: commands built with `format_command`. |
 | **D5** | The log path is read with `fgets`, cleaned with **`trim_string`** (Sprint 2 assembly) and checked; an empty path ("The path is required.") or a log that cannot be read ("File not found.", "Invalid line N in the log.", "The trip has no steps.") is refused and asked again. | §5.2.3: the UI refuses wrong input. |
-| **D6** | Replay speed: one step per Enter; `q` stops ("Replay stopped."). | The operator follows the trip at their own pace; no timers needed in QEMU. |
+| **D6** | Replay speed: one step per Enter; `q` stops ("Replay stopped."). A line longer than the key buffer counts as one key (the rest of the line is discarded). | The operator follows the trip at their own pace; no timers needed in QEMU. |
 | **D7** | Feature flag `FEATURE_TRIP_REPLAY` in `src/config.h` (1 on, 0 off). Off: the option prints "This feature is not available yet." It was 0 during #453 and #454 and is 1 since #455. | DoD: unfinished code behind a feature flag. |
 | **D8** | The console functions receive `FILE *in` and `FILE *out` (as `import_robots_from_console` and `simulate_trip_from_console`), so the tests use `tmpfile()` instead of the keyboard. | Unit tests of the console without a person typing. |
 | **D9** | The whole log is rejected when one line is wrong (header, number of fields, unknown type, value that is not a number or is out of range, battery above 100%, action outside 1 to 3, line after `RESULT`, no `RESULT` line). A number has digits only, at most 7, with no sign and no space (so it always fits an `int`). | A half-read trip would show a wrong replay. |
@@ -113,8 +113,8 @@ RESULT;SUCCESS;19.7;9.7;10.0
 | `src/trip_replay.h` | `Light` enum and the prototypes. |
 | `src/trip_replay.c` | `load_trip_log`, `is_moving_step`, `format_step`, `format_event`, `light_for_step`, `light_at_end`, `light_command`, `light_name`, `replay_trip`, `replay_trip_from_console`. |
 | `src/config.h` | `FEATURE_TRIP_REPLAY` (D7). |
-| `tests/test_trip_replay.c` | 20 Unity tests (TDD, #453; 1 added in #509). |
-| `tests/main.c` | Prototypes and `RUN_TEST` of the 20 tests. |
+| `tests/test_trip_replay.c` | 21 Unity tests (TDD, #453; 2 added in #509 and #510). |
+| `tests/main.c` | Prototypes and `RUN_TEST` of the 21 tests. |
 
 Used from other stories: `TripLog`, `TripLogLine`, `StepKind`, `step_kind_name`, `trip_log_free`, `write_trip_log` (USAC08); `csv_split`, `csv_strip_eol` (USAC03); `EVENT_*` indexes (USAC02).
 
@@ -242,6 +242,7 @@ An aborted trip (step 2: Crash, penalty -1, Call António) shows `sli 0x90` (YB)
 | `test_trip_replay_replay_shows_steps_events_and_lights` | whole replay; YB once, GB at the end |
 | `test_trip_replay_aborted_trip_lights` | YB → RB → RS |
 | `test_trip_replay_q_stops_the_replay` | `q` stops after one step |
+| `test_trip_replay_long_key_line_counts_as_one_key` | 200 characters then `q`: 2 steps shown, not more (#510) |
 | `test_trip_replay_console_refuses_wrong_input_and_asks_again` | empty path, missing file, trimmed path |
 | `test_trip_replay_end_of_input_and_null_arguments` | end of input returns 0; NULL arguments |
 

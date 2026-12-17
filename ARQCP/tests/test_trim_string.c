@@ -55,3 +55,11 @@ void test_trim_string_null_returns_0(void)
 {
     TEST_ASSERT_EQUAL_INT(0, callfunc(trim_string, NULL));
 }
+
+void test_trim_string_treats_tabs_like_spaces(void)
+{
+    char str[] = "\t hello \t\t world\t";
+
+    TEST_ASSERT_EQUAL_INT(6, callfunc(trim_string, str));
+    TEST_ASSERT_EQUAL_STRING("hello world", str);
+}

@@ -509,3 +509,16 @@ void test_trip_replay_sends_the_light_bytes_to_the_pico(void)
     trip_log_free(&log);
     remove(TEST_FILE);
 }
+
+/* A very long line typed at "Enter = next" is one key, not several: the next line is a normal 'q' */
+void test_trip_replay_long_key_line_counts_as_one_key(void)
+{
+    char text[4096];
+    char keys[512];
+
+    memset(keys, 'x', 200);
+    strcpy(keys + 200, "\nq\n");
+
+    TEST_ASSERT_EQUAL_INT(2, replay_file(SAMPLE, keys, text, sizeof(text)));
+    TEST_ASSERT_NOT_NULL(strstr(text, "Replay stopped."));
+}

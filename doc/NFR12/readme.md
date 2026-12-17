@@ -369,9 +369,9 @@ The range has 90 characters. Each character `c` is moved to a position from 0 to
 
 `trim_string` changes the string in place with two pointers: one reads every character, the other writes only the ones that stay.
 
-* Spaces before the first word are never written.
+* Spaces and tabs before the first word are never written.
 * After a word, a space is only written when the next word starts, so several spaces become one and the spaces at the end are dropped.
-* Each space read is counted, and the one that is kept between two words is taken off the count. The function returns that count.
+* Each space or tab read is counted, and the one that is kept between two words is taken off the count. The function returns that count.
 * Example: `"  hello   world  "` becomes `"hello world"` and returns 6.
 
 ## 🧭 Decisions
@@ -381,7 +381,7 @@ The range has 90 characters. Each character `c` is moved to a position from 0 to
 | **D12** | The key is used as `key mod 90`. | Moving 90 positions in a 90-character range is a full turn; any `unsigned int` key works. |
 | **D13** | `encrypt_data` and `decrypt_data` return 0 when `in` is NULL, `out` is NULL or a character is outside 33–122 (for example a space or `~`). `out` is then set to an empty string, if it is not NULL. | The statement asks to return 0 and set `out` to an empty string on failure. |
 | **D14** | An empty input string is a success: both functions return 1 and `out` is an empty string. | There is nothing invalid to cipher. |
-| **D15** | `trim_string` only removes the space character (`' '`, 32), not tabs or new lines. A NULL `str` returns 0. | The statement only mentions spaces. |
+| **D15** | `trim_string` removes the space character (`' '`, 32) and the tab (`'\t'`, 9), not new lines. A tab between words becomes one space. A NULL `str` returns 0. | The statement only mentions spaces; a tab typed in the console is treated the same way (#510). |
 | **D16** | Only the registers `t0` to `t6` and `a0` to `a7` are used, so nothing is saved on the stack. | RISC-V calling convention, checked by `callfunc.s`. |
 
 ## 🧪 Tests
@@ -408,6 +408,7 @@ The range has 90 characters. Each character `c` is moved to a position from 0 to
 | `test_trim_string_only_spaces_becomes_empty` | `"   "` gives `""` and returns 3 |
 | `test_trim_string_empty_string_removes_nothing` | `""` returns 0 |
 | `test_trim_string_null_returns_0` | NULL returns 0 |
+| `test_trim_string_treats_tabs_like_spaces` | `"\t hello \t\t world\t"` gives `"hello world"` and returns 6 |
 
 ## ✅ Validation
 

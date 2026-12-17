@@ -426,6 +426,12 @@ int replay_trip_with_pico(FILE *in, FILE *out, const TripLog *log, char *event_t
             fprintf(out, "Replay stopped.\n");
             return shown;
         }
+        if (strchr(key, '\n') == NULL) {         /* long line: it is ONE key, not several */
+            int c;
+
+            while ((c = fgetc(in)) != EOF && c != '\n') {
+            }
+        }
     }
     light = light_at_end(log);
     if (light != current) {

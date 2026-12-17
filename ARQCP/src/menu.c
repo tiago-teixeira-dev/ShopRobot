@@ -89,6 +89,19 @@ int read_menu_option(FILE *in, FILE *out, int max)
             return -1;
         }
 
+        if (strchr(line, '\n') == NULL) { /* line longer than the buffer: it is ONE wrong answer */
+            int c;
+            int too_long = 0;
+
+            while ((c = fgetc(in)) != EOF && c != '\n') {
+                too_long = 1;
+            }
+            if (too_long) {
+                fprintf(out, "Invalid option: type a number from 0 to %d.\n", max);
+                continue;
+            }
+        }
+
         csv_strip_eol(line);
         trim_string(line); /* Sprint 2 assembly */
 

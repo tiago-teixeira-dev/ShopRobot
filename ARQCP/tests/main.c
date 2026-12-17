@@ -48,6 +48,7 @@ void test_trim_string_without_extra_spaces_removes_nothing(void);
 void test_trim_string_only_spaces_becomes_empty(void);
 void test_trim_string_empty_string_removes_nothing(void);
 void test_trim_string_null_returns_0(void);
+void test_trim_string_treats_tabs_like_spaces(void);
 
 // test_sort_array.c
 void test_sort_array_ascending(void);
@@ -261,6 +262,7 @@ void test_trip_replay_reads_what_usac08_writes(void);
 void test_trip_replay_load_many_steps_grow_the_array(void);
 void test_trip_replay_load_invalid_line_is_rejected(void);
 void test_trip_replay_load_refuses_numbers_out_of_range(void);
+void test_trip_replay_long_key_line_counts_as_one_key(void);
 void test_trip_replay_load_missing_or_empty_log(void);
 void test_trip_replay_replay_shows_steps_events_and_lights(void);
 void test_trip_replay_aborted_trip_lights(void);
@@ -451,6 +453,7 @@ int main(void)
     RUN_TEST(test_trim_string_only_spaces_becomes_empty);
     RUN_TEST(test_trim_string_empty_string_removes_nothing);
     RUN_TEST(test_trim_string_null_returns_0);
+    RUN_TEST(test_trim_string_treats_tabs_like_spaces);
 
     // test_sort_array.c
     RUN_TEST(test_sort_array_ascending);
@@ -662,6 +665,7 @@ int main(void)
     RUN_TEST(test_trip_replay_load_many_steps_grow_the_array);
     RUN_TEST(test_trip_replay_load_invalid_line_is_rejected);
     RUN_TEST(test_trip_replay_load_refuses_numbers_out_of_range);
+    RUN_TEST(test_trip_replay_long_key_line_counts_as_one_key);
     RUN_TEST(test_trip_replay_load_missing_or_empty_log);
     RUN_TEST(test_trip_replay_replay_shows_steps_events_and_lights);
     RUN_TEST(test_trip_replay_aborted_trip_lights);
