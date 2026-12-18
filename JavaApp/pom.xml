@@ -13,6 +13,7 @@
         <module>app-one</module>
         <module>app-two</module>
         <module>app-three</module>
+        <module>web-app</module>
     </modules>
 
     <properties>
