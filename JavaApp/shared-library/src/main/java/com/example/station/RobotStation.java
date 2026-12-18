@@ -14,8 +14,22 @@ import com.example.domain.MallPlaceOption;
  * @param name     name of the station, unique
  * @param capacity number of robot spots, an even number from 6 to 12
  * @param place    the place the station is near, or null if it has none yet
+ * @param level    the level of the station, or null if it is not known; a station of the base data has a
+ *                 level even without a place (ROBOT_STATION.level_id)
  */
-public record RobotStation(String id, String name, int capacity, MallPlaceOption place) {
+public record RobotStation(String id, String name, int capacity, MallPlaceOption place, Double level) {
+
+    /**
+     * A station whose level is the level of its place (null if it has no place).
+     *
+     * @param id       business id
+     * @param name     name of the station
+     * @param capacity number of robot spots
+     * @param place    the place the station is near, or null
+     */
+    public RobotStation(String id, String name, int capacity, MallPlaceOption place) {
+        this(id, name, capacity, place, place == null ? null : place.level());
+    }
 
     /**
      * @return one line with the station, for example

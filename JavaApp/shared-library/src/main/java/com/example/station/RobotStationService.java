@@ -163,6 +163,25 @@ public class RobotStationService {
     }
 
     /**
+     * The other stations on a level (forum 11/12): any number of stations is allowed on a level, but the
+     * administrator is told which ones are already there.
+     *
+     * @param level    a level of the mall
+     * @param exceptId the ID of the station being registered, left out (it may already be on that level)
+     * @return the stations on that level, ordered by ID; a station whose level is not known is left out
+     */
+    public List<RobotStation> stationsOnLevel(double level, String exceptId) {
+        String except = exceptId == null ? null : exceptId.trim();
+        List<RobotStation> onLevel = new ArrayList<>();
+        for (RobotStation station : stations.findAll()) {
+            if (station.level() != null && station.level() == level && !station.id().equals(except)) {
+                onLevel.add(station);
+            }
+        }
+        return onLevel;
+    }
+
+    /**
      * Checks the data and saves the station: a new one, or the station with that ID updated.
      *
      * @param id       the ID, "S" and three digits

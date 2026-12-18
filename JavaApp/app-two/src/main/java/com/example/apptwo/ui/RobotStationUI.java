@@ -82,7 +82,7 @@ public class RobotStationUI {
         existing.ifPresent(station ->
                 out.println("Station " + id + " exists (" + station.describe() + "): its data will be updated."));
 
-        MallPlaceOption place = choosePlace();
+        MallPlaceOption place = choosePlace(id);
         String name = chooseName(id, place);
 
         out.print("Capacity (even number from " + RobotStationService.MIN_CAPACITY + " to "
@@ -98,12 +98,14 @@ public class RobotStationUI {
     }
 
     /**
-     * The location as in USLP13 (AC3): first the level, then a place of that level.
+     * The location as in USLP13 (AC3): first the level, then a place of that level. After the level, the
+     * stations already on it are shown as a warning (forum 11/12).
      *
+     * @param id the ID of the station being registered
      * @return the chosen place
      * @throws IllegalArgumentException if the level or the place is not valid
      */
-    private MallPlaceOption choosePlace() {
+    private MallPlaceOption choosePlace(String id) {
         List<Double> levels = service.levels();
         List<String> names = new ArrayList<>();
         for (double level : levels) {
@@ -112,6 +114,7 @@ public class RobotStationUI {
         out.println("Levels: " + String.join(", ", names));
         out.print("Level: ");
         double level = readLevel(levels);
+        warnStationsOn(level, id);
 
         List<MallPlaceOption> places = service.placesOf(level);
         if (places.isEmpty()) {
@@ -130,6 +133,26 @@ public class RobotStationUI {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(INVALID_CHOICE);
         }
+    }
+
+    /**
+     * Tells how many stations are already on the level and which ones (forum 11/12). It is only a warning:
+     * the station can still be registered there.
+     *
+     * @param level the level chosen
+     * @param id    the ID of the station being registered, not counted
+     */
+    private void warnStationsOn(double level, String id) {
+        List<RobotStation> onLevel = service.stationsOnLevel(level, id);
+        if (onLevel.isEmpty()) {
+            return;
+        }
+        List<String> names = new ArrayList<>();
+        for (RobotStation station : onLevel) {
+            names.add(station.id() + " " + station.name());
+        }
+        out.println("Warning: level " + MallPlaceReader.levelText(level) + " already has " + onLevel.size()
+                + (onLevel.size() == 1 ? " station: " : " stations: ") + String.join(", ", names) + ".");
     }
 
     /**

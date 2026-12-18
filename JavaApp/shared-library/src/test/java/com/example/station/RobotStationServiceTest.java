@@ -27,9 +27,9 @@ class RobotStationServiceTest {
     private static final MallPlaceOption WORTEN =
             new MallPlaceOption(11, "Worten", "shop", "electronics", 0.0, -8.6557, 41.1805);
 
-    /** S001 of the base data (no place yet) and S002 near Fnac. */
+    /** S001 of the base data (level 0, no place yet) and S002 near Fnac. */
     private static final List<RobotStation> STATIONS = List.of(
-            new RobotStation("S001", "Entrada Norte", 10, null),
+            new RobotStation("S001", "Entrada Norte", 10, null, 0.0),
             new RobotStation("S002", "Entrada Sul", 12, FNAC));
 
     private RobotStationDao stations;
@@ -230,4 +230,28 @@ class RobotStationServiceTest {
         assertEquals(List.of(-1.0, 0.0, 0.5, 1.0), service.levels());
         assertEquals(List.of(FNAC, WORTEN), service.placesOf(0.0));
     }
+
+    // ---------------------------------------------------------------- forum 11/12: stations of a level
+
+    @Test
+    @DisplayName("forum 11/12 - the stations already on a level are listed, with or without a place")
+    void stationsOnALevelAreListed() {
+        assertEquals(STATIONS, service.stationsOnLevel(0.0, "S007"));
+        assertTrue(service.stationsOnLevel(1.0, "S007").isEmpty());
+    }
+
+    @Test
+    @DisplayName("forum 11/12 - the station being registered is not counted on its level")
+    void stationItselfIsNotCountedOnItsLevel() {
+        assertEquals(List.of(STATIONS.get(0)), service.stationsOnLevel(0.0, " S002 "));
+    }
+
+    @Test
+    @DisplayName("forum 11/12 - a station whose level is not known is not counted on any level")
+    void stationWithoutLevelIsNotCounted() {
+        when(stations.findAll()).thenReturn(List.of(new RobotStation("S001", "A", 6, null)));
+
+        assertTrue(service.stationsOnLevel(0.0, "S007").isEmpty());
+    }
+
 }

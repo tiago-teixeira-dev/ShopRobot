@@ -298,3 +298,45 @@ BEGIN
     ROLLBACK;
 END;
 /
+
+-- a station without a place (as in stations.csv) still has its level (forum 11/12: stations of a level)
+DECLARE
+    v_stations  SYS_REFCURSOR;
+    v_id        ROBOT_STATION.station_id%TYPE;
+    v_name      ROBOT_STATION.name%TYPE;
+    v_capacity  ROBOT_STATION.max_capacity%TYPE;
+    v_area_id   AREA.area_id%TYPE;
+    v_place     AREA.name%TYPE;
+    v_category  AREA_CATEGORY.name%TYPE;
+    v_type      AREA_TYPE.name%TYPE;
+    v_level     SHOPPING_LEVEL.level_number%TYPE;
+    v_longitude AREA.longitude%TYPE;
+    v_latitude  AREA.latitude%TYPE;
+    v_level_id  SHOPPING_LEVEL.level_id%TYPE;
+    v_found     NUMBER := 0;
+BEGIN
+    SELECT MIN(level_id) INTO v_level_id
+    FROM SHOPPING_LEVEL
+    WHERE level_number = 1;
+    INSERT INTO ROBOT_STATION (station_id, name, max_capacity, level_id, pos_x, pos_y, area_id)
+    VALUES ('S902', 'Test No Place', 8, v_level_id, NULL, NULL, NULL);
+
+    v_stations := fn_get_robot_stations;
+    LOOP
+        FETCH v_stations INTO v_id, v_name, v_capacity, v_area_id, v_place, v_category, v_type,
+                              v_level, v_longitude, v_latitude;
+        EXIT WHEN v_stations%NOTFOUND;
+        IF v_id = 'S902' AND v_area_id IS NULL AND v_place IS NULL AND v_level = 1 THEN
+            v_found := 1;
+        END IF;
+    END LOOP;
+    CLOSE v_stations;
+
+    IF v_found = 1 THEN
+        DBMS_OUTPUT.PUT_LINE('PASS fn_get_robot_stations: a station without a place keeps its level');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('FAIL fn_get_robot_stations: S902 without a place, level not returned');
+    END IF;
+    ROLLBACK;
+END;
+/

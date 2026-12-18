@@ -35,10 +35,10 @@ class RobotStationUITest {
     private static final MallPlaceOption WORTEN =
             new MallPlaceOption(11, "Worten", "shop", "electronics", 0.0, -8.6557, 41.1805);
 
-    /** Fake stations: S001 without a place and S002 near Fnac; saves keep the station in memory. */
+    /** Fake stations: S001 on level 0 without a place and S002 near Fnac; saves keep the station in memory. */
     private static final class FakeStations implements RobotStationDao {
         private final List<RobotStation> stations = new ArrayList<>(List.of(
-                new RobotStation("S001", "Entrada Norte", 10, null),
+                new RobotStation("S001", "Entrada Norte", 10, null, 0.0),
                 new RobotStation("S002", "Entrada Sul", 12, FNAC)));
         private String refusal;
 
@@ -179,6 +179,25 @@ class RobotStationUITest {
 
         assertTrue(output.contains("Warning: Station S002 Entrada Sul is already near Fnac."), output);
         assertTrue(output.contains("Station S007 registered:"), output);
+    }
+
+    @Test
+    @DisplayName("forum 11/12 - after the level, the stations already on it are shown as a warning and the station is still registered")
+    void warnsAboutTheStationsOfTheLevel() {
+        String output = run("\n0\n2\nEntrada Este\n\n8\n");
+
+        assertTrue(output.contains("Warning: level 0 already has 2 stations: S001 Entrada Norte, S002 Entrada Sul."), output);
+        assertTrue(output.indexOf("already has 2 stations") < output.indexOf("1 - Fnac"), "the warning comes before the places");
+        assertTrue(output.contains("Station S003 registered:"), output);
+        assertEquals(3, stations.findAll().size());
+    }
+
+    @Test
+    @DisplayName("forum 11/12 - the station being updated is not counted among the stations of the level")
+    void levelWarningLeavesOutTheStationItself() {
+        String output = run("S002\n0\n1\nSul\nEntrada Sul\n12\n");
+
+        assertTrue(output.contains("Warning: level 0 already has 1 station: S001 Entrada Norte."), output);
     }
 
     @Test

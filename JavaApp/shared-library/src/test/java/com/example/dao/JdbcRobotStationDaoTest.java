@@ -43,7 +43,7 @@ class JdbcRobotStationDaoTest {
     }
 
     @Test
-    @DisplayName("fn_get_robot_stations is called and every row becomes a station, with or without a place")
+    @DisplayName("fn_get_robot_stations is called and every row becomes a station, with or without a place, with its level")
     void findAllMapsEveryStation() throws SQLException {
         when(resultSet.next()).thenReturn(true, true, false);
         when(resultSet.getString("station_id")).thenReturn("S001", "S007");
@@ -54,7 +54,8 @@ class JdbcRobotStationDaoTest {
         when(resultSet.getString("place_name")).thenReturn(null, "Fnac");
         when(resultSet.getString("category")).thenReturn(null, "shop");
         when(resultSet.getString("type")).thenReturn(null, "electronics");
-        when(resultSet.getDouble("level_number")).thenReturn(0.0, 0.0);
+        when(resultSet.getDouble("level_number")).thenReturn(0.0, 0.0, 0.0, 0.0);
+        when(resultSet.getObject("level_number")).thenReturn(0.0, 0.0);
         when(resultSet.getDouble("longitude")).thenReturn(0.0, -8.6548315);
         when(resultSet.getDouble("latitude")).thenReturn(0.0, 41.1812537);
 
@@ -62,7 +63,7 @@ class JdbcRobotStationDaoTest {
 
         verify(connection).prepareCall("{? = call fn_get_robot_stations()}");
         assertEquals(List.of(
-                new RobotStation("S001", "Entrada Norte", 10, null),
+                new RobotStation("S001", "Entrada Norte", 10, null, 0.0),
                 new RobotStation("S007", "Entrada Este", 8,
                         new MallPlaceOption(10, "Fnac", "shop", "electronics", 0.0, -8.6548315, 41.1812537))),
                 stations);

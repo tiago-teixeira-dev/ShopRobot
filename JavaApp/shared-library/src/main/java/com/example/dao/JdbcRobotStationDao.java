@@ -36,16 +36,20 @@ public class JdbcRobotStationDao extends PlsqlDao implements RobotStationDao {
      * Lists the stations through {@code fn_get_robot_stations}, ordered by ID.
      *
      * @return the stations; a station without a place (from {@code stations.csv}) has a null place
+     *         but keeps its level
      * @throws DaoException if the function cannot be called
      */
     @Override
     public List<RobotStation> findAll() {
         return callForList("fn_get_robot_stations",
-                rs -> new RobotStation(
-                        rs.getString("station_id"),
-                        rs.getString("name"),
-                        rs.getInt("max_capacity"),
-                        placeOf(rs)));
+                rs -> {
+                    String id = rs.getString("station_id");
+                    String name = rs.getString("name");
+                    int capacity = rs.getInt("max_capacity");
+                    MallPlaceOption place = placeOf(rs);
+                    Double level = rs.getObject("level_number") == null ? null : rs.getDouble("level_number");
+                    return new RobotStation(id, name, capacity, place, level);
+                });
     }
 
     /**
