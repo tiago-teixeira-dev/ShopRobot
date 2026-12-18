@@ -1,4 +1,7 @@
-CREATE OR REPLACE FUNCTION fn_get_shops_by_level(p_level_number IN NUMBER)
+-- Active shops of a level, used by the Customer to choose a shop (USLP04).
+-- One row per shop: a shop with several areas on the level is listed once, with its first area
+-- (the lowest area_id, bug #248). Ordered by shop name. -20002 level missing.
+CREATE OR REPLACE FUNCTION fn_get_shops_by_level(p_level_number IN SHOPPING_LEVEL.level_number%TYPE)
 RETURN SYS_REFCURSOR
 IS
     v_shops SYS_REFCURSOR;
@@ -8,8 +11,6 @@ BEGIN
     END IF;
 
     OPEN v_shops FOR
-        -- one row per shop and level (bug #248): a shop with several areas on the level is listed
-        -- once, with its first area (the lowest area_id)
         SELECT s.shop_id,
                s.name        AS shop_name,
                s.description,
@@ -28,6 +29,7 @@ BEGIN
                            WHERE a2.shop_id = a.shop_id
                              AND a2.level_id = a.level_id)
         ORDER BY s.name;
+
     RETURN v_shops;
 END fn_get_shops_by_level;
 /

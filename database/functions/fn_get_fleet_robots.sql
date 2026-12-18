@@ -6,11 +6,18 @@ IS
     v_robots SYS_REFCURSOR;
 BEGIN
     OPEN v_robots FOR
-        SELECT robot_id, name, max_weight, max_volume, refrigerated,
-               battery_level, robot_state, station_id
+        SELECT robot_id,
+               name,
+               max_weight,
+               max_volume,
+               refrigerated,
+               battery_level,
+               robot_state,
+               station_id
         FROM ROBOT
         WHERE name IS NOT NULL
         ORDER BY refrigerated, station_id, robot_id;
+
     RETURN v_robots;
 END fn_get_fleet_robots;
 /
