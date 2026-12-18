@@ -38,26 +38,43 @@ else
   opt the ID exists (forum 24/11)
     UI --> A : "Station S005 exists (...): its data will be updated."
   end
-  UI --> A : "Name: "
-  A -> UI : name
-  UI -> S : checkName(id, name) (AC1, unique name)
-
   UI -> S : levels() (AC3)
   S -> PD : findLevels()
   PD -> DB : fn_get_levels()
   DB --> PD : levels
   PD --> S : List<Double>
   S --> UI : List<Double>
-  UI --> A : "Levels: -1, 0, 1, ..."
+  UI --> A : "Levels: -4, ..., 0, 1, ..."
   A -> UI : level
+  UI -> S : stationsOnLevel(level, id) (forum 11/12)
+  S -> SD : findAll()
+  SD -> DB : fn_get_robot_stations()
+  S --> UI : the other stations of that level
+  opt the level already has stations
+    UI --> A : "Warning: level 0 already has 2 stations: S001 ..., S002 ..."
+  end
   UI -> S : placesOf(level) (AC3)
   S -> PD : findPlacesByLevel(level)
   PD -> DB : fn_get_places_by_level(level)
   DB --> PD : places (no elevators, toilets, food court)
   PD --> S : List<MallPlaceOption>
   S --> UI : List<MallPlaceOption>
+  UI -> S : isParkingLevel(places) (forum 11/12)
+  opt customers' parking level (a place amenity / parking)
+    UI --> A : "Warning: level -1 is a customers' parking level ..."\n"Register the station on this level? (y/n): "
+    A -> UI : y / other answer
+    note right of UI : not "y" or "yes": "Not confirmed on the parking level."\nand "Station not registered."
+  end
   UI --> A : "1 - A Caldeira (amenity, cafe)", ...
   A -> UI : place number
+
+  UI --> A : "Name (", near A Caldeira" is added after it): "
+  A -> UI : name, for example "Entrada Este"
+  UI -> S : suggestName(name, place) (forum 03/12)
+  S --> UI : "Entrada Este, near A Caldeira"
+  UI --> A : "Complete name [Entrada Este, near A Caldeira]: "
+  A -> UI : Enter (accept) or another name
+  UI -> S : checkName(id, name) (AC1, unique, at most 50 characters)
 
   UI --> A : "Capacity (even number from 6 to 12): "
   A -> UI : capacity
