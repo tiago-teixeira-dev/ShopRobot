@@ -1,0 +1,25 @@
+@startuml architecture
+skinparam componentStyle rectangle
+skinparam shadowing false
+left to right direction
+
+database "Oracle XE\nPL/SQL functions" as DB
+
+package "JavaApp (Maven)" {
+  component "shared-library\ndomain, DAOs" as SHARED
+  component "app-two\nback-office" as APP2
+  component "app-three\ngraphs, planning" as APP3
+}
+
+artifact "CSV exports\norders, routes, robots, stations" as CSV
+
+component "ARQCP app\nC, RISC-V, QEMU" as ARQCP
+node "Raspberry Pi Pico\nLEDs" as PICO
+
+APP2 --> SHARED
+APP3 --> SHARED
+SHARED --> DB : JDBC
+APP2 --> CSV : export
+CSV --> ARQCP : import
+ARQCP --> PICO : serial
+@enduml
