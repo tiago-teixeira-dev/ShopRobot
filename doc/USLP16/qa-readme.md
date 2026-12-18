@@ -3,9 +3,9 @@
 * **User Story Reference:** [USLP16: Check out the shopping cart for delivery at a chosen time](./readme.md) (issue #324, sub-issues #325 to #331; QA #332)
 * **Author (DEV):** Carlos Pires
 * **QA Lead / Owner:** João Teixeira
-* **Target Environment:** JDK 21, `DB_URL` empty (H2 / fakes / Mockito). The Oracle scripts (`database/tests/test-fn_*.sql`) and the app against Oracle were not run by the QA.
-* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 with JDK 21
-* **QA Status:** 🟢 **PASS WITH REMARKS** (2026-12-13). AC1 to AC9 pass in the Java unit tests (fakes and Mockito); the three PL/SQL test scripts and the whole flow against Oracle were not run by the QA (remark QA-R1).
+* **Target Environment:** JDK 21, `DB_URL` empty (H2 / fakes / Mockito) for the unit tests; local Oracle XE 21c (`SHOPROBOT`, `XEPDB1`) for the PL/SQL scripts and the app against Oracle.
+* **Build / Release Version:** Sprint 3, `main` at `3ef42fa`, tested on 2026-12-12 with JDK 21; Oracle runs on 2026-12-18 at `8d5f1a8`, on a database created again with `02-schema.sql`, `03-base-data.sql` and `04-functions.sql`
+* **QA Status:** 🟢 **PASS** (2026-12-18). AC1 to AC9 pass in the Java unit tests, in the three PL/SQL test scripts on Oracle (12 `PASS`, 0 `FAIL`) and in the whole checkout against Oracle.
 
 ---
 
@@ -43,8 +43,8 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 | **TC-08** (AC9) | Email | Unit | — | `CheckoutServiceTest`, `FileEmailSenderTest` | Email written to the outbox | 🟢 | 2026-12-12 | — |
 | **TC-09** | DAO calls | Unit (Mockito) | — | `JdbcOrderDaoTest` | 3 calls, ORA-20006 message | 🟢 | 2026-12-12 | — |
 | **TC-10** (D1) | Feature flag off | Unit | — | `ShoppingConsoleUITest` (flag off) | "This feature is not available yet." | 🟢 | 2026-12-12 | — |
-| **TC-11** (AC2, AC7, AC8) | PL/SQL functions | SQL | Oracle | The 3 `test-fn_*.sql` scripts | 4 + 3 + 4 `PASS` | ⏳ | — | — |
-| **TC-12** (AC1 to AC9) | Whole checkout against Oracle | Functional | Oracle, robots in a station | `mvn -q -pl app-one exec:java` with `DB_URL` set, option 2 | Order created, email in the outbox | ⏳ | — | — |
+| **TC-11** (AC2, AC7, AC8) | PL/SQL functions | SQL | Oracle | The 3 `test-fn_*.sql` scripts | 4 + 3 + 5 `PASS` (the fifth block of `fn_create_order` came with bug #508) | 🟢 | 2026-12-18 | — |
+| **TC-12** (AC1 to AC9) | Whole checkout against Oracle | Functional | Oracle, robots in a station | `mvn -q -pl app-one exec:java` with `DB_URL` set, option 2 | Order created, email in the outbox | 🟢 | 2026-12-18 | — |
 | **TC-13** | Full build | Regression | — | `mvn -B clean verify` | BUILD SUCCESS, 0 failures | 🟢 | 2026-12-12 | — |
 | **TC-14** | Data access and PL/SQL | Code Review | — | Read `JdbcOrderDao` and the 3 functions | `JdbcOrderDao extends PlsqlDao`; `COMMIT` only in comments ("No COMMIT") | 🟢 | 2026-12-12 | — |
 
@@ -52,7 +52,8 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 
 * **TC-01..10, TC-13:** `mvn -B clean verify` (JDK 21, `DB_URL` empty): BUILD SUCCESS; `shared-library` 881 tests, `app-one` 69, `app-two` 176 (1 skipped), `app-three` 56; 0 failures. `CheckoutUITest` 14, `ShoppingConsoleUITest` 6, `CheckoutRulesTest` 8, `CheckoutServiceTest` 16, `PlacedOrderTest` 2, `FileEmailSenderTest` 2, `JdbcOrderDaoTest` 8, all pass
 * **TC-14:** `JdbcOrderDao extends PlsqlDao` (`JavaApp/shared-library/src/main/java/com/example/dao/JdbcOrderDao.java:18`); `grep -i commit` in `fn_get_stock_problems.sql`, `fn_count_free_robots.sql`, `fn_create_order.sql` finds only the header comment "No COMMIT".
-* **TC-11, TC-12:** ⏳ not run by the QA (Oracle needed). Accepted as a remark (QA-R1): the functions are covered on the Java side by `JdbcOrderDaoTest` (Mockito) and the scripts are left for the group review.
+* **TC-11:** run on 2026-12-18 on the local Oracle XE, after `02-schema.sql`, `03-base-data.sql` and `04-functions.sql`: `test-fn_get_stock_problems.sql` 4 `PASS`, `test-fn_count_free_robots.sql` 3 `PASS`, `test-fn_create_order.sql` 5 `PASS` (including "with 99 999 orders there are no more ids (-20004)", added with bug #508); 0 `FAIL`, no `ORA-` error. Every block ends with `ROLLBACK`.
+* **TC-12:** run by the QA on 2026-12-18 with the Shopping application against Oracle (`DB_URL` set), option 2: the order was created and the email written to the outbox, as expected.
 
 ---
 
@@ -70,36 +71,36 @@ Status key: 🟢 PASS; 🔴 FAIL; 🟡 REMARKS; ⏳ To run.
 ## 📊 Summary & QA Sign-Off
 
 ### Execution Results
-* **Total Executed:** 12 of 14
-* **Passed:** 12
+* **Total Executed:** 14 of 14
+* **Passed:** 14
 * **Failed:** 0
-* **Blocked:** 2 (TC-11, TC-12: Oracle)
+* **Blocked:** 0
 
 **Verdict per acceptance criterion**
 
 | AC | Verdict | Test cases | Remarks |
 | :--- | :--- | :--- | :--- |
-| AC1 - Identified customer | 🟢 | TC-01 | |
-| AC2 - Stock | 🟢 (Java) / ⏳ (SQL) | TC-02, TC-11 | |
-| AC3 - Number of robots | 🟢 | TC-03 | |
-| AC4 - Delivery location | 🟢 | TC-04 | |
-| AC5 - Estimated delivery time | 🟢 | TC-04 | |
-| AC6 - Delivery time chosen | 🟢 | TC-05 | |
-| AC7 - Free robots | 🟢 (Java) / ⏳ (SQL) | TC-06, TC-11 | |
-| AC8 - Order confirmed | 🟢 (Java) / ⏳ (SQL) | TC-07, TC-11 | |
-| AC9 - Email | 🟢 | TC-08 | |
+| AC1 - Identified customer | 🟢 | TC-01, TC-12 | |
+| AC2 - Stock | 🟢 | TC-02, TC-11, TC-12 | |
+| AC3 - Number of robots | 🟢 | TC-03, TC-12 | |
+| AC4 - Delivery location | 🟢 | TC-04, TC-12 | |
+| AC5 - Estimated delivery time | 🟢 | TC-04, TC-12 | |
+| AC6 - Delivery time chosen | 🟢 | TC-05, TC-12 | |
+| AC7 - Free robots | 🟢 | TC-06, TC-11, TC-12 | |
+| AC8 - Order confirmed | 🟢 | TC-07, TC-11, TC-12 | |
+| AC9 - Email | 🟢 | TC-08, TC-12 | |
 
 ### Code Review
 
 * [x] No business rules in the UI (rules in `CheckoutService` / `CheckoutRules`)
 * [x] Feature flag works (TC-10)
 * [x] No failing tests in `main` (TC-13)
-* [ ] PL/SQL tests run in Oracle (TC-11)
+* [x] PL/SQL tests run in Oracle (TC-11)
 
 ### Final QA Recommendation
 
-> AC1 to AC9 are met in the Java unit tests. Verdict: 🟢 PASS WITH REMARKS. QA-R1: the three PL/SQL test scripts and one checkout against Oracle (TC-11, TC-12) were not run by the QA; to confirm in the group review.
+> AC1 to AC9 are met in the Java unit tests, in the three PL/SQL test scripts on Oracle (12 `PASS`, 0 `FAIL`) and in the whole checkout against Oracle (TC-12). No defect found. Verdict: 🟢 PASS. The remark of 2026-12-13 (QA-R1, Oracle runs not done) is closed by the runs of 2026-12-18.
 
 * [x] **QA Sign-off Approved**
 * **Signed By:** João Teixeira
-* **Date:** 2026-12-13
+* **Date:** 2026-12-18
