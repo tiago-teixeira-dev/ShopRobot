@@ -29,6 +29,10 @@ public class RobotStationService {
     public static final int MAX_NAME_LENGTH = 50;
     /** Text between the name and the place in the complete name (forum, 03/12). */
     public static final String NEAR = ", near ";
+    /** Category of a car park in the map file (amenity=parking). */
+    public static final String PARKING_CATEGORY = "amenity";
+    /** Type of a car park in the map file (amenity=parking). */
+    public static final String PARKING_TYPE = "parking";
 
     private final RobotStationDao stations;
     private final DeliverySpotDao places;
@@ -160,6 +164,23 @@ public class RobotStationService {
      */
     public List<MallPlaceOption> placesOf(double level) {
         return places.findPlacesByLevel(level);
+    }
+
+    /**
+     * Whether a level is a customers' parking level: one of its places is a car park (amenity, parking).
+     * Usually these levels have no robot station, so the administrator is warned and asked to confirm,
+     * but it is not forbidden (forum 11/12).
+     *
+     * @param placesOfLevel the places of the level, as given by {@link #placesOf(double)}
+     * @return true if one of them is a car park
+     */
+    public boolean isParkingLevel(List<MallPlaceOption> placesOfLevel) {
+        for (MallPlaceOption place : placesOfLevel) {
+            if (PARKING_CATEGORY.equals(place.category()) && PARKING_TYPE.equals(place.type())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

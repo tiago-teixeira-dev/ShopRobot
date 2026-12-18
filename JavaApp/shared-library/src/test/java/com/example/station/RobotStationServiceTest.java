@@ -254,4 +254,16 @@ class RobotStationServiceTest {
         assertTrue(service.stationsOnLevel(0.0, "S007").isEmpty());
     }
 
+
+    @Test
+    @DisplayName("forum 11/12 - a level with a car park (amenity, parking) is a customers' parking level")
+    void levelWithACarParkIsAParkingLevel() {
+        MallPlaceOption parking = new MallPlaceOption(20, "parking underground -1", "amenity", "parking", -1.0, 0, 0);
+        MallPlaceOption locker = new MallPlaceOption(21, "DPD Pick Station", "amenity", "parcel_locker", -1.0, 0, 0);
+
+        assertTrue(service.isParkingLevel(List.of(locker, parking)));
+        assertFalse(service.isParkingLevel(List.of(FNAC, WORTEN, locker)));
+        assertFalse(service.isParkingLevel(List.of()));
+    }
+
 }

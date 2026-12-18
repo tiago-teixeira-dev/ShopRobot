@@ -34,6 +34,8 @@ class RobotStationUITest {
             new MallPlaceOption(10, "Fnac", "shop", "electronics", 0.0, -8.6548315, 41.1812537);
     private static final MallPlaceOption WORTEN =
             new MallPlaceOption(11, "Worten", "shop", "electronics", 0.0, -8.6557, 41.1805);
+    private static final MallPlaceOption PARKING =
+            new MallPlaceOption(20, "parking underground -1", "amenity", "parking", -1.0, -8.6550, 41.1810);
 
     /** Fake stations: S001 on level 0 without a place and S002 near Fnac; saves keep the station in memory. */
     private static final class FakeStations implements RobotStationDao {
@@ -52,14 +54,14 @@ class RobotStationUITest {
             if (refusal != null) {
                 throw new DaoException(refusal, null);
             }
-            MallPlaceOption place = areaId == FNAC.areaId() ? FNAC : WORTEN;
+            MallPlaceOption place = areaId == FNAC.areaId() ? FNAC : areaId == PARKING.areaId() ? PARKING : WORTEN;
             boolean created = !stations.removeIf(s -> s.id().equals(id));
             stations.add(new RobotStation(id, name, capacity, place));
             return created;
         }
     }
 
-    /** Fake places of USLP13: levels -1, 0 and 1; level 0 has Fnac and Worten, level 1 has none. */
+    /** Fake places of USLP13: levels -1, 0 and 1; level -1 is a car park, level 0 has Fnac and Worten, level 1 has none. */
     private static final class FakePlaces implements DeliverySpotDao {
         @Override
         public List<Double> findLevels() {
@@ -68,6 +70,9 @@ class RobotStationUITest {
 
         @Override
         public List<MallPlaceOption> findPlacesByLevel(double level) {
+            if (level == -1.0) {
+                return List.of(PARKING);
+            }
             return level == 0.0 ? List.of(FNAC, WORTEN) : List.of();
         }
 
@@ -198,6 +203,40 @@ class RobotStationUITest {
         String output = run("S002\n0\n1\nSul\nEntrada Sul\n12\n");
 
         assertTrue(output.contains("Warning: level 0 already has 1 station: S001 Entrada Norte."), output);
+    }
+
+    @Test
+    @DisplayName("forum 11/12 - a customers' parking level gives a warning and, if confirmed, the station is registered")
+    void parkingLevelIsConfirmed() {
+        String output = run("S007\n-1\ny\n1\nPiso -1\n\n6\n");
+
+        assertTrue(output.contains("Warning: level -1 is a customers' parking level, which is not a usual location for a robot station."), output);
+        assertTrue(output.contains("Register the station on this level? (y/n): "), output);
+        assertTrue(output.contains("Station S007 registered: S007 Piso -1, near parking underground -1 | 6 spots | level -1"), output);
+        assertEquals(3, stations.findAll().size());
+    }
+
+    @Test
+    @DisplayName("forum 11/12 - on a customers' parking level, any answer other than y cancels and nothing is saved")
+    void parkingLevelNotConfirmed() {
+        for (String answer : List.of("n", "", "talvez")) {
+            String output = run("S007\n-1\n" + answer + "\n");
+
+            assertTrue(output.contains("Register the station on this level? (y/n): "), answer + "\n" + output);
+            assertTrue(output.contains("Not confirmed on the parking level."), output);
+            assertTrue(output.contains("Station not registered."), output);
+            assertFalse(output.contains("1 - parking underground -1"), "the places are not listed");
+        }
+        assertEquals(2, stations.findAll().size());
+    }
+
+    @Test
+    @DisplayName("forum 11/12 - a level that is not a car park asks for no confirmation")
+    void otherLevelAsksNoConfirmation() {
+        String output = run("S007\n0\n2\nEste\n\n8\n");
+
+        assertFalse(output.contains("(y/n)"), output);
+        assertTrue(output.contains("Station S007 registered:"), output);
     }
 
     @Test

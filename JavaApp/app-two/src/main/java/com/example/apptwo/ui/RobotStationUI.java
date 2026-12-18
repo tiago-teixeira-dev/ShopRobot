@@ -27,6 +27,7 @@ public class RobotStationUI {
     static final String NOT_REGISTERED = "Station not registered.";
     static final String INVALID_LEVEL = "Invalid level.";
     static final String INVALID_CHOICE = "Invalid choice.";
+    static final String PARKING_NOT_CONFIRMED = "Not confirmed on the parking level.";
 
     private final Scanner in;
     private final PrintStream out;
@@ -99,11 +100,13 @@ public class RobotStationUI {
 
     /**
      * The location as in USLP13 (AC3): first the level, then a place of that level. After the level, the
-     * stations already on it are shown as a warning (forum 11/12).
+     * stations already on it are shown as a warning, and a customers' parking level must be confirmed
+     * (forum 11/12).
      *
      * @param id the ID of the station being registered
      * @return the chosen place
-     * @throws IllegalArgumentException if the level or the place is not valid
+     * @throws IllegalArgumentException if the level or the place is not valid, or a parking level is not
+     *                                  confirmed
      */
     private MallPlaceOption choosePlace(String id) {
         List<Double> levels = service.levels();
@@ -120,6 +123,9 @@ public class RobotStationUI {
         if (places.isEmpty()) {
             throw new IllegalArgumentException("No places on level " + MallPlaceReader.levelText(level) + ".");
         }
+        if (service.isParkingLevel(places)) {
+            confirmParkingLevel(level);
+        }
         for (int i = 0; i < places.size(); i++) {
             out.println((i + 1) + " - " + places.get(i).label());
         }
@@ -132,6 +138,23 @@ public class RobotStationUI {
             return places.get(choice - 1);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(INVALID_CHOICE);
+        }
+    }
+
+    /**
+     * A customers' parking level is not a usual place for a station (forum 11/12): the administrator is
+     * warned and must confirm with "y" (or "yes"); any other answer cancels the registration.
+     *
+     * @param level the parking level chosen
+     * @throws IllegalArgumentException if the administrator does not confirm
+     */
+    private void confirmParkingLevel(double level) {
+        out.println("Warning: level " + MallPlaceReader.levelText(level)
+                + " is a customers' parking level, which is not a usual location for a robot station.");
+        out.print("Register the station on this level? (y/n): ");
+        String answer = readLine().toLowerCase();
+        if (!answer.equals("y") && !answer.equals("yes")) {
+            throw new IllegalArgumentException(PARKING_NOT_CONFIRMED);
         }
     }
 
