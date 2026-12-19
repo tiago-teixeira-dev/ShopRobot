@@ -4,7 +4,7 @@
 * **Story Points:** Size M
 * **Issue:** #316 (sub-issues #317 to #323)
 * **Module / Component:** Back-office application / `app-two`, `shared-library`, `database/`
-* **Status:** Done (QA #323 by Carlos Pires on 2026-12-07: Passed with remarks; BUG-02 to BUG-06 still open; see [qa-readme.md](./qa-readme.md))
+* **Status:** Done (QA #323 by Carlos Pires on 2026-12-07: Passed with remarks; BUG-02, the missing SVG, fixed on 2026-12-19; the others are in the report; see [qa-readme.md](./qa-readme.md))
 
 ---
 
@@ -191,13 +191,15 @@ mvn -B test -pl app-two -am -Dtest=RobotCsvReaderTest,RobotImportUITest,JdbcRobo
 
 ## 🧪 QA & Test Documentation
 
-QA #323 is not done yet; `qa-readme.md` will be written by the reviewer.
+QA #323 done by Carlos Pires on 2026-12-07 (Passed with remarks): see [qa-readme.md](./qa-readme.md).
 
 ---
 
 ## 🔄 Sequence Diagram
 
-Source: [sequence-diagram.puml](./sequence-diagram.puml). The SVG still has to be generated from it (NFR05).
+![Sequence diagram](./sequence-diagram.svg)
+
+Source: [sequence-diagram.puml](./sequence-diagram.puml).
 
 ---
 
@@ -215,6 +217,6 @@ Source: [sequence-diagram.puml](./sequence-diagram.puml). The SVG still has to b
 * [x] Runs on the local Oracle XE; the functions are tested with anonymous blocks (NFR10).
 * [x] Java access through DAO and PL/SQL functions only (NFR08, NFR09); Mockito in the DAO tests (NFR11).
 * [x] Available from the back-office menu (option 7, flag `feature.importRobots`).
-* [ ] Sequence diagram in SVG.
+* [x] Sequence diagram in SVG.
 * [x] Data dictionary and Assigned Work table (`doc/readme.md`) updated.
 * [x] Estimate and Spent filled in the issues.
