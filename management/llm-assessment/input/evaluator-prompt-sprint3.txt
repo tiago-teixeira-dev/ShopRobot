@@ -1,0 +1,4 @@
+Prompt used for the Sprint 3 LLM Scrum assessment (Claude, by Anthropic), the same as in Sprint 2 with the sprint numbers updated.
+Output: management/llm-assessment/output/Scrum_assessment_2DH04_Sprint3.md
+
+"You are an experienced Scrum coach and university project supervisor. Assess the project management of team 2DH04 in Sprint 3 (LAPR3, ISEP), using the Git history, the GitHub issues (planning, dailies, review, retrospective, QA records) and the Sprint 2 assessment. Do not assess code, algorithms, database design or the use of AI. Rate 9 criteria (planning and estimation, backlog quality, DoR/DoD and QA independence, dailies, board, Git workflow, teamwork, risks and retrospective, improvement since Sprint 2) as Strong / Adequate / Weak with evidence, give an overall rating, one statement per member, and the top 3 strengths and improvements. Use only the evidence, give numbers that can be checked, be honest and critical, and answer in English."
