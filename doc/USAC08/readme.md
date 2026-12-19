@@ -23,9 +23,9 @@ The Maintenance Operator chooses the order; every step of its route must already
 - [x] **Clear User Story and Acceptance Criteria** AC1 to AC9 (copied from the issue).
 - [x] **Estimation complete:** #445 (1.5 h), #446 (2 h), #447 (2.5 h), #448 (1 h), #449 (1 h), #450 (1 h).
 - [x] **Dependency USAC07** (table of each route step): not in the repository yet. Until then the tests build the trip in memory (see *Decisions* D2).
-- [ ] **Dependency ARQCP-BASE** (robot control menu, CSV reader, struct function): confirm with Francisco whether the "struct function in assembly" of the base is the battery update of this story.
+- [x] **Dependency ARQCP-BASE:** the menu (`menu.c`, option 6) and the CSV reader (`csv_line.c`) are in the repository; the assembly function that takes a struct is the battery update of this story (`update_battery`, D4).
 - [x] **Log format agreed with USAC09 (Tiago) and USAC10 (me):** see *Contract with USAC09*.
-- [ ] **Forum answers** (see *Open questions*): none blocks the start, all have a default and are parameters.
+- [x] **Forum answers:** Q1 to Q4 and Q6 answered (see *Open questions*); Q5 had no question in the forum and keeps its default.
 
 ---
 
@@ -40,16 +40,16 @@ From the statement and the issue (§5.2, §5.2.2, §5.2.3, §7.4.2.1):
 - Sensors, per step of a refrigerated robot: **5 readings** of temperature and humidity, each a text `{"hum":xx, "temp":xx}` read with `extract_data`, and the **median** of each (`median`). The readings come from a Raspberry Pi Pico on a serial port (D11) or from a simulated source; the menu asks which one.
 - Table of the step type: moving → `STEP_TABLE_MOVING`, shop → `PAUSING`, delivery spot → `STOPPING`, elevator → `CHANGING` (USAC02).
 
-### Open questions (to ask in the ARQCP forum; defaults used meanwhile)
+### Open questions (ARQCP forum, checked on 2026-12-19)
 
-| ID | Question | Default used until the answer |
-| :--- | :--- | :--- |
-| Q1 | The battery use of a moving step: by distance (30 km = 100%) or by time (8 h = 100%)? They only agree at 3.75 km/h. | By **time**: a step has minutes and a penalty is in minutes, so one unit serves both. |
-| Q2 | "Less battery than needed to finish the delivery and go back": how is "go back" measured? | Return time = the moving time already done (the robot retraces its route); the cost of the remaining steps at the current rate; a safety margin of 0%. All three are parameters. |
-| Q3 | Sensors at 120%: temperature out of range **and** humidity out of range, or **or**? | **And**, as written in the issue. One constant in code. |
-| Q4 | Is a penalty `> 0` extra time of the step (and so extra battery) or only extra battery? | Both: the minutes are added to the real time and used as battery, at the rate of the step. |
-| Q5 | Does the step "waiting at the station" (start and end) have a table and an event? | No: only the steps of the route (MOVE, SHOP, ELEVATOR, DELIVERY) draw an event. |
-| Q6 | After "Return to the station", is the trip log kept for USAC09 and USAC10? Is the way back simulated? | Kept; the way back is **not** simulated, one last log line marks the return. |
+| ID | Question | What the code does | Answer |
+| :--- | :--- | :--- | :--- |
+| Q1 | The battery use of a moving step: by distance (30 km = 100%) or by time (8 h = 100%)? They only agree at 3.75 km/h. | By **time**: a step has minutes and a penalty is in minutes, so one unit serves both. | 17/12 (d=8661): without a scale in metres, use the time. |
+| Q2 | "Less battery than needed to finish the delivery and go back": how is "go back" measured? | Return time = the moving time already done (the robot retraces its route); the cost of the remaining steps at the current rate; a safety margin of 0%. All three are parameters. | 11/12 (d=8514): no minimum reserve is needed (margin 0%) and "You do not need to go back", with a pointer to §7.4.2.1. That section still says "complete the delivery and safely travel back to the base station", so the way back stays in the **decision** only; see *Known Limitations*. |
+| Q3 | Sensors at 120%: temperature out of range **and** humidity out of range, or **or**? | **And**, as written in the issue. One constant in code. | 07/12 (d=8401): it is a conjunction, both have to be out of range. |
+| Q4 | Is a penalty `> 0` extra time of the step (and so extra battery) or only extra battery? | Both: the minutes are added to the real time and used as battery, at the rate of the step. | 27/11 (d=8221): the penalty is a delay in minutes, which implies higher power consumption. |
+| Q5 | Does the step "waiting at the station" (start and end) have a table and an event? | No: only the steps of the route (MOVE, SHOP, ELEVATOR, DELIVERY) draw an event. | No question in the forum. |
+| Q6 | After "Return to the station", is the trip log kept for USAC09 and USAC10? Is the way back simulated? | Kept; the way back is **not** simulated, one last log line marks the return. | 11/12 (d=8514): the way back does not have to be simulated. |
 
 ### Assumptions (to be confirmed with the team)
 
@@ -82,7 +82,7 @@ From the statement and the issue (§5.2, §5.2.2, §5.2.3, §7.4.2.1):
 | ID | Decision | Reason (one sentence, to explain at the defence) |
 | :--- | :--- | :--- |
 | **D1** | The random value comes from a **function pointer** `unsigned char (*rnd)(void)`; the real one is `get_rnd_value`, tests pass a fixed sequence. | In QEMU `get_rnd_value` gives almost always the same values (0 and 8), so a test with it is not repeatable; the pointer makes every test deterministic. |
-| **D2** | The trip is a `TripStep` array **allocated with `malloc`** (freed with `free`, also on error) filled by an adapter; tests build it in memory, the real adapter reads the route of USAC07. | USAC07 is not merged yet and §7.4.2.1 asks for dynamic arrays. |
+| **D2** | The trip is a `TripStep` array **allocated with `malloc`** (freed with `free`, also on error) filled by an adapter; tests build it in memory, the menu fills it from the routes of USAC06 (`build_trip_orders`). | The simulation does not depend on the CSV files, and §7.4.2.1 asks for dynamic arrays. |
 | **D3** | Battery in **integer units**: 100% = 28 800 000 units, moving = 1000 units per second, stopped = 600 (40% less), refrigerated factor 110 or 120 in percent. Percentage shown = units / 288 000. | RV32IM has no floating point in the assembly function and these rates are exact integers (8 h = 28 800 s), so no rounding errors. |
 | **D4** | **Assembly function with a struct** `int update_battery(BatteryUse *use)` (RV32IM): reads `charge`, `moving_seconds`, `stopped_seconds`, `factor_percent`, subtracts `(moving*1000 + stopped*600) * factor / 100`, writes `charge` (never below 0), returns 1 if charge > 0 else 0. | DoD: at least one assembly function that takes a struct (the battery update); uses `mul` and `div`. |
 | **D5** | The action is chosen in C by a pure function `choose_action(penalty, charge_after, units_needed)` → `CALL_ANTONIO` (1), `RETURN_TO_STATION` (2), `CONTINUE` (3), with A5 (Antonio first). | Easy to unit-test each AC (4, 5, 6) with numbers, no simulation. |
@@ -111,15 +111,16 @@ RESULT;SUCCESS;48.2;38.2;10.0
 
 ---
 
-## 🛠️ Implementation (plan)
+## 🛠️ Implementation
 
 | File | Responsibility |
 | :--- | :--- |
 | `src/update_battery.s` | RV32IM function with a struct (D4). |
-| `src/trip_sim.h`, `src/trip_sim.c` | `TripStep`, `SimConfig`, `BatteryUse`, `choose_action`, `step_factor`, `read_sensors`, `simulate_trip`, `write_log`, `free_trip`. |
-| `tests/test_update_battery.c`, `tests/test_trip_sim.c` | Unity tests (below); both registered in `tests/main.c`. |
-| menu of the control app | New option "Simulate an order delivery trip" (behind `FEATURE_TRIP_SIMULATION`). |
-| `doc/USAC08/readme.md` | This file, updated at the end with the real results; diagram `sequence-diagram.puml` + SVG. |
+| `src/trip_sim.h`, `src/trip_sim.c` | `TripStep`, `TripOrder`, `SimConfig`, `BatteryUse`, `choose_action`, `read_step_factor`, `check_step_tables`, `simulate_trip`, `simulate_trip_from_console`. |
+| `src/trip_log.c` | `write_trip_log`, `print_trip_steps`, `print_trip_result`, `trip_log_free`. |
+| `src/pico_sensors.h`, `src/pico_sensors.c` | Sensor readings from the Pico (D11). |
+| `tests/test_update_battery.c`, `tests/test_trip_sim.c`, `tests/test_pico_sensors.c` | Unity tests (below), registered in `tests/main.c`. |
+| `src/menu.c` (option 6) | Option "Simulate an order delivery trip" (behind `FEATURE_TRIP_SIMULATION`). |
 
 Order (TDD): #445 tests (red) → #447 `update_battery` + its tests → #446 events and actions → #448 sensors → #449 log and result → #450 readme.
 
@@ -171,13 +172,13 @@ Real time 48.2 min | expected 38.2 min | difference +10.0 min | battery 71.4%
 
 - The way back after "Return to the station" is not simulated (Q6).
 - The Pico must be on the serial port chosen in the menu (default `/dev/ttyACM0`); without it, the simulated source is used.
-- The values of Q1 to Q4 are defaults until the forum answers.
+- The decision Return to the station counts the way back (the moving time already done), as §7.4.2.1 says; the answer d=8514 can also be read as leaving it out. The way back is 0 at the first step and grows along the route, so it only changes the result of a trip whose battery is almost at the limit.
 
 ---
 
 ## 🧪 Functional Tests / Validation
 
-### Automated tests (planned, TDD #445, Unity; style of the C tests of the team)
+### Automated tests (TDD #445, Unity; the main ones of each AC)
 
 **`test_update_battery.c`** (AC7)
 - `test_battery_moving_60_seconds_uses_60000_units`
@@ -199,7 +200,7 @@ Real time 48.2 min | expected 38.2 min | difference +10.0 min | battery 71.4%
 - `test_sensors_five_readings_median_in_range_gives_110` (AC8)
 - `test_sensors_both_medians_out_of_range_gives_120` (AC8)
 - `test_sensors_only_one_median_out_of_range_gives_110` (AC8)
-- `test_sensors_bad_reading_is_retried_then_aborts` (AC8)
+- `test_sensors_bad_reading_is_retried`, `test_sensors_bad_reading_is_retried_then_aborts` (AC8)
 - `test_log_has_one_line_per_step_with_the_usac09_format` (AC9)
 - `test_result_shows_success_real_expected_and_difference` (AC9)
 - `test_trip_same_random_sequence_gives_same_trip` (USAC10)
@@ -212,11 +213,15 @@ cd ARQCP
 make clean && make run
 ```
 
-Host tests with a stand-in for the assembly are not a substitute for this run; the result of `make run` in the VM goes in the final version of this readme.
+Result in the class VM (QA #451, 2026-12-11): `290 Tests 0 Failures 0 Ignored`, `OK`; 44 of this story (`test_trip_sim.c` 29, `test_update_battery.c` 10, `test_pico_sensors.c` 5).
 
 ---
 
-## 🔄 Sequence Diagram (to draw: `sequence-diagram.puml` + SVG)
+## 🔄 Sequence Diagram
+
+![Sequence diagram](./sequence-diagram.svg)
+
+Source: [sequence-diagram.puml](./sequence-diagram.puml).
 
 `Menu → choose order → simulate_trip(trip, robot, cfg, rnd, sensors)` → for each step: `rnd()` → `get_step_event` → `get_event` → (refrigerated: 5 × `sensors` → `extract_data` → `median`) → `update_battery(struct)` → `choose_action` → log line → stop on António/Return → `RESULT` line.
 
