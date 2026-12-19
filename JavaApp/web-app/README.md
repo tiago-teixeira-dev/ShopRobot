@@ -14,9 +14,33 @@ The module has no external libraries: the server is the JDK `com.sun.net.httpser
    ```
 
    In IntelliJ: run `com.example.web.WebMain` with the working directory `JavaApp`.
+
+   On Windows, if `mvn` is not on the PATH, use the Maven that comes with IntelliJ, in a Command Prompt:
+
+   ```bat
+   set MVN="C:\Program Files\JetBrains\IntelliJ IDEA <version>\plugins\maven\lib\maven3\bin\mvn.cmd"
+   %MVN% -pl web-app -am compile exec:java -Dexec.mainClass=com.example.web.WebMain
+   ```
+
+   `where /r "C:\Program Files\JetBrains" mvn.cmd` shows the exact path. Set `JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8` so that the accents are shown correctly.
 3. Open http://localhost:8080. Another port can be chosen with the variable `WEB_PORT`.
 
 The server only listens on `localhost`. When the page is opened somewhere else (for example the published prototype), it cannot reach `/api` and shows the sample data, as before.
+
+## Screenshots
+
+Taken on 19/12/2026 with the server connected to the Oracle XE database of the project (desktop, 1440 × 900). The shops, products, places, robots and order numbers come from the database.
+
+| | |
+| :--- | :--- |
+| ![Start page with the four profiles](doc/01-home.jpg) | **Start page.** The user chooses a profile: customer, operator, planner or maintenance. |
+| ![Shops by level](doc/02-shops.jpg) | **Shops.** The shops of each level with their number of products and of cold products. Shops without products are hidden. |
+| ![Products of a shop and the cart](doc/03-shop-cart.jpg) | **Shop and cart.** The products of FNAC with price, weight and volume; the cart on the right says how many robots the delivery needs. |
+| ![Choosing the delivery spot on the map](doc/04-delivery-spot.jpg) | **Delivery spot.** The customer chooses the place nearest to them, on the floor plan or in the list (places of `GET /api/places`). |
+| ![Cart before the order](doc/05-cart.jpg) | **Cart.** Lines, load of each robot (normal and refrigerated), delivery spot, estimated time and total, before the order is confirmed. |
+| ![Order confirmed](doc/06-order-confirmed.jpg) | **Order confirmed.** The order number (O00010) is the one created in the database by `CheckoutService`. |
+| ![Delivery tracking](doc/07-tracking.jpg) | **Tracking.** The robot shown (R0013, station S003) is a real READY robot of the fleet; its movement on the map is simulated. |
+| ![Operator orders](doc/08-operator.jpg) | **Operator.** The orders to process and their lines, from `GET /api/orders`. |
 
 ## What comes from the database
 
