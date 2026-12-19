@@ -1,6 +1,6 @@
 # Scrum assessment: Team 2DH04, Sprint 3
 
-*State of 13/12/2026, last day of the sprint*
+*State of 13/12/2026, planned last day of the sprint. Updated on 19/12/2026 only with the section "Extra week (14/12 to 19/12)"; the figures, criteria and ratings below are those of 13/12.*
 
 ## How this assessment was made
 
@@ -221,6 +221,30 @@ The planning risks were real and mostly handled (export format agreed early, har
 - **Pair work:** none is recorded in Sprint 3 issues or commits (the plan proposed pairing on the struct assembly function, risk 4); any pair work would credit only the person who committed.
 - **João's absence** 30/11-02/12 is recorded as "off" without a reason; it may be justified.
 
+## Extra week (14/12 to 19/12)
+
+The team says that it misread the delivery date, believed it was one week earlier and planned the whole sprint to finish on 12-13/12. The plan #299 does end on 13/12; the review #484 words it as a sprint "extended from 13/12 to 19/12". All 22 stories were already closed, so this week was outside the plan and, at the request of the team, has little weight here: a low number of commits in it is not read as low delivery. This update was written by the same AI assistant, at João's request.
+
+**What was done** (43 non-merge commits after 13/12 12:00, 34 linked to an issue: Tiago 23, Gonçalo 9, Carlos 7, João 4):
+
+- **Refactor of the PL/SQL functions**, one sub-issue per member (#495 to #499), all closed.
+- **Corrections** from reviews and forum answers: #504, #507 to #513 (Tiago and Carlos); USLP14 and USEI12 adjusted to forum answers (Gonçalo: fed6d3f, 0c7adfc, e251bc9, 08ff15c, d10de53).
+- **QA:** USLP13 and USLP16 changed from "pass with remarks" to "pass" after the Oracle runs (João: c34383a, a7e1519).
+- **Web interface** connected to the database, outside the planned scope (Carlos: #515).
+
+**Points of 13/12, state on 19/12**
+
+| Point | State |
+| :--- | :--- |
+| Sequence diagrams of USAC03, USAC08 and USAC09 | Fixed on 15/12 by Tiago (#504, 15fb0d3) |
+| PL/SQL of USLP13 and USLP16 not run on Oracle by the reviewer | Fixed on 18/12 |
+| SVG of USLP15; open boxes of USAC08 | Still open |
+| Empty daily fields | Still open: João and Gonçalo are empty in the five records (#503, #505, #506, #514, #516), and #516 (19/12) is empty for everyone |
+| 17 carry-over items of Sprints 1 and 2 | Still open |
+| Sprint 3 report, burndown and self/peer assessment | Not in the repository yet |
+
+**Effect on the ratings:** none. The corrections improve the product and close two documentation and QA gaps, but the misread date is a planning fault and the board and daily habits did not change.
+
 ## Comparison with Sprint 2
 
 Source: `management/llm-assessment/output/Scrum_assessment_2DH04_Sprint2.md`
@@ -262,7 +286,7 @@ Source: `management/llm-assessment/output/Scrum_assessment_2DH04_Sprint2.md`
 
 ## Short block for the report form
 
-- **Overall:** Adequate (down from Adequate to Strong in Sprint 2): all 22 stories delivered with independent QA and hours now recorded, but 52% of the commits and 19 of 22 QA reviews fell in the last four days and three stories were closed without their sequence diagram.
+- **Overall:** Adequate (down from Adequate to Strong in Sprint 2): all 22 stories delivered with independent QA and hours now recorded, but 52% of the commits and 19 of 22 QA reviews fell in the last four days and three stories were closed without their sequence diagram (added on 15/12).
 - **João Teixeira:** Delivered six stories with every commit linked and created the sprint's issue breakdown, but started on 03/12, closed sub-issues in batches, left most daily fields empty and wrote his six QA reviews in about 40 minutes on the last night with no defect found.
 - **Carlos Pires:** As Scrum Master kept 12 dailies and the hours on the board and delivered five stories with QA that found real defects, but edited the planning after the facts and wrote the review and retrospective before the meetings took place.
 - **Tiago Teixeira:** Worked steadily from 29/11, delivered five stories, the export contract and the robot control menu that integrated everyone's work, but 16 of his commits are unlinked or use placeholders and USAC09 has no sequence diagram.
