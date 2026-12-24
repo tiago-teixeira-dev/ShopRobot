@@ -1,36 +1,100 @@
-# ShopRobot: Integrative Project of the 3rd Semester of LEI (2026/27), team 2DH04
+# ShopRobot
 
-ShopRobot is a proof of concept of autonomous robots that collect a customer's purchases in the shops of a shopping location and deliver them to a delivery spot.
+ShopRobot is a proof of concept of autonomous robots that collect a customer's purchases in the shops of a shopping centre and deliver them to a delivery spot.
 
-- [Project Management](./management/README.md)
-- [Technical Documentation of the Project](./doc/readme.md) (glossary, domain model, assigned work and one folder per user story)
-- [Generative AI usage log](./doc/ai-usage-log.md)
+It covers the whole path of an order: the customer fills a cart, the back office splits the order between robots, the planner works on the network of the building, and a RISC-V program simulates each trip and shows the robot's state on real LEDs.
 
-## Folders
+Integrative Project of the 3rd semester of the Informatics Engineering degree (LEI) at ISEP, 2026/27, team 2DH04.
 
-| Folder | Content |
-| :--- | :--- |
-| `doc/` | Technical documentation: glossary, domain model and one folder per user story (`readme.md` with its own DoR/DoD, `qa-readme.md`, diagrams, SQL scripts for BDDAD). |
-| `JavaApp/` | Maven project (Java 21): `app-one` Shopping app, `app-two` Back-office app, `shared-library` (domain, DAO, CSV import and ESINF planning), `app-three` (template, not used yet). See [JavaApp/README.md](./JavaApp/README.md). |
-| `JavaApp/data/` | Input data: robots, stations and orders (CSV) and the NorteShopping GeoJSON file. |
-| `management/` | Sprint reports, burndown chart and self and peer assessment files. |
-| `lib/` | PlantUML jar used by `generate-diagrams.sh`. The jar is not in Git (`*.jar` is ignored). |
+![Shop and cart in the web app](./JavaApp/web-app/doc/03-shop-cart.jpg)
 
-## Build and run
+More screenshots in the [web app readme](./JavaApp/web-app/README.md).
 
-Requires **JDK 21** and Maven. Run every command from the `JavaApp/` folder:
+## Architecture
+
+![Architecture diagram](./doc/architecture/architecture.svg)
+
+| Part | Technology | What it does |
+| :--- | :--- | :--- |
+| `database/` | Oracle XE, PL/SQL | Tables, base data and the PL/SQL functions used by the applications |
+| `JavaApp/shared-library` | Java 21, JDBC | Domain classes, services and data access |
+| `JavaApp/app-one` | Java, console | Shopping app for the customer |
+| `JavaApp/app-two` | Java, console | Back office: imports the shopping centre, robots and products, processes orders and exports CSV files |
+| `JavaApp/app-three` | Java, console | Planning app: delivery route, cleaning route, cable plan, maximum flow and reduced graph |
+| `JavaApp/web-app` | Java HTTP server, HTML | Web version of the interface, made for the final presentation |
+| `ARQCP/` | C, RISC-V assembly (RV32), QEMU | Robot control app: simulates and replays the trips |
+| `ARQCP/pico/` | Raspberry Pi Pico W, Arduino C++ | Reads temperature and humidity and controls the indicator LEDs |
+
+## Run it
+
+### 1. Database
+
+Follow the [setup guide](./doc/NFR06/setup-guide.md) to install Oracle XE and create the `SHOPROBOT` user. Then run these scripts in SQL\*Plus, from the root of the repository and in this order:
+
+```sql
+@database/02-schema.sql
+@database/03-base-data.sql
+@database/04-functions.sql
+```
+
+`02-schema.sql` removes the existing tables before creating them again.
+
+### 2. Java applications
+
+You need JDK 21 and Maven. The connection is read from environment variables, so there is no password in the code:
+
+```sh
+export DB_URL="jdbc:oracle:thin:@localhost:1521/XEPDB1"
+export DB_USER="SHOPROBOT"
+export DB_PASSWORD="your-password"
+```
+
+Run everything from the `JavaApp/` folder, because the input files are read from `data/`:
 
 ```sh
 cd JavaApp
 mvn -B clean verify
+
+# Shopping app
 mvn -pl app-one -am compile exec:java -Dexec.mainClass=com.example.appone.Main
+
+# Back office
 mvn -pl app-two -am compile exec:java -Dexec.mainClass=com.example.apptwo.Main
+
+# Planning app
+mvn -pl app-three -am compile exec:java -Dexec.mainClass=com.example.appthree.PlanningMain
+
+# Web app, on http://localhost:8080
+mvn -pl web-app -am compile exec:java -Dexec.mainClass=com.example.web.WebMain
 ```
 
-**The back-office (`app-two`) must be started from `JavaApp/`.** It reads `data/stations.csv`, `data/robots.csv`, `data/orders.csv` and `data/export-norteshopping.geojson` relative to the working directory. Started from another folder (the repository root, the module folder, or an IDE run configuration with a different working directory) it prints `[ERROR] Could not read the ... file` and starts with no stations, robots or orders. In IntelliJ, set the working directory of the run configuration to `JavaApp`.
+### 3. Robot control app
 
-Both applications use an H2 in-memory database, so the data is lost when they close and is not shared between them (see the known limitations of USLP05 and USLP06). The SQL for Oracle is in `doc/USBD04` and `doc/USBD05`.
+You need `qemu-riscv32` and a RISC-V 32-bit Linux toolchain (`riscv32-linux-gcc`). The path of the toolchain is set in the `Makefile`.
 
-## Diagrams
+```sh
+cd ARQCP
+make run      # tests
+make app      # robot control app
+make batch    # batch simulation of a set of trips
+```
 
-All diagrams are produced in PlantUML. The source is in `.puml` files and the output in `.svg` files, next to each other in `doc/`. With `lib/plantuml.jar` in place, `./generate-diagrams.sh` (run from the repository root) generates the SVG files for every `.puml` file in `doc/`. Generate the SVG files again after any change to a `.puml` file.
+The Pico is used for the sensor readings and the LEDs. The wiring, the firmware and the serial commands are in the [Pico readme](./doc/PICO/readme.md).
+
+## Documentation
+
+- [Technical documentation](./doc/readme.md): glossary, domain model, who did what, and one folder per user story
+- [Generative AI usage log](./doc/ai-usage-log.md)
+
+The diagrams are written in PlantUML, with the `.puml` and `.svg` files side by side in `doc/`. To generate them again, put the PlantUML jar in `lib/plantuml.jar` and run `./generate-diagrams.sh`.
+
+## Limitations
+
+- This is a proof of concept: there are no real robots, and the trips are simulated.
+- In the web app, the movement of the robot on the map and some back-office actions are simulated. The [web app readme](./JavaApp/web-app/README.md) lists what comes from the database.
+
+## Team
+
+Carlos Pires, Gonçalo Leite, João Teixeira and Tiago Teixeira.
+
+The project was developed in three sprints with Scrum. Each user story was reviewed by a team member other than its developer.
