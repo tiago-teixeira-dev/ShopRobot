@@ -1,51 +1,78 @@
-# Java Applications
+# Java applications
 
-This Maven reactor builds three applications and one shared library:
+Maven project with four applications and one shared library.
 
-- `shared-library`: domain classes, JDBC/H2 DAO code, the CSV import (USEI01) and the ESINF planning code (USEI02 to USEI05)
-- `app-one`: the Shopping app (front office, text UI: USLP03, USLP04)
-- `app-two`: the Back-office app (text UI: USLP05, GeoJSON import USLP06, parking stations USEI02; it also runs the USEI01 CSV import at start-up)
-- `app-three`: the template application, not used in Sprint 1
+| Module | What it is | Main class |
+| :--- | :--- | :--- |
+| `shared-library` | Domain classes, services, JDBC data access, CSV import and the planning and graph algorithms | |
+| `app-one` | Shopping app for the customer (console) | `com.example.appone.Main` |
+| `app-two` | Back office (console) | `com.example.apptwo.Main` |
+| `app-three` | Planning app for the system planner (console) | `com.example.appthree.PlanningMain` |
+| `web-app` | Web version of the interface, see its [readme](./web-app/README.md) | `com.example.web.WebMain` |
 
-## Important
+`app-three` also has the original template class, `com.example.appthree.Main`. It is not part of ShopRobot.
 
-**Do not change the name of the applications since the CI nightly build is expecting those applications to build!**
+## Before you start
 
-Instead you should only assign your solution apps to each of the existing Java apps. For instance, The `app-one` could be used for the "Shopping App" and the `app-two` for the "Planning App".
-
-If you really want to change the name of the Java applications, please also **carefully** update the `nightly-build.yml` file in `.github/workflows`, **but only change the apps names, nothing else!**. You may need to update actions related to JaCoCo and `pom.xml` files.
-
-## Build
-
-The build needs **JDK 21** (set `JAVA_HOME` to it). From this directory, build all modules and generate JaCoCo reports:
+- JDK 21 (set `JAVA_HOME` to it) and Maven.
+- Oracle XE with the project database. The [setup guide](../doc/NFR06/setup-guide.md) explains how to create it.
+- The connection settings in these environment variables:
 
 ```sh
-mvn -B clean verify
+export DB_URL="jdbc:oracle:thin:@localhost:1521/XEPDB1"
+export DB_USER="SHOPROBOT"
+export DB_PASSWORD="your-password"
 ```
 
-The application JARs are generated in `app-one/target`, `app-two/target`, and `app-three/target`.
-The shared-library coverage report is generated at `shared-library/target/site/jacoco/index.html`.
+On Windows, use `setx` as shown in the setup guide.
+
+## Build and test
+
+From this folder (`JavaApp/`):
+
+```sh
+mvn -B clean verify   # build, tests and JaCoCo reports
+mvn -B test           # tests only
+```
+
+The coverage report of each module is in `target/site/jacoco/index.html`. The benchmarks are skipped in normal builds; add `-Dbenchmark=true` to run them.
 
 ## Run
 
-Run either application with Maven and its shared-library dependency on the classpath. Run the commands from this directory (`JavaApp/`):
-
 ```sh
+# Shopping app
 mvn -pl app-one -am compile exec:java -Dexec.mainClass=com.example.appone.Main
+
+# Back office
 mvn -pl app-two -am compile exec:java -Dexec.mainClass=com.example.apptwo.Main
-mvn -pl app-three -am compile exec:java -Dexec.mainClass=com.example.appthree.Main
+
+# Planning app
+mvn -pl app-three -am compile exec:java -Dexec.mainClass=com.example.appthree.PlanningMain
+
+# Web app, on http://localhost:8080
+mvn -pl web-app -am compile exec:java -Dexec.mainClass=com.example.web.WebMain
 ```
 
-Keep `-Dexec.mainClass=...`: without it, Maven stops with "The parameters 'mainClass' ... are missing or invalid".
+Keep `-Dexec.mainClass=...`, because Maven needs it to know which class to start.
 
-**`app-two` must be started from `JavaApp/`.** It reads `data/stations.csv`, `data/robots.csv`, `data/orders.csv` and `data/export-norteshopping.geojson` relative to the working directory. Started from another folder (the repository root, `app-two/`, or an IDE run configuration with a different working directory) it prints `[ERROR] Could not read the ... file` and starts with no stations, robots or orders. In IntelliJ, set the working directory of the run configuration to `JavaApp`.
+**Start the applications from `JavaApp/`.** They read their files from `data/`, relative to the working directory. In IntelliJ, set the working directory of the run configuration to `JavaApp`.
 
-## Test
+## What each menu does
 
-Run all tests with:
+**Back office:** imports the shopping centre (GeoJSON), the robots and a test catalogue (CSV), searches places by name, type, floor or region, assigns orders to robots, processes new orders and exports them to CSV. The export goes to `exports/` unless you type another folder.
 
-```sh
-mvn -B test
-```
+**Planning:** load a navigation graph first (option 1). The other options work on it: cable plan, reduced graph, delivery route, maximum flow and night cleaning route.
 
-The benchmarks of the empirical studies are skipped in normal builds. Run them with `-Dbenchmark=true` (see the readmes of USEI03, USEI04 and USEI05).
+## Data
+
+| Path | Content |
+| :--- | :--- |
+| `data/export-norteshopping.geojson` | Map of the shopping centre |
+| `data/robots.csv`, `data/stations.csv`, `data/orders.csv` | Robots, parking stations and orders |
+| `data/esinf/small`, `medium`, `large` | Navigation graphs for the planning app |
+
+With the `large` graph, building the reduced graph takes about 1.5 minutes.
+
+## Nightly build
+
+`.github/workflows/nightly-build.yml` builds and tests every module each night, and publishes the coverage of `shared-library`, `app-one`, `app-two` and `app-three`. If you rename one of these modules, change its name there too.
